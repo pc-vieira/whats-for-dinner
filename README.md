@@ -77,6 +77,16 @@ Indicate an  initial/tentative list of high-level features - high-level capabili
 Optionally, indicate an initial/tentative list of assumptions that you are doing about the app and dependencies of the app to other systems.
 -->
 
+- **Feature "Smart Inventory Management":** A digital pantry that tracks food items currently in stock, categorized by storage type.
+- **Feature "Barcode & OCR Scanning":** Automated data entry using the device's camera to scan barcodes or read grocery receipts to update stock levels instantly.
+- **Feature "Expiration Date Tracking":** A monitoring system that logs expiration dates and sends push notifications to users before products expire.
+- **Feature "Intelligent Recipe Finder":** A search engine that suggests meals based on avaliable ingredients, prioritizing items that are close to their expiration date.
+- **Feature "Missing Ingredient Analysis":** A comparison tool that checks chosen recipes against current inventory and highlights exactly what the user needs to buy.
+- **Feature "Automated Shopping List":** A dynamic list that automatically adds products when they are marked as "out of stock" or reach a minimum quantity threshold.
+- **Feature "Calorie & Nutrition Tracker":** A secondary module to log daily food intake and monitor caloric goals and basic nutritional macros.
+- **Feature "Quantity Monitor":** A real-time counter for individual items that updates as the user logs theis consumption
+- **Feature "Community Recipy Reviews":** A feedback system allowing users to rate recipes (1-5 stars) and leave comments regarding taste, difficulty, or potential ingredient substitutions.
+
 ## Requirements
 
 ### User Stories
