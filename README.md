@@ -65,6 +65,7 @@ To learn more about how to write a good product vision, please read:
 * [20 Inspiring Vision Statement Examples (2019 Updated), by lifehack.org](https://www.lifehack.org/articles/work/20-sample-vision-statement-for-the-new-startup.html)
 -->
 
+For families and individuals looking to optimize their food management and who are too busy to monitor the food they still have at home, 'What's for dinner?' is a smart inventory and nutrition management mobile application. Unlike manual logging or static shopping lists, our product automates stock control through scanning and AI. In this way, food waste is combated and the daily 'What's for dinner?' decision is simplified based on what the user actually has at home.
 
 ### Features and Assumptions
 <!-- 
