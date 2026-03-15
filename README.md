@@ -119,6 +119,17 @@ At the end, it is good to add a rough indication of the value of the user story 
 
 -->
 
+#### Smart Inventory Management
+#### Bar Code & OCR Scanning
+#### Expiration Date Tracking
+#### Intelligent Recip Finder
+#### Missing Ingredient Analysis
+#### Automated Shopping List
+#### Calorie & Nutrition Tracker
+#### Quantity Monitor
+#### Community Recipe Reviews
+#### Alergie Safe Recipe Finder
+
 ### Domain model
 
 <!-- 
