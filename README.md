@@ -121,10 +121,55 @@ At the end, it is good to add a rough indication of the value of the user story 
 -->
 
 - #### Smart Inventory Management
+
+  ***User Story:***
+
+  ***User interface mockup:***
+
+  ***Acceptance test:***
+
+  ***Value and effort:***
+
 - #### Bar Code & OCR Scanning
+
+  ***User Story:***
+
+  ***User interface mockup:***
+
+  ***Acceptance test:***
+
+  ***Value and effort:***
+
 - #### Expiration Date Tracking
+
+  ***User Story:***
+
+  ***User interface mockup:***
+
+  ***Acceptance test:***
+
+  ***Value and effort:***
+
 - #### Intelligent Recip Finder
+
+  ***User Story:***
+
+  ***User interface mockup:***
+
+  ***Acceptance test:***
+
+  ***Value and effort:***
+
 - #### Missing Ingredient Analysis
+
+  ***User Story:***
+
+  ***User interface mockup:***
+
+  ***Acceptance test:***
+
+  ***Value and effort:***
+
 - #### Automated Shopping List
 
   ***User Story:*** `As a` busy household manager, `I want` the system to automatically add items to my shopping list when stock is low, `So that` I never run out of essentials and don't have to spend time manually checking my pantry.
@@ -136,8 +181,35 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***Value and effort:*** 5
 
 - #### Calorie & Nutrition Tracker
+
+  ***User Story:***
+
+  ***User interface mockup:***
+
+  ***Acceptance test:***
+
+  ***Value and effort:***
+
 - #### Quantity Monitor
+
+  ***User Story:***
+
+  ***User interface mockup:***
+
+  ***Acceptance test:***
+
+  ***Value and effort:***
+
 - #### Community Recipe Reviews
+
+  ***User Story:***
+
+  ***User interface mockup:***
+
+  ***Acceptance test:***
+
+  ***Value and effort:***
+
 - #### Alergie Safe Recipe Finder
 
 ### Domain model
