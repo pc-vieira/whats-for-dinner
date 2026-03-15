@@ -126,15 +126,6 @@ At the end, it is good to add a rough indication of the value of the user story 
 #### Intelligent Recip Finder
 #### Missing Ingredient Analysis
 #### Automated Shopping List
-
-  ***User Story:*** `As a` busy household manager, `I want` the system to automatically add items to my shopping list when stock is low, `So that` I never run out of essentials and don't have to spend time manually checking my pantry.
-
-  ***User interface mockup:***
-
-  ***Acceptance test:*** `Given` I have "Milk" in my inventory with a minimum threshold of 2 `And` I currently have 3 units in stock, `When` I update the inventory to reflect the 1 unit was used, `Then` "Milk" should be automatically added to my "Shopping List" `And` I shoul receive a notification: "Milk is low on stock".
-
-  ***Value and effort:*** 5
-  
 #### Calorie & Nutrition Tracker
 #### Quantity Monitor
 #### Community Recipe Reviews
