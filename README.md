@@ -85,7 +85,7 @@ Optionally, indicate an initial/tentative list of assumptions that you are doing
 - **Feature "Automated Shopping List":** A dynamic list that automatically adds products when they are marked as "out of stock" or reach a minimum quantity threshold.
 - **Feature "Calorie & Nutrition Tracker":** A secondary module to log daily food intake and monitor caloric goals and basic nutritional macros.
 - **Feature "Quantity Monitor":** A real-time counter for individual items that updates as the user logs theis consumption
-- **Feature "Community Recipy Reviews":** A feedback system allowing users to rate recipes (1-5 stars) and leave comments regarding taste, difficulty, or potential ingredient substitutions.
+- **Feature "Community Recipe Reviews":** A feedback system allowing users to rate recipes (1-5 stars) and leave comments regarding taste, difficulty, or potential ingredient substitutions.
 - **Feature "Alergie Safe Recipe Finder":** A tool that checks if the chosen recipes contain any of the allergens defined by the user and hides the ones that do.
 - **Feature "Amount of people on the meal":** Allows the user to specify how many people will attend the meal so the program can make appropriate suggestions based on the available food and the type of meal.
 
