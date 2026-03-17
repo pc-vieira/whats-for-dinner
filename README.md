@@ -126,7 +126,7 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***User interface mockup:***
 
-  ***Acceptance test:*** `Given` the user has the scan interface open and a legible grocery receip; `When` the user aigns the receipt within the frame and clicks "Scan"; `Then` the system should identify the items and display a confirmation list with names and quantities for validation.
+  ***Acceptance test:*** `Given` the user has the scan interface open and a legible grocery receipt; `When` the user aligns the receipt within the frame and clicks "Scan"; `Then` the system should identify the items and display a confirmation list with names and quantities for validation.
 
   ***Value and effort:*** 7
 
@@ -182,13 +182,13 @@ At the end, it is good to add a rough indication of the value of the user story 
 
 - #### Calorie & Nutrition Tracker
 
-  ***User Story:***
+  ***User Story:*** `As a` user who keeps track of my diet, `I want` to track the number of calories and the nutrients I consume, `So that` it is easier for me to follow my dietary needs.
 
   ***User interface mockup:***
 
-  ***Acceptance test:***
+  ***Acceptance test:*** `Given` that I have been recommended a recipe by the system, `When` I choose to cook that recipe, `Then` the system should disclose the ammount of calories the recipe contains `And` it should also store the ammount of calories that i consumed in that meal.
 
-  ***Value and effort:***
+  ***Value and effort:*** 3
 
 - #### Quantity Monitor
 
@@ -211,6 +211,14 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***Value and effort:***
 
 - #### Alergie Safe Recipe Finder
+
+  ***User Story:*** `As a` user with allergies, `I want` the system to store my allergens, `So that` the recipes that get recommended to me are safe for my consumption. 
+  
+  ***User interface mockup:***
+
+  ***Acceptance test:*** `Given` that the user has updated the alergies in the preferences section, `When` the user searches for recipes, `Then` the system should not recomend recipes that contain the selected allergens.
+
+  ***Value and effort:*** 3
 
 ### Domain model
 
