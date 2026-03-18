@@ -138,37 +138,43 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:***
 
-  ***Value and effort:***
+  ***Value and effort:*** 
 
 - #### Expiration Date Tracking
 
-  ***User Story:***
+  ***User Story:*** `As a` busy person, `I want to` receive recipe suggestions based on the ingredients in my pantry that are closest to expiring, `So that` I can reduce food waste and save money.
 
-  ***User interface mockup:***
+  ***User interface mockup:*** 
+  
+  ![Expiration date tracking](/docs/mockup/expiration_date.png)
 
-  ***Acceptance test:***
+  ***Acceptance test:*** `Given` the user has previously registered food items with their expiration dates in the application; `When` the system analyzes the pantry data; `Then` the system should suggest recipes using the ingredients that are closest to expiring.
 
-  ***Value and effort:***
+  ***Value and effort:*** 7
 
 - #### Intelligent Recip Finder
 
-  ***User Story:***
+  ***User Story:*** `As a` person looking for meal ideas, `I want to` receive recipe suggestions based on the ingredients available in my pantry, `So that` I can easily decide what to cook without needing extra ingredients.
 
-  ***User interface mockup:***
+  ***User interface mockup:*** 
+  
+  ![Recipe finder](/docs/mockup/recipe_finder.png)
 
-  ***Acceptance test:***
+  ***Acceptance test:*** `Given` the user has a list of ingredients stored in their pantry; `When` the user opens the Recipe Finder or searches for a recipe; `Then` the system should display recipes that match the available ingredients.
 
-  ***Value and effort:***
+  ***Value and effort:*** 6
 
 - #### Missing Ingredient Analysis
 
-  ***User Story:***
+  ***User Story:*** `As a` user planning to cook a recipe, `I want` to see which ingredients I am missing or don’t have enough of, `So that` I can quickly know what I need to buy.
 
-  ***User interface mockup:***
+  ***User interface mockup:*** 
 
-  ***Acceptance test:***
+  ![Missing ingredients](/docs/mockup/missing_ingredients.png)
 
-  ***Value and effort:***
+  ***Acceptance test:*** `Given` the user has a list of ingredients stored in their pantry; `When` the user selects or views a recipe; `Then` the system should compare the recipe ingredients with the pantry and clearly indicate which items are available, low in quantity, or missing.
+
+  ***Value and effort:*** 9
 
 - #### Automated Shopping List
 
@@ -219,6 +225,18 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***Acceptance test:*** `Given` that the user has updated the alergies in the preferences section, `When` the user searches for recipes, `Then` the system should not recomend recipes that contain the selected allergens.
 
   ***Value and effort:*** 3
+
+- #### Amount of people on the meal
+
+  ***User Story:*** `As a` host preparing a meal for multiple guests, `I want to` receive a complete meal suggestion with automatically adjusted ingredient quantities based on the number of people, `So that` I can cook efficiently for a group without manually calculating portions.
+
+  ***User interface mockup:***
+
+  ![Amount of people](/docs/mockup/amount_of_people.png)
+
+  ***Acceptance test:*** `Given` the user has their pantry items updated in the application and selects a number of guests; `When` the system generates a meal suggestion; `Then` the system should provide a complete meal with automatically adjusted ingredient quantities.
+
+  ***Value and effort:*** 8
 
 ### Domain model
 
