@@ -197,6 +197,10 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***User Story:*** `As a` user who keeps track of my diet, `I want` to track the number of calories and the nutrients I consume, `So that` it is easier for me to follow my dietary needs.
 
   ***User interface mockup:***
+  
+  <p align="center" justify="center">
+    <img src="docs/mockup/mockup_calorie_tracker.png" width="30%"/>
+  </p>
 
   ***Acceptance test:*** `Given` that I have been recommended a recipe by the system, `When` I choose to cook that recipe, `Then` the system should disclose the ammount of calories the recipe contains `And` it should also store the ammount of calories that i consumed in that meal.
 
@@ -227,6 +231,11 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***User Story:*** `As a` user with allergies, `I want` the system to store my allergens, `So that` the recipes that get recommended to me are safe for my consumption. 
   
   ***User interface mockup:***
+  
+  <p align="center" justify="center">
+    <img src="docs/mockup/mockup_alergies.png" width="30%"/>
+  </p>
+
 
   ***Acceptance test:*** `Given` that the user has updated the alergies in the preferences section, `When` the user searches for recipes, `Then` the system should not recomend recipes that contain the selected allergens.
 
