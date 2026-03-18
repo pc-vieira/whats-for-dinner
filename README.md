@@ -199,7 +199,7 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***User interface mockup:***
   
   <p align="center" justify="center">
-    <img src="docs/mockup/mockup_calorie_tracker.png" width="30%"/>
+    <img src="docs/mockup/mockup_calorie_tracker.png" width="50%"/>
   </p>
 
   ***Acceptance test:*** `Given` that I have been recommended a recipe by the system, `When` I choose to cook that recipe, `Then` the system should disclose the ammount of calories the recipe contains `And` it should also store the ammount of calories that i consumed in that meal.
@@ -233,7 +233,7 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***User interface mockup:***
   
   <p align="center" justify="center">
-    <img src="docs/mockup/mockup_alergies.png" width="30%"/>
+    <img src="docs/mockup/mockup_alergies.png" width="50%"/>
   </p>
 
 
