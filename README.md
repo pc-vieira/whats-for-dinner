@@ -156,9 +156,11 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***User Story:*** `As a` person looking for meal ideas, `I want to` receive recipe suggestions based on the ingredients available in my pantry, `So that` I can easily decide what to cook without needing extra ingredients.
 
-  ***User interface mockup:*** 
-  
-  ![Recipe finder](/docs/mockup/recipe_finder.png)
+  ***User interface mockup:***
+
+<div style="text-align: center;">
+  <img src="/docs/mockup/recipe_finder.png" alt="Recipe finder" width="50%">
+</div>
 
   ***Acceptance test:*** `Given` the user has a list of ingredients stored in their pantry; `When` the user opens the Recipe Finder or searches for a recipe; `Then` the system should display recipes that match the available ingredients.
 
