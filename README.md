@@ -250,6 +250,28 @@ Example:
 </p>
 -->
 
+<p align="center" justify="center">
+  <img src="docs/uml/uml_domain_model.png"/>
+</p>
+
+Classes:
+- *User:* the central actor. It stores information from the user, like identity, nutrition goals and allergies. The AI will use this information to filter out recipes outside of the user's diet.
+
+- *Review:* a feedback entity that links a user to a recipe. This allows the community to rate difficulty and taste, influencing the suggestions to others.
+
+- *Inventory:* the digital pantry of the user that tracks the last update date to help the UI tell the user, "Your fridge data is 3 days old". 
+
+- *InventoryItem:* represents a specific instance of a product.
+
+- *Product:* template for food, containing the barcode, generic name and nutrititon data. When a receipt is scanne, the AI looks fot a matching Product to create an Inventory Item.
+
+- *Recipe:* the blueprint for a meal, containing instruction and other information (like preparation time).
+
+- *Ingredient:* defines what a recipe need, pointing to a product do the system can check if that product exists in the user's inventory.
+
+- *ShoppingList:* container of all the missing products. It monitors the Inventory and can be set to be refilled automatically.
+
+- *ShoppingListItem:* instance of and item the user needs to buy.
 
 ## Architecture and Design
 <!--
