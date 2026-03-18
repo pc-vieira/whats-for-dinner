@@ -147,7 +147,7 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***User interface mockup:*** 
 
 <p align="center" justify="center">
-  <img src="docs/mockup/expiration_date.png"/>
+  <img src="docs/mockup/expiration_date.png" width="30%"/>
 </p>
 
   ***Acceptance test:*** `Given` the user has previously registered food items with their expiration dates in the application; `When` the system analyzes the pantry data; `Then` the system should suggest recipes using the ingredients that are closest to expiring.
@@ -161,7 +161,7 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***User interface mockup:***
 
 <p align="center" justify="center">
-  <img src="docs/mockup/recipe_finder.png"/>
+  <img src="docs/mockup/recipe_finder.png" width="30%"/>
 </p>
 
   ***Acceptance test:*** `Given` the user has a list of ingredients stored in their pantry; `When` the user opens the Recipe Finder or searches for a recipe; `Then` the system should display recipes that match the available ingredients.
@@ -175,7 +175,7 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***User interface mockup:*** 
 
   <p align="center" justify="center">
-  <img src="docs/mockup/missing_ingredients.png"/>
+  <img src="docs/mockup/missing_ingredients.png" width="30%"/>
 </p>
 
   ***Acceptance test:*** `Given` the user has a list of ingredients stored in their pantry; `When` the user selects or views a recipe; `Then` the system should compare the recipe ingredients with the pantry and clearly indicate which items are available, low in quantity, or missing.
@@ -239,7 +239,7 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***User interface mockup:***
 
 <p align="center" justify="center">
-  <img src="docs/mockup/amount_of_people.png"/>
+  <img src="docs/mockup/amount_of_people.png" width="30%"/>
 </p>
   ***Acceptance test:*** `Given` the user has their pantry items updated in the application and selects a number of guests; `When` the system generates a meal suggestion; `Then` the system should provide a complete meal with automatically adjusted ingredient quantities.
 
