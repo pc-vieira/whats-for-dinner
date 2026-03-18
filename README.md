@@ -192,11 +192,11 @@ At the end, it is good to add a rough indication of the value of the user story 
 
 - #### Quantity Monitor
 
-  ***User Story:*** 
+  ***User Story:*** `As a` meticulous meal planner, `I want to` log the exact amount of an ingredient I just used, `So that` my digital pantry updates its stock in real-time and I know exactly how much food I have left.
 
   ***User interface mockup:***
 
-  ***Acceptance test:***
+  ***Acceptance test:*** `Given` I currently have "1000g of Rice" logged in my digital pantry, `When` I manually log that I consumed "250g" for dinner, `Then` the Quantity Monitor should instantly update the remaining stock of Rice to "750g".
 
   ***Value and effort:***
 
