@@ -192,7 +192,7 @@ At the end, it is good to add a rough indication of the value of the user story 
 
 - #### Quantity Monitor
 
-  ***User Story:***
+  ***User Story:*** 
 
   ***User interface mockup:***
 
@@ -202,11 +202,11 @@ At the end, it is good to add a rough indication of the value of the user story 
 
 - #### Community Recipe Reviews
 
-  ***User Story:***
+  ***User Story:*** `As a` community-driven home cook, `I want to` rate recipes (1-5 stars) and leave comments about my experience, `So that` I can share my feedback and help other users make informed decisions.
 
   ***User interface mockup:***
 
-  ***Acceptance test:***
+  ***Acceptance test:*** `Given` I am browsing a new recipe for "Lasagna", `When` I scroll down to the "Community Reviews" section, `Then` I should see the aggregated star rating (e.g., 4.5/5 stars) and a list of user comments.
 
   ***Value and effort:***
 
