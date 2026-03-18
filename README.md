@@ -145,8 +145,10 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***User Story:*** `As a` busy person, `I want to` receive recipe suggestions based on the ingredients in my pantry that are closest to expiring, `So that` I can reduce food waste and save money.
 
   ***User interface mockup:*** 
-  
-  ![Expiration date tracking](/docs/mockup/expiration_date.png)
+
+<p align="center" justify="center">
+  <img src="docs/mockup/expiration_date.png"/>
+</p>
 
   ***Acceptance test:*** `Given` the user has previously registered food items with their expiration dates in the application; `When` the system analyzes the pantry data; `Then` the system should suggest recipes using the ingredients that are closest to expiring.
 
@@ -158,9 +160,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***User interface mockup:***
 
-<div style="text-align: center;">
-  <img src="/docs/mockup/recipe_finder.png" alt="Recipe finder" width="20%">
-</div>
+<p align="center" justify="center">
+  <img src="docs/mockup/recipe_finder.png"/>
+</p>
 
   ***Acceptance test:*** `Given` the user has a list of ingredients stored in their pantry; `When` the user opens the Recipe Finder or searches for a recipe; `Then` the system should display recipes that match the available ingredients.
 
@@ -172,7 +174,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***User interface mockup:*** 
 
-  ![Missing ingredients](/docs/mockup/missing_ingredients.png)
+  <p align="center" justify="center">
+  <img src="docs/mockup/missing_ingredients.png"/>
+</p>
 
   ***Acceptance test:*** `Given` the user has a list of ingredients stored in their pantry; `When` the user selects or views a recipe; `Then` the system should compare the recipe ingredients with the pantry and clearly indicate which items are available, low in quantity, or missing.
 
@@ -234,8 +238,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***User interface mockup:***
 
-  ![Amount of people](/docs/mockup/amount_of_people.png)
-
+<p align="center" justify="center">
+  <img src="docs/mockup/amount_of_people.png"/>
+</p>
   ***Acceptance test:*** `Given` the user has their pantry items updated in the application and selects a number of guests; `When` the system generates a meal suggestion; `Then` the system should provide a complete meal with automatically adjusted ingredient quantities.
 
   ***Value and effort:*** 8
