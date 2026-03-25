@@ -256,9 +256,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***User interface mockup:***
 
-  <p align="center">
-  <img width="380" alt="Image" src="https://github.com/user-attachments/assets/63aef54a-942b-4c82-b4a3-b869a4c84616">
-</p>
+  <p align="center" justify="center">
+    <img src="docs/mockup/mockup_community_recipe_reviews.png" width="30%"/>
+  </p>
 
   ***Acceptance test:*** `Given` I am browsing a new recipe for "Lasagna", `When` I scroll down to the "Community Reviews" section, `Then` I should see the aggregated star rating (e.g., 4.5/5 stars) and a list of user comments.
 
