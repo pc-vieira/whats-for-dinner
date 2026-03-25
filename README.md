@@ -243,6 +243,10 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***User interface mockup:***
 
+  <p align="center">
+  <img width="380" height="821" alt="Image" src="https://github.com/user-attachments/assets/e8e04f2e-96eb-4eba-b919-4636d8c04694" />
+</p>
+
   ***Acceptance test:*** `Given` I currently have "1000g of Rice" logged in my digital pantry, `When` I manually log that I consumed "250g" for dinner, `Then` the Quantity Monitor should instantly update the remaining stock of Rice to "750g".
 
   ***Value and effort:***
@@ -252,6 +256,10 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***User Story:*** `As a` community-driven home cook, `I want to` rate recipes (1-5 stars) and leave comments about my experience, `So that` I can share my feedback and help other users make informed decisions.
 
   ***User interface mockup:***
+
+  <p align="center">
+  <img width="380" alt="Image" src="https://github.com/user-attachments/assets/63aef54a-942b-4c82-b4a3-b869a4c84616">
+</p>
 
   ***Acceptance test:*** `Given` I am browsing a new recipe for "Lasagna", `When` I scroll down to the "Community Reviews" section, `Then` I should see the aggregated star rating (e.g., 4.5/5 stars) and a list of user comments.
 
