@@ -120,13 +120,17 @@ At the end, it is good to add a rough indication of the value of the user story 
 
 -->
 
-- #### Smart Inventory Management
+  - #### Smart Inventory Management
 
-  ***User Story:*** `As a` busy home cook, `I want to` scan my grocery receipts or product barcodes, `So that` my digital pantry is updated automatically.
+    ***User Story:*** `As a` busy home cook, `I want to` scan my grocery receipts or product barcodes, `So that` my digital pantry is updated automatically.
 
-  ***User interface mockup:*** 
+    ***User interface mockup:*** 
 
-  ***Acceptance test:*** `Given` the user has the scan interface open and a legible grocery receipt; `When` the user aligns the receipt within the frame and clicks "Scan"; `Then` the system should identify the items and display a confirmation list with names and quantities for validation.
+     <p align="center" justify="center">
+    <img src="docs/mockup/smart_inventory.png" width="30%"/>
+  </p>
+
+    ***Acceptance test:*** `Given` the user has the scan interface open and a legible grocery receipt; `When` the user aligns the receipt within the frame and clicks "Scan"; `Then` the system should identify the items and display a confirmation list with names and quantities for validation.
 
   ***Value and effort:*** 7
 
