@@ -140,7 +140,7 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***User interface mockup:***
 
   <p align="center" justify="center">
-    <img src="docs/mockup/mockup_ocr.png" width="30%"/>
+    <img src="docs/mockup/mockup_ocr.png" width="50%"/>
   </p>
 
   ***Acceptance test:***
