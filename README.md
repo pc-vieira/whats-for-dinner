@@ -124,7 +124,7 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***User Story:*** `As a` busy home cook, `I want to` scan my grocery receipts or product barcodes, `So that` my digital pantry is updated automatically.
 
-  ***User interface mockup:***
+  ***User interface mockup:*** 
 
   ***Acceptance test:*** `Given` the user has the scan interface open and a legible grocery receipt; `When` the user aligns the receipt within the frame and clicks "Scan"; `Then` the system should identify the items and display a confirmation list with names and quantities for validation.
 
@@ -242,6 +242,9 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***User Story:*** `As a` meticulous meal planner, `I want to` log the exact amount of an ingredient I just used, `So that` my digital pantry updates its stock in real-time and I know exactly how much food I have left.
 
   ***User interface mockup:***
+  <p align="center" justify="center">
+    <img src="docs/mockup/quantity_monitor.png" width="30%"/>
+</p>
 
   <p align="center">
   <img width="380" height="821" alt="Image" src="https://github.com/user-attachments/assets/e8e04f2e-96eb-4eba-b919-4636d8c04694" />
