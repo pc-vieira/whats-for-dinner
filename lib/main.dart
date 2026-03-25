@@ -1,6 +1,17 @@
 import 'package:flutter/material.dart';
 
-void main() {
+import 'package:camera/camera.dart';
+import 'camera_screen.dart';
+
+List<CameraDescription> cameras = [];
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    cameras = await availableCameras();
+  } on CameraException catch (e) {
+    debugPrint('Error initializing cameras: $e');
+  }
   runApp(const MyApp());
 }
 
@@ -108,6 +119,18 @@ class _MyHomePageState extends State<MyHomePage> {
             Text(
               '$_counter',
               style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => CameraScreen(cameras: cameras),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.camera),
+              label: const Text('Open Camera'),
             ),
           ],
         ),
