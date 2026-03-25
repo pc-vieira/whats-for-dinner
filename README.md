@@ -246,10 +246,6 @@ At the end, it is good to add a rough indication of the value of the user story 
     <img src="docs/mockup/quantity_monitor.png" width="30%"/>
 </p>
 
-  <p align="center">
-  <img width="380" height="821" alt="Image" src="https://github.com/user-attachments/assets/e8e04f2e-96eb-4eba-b919-4636d8c04694" />
-</p>
-
   ***Acceptance test:*** `Given` I currently have "1000g of Rice" logged in my digital pantry, `When` I manually log that I consumed "250g" for dinner, `Then` the Quantity Monitor should instantly update the remaining stock of Rice to "750g".
 
   ***Value and effort:***
