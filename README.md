@@ -133,12 +133,39 @@ At the end, it is good to add a rough indication of the value of the user story 
 - #### Bar Code & OCR Scanning
 
   ***User Story:***
+  `As a` busy professional.
+  `I want to` scan my grocery receipt using the device camera.
+  `So that` my digital pantry is updated instantly without the need for manual data entry.
 
   ***User interface mockup:***
 
-  ***Acceptance test:***
+  <p align="center" justify="center">
+    <img src="docs/mockup/mockup_ocr.png" width="30%"/>
+  </p>
 
-  ***Value and effort:*** 
+  ***Acceptance test:***
+  1. Viewfinder Performance
+  ```
+  Given I am on the screen to manage my receipts,
+  When I tap the “Scan Receipt” button,
+  Then the camera viewfinder should open and be ready to use within 2 seconds.
+  ```
+
+  2. OCR Accuracy
+  ```
+  Given I have provided a high-contrast image of a receipt,
+  When the system processes the receipt for text recognition,
+  Then at least 90% of the individual items listed on the receipt should be correctly identified.
+  ```
+
+  3. Automatic Categorization
+  ```
+  Given the system has successfully identified items from a scanned receipt,
+  When the receipt data is populated in the app,
+  Then each item should be automatically assigned to its correct category (e.g., “Dairy” for milk or “Meat” for steak).
+  ```
+
+  ***Value and effort:*** 7
 
 - #### Expiration Date Tracking
 
