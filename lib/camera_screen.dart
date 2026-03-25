@@ -1,0 +1,153 @@
+import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
+
+class CameraScreen extends StatefulWidget {
+  final List<CameraDescription> cameras;
+
+  const CameraScreen({super.key, required this.cameras});
+
+  @override
+  State<CameraScreen> createState() => _CameraScreenState();
+}
+
+class _CameraScreenState extends State<CameraScreen> {
+  late CameraController _controller;
+  Future<void>? _initializeControllerFuture;
+  bool _isRecording = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize the camera controller
+    if (widget.cameras.isNotEmpty) {
+      _controller = CameraController(
+        widget.cameras.first, // Use the first available camera (usually rear)
+        ResolutionPreset.high,
+        enableAudio: true, // Audio enabled for video recording
+      );
+      _initializeControllerFuture = _controller.initialize();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _takePicture() async {
+    if (_initializeControllerFuture == null) return;
+    try {
+      await _initializeControllerFuture;
+      final image = await _controller.takePicture();
+      
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Picture saved to ${image.path}')),
+      );
+    } catch (e) {
+      debugPrint(e.toString());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error taking picture: $e')),
+      );
+    }
+  }
+
+  Future<void> _toggleVideoRecording() async {
+    if (_initializeControllerFuture == null) return;
+    try {
+      if (_isRecording) {
+        final file = await _controller.stopVideoRecording();
+        setState(() {
+          _isRecording = false;
+        });
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Video saved to ${file.path}')),
+        );
+      } else {
+        await _controller.startVideoRecording();
+        setState(() {
+          _isRecording = true;
+        });
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Started recording video...')),
+        );
+      }
+    } catch (e) {
+      debugPrint(e.toString());
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error with video recording: $e')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.cameras.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Camera')),
+        body: const Center(child: Text('No cameras available')),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Camera'),
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      ),
+      body: FutureBuilder<void>(
+        future: _initializeControllerFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.done) {
+            // If the Future is complete, display the preview.
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: CameraPreview(_controller),
+                ),
+                if (_isRecording)
+                  Positioned(
+                    top: 20,
+                    right: 20,
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      width: 20,
+                      height: 20,
+                    ),
+                  ),
+              ],
+            );
+          } else {
+            // Otherwise, display a loading indicator.
+            return const Center(child: CircularProgressIndicator());
+          }
+        },
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          FloatingActionButton(
+            heroTag: "btn_photo",
+            onPressed: _isRecording ? null : _takePicture,
+            tooltip: 'Take Photo',
+            backgroundColor: _isRecording ? Colors.grey : null,
+            child: const Icon(Icons.camera_alt),
+          ),
+          FloatingActionButton(
+            heroTag: "btn_video",
+            onPressed: _toggleVideoRecording,
+            tooltip: _isRecording ? 'Stop Recording' : 'Start Recording',
+            backgroundColor: _isRecording ? Colors.red : null,
+            child: Icon(_isRecording ? Icons.stop : Icons.videocam),
+          ),
+        ],
+      ),
+    );
+  }
+}
