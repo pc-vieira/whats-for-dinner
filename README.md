@@ -220,7 +220,7 @@ At the end, it is good to add a rough indication of the value of the user story 
   ***User interface mockup:***
 
   <p align="center" justify="center">
-    <img src="docs/mockup/recipe_finder.png" width="30%"/>
+    <img alt="Image" src="https://github.com/user-attachments/assets/e9d4ca61-1780-4763-b01d-6a36c0e0de72" width="30%"/>
   </p>
 
   ***Acceptance test:*** `Given` I have "Milk" in my inventory with a minimum threshold of 2 `And` I currently have 3 units in stock, `When` I update the inventory to reflect the 1 unit was used, `Then` "Milk" should be automatically added to my "Shopping List" `And` I shoul receive a notification: "Milk is low on stock".
