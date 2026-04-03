@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:camera/camera.dart';
 import 'camera_screen.dart';
+import 'database_screen.dart';
 
 List<CameraDescription> cameras = [];
 
@@ -131,6 +132,18 @@ class _MyHomePageState extends State<MyHomePage> {
               },
               icon: const Icon(Icons.camera),
               label: const Text('Open Camera'),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const DatabaseScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.storage),
+              label: const Text('Open Database Demo'),
             ),
           ],
         ),
