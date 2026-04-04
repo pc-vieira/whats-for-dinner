@@ -74,4 +74,11 @@ class DatabaseHelper {
     db.close();
     _database = null;
   }
+
+  Future<void> deleteDatabase() async {
+    await close();
+    final dbPath = await getDatabasesPath();
+    final path = join(dbPath, 'food_management.db');
+    await databaseFactory.deleteDatabase(path);
+  }
 }
