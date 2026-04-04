@@ -31,6 +31,36 @@ app.get('/api/recipes', async (req, res) => {
   }
 });
 
+// API Endpoint to add a review to a recipe
+app.post('/api/recipes/:id/reviews', async (req, res) => {
+  try {
+    const recipeId = req.params.id;
+    const { rating, commentary } = req.body;
+    
+    if (!rating || rating < 1 || rating > 5) {
+      return res.status(400).json({ error: 'Rating must be a number between 1 and 5' });
+    }
+
+    const recipe = await Recipe.findById(recipeId);
+    if (!recipe) {
+      return res.status(404).json({ error: 'Recipe not found' });
+    }
+
+    recipe.reviews.push({ rating, commentary });
+
+    const totalReviews = recipe.reviews.length;
+    const ratingSum = recipe.reviews.reduce((sum, rev) => sum + rev.rating, 0);
+    recipe.averageRating = ratingSum / totalReviews;
+
+    await recipe.save();
+    
+    res.status(201).json(recipe);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Server error adding review' });
+  }
+});
+
 const PORT = 3000;
 app.listen(PORT, () => {
   console.log(`Server is running accurately on http://localhost:${PORT}`);
