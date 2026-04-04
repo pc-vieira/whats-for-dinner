@@ -387,32 +387,40 @@ You can find below information and references related with the project managemen
 
 -->
 
+* Backlog management: Product backlog and Sprint backlog in a [Github Projects board](https://github.com/orgs/FEUP-LEIC-ES-2023-24/projects/64);
+* Release management: [v0](#), v1, v2, v3, ...;
+
 ### Sprint 0
 
-**Dates:** [End date] to 08/04/2026
-**Release Target:** [e.g., v0]
+**Dates:** 25/03/2026 to 08/04/2026
+**Release Target:** v0 (Prototype Foundation)
 
 #### Sprint Planning & Progress
 * **Beginning of Sprint:**
-  ![Sprint 0 Start Board](<insert-link-to-screenshot-here>)
+  ![Sprint 0 Start Board](<docs/board/sprint0begin.png>)
 
 * **End of Sprint:**
   ![Sprint 0 End Board](<insert-link-to-screenshot-here>)
 
 #### Sprint Retrospective
 
-* **Did well:** * [List things the team did well and should continue doing]
-  * [...]
+* **Did well:**
+  * Brainstormed a solid project vision and drafted a good set of initial user stories.
+  * Got our logical and physical architectures mapped out early so everyone knows how the pieces actually fit together.
+  * Got the full-stack setup running — the Flutter app is reliably talking to the MongoDB/Express backend.
+  * Wrote some handy sync scripts to dump mock data into the DB, which made testing the models way easier.
+  * Managed to get the camera and audio plugins working in the app right out of the gate.
 
-* **Do differently:** * [List things the team should do differently and specify how]
-  * [...]
+* **Do differently:**
+  * We need to finalize the database schemas and API responses *before* building the Flutter UI. We wasted time rewriting the frontend models every time the backend changed.
 
-* **Puzzles:** * [List things you don’t know yet if they are right or wrong]
-  * [...]
+* **Puzzles:**
+  * Still evaluating if our OCR approach for the real-life receipts scanner will meet the 90% accuracy goal defined in the acceptance test.
+  * Still unsure exactly how the external TheMealDB API limits will affect our data populations if the application grows.
 
 * **Improvements for next Sprint:** 
-  1. [Actionable improvement 1]
-  2. [Actionable improvement 2]
+  1. Actually stick to a git branch naming convention and review PRs instead of rushing merges.
+  2. Set up some basic UI tests for Flutter before the codebase gets too messy.
 
 ### Sprint 1
 
