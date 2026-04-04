@@ -102,6 +102,13 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                             ? '${recipe['prepTime']} mins'
                             : 'N/A';
                             
+                        final reviews = recipe['reviews'] as List<dynamic>? ?? [];
+                        final avg = recipe['averageRating'] as num? ?? 0.0;
+                        
+                        String ratingText = reviews.isNotEmpty
+                          ? '${avg.toDouble().toStringAsFixed(1)} ★ (${reviews.length})'
+                          : 'No ratings';
+                            
                         return Card(
                           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           child: ListTile(
@@ -109,7 +116,7 @@ class _DatabaseScreenState extends State<DatabaseScreen> {
                               child: Icon(Icons.restaurant),
                             ),
                             title: Text(recipe['title'] ?? 'No Title'),
-                            subtitle: Text('Category: $category • Prep: $prepTime\nBy: $author'),
+                            subtitle: Text('Category: $category • Prep: $prepTime\nRating: $ratingText\nBy: $author'),
                             isThreeLine: true,
                           ),
                         );
