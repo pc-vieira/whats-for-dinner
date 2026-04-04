@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'camera_screen.dart';
 import 'database_screen.dart';
+import 'screens/my_foods_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -52,6 +53,7 @@ class _MyHomePageState extends State<MyHomePage> {
             ),
             const SizedBox(height: 30),
             ElevatedButton.icon(
+              key: const ValueKey('view_recipes_button'),
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
@@ -64,6 +66,20 @@ class _MyHomePageState extends State<MyHomePage> {
             ),
             const SizedBox(height: 10),
             ElevatedButton.icon(
+              key: const ValueKey('my_foods_button'),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const MyFoodsScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.fastfood),
+              label: const Text('My Foods'),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton.icon(
+              key: const ValueKey('open_camera_button'),
               onPressed: () async {
                 try {
                   final cameras = await availableCameras();
