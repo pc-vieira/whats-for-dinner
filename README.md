@@ -128,7 +128,7 @@ At the end, it is good to add a rough indication of the value of the user story 
 
      <p align="center" justify="center">
     <img src="docs/mockup/smart_inventory.png" width="30%"/>
-  </p>
+    </p>
 
     ***Acceptance test:*** `Given` the user has the scan interface open and a legible grocery receipt; `When` the user aligns the receipt within the frame and clicks "Scan"; `Then` the system should identify the items and display a confirmation list with names and quantities for validation.
 
@@ -197,7 +197,7 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` the user has a list of ingredients stored in their pantry; `When` the user opens the Recipe Finder or searches for a recipe; `Then` the system should display recipes that match the available ingredients.
 
-  ***Value and effort:*** 6
+  ***Value and effort:*** 7
 
 - #### Missing Ingredient Analysis
 
@@ -252,7 +252,7 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` I currently have "1000g of Rice" logged in my digital pantry, `When` I manually log that I consumed "250g" for dinner, `Then` the Quantity Monitor should instantly update the remaining stock of Rice to "750g".
 
-  ***Value and effort:***
+  ***Value and effort:*** 3
 
 - #### Community Recipe Reviews
 
@@ -266,7 +266,7 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` I am browsing a new recipe for "Lasagna", `When` I scroll down to the "Community Reviews" section, `Then` I should see the aggregated star rating (e.g., 4.5/5 stars) and a list of user comments.
 
-  ***Value and effort:***
+  ***Value and effort:*** 3
 
 - #### Alergie Safe Recipe Finder
 
@@ -294,7 +294,7 @@ At the end, it is good to add a rough indication of the value of the user story 
   </p>
   ***Acceptance test:*** `Given` the user has their pantry items updated in the application and selects a number of guests; `When` the system generates a meal suggestion; `Then` the system should provide a complete meal with automatically adjusted ingredient quantities.
 
-  ***Value and effort:*** 8
+  ***Value and effort:*** 3
 
 ### Domain model
 
