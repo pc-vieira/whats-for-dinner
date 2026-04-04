@@ -401,6 +401,32 @@ You can find below information and references related with the project managemen
 
 ### Sprint 0
 
+**Dates:** [Start Date] to [End Date]
+**Release Target:** [e.g., v0]
+
+#### Sprint Planning & Progress
+* **Beginning of Sprint:**
+  ![Sprint 0 Start Board](<insert-link-to-screenshot-here>)
+
+* **End of Sprint:**
+  ![Sprint 0 End Board](<insert-link-to-screenshot-here>)
+
+#### Sprint Retrospective
+
+* **Did well:** * [List things the team did well and should continue doing]
+  * [...]
+
+* **Do differently:** * [List things the team should do differently and specify how]
+  * [...]
+
+* **Puzzles:** * [List things you don’t know yet if they are right or wrong]
+  * [...]
+
+* **Improvements for next Sprint:** 1. [Actionable improvement 1]
+  2. [Actionable improvement 2]
+
+---
+
 ### Sprint 1
 
 ### Sprint 2
