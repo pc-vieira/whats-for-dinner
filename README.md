@@ -128,7 +128,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` the user has the scan interface open and a legible grocery receipt; `When` the user aligns the receipt within the frame and clicks "Scan"; `Then` the system should identify the items and display a confirmation list with names and quantities for validation.
 
-  ***Value and effort:*** 7
+  ***Value:*** Must have
+  
+  ***Effort:*** 8
 
 - #### Bar Code & OCR Scanning
 
@@ -165,7 +167,9 @@ At the end, it is good to add a rough indication of the value of the user story 
   Then each item should be automatically assigned to its correct category (e.g., “Dairy” for milk or “Meat” for steak).
   ```
 
-  ***Value and effort:*** 7
+  ***Value:*** Should have
+  
+  ***Effort:*** 8
 
 - #### Expiration Date Tracking
 
@@ -179,7 +183,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` the user has previously registered food items with their expiration dates in the application; `When` the system analyzes the pantry data; `Then` the system should suggest recipes using the ingredients that are closest to expiring.
 
-  ***Value and effort:*** 7
+  ***Value:*** Must have
+  
+  ***Effort:*** 5
 
 - #### Intelligent Recipe Finder
 
@@ -193,7 +199,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` the user has a list of ingredients stored in their pantry; `When` the user opens the Recipe Finder or searches for a recipe; `Then` the system should display recipes that match the available ingredients.
 
-  ***Value and effort:*** 6
+  ***Value:*** Must have
+  
+  ***Effort:*** 5
 
 - #### Missing Ingredient Analysis
 
@@ -207,7 +215,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` the user has a list of ingredients stored in their pantry; `When` the user selects or views a recipe; `Then` the system should compare the recipe ingredients with the pantry and clearly indicate which items are available, low in quantity, or missing.
 
-  ***Value and effort:*** 9
+  ***Value:*** Should have
+  
+  ***Effort:*** 8
 
 - #### Automated Shopping List
 
@@ -221,7 +231,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` I have "Milk" in my inventory with a minimum threshold of 2 `And` I currently have 3 units in stock, `When` I update the inventory to reflect the 1 unit was used, `Then` "Milk" should be automatically added to my "Shopping List" `And` I shoul receive a notification: "Milk is low on stock".
 
-  ***Value and effort:*** 5
+  ***Value:*** Could have
+  
+  ***Effort:*** 5
 
 - #### Calorie & Nutrition Tracker
 
@@ -235,7 +247,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` that I have been recommended a recipe by the system, `When` I choose to cook that recipe, `Then` the system should disclose the ammount of calories the recipe contains `And` it should also store the ammount of calories that i consumed in that meal.
 
-  ***Value and effort:*** 3
+  ***Value:*** Could have
+  
+  ***Effort:*** 3
 
 - #### Quantity Monitor
 
@@ -245,7 +259,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` I currently have "1000g of Rice" logged in my digital pantry, `When` I manually log that I consumed "250g" for dinner, `Then` the Quantity Monitor should instantly update the remaining stock of Rice to "750g".
 
-  ***Value and effort:***
+  ***Value:*** Should have
+  
+  ***Effort:*** 5
 
 - #### Community Recipe Reviews
 
@@ -255,7 +271,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` I am browsing a new recipe for "Lasagna", `When` I scroll down to the "Community Reviews" section, `Then` I should see the aggregated star rating (e.g., 4.5/5 stars) and a list of user comments.
 
-  ***Value and effort:***
+  ***Value:*** Could have
+  
+  ***Effort:*** 5
 
 - #### Alergie Safe Recipe Finder
 
@@ -270,7 +288,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` that the user has updated the alergies in the preferences section, `When` the user searches for recipes, `Then` the system should not recomend recipes that contain the selected allergens.
 
-  ***Value and effort:*** 3
+  ***Value:*** Must have
+  
+  ***Effort:*** 5
 
 - #### Amount of people on the meal
 
@@ -283,7 +303,9 @@ At the end, it is good to add a rough indication of the value of the user story 
   </p>
   ***Acceptance test:*** `Given` the user has their pantry items updated in the application and selects a number of guests; `When` the system generates a meal suggestion; `Then` the system should provide a complete meal with automatically adjusted ingredient quantities.
 
-  ***Value and effort:*** 8
+  ***Value:*** Could have
+  
+  ***Effort:*** 3
 
 ### Domain model
 
@@ -365,6 +387,16 @@ In this subsection please describe which feature, or part of it, you have implem
 At this phase, instead of a complete user story, you can simply implement a small part of a feature that demonstrates thay you can use the technology, for example, show a screen with the app credits (name and authors).
 -->
 
+To validate our full-stack setup, we built out a functional prototype that proves a complete "vertical slice" of the app's architecture. The main goal here wasn't to polish the UI yet, but rather to make sure our frontend could actually talk to the backend, handle device hardware, and reliably pull real data.
+
+First, we put together a Node.js/Express backend (`backend/server.js`) hooked up to MongoDB. We also wrote a pretty neat sync script (`backend/sync.js`) that reaches out to the external TheMealDB API, grabs randomized recipe data, and maps it directly into our Mongoose schemas (`Recipe`, `Category`, and `User`). This gave us actual data to play with instead of just hardcoding stuff.
+
+On the Flutter side, we tackled the trickiest dependencies right out of the gate so they wouldn't block our future UI development. We successfully integrated both the device camera and audio packages directly into the app logic (`lib/camera_screen.dart`), proving we can access the native hardware needed for features like our OCR receipt scanner.
+
+Finally, we stitched the frontend and backend together using a dedicated Flutter screen (`DatabaseScreen` in `lib/database_screen.dart`). It sends an HTTP request to our Express API over the local network, pulls down the populated recipes along with their calculated metadata (like the realtime average review ratings), and dumps them into a dynamic list view. It might be a simple screen, but it successfully proves our entire data pipeline works flawlessly — from an external third-party API, into MongoDB, through our custom Express server, and finally rendered natively on a mobile device display!
+
+![Database Screen Prototype](<insert-link-to-screenshot-here>)
+
 ## Project management
 <!--
 Software project management is the art and science of planning and leading software projects, in which they are planned, implemented, monitored and controlled.
@@ -387,7 +419,7 @@ You can find below information and references related with the project managemen
 
 -->
 
-* Backlog management: Product backlog and Sprint backlog in a [Github Projects board](https://github.com/orgs/FEUP-LEIC-ES-2023-24/projects/64);
+* Backlog management: Product backlog and Sprint backlog in a [Github Projects board](https://github.com/orgs/LEIC-ES-2025-26-2LEIC09/projects/1/views/1);
 * Release management: [v0](#), v1, v2, v3, ...;
 
 ### Sprint 0
