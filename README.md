@@ -444,7 +444,7 @@ You can find below information and references related with the project managemen
   ![Sprint 0 Start Board](<docs/board/sprint0begin.png>)
 
 * **End of Sprint:**
-  ![Sprint 0 End Board](<insert-link-to-screenshot-here>)
+  ![Sprint 0 End Board](<docs/board/sprint0end.png>)
 
 #### Sprint Retrospective
 
