@@ -132,7 +132,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
     ***Acceptance test:*** `Given` the user has the scan interface open and a legible grocery receipt; `When` the user aligns the receipt within the frame and clicks "Scan"; `Then` the system should identify the items and display a confirmation list with names and quantities for validation.
 
-  ***Value and effort:*** 7
+  ***Value:*** Must have
+  
+  ***Effort:*** 8
 
 - #### Bar Code & OCR Scanning
 
@@ -169,7 +171,9 @@ At the end, it is good to add a rough indication of the value of the user story 
   Then each item should be automatically assigned to its correct category (e.g., “Dairy” for milk or “Meat” for steak).
   ```
 
-  ***Value and effort:*** 7
+  ***Value:*** Should have
+  
+  ***Effort:*** 8
 
 - #### Expiration Date Tracking
 
@@ -183,7 +187,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` the user has previously registered food items with their expiration dates in the application; `When` the system analyzes the pantry data; `Then` the system should suggest recipes using the ingredients that are closest to expiring.
 
-  ***Value and effort:*** 7
+  ***Value:*** Must have
+  
+  ***Effort:*** 5
 
 - #### Intelligent Recipe Finder
 
@@ -197,7 +203,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` the user has a list of ingredients stored in their pantry; `When` the user opens the Recipe Finder or searches for a recipe; `Then` the system should display recipes that match the available ingredients.
 
-  ***Value and effort:*** 7
+  ***Value:*** Must have
+  
+  ***Effort:*** 5
 
 - #### Missing Ingredient Analysis
 
@@ -211,7 +219,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` the user has a list of ingredients stored in their pantry; `When` the user selects or views a recipe; `Then` the system should compare the recipe ingredients with the pantry and clearly indicate which items are available, low in quantity, or missing.
 
-  ***Value and effort:*** 9
+  ***Value:*** Should have
+  
+  ***Effort:*** 8
 
 - #### Automated Shopping List
 
@@ -225,7 +235,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` I have "Milk" in my inventory with a minimum threshold of 2 `And` I currently have 3 units in stock, `When` I update the inventory to reflect the 1 unit was used, `Then` "Milk" should be automatically added to my "Shopping List" `And` I shoul receive a notification: "Milk is low on stock".
 
-  ***Value and effort:*** 5
+  ***Value:*** Could have
+  
+  ***Effort:*** 5
 
 - #### Calorie & Nutrition Tracker
 
@@ -239,7 +251,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` that I have been recommended a recipe by the system, `When` I choose to cook that recipe, `Then` the system should disclose the ammount of calories the recipe contains `And` it should also store the ammount of calories that i consumed in that meal.
 
-  ***Value and effort:*** 3
+  ***Value:*** Could have
+  
+  ***Effort:*** 3
 
 - #### Quantity Monitor
 
@@ -252,7 +266,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` I currently have "1000g of Rice" logged in my digital pantry, `When` I manually log that I consumed "250g" for dinner, `Then` the Quantity Monitor should instantly update the remaining stock of Rice to "750g".
 
-  ***Value and effort:*** 3
+  ***Value:*** Should have
+  
+  ***Effort:*** 5
 
 - #### Community Recipe Reviews
 
@@ -266,7 +282,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` I am browsing a new recipe for "Lasagna", `When` I scroll down to the "Community Reviews" section, `Then` I should see the aggregated star rating (e.g., 4.5/5 stars) and a list of user comments.
 
-  ***Value and effort:*** 3
+  ***Value:*** Could have
+  
+  ***Effort:*** 5
 
 - #### Alergie Safe Recipe Finder
 
@@ -281,7 +299,9 @@ At the end, it is good to add a rough indication of the value of the user story 
 
   ***Acceptance test:*** `Given` that the user has updated the alergies in the preferences section, `When` the user searches for recipes, `Then` the system should not recomend recipes that contain the selected allergens.
 
-  ***Value and effort:*** 3
+  ***Value:*** Must have
+  
+  ***Effort:*** 5
 
 - #### Amount of people on the meal
 
@@ -295,7 +315,9 @@ At the end, it is good to add a rough indication of the value of the user story 
   
   ***Acceptance test:*** `Given` the user has their pantry items updated in the application and selects a number of guests; `When` the system generates a meal suggestion; `Then` the system should provide a complete meal with automatically adjusted ingredient quantities.
 
-  ***Value and effort:*** 3
+  ***Value:*** Could have
+  
+  ***Effort:*** 3
 
 ### Domain model
 
@@ -351,9 +373,9 @@ The purpose of this subsection is to document the high-level logical structure o
 It can be beneficial to present the system in a horizontal decomposition, defining layers and implementation concepts, such as the user interface, business logic and concepts.
 
 Example of _UML package diagram_ showing a _logical view_ of the Eletronic Ticketing System (to be accompanied by a short description of each package):
-
-![LogicalView](https://user-images.githubusercontent.com/9655877/160585416-b1278ad7-18d7-463c-b8c6-afa4f7ac7639.png)
 -->
+![LogicalView](https://user-images.githubusercontent.com/9655877/160585416-b1278ad7-18d7-463c-b8c6-afa4f7ac7639.png)
+
 
 
 ### Physical architecture
@@ -363,9 +385,9 @@ The goal of this subsection is to document the high-level physical structure of 
 It should describe also the technologies considered and justify the selections made. Examples of technologies relevant for ESOF are, for example, frameworks for mobile applications (such as Flutter).
 
 Example of _UML deployment diagram_ showing a _deployment view_ of the Eletronic Ticketing System (please notice that, instead of software components, one should represent their physical/executable manifestations for deployment, called artifacts in UML; the diagram should be accompanied by a short description of each node and artifact):
-
-![DeploymentView](https://user-images.githubusercontent.com/9655877/160592491-20e85af9-0758-4e1e-a704-0db1be3ee65d.png)
 -->
+![DeploymentView](https://user-images.githubusercontent.com/9655877/160592491-20e85af9-0758-4e1e-a704-0db1be3ee65d.png)
+
 
 
 ### Functional prototype
@@ -376,6 +398,16 @@ In this subsection please describe which feature, or part of it, you have implem
 
 At this phase, instead of a complete user story, you can simply implement a small part of a feature that demonstrates thay you can use the technology, for example, show a screen with the app credits (name and authors).
 -->
+
+To validate our full-stack setup, we built out a functional prototype that proves a complete "vertical slice" of the app's architecture. The main goal here wasn't to polish the UI yet, but rather to make sure our frontend could actually talk to the backend, handle device hardware, and reliably pull real data.
+
+First, we put together a Node.js/Express backend (`backend/server.js`) hooked up to MongoDB. We also wrote a pretty neat sync script (`backend/sync.js`) that reaches out to the external TheMealDB API, grabs randomized recipe data, and maps it directly into our Mongoose schemas (`Recipe`, `Category`, and `User`). This gave us actual data to play with instead of just hardcoding stuff.
+
+On the Flutter side, we tackled the trickiest dependencies right out of the gate so they wouldn't block our future UI development. We successfully integrated both the device camera and audio packages directly into the app logic (`lib/camera_screen.dart`), proving we can access the native hardware needed for features like our OCR receipt scanner.
+
+Finally, we stitched the frontend and backend together using a dedicated Flutter screen (`DatabaseScreen` in `lib/database_screen.dart`). It sends an HTTP request to our Express API over the local network, pulls down the populated recipes along with their calculated metadata (like the realtime average review ratings), and dumps them into a dynamic list view. It might be a simple screen, but it successfully proves our entire data pipeline works flawlessly — from an external third-party API, into MongoDB, through our custom Express server, and finally rendered natively on a mobile device display!
+
+![Database Screen Prototype](<insert-link-to-screenshot-here>)
 
 ## Project management
 <!--
@@ -399,33 +431,40 @@ You can find below information and references related with the project managemen
 
 -->
 
+* Backlog management: Product backlog and Sprint backlog in a [Github Projects board](https://github.com/orgs/LEIC-ES-2025-26-2LEIC09/projects/1/views/1);
+* Release management: [v0](#), v1, v2, v3, ...;
+
 ### Sprint 0
 
-**Dates:** [Start Date] to [End Date]
-**Release Target:** [e.g., v0]
+**Dates:** 25/03/2026 to 08/04/2026
+**Release Target:** v0 (Prototype Foundation)
 
 #### Sprint Planning & Progress
 * **Beginning of Sprint:**
-  ![Sprint 0 Start Board](<insert-link-to-screenshot-here>)
+  ![Sprint 0 Start Board](<docs/board/sprint0begin.png>)
 
 * **End of Sprint:**
   ![Sprint 0 End Board](<insert-link-to-screenshot-here>)
 
 #### Sprint Retrospective
 
-* **Did well:** * [List things the team did well and should continue doing]
-  * [...]
+* **Did well:**
+  * Brainstormed a solid project vision and drafted a good set of initial user stories.
+  * Got our logical and physical architectures mapped out early so everyone knows how the pieces actually fit together.
+  * Got the full-stack setup running — the Flutter app is reliably talking to the MongoDB/Express backend.
+  * Wrote some handy sync scripts to dump mock data into the DB, which made testing the models way easier.
+  * Managed to get the camera and audio plugins working in the app right out of the gate.
 
-* **Do differently:** * [List things the team should do differently and specify how]
-  * [...]
+* **Do differently:**
+  * We need to finalize the database schemas and API responses *before* building the Flutter UI. We wasted time rewriting the frontend models every time the backend changed.
 
-* **Puzzles:** * [List things you don’t know yet if they are right or wrong]
-  * [...]
+* **Puzzles:**
+  * Still evaluating if our OCR approach for the real-life receipts scanner will meet the 90% accuracy goal defined in the acceptance test.
+  * Still unsure exactly how the external TheMealDB API limits will affect our data populations if the application grows.
 
-* **Improvements for next Sprint:** 1. [Actionable improvement 1]
-  2. [Actionable improvement 2]
-
----
+* **Improvements for next Sprint:** 
+  1. Actually stick to a git branch naming convention and review PRs instead of rushing merges.
+  2. Set up some basic UI tests for Flutter before the codebase gets too messy.
 
 ### Sprint 1
 

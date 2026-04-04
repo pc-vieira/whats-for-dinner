@@ -36,9 +36,18 @@ dependencies:
   cupertino_icons: ^1.0.8
 
   camera: ^0.11.0  # Or the latest version  
+<<<<<<< HEAD
+=======
+  http: ^1.6.0
+  sqflite: ^2.4.1
+  path: ^1.9.1
+  image_picker: ^1.1.2
+>>>>>>> test/database-camera
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
   # The "flutter_lints" package below contains a set of recommended lints to
