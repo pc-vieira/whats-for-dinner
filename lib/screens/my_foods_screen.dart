@@ -127,9 +127,9 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
       floatingActionButton: FloatingActionButton(
         key: const ValueKey('add_food_fab'),
         onPressed: () async {
-          final result = await Navigator.of(context).push(
-            MaterialPageRoute(builder: (context) => const AddFoodScreen()),
-          );
+          final result = await Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (context) => AddFoodScreen()));
           if (result == true) {
             _loadFoods();
           }

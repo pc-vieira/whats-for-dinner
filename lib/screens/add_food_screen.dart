@@ -1,11 +1,14 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import '../models/food.dart';
+import '../services/camera_service.dart';
 import '../services/database_helper.dart';
 
 class AddFoodScreen extends StatefulWidget {
-  const AddFoodScreen({super.key});
+  final CameraService cameraService;
+
+  AddFoodScreen({super.key, CameraService? cameraService})
+    : cameraService = cameraService ?? RealCameraService();
 
   @override
   State<AddFoodScreen> createState() => _AddFoodScreenState();
@@ -15,7 +18,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
-  final ImagePicker _picker = ImagePicker();
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
 
   String? _photoPath;
@@ -30,13 +32,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   Future<void> _takePhoto() async {
     try {
-      final XFile? photo = await _picker.pickImage(
-        source: ImageSource.camera,
-        imageQuality: 80,
-      );
-      if (photo != null) {
+      final photoPath = await widget.cameraService.takePhoto();
+      if (photoPath != null) {
         setState(() {
-          _photoPath = photo.path;
+          _photoPath = photoPath;
         });
       }
     } catch (e) {
@@ -49,13 +48,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   Future<void> _pickFromGallery() async {
     try {
-      final XFile? photo = await _picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 80,
-      );
-      if (photo != null) {
+      final photoPath = await widget.cameraService.pickFromGallery();
+      if (photoPath != null) {
         setState(() {
-          _photoPath = photo.path;
+          _photoPath = photoPath;
         });
       }
     } catch (e) {
@@ -83,9 +79,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       await _dbHelper.insertFood(food);
 
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Food saved successfully!')));
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
