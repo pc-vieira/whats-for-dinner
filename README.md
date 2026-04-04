@@ -292,6 +292,7 @@ At the end, it is good to add a rough indication of the value of the user story 
   <p align="center" justify="center">
     <img src="docs/mockup/amount_of_people.png" width="30%"/>
   </p>
+  
   ***Acceptance test:*** `Given` the user has their pantry items updated in the application and selects a number of guests; `When` the system generates a meal suggestion; `Then` the system should provide a complete meal with automatically adjusted ingredient quantities.
 
   ***Value and effort:*** 3
