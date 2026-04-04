@@ -69,13 +69,18 @@ const syncRecipes = async () => {
     }
 
     // Step 5: Save the recipe to the database
+    const randomRating = Math.floor(Math.random() * 5) + 1;
     const newRecipe = new Recipe({
       title: meal.strMeal,
       ingredients: ingredients,
       instructions: meal.strInstructions,
       prepTime: 30, // TheMealDB does not provide prep time, using a placeholder
       author: adminUser._id,
-      category: category ? category._id : undefined
+      category: category ? category._id : undefined,
+      reviews: [
+        { rating: randomRating, commentary: 'Great recipe! Automatically generated review.' }
+      ],
+      averageRating: randomRating
     });
 
     await newRecipe.save();
