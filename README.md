@@ -339,9 +339,9 @@ The purpose of this subsection is to document the high-level logical structure o
 It can be beneficial to present the system in a horizontal decomposition, defining layers and implementation concepts, such as the user interface, business logic and concepts.
 
 Example of _UML package diagram_ showing a _logical view_ of the Eletronic Ticketing System (to be accompanied by a short description of each package):
-
-![LogicalView](https://user-images.githubusercontent.com/9655877/160585416-b1278ad7-18d7-463c-b8c6-afa4f7ac7639.png)
 -->
+![LogicalView](https://user-images.githubusercontent.com/9655877/160585416-b1278ad7-18d7-463c-b8c6-afa4f7ac7639.png)
+
 
 
 ### Physical architecture
@@ -351,9 +351,9 @@ The goal of this subsection is to document the high-level physical structure of 
 It should describe also the technologies considered and justify the selections made. Examples of technologies relevant for ESOF are, for example, frameworks for mobile applications (such as Flutter).
 
 Example of _UML deployment diagram_ showing a _deployment view_ of the Eletronic Ticketing System (please notice that, instead of software components, one should represent their physical/executable manifestations for deployment, called artifacts in UML; the diagram should be accompanied by a short description of each node and artifact):
-
-![DeploymentView](https://user-images.githubusercontent.com/9655877/160592491-20e85af9-0758-4e1e-a704-0db1be3ee65d.png)
 -->
+![DeploymentView](https://user-images.githubusercontent.com/9655877/160592491-20e85af9-0758-4e1e-a704-0db1be3ee65d.png)
+
 
 
 ### Functional prototype
@@ -388,31 +388,6 @@ You can find below information and references related with the project managemen
 -->
 
 ### Sprint 0
-
-**Dates:** [End date] to 08/04/2026
-**Release Target:** [e.g., v0]
-
-#### Sprint Planning & Progress
-* **Beginning of Sprint:**
-  ![Sprint 0 Start Board](<insert-link-to-screenshot-here>)
-
-* **End of Sprint:**
-  ![Sprint 0 End Board](<insert-link-to-screenshot-here>)
-
-#### Sprint Retrospective
-
-* **Did well:** * [List things the team did well and should continue doing]
-  * [...]
-
-* **Do differently:** * [List things the team should do differently and specify how]
-  * [...]
-
-* **Puzzles:** * [List things you don’t know yet if they are right or wrong]
-  * [...]
-
-* **Improvements for next Sprint:** 
-  1. [Actionable improvement 1]
-  2. [Actionable improvement 2]
 
 ### Sprint 1
 
