@@ -463,8 +463,9 @@ You can find below information and references related with the project managemen
   * Still unsure exactly how the external TheMealDB API limits will affect our data populations if the application grows.
 
 * **Improvements for next Sprint:** 
-  1. Actually stick to a git branch naming convention and review PRs instead of rushing merges.
+  1. Standardize our error handling in Flutter to gracefully manage network issues and backend timeouts.
   2. Set up some basic UI tests for Flutter before the codebase gets too messy.
+  3. Refactor the `DatabaseScreen` prototype into smaller, reusable widget components to prepare for further UI implementation.
 
 ### Sprint 1
 
