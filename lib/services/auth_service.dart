@@ -1,12 +1,30 @@
 import 'package:firebase_auth/firebase_auth.dart';
 
-class AuthService {
+abstract class AuthServiceInterface {
+  User? get currentUser;
+  Stream<User?> get authStateChanges;
+  Future<UserCredential> signInWithEmailAndPassword({
+    required String email,
+    required String password,
+  });
+  Future<UserCredential> registerWithEmailAndPassword({
+    required String email,
+    required String password,
+  });
+  Future<void> signOut();
+  Future<void> resetPassword(String email);
+}
+
+class AuthService implements AuthServiceInterface {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
+  @override
   User? get currentUser => _auth.currentUser;
 
+  @override
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
+  @override
   Future<UserCredential> signInWithEmailAndPassword({
     required String email,
     required String password,
@@ -17,6 +35,7 @@ class AuthService {
     );
   }
 
+  @override
   Future<UserCredential> registerWithEmailAndPassword({
     required String email,
     required String password,
@@ -27,10 +46,12 @@ class AuthService {
     );
   }
 
+  @override
   Future<void> signOut() async {
     await _auth.signOut();
   }
 
+  @override
   Future<void> resetPassword(String email) async {
     await _auth.sendPasswordResetEmail(email: email);
   }

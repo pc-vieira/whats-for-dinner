@@ -4,8 +4,13 @@ import '../services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
   final VoidCallback onNavigateToRegister;
+  final AuthServiceInterface authService;
 
-  const LoginScreen({super.key, required this.onNavigateToRegister});
+  LoginScreen({
+    super.key,
+    required this.onNavigateToRegister,
+    AuthServiceInterface? authService,
+  }) : authService = authService ?? AuthService();
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -15,7 +20,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _authService = AuthService();
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -36,7 +40,7 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      await _authService.signInWithEmailAndPassword(
+      await widget.authService.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );

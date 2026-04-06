@@ -4,8 +4,13 @@ import '../services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   final VoidCallback onNavigateToLogin;
+  final AuthServiceInterface authService;
 
-  const RegisterScreen({super.key, required this.onNavigateToLogin});
+  RegisterScreen({
+    super.key,
+    required this.onNavigateToLogin,
+    AuthServiceInterface? authService,
+  }) : authService = authService ?? AuthService();
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -16,7 +21,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  final _authService = AuthService();
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -38,11 +42,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
 
     try {
-      await _authService.registerWithEmailAndPassword(
+      await widget.authService.registerWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-      await _authService.signOut();
+      await widget.authService.signOut();
       if (mounted) {
         widget.onNavigateToLogin();
       }
