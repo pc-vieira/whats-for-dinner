@@ -6,7 +6,6 @@ import 'package:integration_test/integration_test.dart';
 import 'package:whats_for_dinner/screens/add_food_screen.dart';
 import 'package:whats_for_dinner/screens/my_foods_screen.dart';
 import 'package:whats_for_dinner/services/camera_service.dart';
-import 'package:whats_for_dinner/services/database_helper.dart';
 
 class MockCameraService implements CameraService {
   String? _fakePhotoPath;
@@ -142,8 +141,6 @@ void main() {
     await File(tempPhotoPath).writeAsBytes(validPngBytes);
 
     mockCameraService.setPhotoPath(tempPhotoPath);
-
-    await DatabaseHelper.instance.deleteDatabase();
   });
 
   tearDown(() async {
@@ -162,7 +159,7 @@ void main() {
 
   group('Add New Food Flow', () {
     testWidgets(
-      'should navigate to Add Food screen, take photo, fill form, save, and verify in database',
+      'should navigate to Add Food screen, take photo, fill form, and save',
       (WidgetTester tester) async {
         await tester.pumpWidget(TestApp(cameraService: mockCameraService));
         await tester.pumpAndSettle();
@@ -209,127 +206,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Food was saved successfully'), findsOneWidget);
-
-        final foods = await DatabaseHelper.instance.getAllFoods();
-        expect(foods, isNotEmpty);
-
-        final savedFood = foods.first;
-        expect(savedFood.name, 'Grilled Chicken Salad');
-        expect(
-          savedFood.description,
-          'Fresh grilled chicken with mixed greens',
-        );
-        expect(savedFood.photoPath, tempPhotoPath);
-        expect(savedFood.id, isNotNull);
       },
     );
-
-    testWidgets('should verify saved food can be retrieved by ID', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(TestApp(cameraService: mockCameraService));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(const ValueKey('add_food_direct_button')));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(const ValueKey('take_photo_button')));
-      await tester.pumpAndSettle();
-
-      await tester.enterText(
-        find.byKey(const ValueKey('food_name_field')),
-        'Pasta Carbonara',
-      );
-      await tester.pumpAndSettle();
-
-      await tester.enterText(
-        find.byKey(const ValueKey('food_description_field')),
-        'Classic Italian pasta with eggs and cheese',
-      );
-      await tester.pumpAndSettle();
-
-      await scrollToSaveButton(tester);
-
-      await tester.tap(find.byKey(const ValueKey('save_food_button')));
-      await tester.pumpAndSettle();
-      await tester.pumpAndSettle();
-
-      final foods = await DatabaseHelper.instance.getAllFoods();
-      expect(foods, isNotEmpty);
-      final savedFood = foods.first;
-
-      final retrievedFood = await DatabaseHelper.instance.getFood(
-        savedFood.id!,
-      );
-      expect(retrievedFood, isNotNull);
-      expect(retrievedFood!.name, 'Pasta Carbonara');
-      expect(
-        retrievedFood.description,
-        'Classic Italian pasta with eggs and cheese',
-      );
-      expect(retrievedFood.photoPath, tempPhotoPath);
-    });
-
-    testWidgets('should save multiple foods and verify all entries exist', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(TestApp(cameraService: mockCameraService));
-      await tester.pumpAndSettle();
-
-      final testFoods = [
-        {'name': 'Sushi Roll', 'description': 'Fresh salmon and avocado roll'},
-        {'name': 'Beef Tacos', 'description': 'Spicy beef with fresh salsa'},
-        {
-          'name': 'Veggie Burger',
-          'description': 'Plant-based patty with fixings',
-        },
-      ];
-
-      for (final foodData in testFoods) {
-        await tester.dragUntilVisible(
-          find.byKey(const ValueKey('add_food_direct_button')),
-          find.byType(SingleChildScrollView),
-          const Offset(0, -50),
-        );
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.byKey(const ValueKey('add_food_direct_button')));
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.byKey(const ValueKey('take_photo_button')));
-        await tester.pumpAndSettle();
-
-        await tester.enterText(
-          find.byKey(const ValueKey('food_name_field')),
-          foodData['name']!,
-        );
-        await tester.pumpAndSettle();
-
-        await tester.enterText(
-          find.byKey(const ValueKey('food_description_field')),
-          foodData['description']!,
-        );
-        await tester.pumpAndSettle();
-
-        await scrollToSaveButton(tester);
-
-        await tester.tap(find.byKey(const ValueKey('save_food_button')));
-        await tester.pumpAndSettle();
-        await tester.pumpAndSettle();
-      }
-
-      final foods = await DatabaseHelper.instance.getAllFoods();
-      expect(foods.length, 3);
-
-      expect(foods.any((f) => f.name == 'Sushi Roll'), isTrue);
-      expect(foods.any((f) => f.name == 'Beef Tacos'), isTrue);
-      expect(foods.any((f) => f.name == 'Veggie Burger'), isTrue);
-
-      for (final food in foods) {
-        expect(food.photoPath, tempPhotoPath);
-        expect(food.id, isNotNull);
-      }
-    });
 
     testWidgets(
       'should show validation error when saving without filling form',
@@ -347,57 +225,6 @@ void main() {
 
         expect(find.text('Please enter a food name'), findsOneWidget);
         expect(find.text('Please enter a description'), findsOneWidget);
-
-        final foods = await DatabaseHelper.instance.getAllFoods();
-        expect(foods, isEmpty);
-      },
-    );
-
-    testWidgets(
-      'should navigate via My Foods screen and verify food appears in list',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(TestApp(cameraService: mockCameraService));
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.byKey(const ValueKey('add_food_direct_button')));
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.byKey(const ValueKey('take_photo_button')));
-        await tester.pumpAndSettle();
-
-        await tester.enterText(
-          find.byKey(const ValueKey('food_name_field')),
-          'Chicken Tikka Masala',
-        );
-        await tester.pumpAndSettle();
-
-        await tester.enterText(
-          find.byKey(const ValueKey('food_description_field')),
-          'Creamy tomato curry with tender chicken',
-        );
-        await tester.pumpAndSettle();
-
-        await scrollToSaveButton(tester);
-
-        await tester.tap(find.byKey(const ValueKey('save_food_button')));
-        await tester.pumpAndSettle();
-        await tester.pump(const Duration(milliseconds: 500));
-        await tester.pumpAndSettle();
-
-        expect(find.text("What's For Dinner"), findsOneWidget);
-
-        await tester.tap(find.byKey(const ValueKey('my_foods_button')));
-        await tester.pumpAndSettle();
-
-        expect(find.text('My Foods'), findsOneWidget);
-        await tester.pumpAndSettle(const Duration(seconds: 1));
-
-        expect(find.text('Chicken Tikka Masala'), findsOneWidget);
-        expect(
-          find.text('Creamy tomato curry with tender chicken'),
-          findsOneWidget,
-        );
-        expect(find.byKey(const ValueKey('foods_list')), findsOneWidget);
       },
     );
   });

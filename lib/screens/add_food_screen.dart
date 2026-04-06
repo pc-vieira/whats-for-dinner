@@ -2,7 +2,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../models/food.dart';
 import '../services/camera_service.dart';
-import '../services/database_helper.dart';
+import '../services/firestore_service.dart';
+import '../services/auth_service.dart';
 
 class AddFoodScreen extends StatefulWidget {
   final CameraService cameraService;
@@ -18,7 +19,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
-  final DatabaseHelper _dbHelper = DatabaseHelper.instance;
+  final _firestoreService = FirestoreService();
+  final _authService = AuthService();
 
   String? _photoPath;
   bool _isSaving = false;
@@ -65,6 +67,16 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   Future<void> _saveFood() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final userId = _authService.currentUser?.uid;
+    if (userId == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please sign in to save food')),
+        );
+      }
+      return;
+    }
+
     setState(() {
       _isSaving = true;
     });
@@ -74,9 +86,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         name: _nameController.text.trim(),
         description: _descriptionController.text.trim(),
         photoPath: _photoPath,
+        userId: userId,
       );
 
-      await _dbHelper.insertFood(food);
+      await _firestoreService.addFood(userId, food.toMap());
 
       if (!mounted) return;
       Navigator.of(context).pop(true);
