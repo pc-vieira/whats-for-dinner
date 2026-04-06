@@ -4,8 +4,6 @@ import 'camera_screen.dart';
 import 'database_screen.dart';
 import 'screens/my_foods_screen.dart';
 
-import 'package:camera/camera.dart';
-import 'camera_screen.dart';
 
 List<CameraDescription> cameras = [];
 

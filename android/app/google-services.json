@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "442541843478",
+    "project_id": "what-s-for-dinner-fc03d",
+    "storage_bucket": "what-s-for-dinner-fc03d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:442541843478:android:c04553a120938687eb0137",
+        "android_client_info": {
+          "package_name": "com.example.whats_for_dinner"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCcd9hXTzcgyMrbvA1_usG7cuzVA-bCX4M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
