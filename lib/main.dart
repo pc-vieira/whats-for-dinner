@@ -1,14 +1,20 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:camera/camera.dart';
+import 'firebase_options.dart';
 import 'camera_screen.dart';
 import 'database_screen.dart';
 import 'screens/my_foods_screen.dart';
-
+import 'screens/login_screen.dart';
+import 'screens/register_screen.dart';
+import 'services/auth_service.dart';
 
 List<CameraDescription> cameras = [];
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   try {
     cameras = await availableCameras();
   } on CameraException catch (e) {
@@ -28,27 +34,88 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
         useMaterial3: true,
       ),
-      home: const MyHomePage(title: "What's For Dinner"),
+      home: const AuthWrapper(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
+class AuthWrapper extends StatefulWidget {
+  const AuthWrapper({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<AuthWrapper> createState() => _AuthWrapperState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
+class _AuthWrapperState extends State<AuthWrapper> {
+  final _authService = AuthService();
+  bool _showLogin = false;
+  bool _showRegister = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_showRegister) {
+      return RegisterScreen(
+        onNavigateToLogin: () {
+          setState(() {
+            _showRegister = false;
+          });
+        },
+      );
+    }
+
+    if (_showLogin) {
+      return LoginScreen(
+        onNavigateToRegister: () {
+          setState(() {
+            _showLogin = false;
+            _showRegister = true;
+          });
+        },
+      );
+    }
+
+    return StreamBuilder<User?>(
+      stream: _authService.authStateChanges,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (snapshot.hasData) {
+          return const HomeScreen();
+        }
+
+        return LoginScreen(
+          onNavigateToRegister: () {
+            setState(() {
+              _showRegister = true;
+            });
+          },
+        );
+      },
+    );
+  }
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
+        title: const Text("What's For Dinner"),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              await AuthService().signOut();
+            },
+          ),
+        ],
       ),
       body: Center(
         child: Column(
@@ -104,18 +171,6 @@ class _MyHomePageState extends State<MyHomePage> {
                     context,
                   ).showSnackBar(SnackBar(content: Text('Camera error: $e')));
                 }
-              },
-              icon: const Icon(Icons.camera),
-              label: const Text('Open Camera'),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => CameraScreen(cameras: cameras),
-                  ),
-                );
               },
               icon: const Icon(Icons.camera),
               label: const Text('Open Camera'),

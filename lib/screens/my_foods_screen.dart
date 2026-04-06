@@ -1,7 +1,9 @@
 import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../models/food.dart';
-import '../services/database_helper.dart';
+import '../services/firestore_service.dart';
+import '../services/auth_service.dart';
 import 'add_food_screen.dart';
 
 class MyFoodsScreen extends StatefulWidget {
@@ -12,57 +14,38 @@ class MyFoodsScreen extends StatefulWidget {
 }
 
 class _MyFoodsScreenState extends State<MyFoodsScreen> {
-  final DatabaseHelper _dbHelper = DatabaseHelper.instance;
-  List<Food> _foods = [];
-  bool _isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadFoods();
-  }
-
-  Future<void> _loadFoods() async {
-    setState(() {
-      _isLoading = true;
-    });
-    try {
-      final foods = await _dbHelper.getAllFoods();
-      setState(() {
-        _foods = foods;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error loading foods: $e')));
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    }
-  }
+  final _firestoreService = FirestoreService();
+  final _authService = AuthService();
 
   @override
   Widget build(BuildContext context) {
+    final userId = _authService.currentUser?.uid;
+    if (userId == null) {
+      return const Scaffold(
+        body: Center(child: Text('Please sign in to view your foods')),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('My Foods'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        actions: [
-          IconButton(
-            key: const ValueKey('refresh_foods_button'),
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadFoods,
-          ),
-        ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _foods.isEmpty
-          ? const Center(
+      body: StreamBuilder<QuerySnapshot>(
+        stream: _firestoreService.foodsStream(userId),
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          }
+
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final foods = snapshot.data?.docs ?? [];
+
+          if (foods.isEmpty) {
+            return const Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -74,14 +57,38 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                   ),
                 ],
               ),
-            )
-          : ListView.builder(
-              key: const ValueKey('foods_list'),
-              padding: const EdgeInsets.all(8),
-              itemCount: _foods.length,
-              itemBuilder: (context, index) {
-                final food = _foods[index];
-                return Card(
+            );
+          }
+
+          return ListView.builder(
+            key: const ValueKey('foods_list'),
+            padding: const EdgeInsets.all(8),
+            itemCount: foods.length,
+            itemBuilder: (context, index) {
+              final doc = foods[index];
+              final food = Food.fromMap(
+                doc.id,
+                doc.data() as Map<String, dynamic>,
+              );
+
+              return Dismissible(
+                key: Key(food.id!),
+                direction: DismissDirection.endToStart,
+                background: Container(
+                  color: Colors.red,
+                  alignment: Alignment.centerRight,
+                  padding: const EdgeInsets.only(right: 16),
+                  child: const Icon(Icons.delete, color: Colors.white),
+                ),
+                onDismissed: (direction) async {
+                  await _firestoreService.deleteFood(userId, food.id!);
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Food deleted')),
+                    );
+                  }
+                },
+                child: Card(
                   key: ValueKey('food_card_${food.id}'),
                   margin: const EdgeInsets.symmetric(vertical: 4),
                   child: ListTile(
@@ -121,17 +128,22 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                     ),
                     isThreeLine: true,
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
+          );
+        },
+      ),
       floatingActionButton: FloatingActionButton(
         key: const ValueKey('add_food_fab'),
         onPressed: () async {
           final result = await Navigator.of(
             context,
           ).push(MaterialPageRoute(builder: (context) => AddFoodScreen()));
-          if (result == true) {
-            _loadFoods();
+          if (result == true && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Food saved successfully')),
+            );
           }
         },
         child: const Icon(Icons.add),

@@ -1,8 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class Food {
-  final int? id;
+  final String? id;
   final String name;
   final String description;
   final String? photoPath;
+  final String? userId;
   final DateTime createdAt;
 
   Food({
@@ -10,34 +13,37 @@ class Food {
     required this.name,
     required this.description,
     this.photoPath,
+    this.userId,
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
       'name': name,
       'description': description,
       'photoPath': photoPath,
+      'userId': userId,
       'createdAt': createdAt.toIso8601String(),
     };
   }
 
-  factory Food.fromMap(Map<String, dynamic> map) {
+  factory Food.fromMap(String docId, Map<String, dynamic> map) {
     return Food(
-      id: map['id'] as int?,
+      id: docId,
       name: map['name'] as String,
       description: map['description'] as String,
       photoPath: map['photoPath'] as String?,
-      createdAt: DateTime.parse(map['createdAt'] as String),
+      userId: map['userId'] as String?,
+      createdAt: (map['createdAt'] as Timestamp).toDate(),
     );
   }
 
   Food copyWith({
-    int? id,
+    String? id,
     String? name,
     String? description,
     String? photoPath,
+    String? userId,
     DateTime? createdAt,
   }) {
     return Food(
@@ -45,6 +51,7 @@ class Food {
       name: name ?? this.name,
       description: description ?? this.description,
       photoPath: photoPath ?? this.photoPath,
+      userId: userId ?? this.userId,
       createdAt: createdAt ?? this.createdAt,
     );
   }
