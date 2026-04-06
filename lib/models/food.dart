@@ -28,13 +28,23 @@ class Food {
   }
 
   factory Food.fromMap(String docId, Map<String, dynamic> map) {
+    DateTime createdAt;
+    final rawDate = map['createdAt'];
+    if (rawDate is Timestamp) {
+      createdAt = rawDate.toDate();
+    } else if (rawDate is String) {
+      createdAt = DateTime.parse(rawDate);
+    } else {
+      createdAt = DateTime.now();
+    }
+
     return Food(
       id: docId,
       name: map['name'] as String,
       description: map['description'] as String,
       photoPath: map['photoPath'] as String?,
       userId: map['userId'] as String?,
-      createdAt: (map['createdAt'] as Timestamp).toDate(),
+      createdAt: createdAt,
     );
   }
 

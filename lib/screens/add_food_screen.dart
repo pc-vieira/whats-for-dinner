@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../models/food.dart';
@@ -81,29 +82,17 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       _isSaving = true;
     });
 
-    try {
-      final food = Food(
-        name: _nameController.text.trim(),
-        description: _descriptionController.text.trim(),
-        photoPath: _photoPath,
-        userId: userId,
-      );
+    final food = Food(
+      name: _nameController.text.trim(),
+      description: _descriptionController.text.trim(),
+      photoPath: _photoPath,
+      userId: userId,
+    );
 
-      await _firestoreService.addFood(userId, food.toMap());
+    unawaited(_firestoreService.addFood(userId, food.toMap()));
 
-      if (!mounted) return;
+    if (mounted) {
       Navigator.of(context).pop(true);
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error saving food: $e')));
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isSaving = false;
-        });
-      }
     }
   }
 
