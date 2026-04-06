@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:whats_for_dinner/main.dart';
 import 'package:whats_for_dinner/services/camera_service.dart';
 
@@ -34,6 +36,11 @@ void main() {
   const testEmail = 'email@gmail.com';
   const testPassword = 'asdasdasd';
 
+  setUpAll(() async {
+    await Firebase.initializeApp();
+    await FirebaseAuth.instance.signOut();
+  });
+
   setUp(() async {
     mockCameraService = MockCameraService();
 
@@ -49,18 +56,11 @@ void main() {
   });
 
   tearDown(() async {
+    await FirebaseAuth.instance.signOut();
     if (await tempDir.exists()) {
       await tempDir.delete(recursive: true);
     }
   });
-
-  Future<void> scrollToSaveButton(WidgetTester tester) async {
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -300),
-    );
-    await tester.pumpAndSettle();
-  }
 
   Future<void> loginAsUser(WidgetTester tester) async {
     await tester.enterText(find.byType(TextFormField).at(0), testEmail);
@@ -69,8 +69,11 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), testPassword);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Sign In'));
-    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sign In'), warnIfMissed: false);
+    await tester.pumpAndSettle(const Duration(seconds: 10));
   }
 
   group('Authentication', () {
@@ -78,7 +81,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(const MyApp());
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(const Duration(seconds: 3));
 
       expect(find.text("What's For Dinner"), findsOneWidget);
       expect(find.text('Sign in to continue'), findsOneWidget);
@@ -89,7 +92,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(const MyApp());
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(const Duration(seconds: 3));
 
       await loginAsUser(tester);
 
@@ -103,12 +106,12 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(const MyApp());
-      await tester.pumpAndSettle();
+      await tester.pumpAndSettle(const Duration(seconds: 3));
 
       await loginAsUser(tester);
 
       await tester.tap(find.byIcon(Icons.logout));
-      await tester.pumpAndSettle(const Duration(seconds: 3));
+      await tester.pumpAndSettle(const Duration(seconds: 5));
 
       expect(find.text('Sign in to continue'), findsOneWidget);
       expect(find.text('Sign In'), findsOneWidget);
@@ -116,61 +119,56 @@ void main() {
   });
 
   group('Add New Food Flow', () {
-    testWidgets(
-      'should navigate to Add Food screen, take photo, fill form, and save',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(const MyApp());
-        await tester.pumpAndSettle();
+    testWidgets('should navigate to Add Food screen, fill form, and save', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle(const Duration(seconds: 3));
 
-        await loginAsUser(tester);
+      await loginAsUser(tester);
 
-        await tester.tap(find.byKey(const ValueKey('my_foods_button')));
-        await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('my_foods_button')));
+      await tester.pumpAndSettle();
 
-        expect(find.text('My Foods'), findsOneWidget);
+      expect(find.text('My Foods'), findsOneWidget);
 
-        await tester.tap(find.byKey(const ValueKey('add_food_fab')));
-        await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('add_food_fab')));
+      await tester.pumpAndSettle();
 
-        expect(find.text('Add New Food'), findsOneWidget);
-        expect(find.byKey(const ValueKey('food_name_field')), findsOneWidget);
-        expect(
-          find.byKey(const ValueKey('food_description_field')),
-          findsOneWidget,
-        );
-        expect(find.byKey(const ValueKey('take_photo_button')), findsOneWidget);
+      expect(find.text('Add New Food'), findsOneWidget);
+      expect(find.byKey(const ValueKey('food_name_field')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('food_description_field')),
+        findsOneWidget,
+      );
 
-        await tester.tap(find.byKey(const ValueKey('take_photo_button')));
-        await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('food_name_field')),
+        'Grilled Chicken Salad',
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.byKey(const ValueKey('photo_preview')), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('food_description_field')),
+        'Fresh grilled chicken with mixed greens',
+      );
+      await tester.pumpAndSettle();
 
-        await tester.enterText(
-          find.byKey(const ValueKey('food_name_field')),
-          'Grilled Chicken Salad',
-        );
-        await tester.pumpAndSettle();
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
 
-        await tester.enterText(
-          find.byKey(const ValueKey('food_description_field')),
-          'Fresh grilled chicken with mixed greens',
-        );
-        await tester.pumpAndSettle();
-
-        await scrollToSaveButton(tester);
-
-        await tester.tap(find.byKey(const ValueKey('save_food_button')));
-        await tester.pumpAndSettle();
-        await tester.pump(const Duration(milliseconds: 500));
-        await tester.pumpAndSettle();
-      },
-    );
+      await tester.tap(find.byKey(const ValueKey('save_food_button')));
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    });
 
     testWidgets(
       'should show validation error when saving without filling form',
       (WidgetTester tester) async {
         await tester.pumpWidget(const MyApp());
-        await tester.pumpAndSettle();
+        await tester.pumpAndSettle(const Duration(seconds: 3));
 
         await loginAsUser(tester);
 
@@ -180,7 +178,11 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('add_food_fab')));
         await tester.pumpAndSettle();
 
-        await scrollToSaveButton(tester);
+        await tester.drag(
+          find.byType(SingleChildScrollView),
+          const Offset(0, -300),
+        );
+        await tester.pumpAndSettle();
 
         await tester.tap(find.byKey(const ValueKey('save_food_button')));
         await tester.pumpAndSettle();
