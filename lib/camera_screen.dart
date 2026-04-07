@@ -40,16 +40,16 @@ class _CameraScreenState extends State<CameraScreen> {
     try {
       await _initializeControllerFuture;
       final image = await _controller.takePicture();
-      
+
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Picture saved to ${image.path}')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Picture saved to ${image.path}')));
     } catch (e) {
       debugPrint(e.toString());
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error taking picture: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error taking picture: $e')));
     }
   }
 
@@ -62,9 +62,9 @@ class _CameraScreenState extends State<CameraScreen> {
           _isRecording = false;
         });
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Video saved to ${file.path}')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Video saved to ${file.path}')));
       } else {
         await _controller.startVideoRecording();
         setState(() {
@@ -77,9 +77,9 @@ class _CameraScreenState extends State<CameraScreen> {
       }
     } catch (e) {
       debugPrint(e.toString());
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error with video recording: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error with video recording: $e')));
     }
   }
 
@@ -104,9 +104,7 @@ class _CameraScreenState extends State<CameraScreen> {
             // If the Future is complete, display the preview.
             return Stack(
               children: [
-                Positioned.fill(
-                  child: CameraPreview(_controller),
-                ),
+                Positioned.fill(child: CameraPreview(_controller)),
                 if (_isRecording)
                   Positioned(
                     top: 20,
