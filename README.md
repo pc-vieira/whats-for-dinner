@@ -319,6 +319,12 @@ At the end, it is good to add a rough indication of the value of the user story 
   
   ***Effort:*** 3
 
+### User Survey Results
+
+To better understand our target audience and validate our features, we conducted a user survey. The results guided our prioritization of the features mentioned above.
+
+![Graph Survey](docs/graphSurvey.png)
+
 ### Domain model
 
 <!-- 
@@ -399,15 +405,15 @@ In this subsection please describe which feature, or part of it, you have implem
 At this phase, instead of a complete user story, you can simply implement a small part of a feature that demonstrates thay you can use the technology, for example, show a screen with the app credits (name and authors).
 -->
 
-To validate our full-stack setup, we built out a functional prototype that proves a complete "vertical slice" of the app's architecture. The main goal here wasn't to polish the UI yet, but rather to make sure our frontend could actually talk to the backend, handle device hardware, and reliably pull real data.
+To validate our architectural and technological decisions, we implemented a functional prototype that represents a vertical slice of the application. The goal was to ensure seamless integration between the Flutter frontend, Firebase services, and native device hardware.
 
-First, we put together a Node.js/Express backend (`backend/server.js`) hooked up to MongoDB. We also wrote a pretty neat sync script (`backend/sync.js`) that reaches out to the external TheMealDB API, grabs randomized recipe data, and maps it directly into our Mongoose schemas (`Recipe`, `Category`, and `User`). This gave us actual data to play with instead of just hardcoding stuff.
+First, we integrated **Firebase Authentication** to handle secure user sign-in and registration, allowing us to manage user sessions reliably. We also set up **Cloud Firestore** as our real-time database, where we store and sync recipe data. This allows the app to reflect changes instantly across devices without manual refreshing.
 
-On the Flutter side, we tackled the trickiest dependencies right out of the gate so they wouldn't block our future UI development. We successfully integrated both the device camera and audio packages directly into the app logic (`lib/camera_screen.dart`), proving we can access the native hardware needed for features like our OCR receipt scanner.
+On the Flutter side, we successfully integrated native hardware capabilities. We used the **Camera** package to implement a scanner interface (`lib/camera_screen.dart`), which is essential for our future OCR-based receipt scanning feature.
 
-Finally, we stitched the frontend and backend together using a dedicated Flutter screen (`DatabaseScreen` in `lib/database_screen.dart`). It sends an HTTP request to our Express API over the local network, pulls down the populated recipes along with their calculated metadata (like the realtime average review ratings), and dumps them into a dynamic list view. It might be a simple screen, but it successfully proves our entire data pipeline works flawlessly — from an external third-party API, into MongoDB, through our custom Express server, and finally rendered natively on a mobile device display!
+Finally, we connected these components in a dedicated **Recipes Screen** (`lib/database_screen.dart`). This screen uses a `StreamBuilder` to listen to Firestore updates in real-time, fetching recipes along with their metadata (such as average ratings and author names) and displaying them in a dynamic, responsive list. This prototype confirms that our entire data flow — from authentication to real-time database syncing and hardware access — is fully operational!
 
-![Database Screen Prototype](<insert-link-to-screenshot-here>)
+![Database Screen Prototype](docs/mockup/database_screen_prototype.png)
 
 ## Project management
 <!--
@@ -451,9 +457,11 @@ You can find below information and references related with the project managemen
 * **Did well:**
   * Brainstormed a solid project vision and drafted a good set of initial user stories.
   * Got our logical and physical architectures mapped out early so everyone knows how the pieces actually fit together.
-  * Got the full-stack setup running — the Flutter app is reliably talking to the MongoDB/Express backend.
-  * Wrote some handy sync scripts to dump mock data into the DB, which made testing the models way easier.
+  * Got the full-stack setup running — the Flutter app is reliably communicating with Firebase.
+  * Setup Firestore collections with mock data, which made testing the models way easier.
   * Managed to get the camera and audio plugins working in the app right out of the gate.
+  * Setup Firebase for authentication and as a real-time database.
+  * Implemented Login and Sign Up screens with proper validation and error handling.
 
 * **Do differently:**
   * We need to finalize the database schemas and API responses *before* building the Flutter UI. We wasted time rewriting the frontend models every time the backend changed.
@@ -466,6 +474,25 @@ You can find below information and references related with the project managemen
   1. Standardize our error handling in Flutter to gracefully manage network issues and backend timeouts.
   2. Set up some basic UI tests for Flutter before the codebase gets too messy.
   3. Refactor the `DatabaseScreen` prototype into smaller, reusable widget components to prepare for further UI implementation.
+
+##### Testing
+
+We prioritize quality through a combination of unit, widget, and integration testing.
+
+###### Unit & Widget Testing
+We use the standard Flutter test framework to verify the behavior of individual components and widgets.
+- **Auth Service Tests:** Verify that login/registration logic interacts correctly with Firebase.
+- **UI Component Tests:** Ensure that input validation and error messages are displayed correctly in the Login and Register screens.
+
+###### Integration Testing
+We use `integration_test` to verify complete user flows on real devices or emulators.
+- **Add Food Flow:** Verifies the complete process of adding an item to the inventory, from camera scanning to database update.
+
+###### Known Bugs & Issues
+
+1. **ADB Permissions:** Some Linux environments may require manual UDEV rule configuration for Android device recognition.
+2. **OCR Accuracy:** The receipt scanning feature currently has variable accuracy depending on lighting conditions and receipt font.
+3. **Firebase Initialization:** In rare cases, the app may fail to initialize if there's no internet connection on first boot.
 
 ### Sprint 1
 
