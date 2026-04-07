@@ -475,24 +475,24 @@ You can find below information and references related with the project managemen
   2. Set up some basic UI tests for Flutter before the codebase gets too messy.
   3. Refactor the `DatabaseScreen` prototype into smaller, reusable widget components to prepare for further UI implementation.
 
-##### Testing
+#### Testing
 
-We prioritize quality through a combination of unit, widget, and integration testing.
+  We prioritize quality through a combination of unit, widget, and integration testing.
 
-###### Unit & Widget Testing
-We use the standard Flutter test framework to verify the behavior of individual components and widgets.
-- **Auth Service Tests:** Verify that login/registration logic interacts correctly with Firebase.
-- **UI Component Tests:** Ensure that input validation and error messages are displayed correctly in the Login and Register screens.
+  ##### Unit & Widget Testing
+  We use the standard Flutter test framework to verify the behavior of individual components and widgets.
+  - **Auth Service Tests:** Verify that login/registration logic interacts correctly with Firebase.
+  - **UI Component Tests:** Ensure that input validation and error messages are displayed correctly in the Login and Register screens.
 
-###### Integration Testing
-We use `integration_test` to verify complete user flows on real devices or emulators.
-- **Add Food Flow:** Verifies the complete process of adding an item to the inventory, from camera scanning to database update.
+  ##### Integration Testing
+  We use `integration_test` to verify complete user flows on real devices or emulators.
+  - **Add Food Flow:** Verifies the complete process of adding an item to the inventory, from camera scanning to database update.
 
-###### Known Bugs & Issues
+  ##### Known Bugs & Issues
 
-1. **ADB Permissions:** Some Linux environments may require manual UDEV rule configuration for Android device recognition.
-2. **OCR Accuracy:** The receipt scanning feature currently has variable accuracy depending on lighting conditions and receipt font.
-3. **Firebase Initialization:** In rare cases, the app may fail to initialize if there's no internet connection on first boot.
+  1. **ADB Permissions:** Some Linux environments may require manual UDEV rule configuration for Android device recognition.
+  2. **OCR Accuracy:** The receipt scanning feature currently has variable accuracy depending on lighting conditions and receipt font.
+  3. **Firebase Initialization:** In rare cases, the app may fail to initialize if there's no internet connection on first boot.
 
 ### Sprint 1
 
