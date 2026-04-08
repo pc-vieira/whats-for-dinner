@@ -380,8 +380,21 @@ It can be beneficial to present the system in a horizontal decomposition, defini
 
 Example of _UML package diagram_ showing a _logical view_ of the Eletronic Ticketing System (to be accompanied by a short description of each package):
 -->
-![LogicalView](https://user-images.githubusercontent.com/9655877/160585416-b1278ad7-18d7-463c-b8c6-afa4f7ac7639.png)
 
+<div align="center">
+  <img width="590" height="314" alt="umlLogicalArchitecture" src="https://github.com/user-attachments/assets/ba15f0a4-6923-4b45-8e18-b065914bf80b" />
+</div>
+
+
+The logical architecture of *"What's for dinner?"* is structured using a strict layered architectural pattern. This approach ensures a clean separation of concerns, making the codebase easier to maintain, test, and scale as new features are added.
+
+* **Presentation Layer (UI):** This top layer contains all the Flutter widgets and screens the user interacts with. It is divided into functional areas such as the `InventoryUI` for pantry management, `RecipeUI` for meal discovery, and `ScannerUI` for receipt processing. This layer strictly handles input and data visualization, delegating all complex logic to the layers below.
+
+* **Business Logic Layer (Services):** Acting as the core engine of the application, this layer processes data and enforces domain rules. Key components include the `InventoryManager`, which automates stock control and shopping list updates; the `RecipeEngine`, which cross-references available ingredients with user allergies to suggest safe meals; and the `ScanningProcessor`, which handles the heavy lifting of the OCR data processing.
+
+* **Data Access Layer (Repositories):** This bottom layer entirely abstracts the data storage mechanisms from the rest of the application. Components like the `UserRepository`, `InventoryRepository`, and `RecipeRepository` are responsible for executing data operations and securely communicating with our Firebase backend and external APIs.
+
+**Dependencies:** The system follows a strict top-down dependency flow. The Presentation layer only communicates with the Business Logic layer, which in turn requests or saves data through the Data Access layer. This decoupling ensures that our UI components are completely unaware of Firebase, making our application highly adaptable.
 
 
 ### Physical architecture
