@@ -484,12 +484,12 @@ You can find below information and references related with the project managemen
 -->
 
 * Backlog management: Product backlog and Sprint backlog in a [Github Projects board](https://github.com/orgs/LEIC-ES-2025-26-2LEIC09/projects/1/views/1);
-* Release management: [v0](#), v1, v2, v3, ...;
+* Release management: [v0](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v0-prototype), v1, v2, v3, ...;
 
 ### Sprint 0
 
 **Dates:** 25/03/2026 to 08/04/2026
-**Release Target:** v0 (Prototype Foundation)
+**Release Target:** [v0 (Prototype)](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v0-prototype)
 
 #### Sprint Planning & Progress
 * **Beginning of Sprint:**
