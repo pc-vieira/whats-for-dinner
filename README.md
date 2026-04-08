@@ -37,7 +37,7 @@ Thank you!
 * António Cardoso (up202407068@edu.fe.up.pt)
 * Rafael Fernandes (up202407231@edu.fe.up.pt)
 * Rafael Correia (up202404127@edu.fe.up.pt)
-* Pedro Vieira (up202407068@edu.fe.up.pt)
+* Pedro Vieira (up202407613@edu.fe.up.pt)
 * Viacheslav-Illia Detsyk (up202412740@edu.fe.up.pt)
 
 ---
