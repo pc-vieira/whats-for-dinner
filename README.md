@@ -433,27 +433,33 @@ On the Flutter side, we successfully integrated native hardware capabilities. We
 
 Finally, we connected these components in a dedicated **Recipes Screen** (`lib/database_screen.dart`). This screen uses a `StreamBuilder` to listen to Firestore updates in real-time, fetching recipes along with their metadata (such as average ratings and author names) and displaying them in a dynamic, responsive list. This prototype confirms that our entire data flow — from authentication to real-time database syncing and hardware access — is fully operational!
 
-<p align="center">
-  <span style="display:flex; justify-content:center; gap:20px;">
-    <img src="docs/screenshots/registation_screen_prototype.png" width="30%"/>
-    <img src="docs/screenshots/login_screen_prototype.png" width="30%"/>
-  </span>
-</p>
+<div align="center">
+  <img src="docs/screenshots/login_screen_prototype.png" width="30%" />
+  <img src="docs/screenshots/registation_screen_prototype.png" width="30%" />
+  <p>The Login/Registration Screen Prototype</p>
+</div>
 
-<p align="center" justify="center">
-  <img src="docs/screenshots/camera_screen_prototype.png" width="30%"/>
-</p>
+<br />
 
-<p align="center">
-  <span style="display:flex; justify-content:center; gap:20px;">
-    <img src="docs/screenshots/food_screen_prototype.png" width="30%"/>
-    <img src="docs/screenshots/add_food_screen_prototype.png" width="30%"/>
-  </span>
-</p>
+<div align="center">
+  <img src="docs/screenshots/camera_screen_prototype.png" width="30%" />
+  <p>The Camera Screen Prototype</p>
+</div>
 
-<p align="center" justify="center">
-  <img src="docs/screenshots/recipes_screen_prototype.png" width="30%"/>
-</p>
+<br />
+
+<div align="center">
+  <img src="docs/screenshots/food_screen_prototype.png" width="30%" />
+  <img src="docs/screenshots/add_food_screen_prototype.png" width="30%" />
+  <p>The Food Screen Prototype</p>
+</div>
+
+<br />
+
+<div align="center">
+  <img src="docs/screenshots/recipes_screen_prototype.png" width="30%" />
+  <p>The Recipes Screen Prototype</p>
+</div>
 
 ## Project management
 <!--
