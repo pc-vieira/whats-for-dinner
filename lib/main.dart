@@ -8,6 +8,7 @@ import 'database_screen.dart';
 import 'screens/my_foods_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
+import 'screens/preferences_screen.dart';
 import 'services/auth_service.dart';
 
 List<CameraDescription> cameras = [];
@@ -152,6 +153,19 @@ class HomeScreen extends StatelessWidget {
               },
               icon: const Icon(Icons.fastfood),
               label: const Text('My Foods'),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton.icon(
+              key: const ValueKey('preferences_button'),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const PreferencesScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.settings),
+              label: const Text('Preferences'),
             ),
             const SizedBox(height: 10),
             ElevatedButton.icon(
