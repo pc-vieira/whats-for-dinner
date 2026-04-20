@@ -6,6 +6,7 @@ import 'firebase_options.dart';
 import 'camera_screen.dart';
 import 'database_screen.dart';
 import 'screens/my_foods_screen.dart';
+import 'screens/scan_receipt_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
 import 'services/auth_service.dart';
@@ -152,6 +153,19 @@ class HomeScreen extends StatelessWidget {
               },
               icon: const Icon(Icons.fastfood),
               label: const Text('My Foods'),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton.icon(
+              key: const ValueKey('scan_receipt_button'),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const ScanReceiptScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.document_scanner),
+              label: const Text('Scan Food'),
             ),
             const SizedBox(height: 10),
             ElevatedButton.icon(
