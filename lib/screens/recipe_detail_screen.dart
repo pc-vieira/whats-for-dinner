@@ -8,8 +8,6 @@ class RecipeDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = recipe['title'] ?? 'Recipe Detail';
-    final matchingCount = recipe['matchingCount'] as int? ?? 0;
-    
     final matchingIngredients = List<Map<String, String>>.from(
       (recipe['matchingIngredients'] as List? ?? []).map(
         (e) => Map<String, String>.from(e),
@@ -20,9 +18,6 @@ class RecipeDetailScreen extends StatelessWidget {
         (e) => Map<String, String>.from(e),
       ),
     );
-
-    final totalCount = matchingIngredients.length + missingIngredients.length;
-    final missingCount = missingIngredients.length;
 
     return Scaffold(
       backgroundColor: const Color(0xFF1A1A1A), // Dark mockup background
@@ -114,73 +109,6 @@ class RecipeDetailScreen extends StatelessWidget {
               style: TextStyle(color: Colors.grey.shade400, fontSize: 14),
             ),
             const SizedBox(height: 24),
-
-            // Inventory Analysis Box
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: const Color(0xFF22262B),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.blue.withOpacity(0.3)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.info_outline, color: Colors.blue, size: 18),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'INVENTORY ANALYSIS',
-                        style: TextStyle(
-                          color: Colors.blue,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  RichText(
-                    text: TextSpan(
-                      style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
-                      children: [
-                        const TextSpan(text: 'You already have '),
-                        TextSpan(
-                          text: '$matchingCount of $totalCount ingredients',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const TextSpan(text: '. We found '),
-                        TextSpan(
-                          text: '$missingCount items',
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const TextSpan(text: ' you need to buy.'),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1E1E1E),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      onPressed: () {},
-                      icon: const Icon(Icons.shopping_basket_outlined, size: 18),
-                      label: const Text('Add Missing to List'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 32),
 
             // Ingredient Breakdown Text
             const Text(
