@@ -7,6 +7,22 @@ class FirestoreService {
     return _db.collection('users').doc(userId).collection('foods');
   }
 
+  Stream<List<String>> getUserAllergiesStream(String userId) {
+    return _db.collection('users').doc(userId).snapshots().map((snapshot) {
+      if (snapshot.exists && snapshot.data() != null) {
+        final data = snapshot.data()!;
+        return List<String>.from(data['allergies'] ?? []);
+      }
+      return [];
+    });
+  }
+
+  Future<void> updateUserAllergies(String userId, List<String> allergies) {
+    return _db.collection('users').doc(userId).set({
+      'allergies': allergies,
+    }, SetOptions(merge: true));
+  }
+
   CollectionReference<Map<String, dynamic>> get recipes {
     return _db.collection('recipes');
   }
