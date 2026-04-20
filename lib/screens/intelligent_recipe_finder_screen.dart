@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
+import 'recipe_detail_screen.dart';
 
 class IntelligentRecipeFinderScreen extends StatefulWidget {
   const IntelligentRecipeFinderScreen({super.key});
@@ -25,361 +26,253 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
   Future<void> _loadSuggestions() async {
     final userId = _authService.currentUser?.uid;
     if (userId == null) {
-      setState(() {
-        _isLoading = false;
-        _error = 'Please sign in to get suggestions';
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _error = 'Please sign in to get suggestions';
+        });
+      }
       return;
     }
 
     try {
       final suggestions = await _firestoreService.getSuggestedRecipes(userId);
-      setState(() {
-        _suggestions = suggestions;
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _suggestions = suggestions;
+          _isLoading = false;
+        });
+      }
     } catch (e) {
-      setState(() {
-        _isLoading = false;
-        _error = 'Error loading suggestions: $e';
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _error = 'Error loading suggestions: $e';
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Intelligent Recipe Finder'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+      backgroundColor: const Color(0xFF1A1A1A), // Dark mode background from mockup
+      body: SafeArea(
+        child: _isLoading
+            ? const Center(child: CircularProgressIndicator(color: Colors.blue))
+            : _error != null
+                ? Center(child: Text(_error!, style: const TextStyle(color: Colors.red)))
+                : _buildContent(),
       ),
-      body: _buildBody(),
     );
   }
 
-  Widget _buildBody() {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    if (_error != null) {
-      return Center(child: Text(_error!));
-    }
-
-    if (_suggestions.isEmpty) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+  Widget _buildContent() {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.search_off, size: 64, color: Colors.grey),
-              SizedBox(height: 16),
-              Text(
-                'No recipes found matching your pantry.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 18, color: Colors.grey),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Smart Cooking',
+                    style: TextStyle(color: Colors.grey.shade400, fontSize: 16),
+                  ),
+                  const Text(
+                    'Recipe Finder',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                ],
               ),
-              SizedBox(height: 8),
-              Text(
-                'Try adding more ingredients to "My Foods" or populate the database.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey),
-              ),
+              Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2A2A2A),
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  icon: const Icon(Icons.search, color: Colors.white),
+                  onPressed: () {},
+                ),
+              )
             ],
           ),
-        ),
-      );
-    }
+          const SizedBox(height: 24),
 
-    return ListView.builder(
-      itemCount: _suggestions.length,
-      padding: const EdgeInsets.all(12),
-      itemBuilder: (context, index) {
-        final recipe = _suggestions[index];
-        final matchCount = recipe['matchingCount'] as int;
-        final totalCount = (recipe['ingredients'] as List).length;
-        final matchingIngredients = List<Map<String, String>>.from(
-          (recipe['matchingIngredients'] as List).map(
-            (e) => Map<String, String>.from(e),
+          // Search Bar
+          TextField(
+            style: const TextStyle(color: Colors.white),
+            decoration: InputDecoration(
+              hintText: 'Search by ingredient or recipe...',
+              hintStyle: TextStyle(color: Colors.grey.shade600),
+              prefixIcon: Icon(Icons.search, color: Colors.grey.shade500),
+              filled: true,
+              fillColor: const Color(0xFF262626),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+              contentPadding: const EdgeInsets.symmetric(vertical: 16),
+            ),
           ),
-        );
-        final missingIngredients = List<Map<String, String>>.from(
-          (recipe['missingIngredients'] as List).map(
-            (e) => Map<String, String>.from(e),
-          ),
-        );
+          const SizedBox(height: 24),
 
-        return Card(
-          elevation: 4,
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
+
+
+          // Best Matches Section
+          const Text(
+            'Best Matches',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          if (_suggestions.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: Center(
+                child: Text(
+                  'No recipes found matching your pantry.',
+                  style: TextStyle(color: Colors.grey.shade500, fontSize: 16),
+                ),
+              ),
+            )
+          else
+            ..._suggestions.map((recipe) => _buildRecipeCard(recipe)).toList(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRecipeCard(Map<String, dynamic> recipe) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 24),
+      decoration: BoxDecoration(
+        color: const Color(0xFF222222),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Image Placeholder
+          Container(
+            height: 180,
+            width: double.infinity,
+            color: Colors.grey.shade800,
+            child: Image.network(
+              'https://images.unsplash.com/photo-1621303864082-959c99ec76f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const Center(
+                child: Icon(Icons.restaurant, color: Colors.grey, size: 48),
+              ),
+            ),
+          ),
+          
+          Padding(
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Metatags
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
-                      child: Text(
-                        recipe['title'] ?? 'No Title',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                    const Icon(Icons.access_time, color: Colors.grey, size: 16),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${recipe['prepTime'] ?? 20} min',
+                      style: const TextStyle(color: Colors.grey, fontSize: 13),
                     ),
+                    const SizedBox(width: 16),
+                    const Icon(Icons.local_fire_department, color: Colors.grey, size: 16),
+                    const SizedBox(width: 4),
+                    const Text(
+                      'Easy',
+                      style: TextStyle(color: Colors.grey, fontSize: 13),
+                    ),
+                    const Spacer(),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.green.shade100,
-                        borderRadius: BorderRadius.circular(12),
+                        color: Colors.orange.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
-                        '$matchCount/$totalCount ingredients',
-                        style: const TextStyle(
-                          color: Colors.green,
+                        'USE FIRST',
+                        style: TextStyle(
+                          color: Colors.orange.shade400,
+                          fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                    ),
+                    )
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 16),
+                
+                // Title
                 Text(
-                  'Category: ${recipe['category'] ?? 'General'} • Prep: ${recipe['prepTime'] ?? 'N/A'} mins',
-                  style: TextStyle(color: Colors.grey.shade600),
+                  recipe['title'] ?? 'Unknown Recipe',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
-                const Divider(height: 24),
-                const Text(
-                  'Matching Ingredients:',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                const SizedBox(height: 8),
+                
+                // Subtitle
+                Text(
+                  'Uses ingredients already in your pantry.',
+                  style: TextStyle(color: Colors.grey.shade400, fontSize: 14),
                 ),
-                const SizedBox(height: 4),
-                ...matchingIngredients.map((ing) {
-                  final name = ing['name'] ?? '';
-                  final category = ing['category'] ?? 'General';
-                  final qty = ing['quantity'] ?? '';
-                  final unit = ing['unit'] ?? '';
-                  final args = ing['args'] ?? '';
-
-                  return Theme(
-                    data: Theme.of(context).copyWith(
-                      dividerColor: Colors.transparent,
+                const SizedBox(height: 24),
+                
+                // Button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.blue.shade700,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    child: ExpansionTile(
-                      leading: const Icon(
-                        Icons.check_circle,
-                        color: Colors.green,
-                        size: 20,
-                      ),
-                      title: Text(name, style: const TextStyle(fontSize: 14)),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (qty.isNotEmpty)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.green.shade50,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: Colors.green.shade200),
-                              ),
-                              child: Text(
-                                qty,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.green,
-                                ),
-                              ),
-                            ),
-                          const SizedBox(width: 4),
-                          const Icon(Icons.expand_more, size: 20),
-                        ],
-                      ),
-                      dense: true,
-                      childrenPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Category: $category',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.grey.shade700,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              if (unit.isNotEmpty)
-                                Text(
-                                  'Unit: $unit',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.grey.shade700,
-                                  ),
-                                ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Quantity: $qty',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.grey.shade700,
-                                ),
-                              ),
-                              if (args.isNotEmpty) ...[
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Notes: $args',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.grey.shade700,
-                                    fontStyle: FontStyle.italic,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => RecipeDetailScreen(recipe: recipe),
                         ),
-                      ],
-                    ),
-                  );
-                }).toList(),
-                if (missingIngredients.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Missing Ingredients:',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.red,
+                      );
+                    },
+                    child: const Text(
+                      'View Recipe →',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  ...missingIngredients.map((ing) {
-                    final name = ing['name'] ?? '';
-                    final category = ing['category'] ?? 'General';
-                    final qty = ing['quantity'] ?? '';
-                    final unit = ing['unit'] ?? '';
-                    final args = ing['args'] ?? '';
-
-                    return Theme(
-                      data: Theme.of(context).copyWith(
-                        dividerColor: Colors.transparent,
-                      ),
-                      child: ExpansionTile(
-                        leading: const Icon(
-                          Icons.cancel,
-                          color: Colors.red,
-                          size: 20,
-                        ),
-                        title: Text(
-                          name,
-                          style: const TextStyle(fontSize: 14, color: Colors.red),
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (qty.isNotEmpty)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.red.shade50,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: Colors.red.shade200),
-                                ),
-                                child: Text(
-                                  qty,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.red,
-                                  ),
-                                ),
-                              ),
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.expand_more,
-                              size: 20,
-                              color: Colors.red,
-                            ),
-                          ],
-                        ),
-                        dense: true,
-                        childrenPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Category: $category',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.red.shade700,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                if (unit.isNotEmpty)
-                                  Text(
-                                    'Unit: $unit',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Colors.red.shade700,
-                                    ),
-                                  ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Quantity: $qty',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.red.shade700,
-                                  ),
-                                ),
-                                if (args.isNotEmpty) ...[
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    'Notes: $args',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Colors.red.shade700,
-                                      fontStyle: FontStyle.italic,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                ],
+                ),
               ],
             ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
