@@ -9,6 +9,9 @@ import 'screens/my_foods_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
 import 'services/auth_service.dart';
+import 'services/firestore_service.dart';
+import 'services/recipe_data.dart';
+import 'screens/intelligent_recipe_finder_screen.dart';
 
 List<CameraDescription> cameras = [];
 
@@ -174,6 +177,58 @@ class HomeScreen extends StatelessWidget {
               },
               icon: const Icon(Icons.camera),
               label: const Text('Open Camera'),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton.icon(
+              key: const ValueKey('intelligent_finder_button'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green.shade100,
+              ),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const IntelligentRecipeFinderScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.psychology, color: Colors.green),
+              label: const Text('Intelligent Recipe Finder'),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton.icon(
+              key: const ValueKey('populate_db_button'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.orange.shade200,
+              ),
+              onPressed: () async {
+                final firestore = FirestoreService();
+                final hasData = await firestore.hasRecipes();
+                if (hasData) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Database already has recipes!')),
+                  );
+                  return;
+                }
+
+                try {
+                  final recipes = RecipeData.getRecipes();
+                  await firestore.addRecipes(recipes);
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Database populated with intelligent data!'),
+                    ),
+                  );
+                } catch (e) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Error populating database: $e')),
+                  );
+                }
+              },
+              icon: const Icon(Icons.data_saver_on, color: Colors.orange),
+              label: const Text('Initialize Samples'),
             ),
           ],
         ),
