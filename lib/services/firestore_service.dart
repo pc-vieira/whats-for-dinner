@@ -38,8 +38,165 @@ class FirestoreService {
     return recipes.orderBy('title').snapshots();
   }
 
+  Future<bool> hasRecipes() async {
+    final snapshot = await recipes.limit(1).get();
+    return snapshot.docs.isNotEmpty;
+  }
+
   Future<void> addRecipe(Map<String, dynamic> data) {
     return recipes.add(data);
+  }
+
+  Future<void> addRecipes(List<Map<String, dynamic>> dataList) async {
+    final batch = _db.batch();
+    for (final data in dataList) {
+      final docRef = recipes.doc();
+      batch.set(docRef, data);
+    }
+    await batch.commit();
+  }
+
+  Map<String, String> _parseIngredient(dynamic value) {
+    final result = {
+      'name': '',
+      'category': 'General',
+      'quantity': '',
+      'unit': '',
+      'args': '',
+    };
+
+    if (value == null) return result;
+
+    String extractMapVal(String str, List<String> keys) {
+      for (final key in keys) {
+        final match = RegExp(key + r':\s*([^,}]+)').firstMatch(str);
+        if (match != null) {
+          final val = match.group(1)?.trim() ?? '';
+          if (val != 'null' && val.isNotEmpty) return val;
+        }
+        final matchJson = RegExp('"$key"\\s*:\\s*"([^"]+)"').firstMatch(str);
+        if (matchJson != null) return matchJson.group(1)?.trim() ?? '';
+        final matchJsonNum = RegExp('"$key"\\s*:\\s*([0-9.]+)').firstMatch(str);
+        if (matchJsonNum != null) return matchJsonNum.group(1)?.trim() ?? '';
+      }
+      return '';
+    }
+
+    if (value is String) {
+      final strVal = value.trim();
+      if (strVal.startsWith('{') && strVal.endsWith('}')) {
+        final name = extractMapVal(strVal, ['name', 'item', 'ingredient']);
+        if (name.isNotEmpty) {
+          result['name'] = name;
+          final cat = extractMapVal(strVal, ['category', 'type']);
+          result['category'] = cat.isEmpty ? 'General' : cat;
+          result['quantity'] = extractMapVal(strVal, ['quantity', 'amount', 'qty', 'count']);
+          result['unit'] = extractMapVal(strVal, ['unit', 'measure']);
+          result['args'] = extractMapVal(strVal, ['args', 'notes', 'arguments', 'additional']);
+          return result;
+        }
+      }
+      result['name'] = value;
+      return result;
+    }
+
+    if (value is Map) {
+      final nameStr = (value['name'] ?? value['item'] ?? value['ingredient'] ?? '').toString();
+      if (nameStr.isNotEmpty && nameStr != 'null') {
+        result['name'] = nameStr;
+      } else {
+        result['name'] = value.toString();
+      }
+      result['category'] = (value['category'] ?? value['type'] ?? 'General').toString();
+      result['quantity'] = (value['quantity'] ?? value['amount'] ?? value['qty'] ?? value['count'] ?? '').toString();
+      result['unit'] = (value['unit'] ?? value['measure'] ?? '').toString();
+      result['args'] = (value['args'] ?? value['notes'] ?? value['arguments'] ?? value['additional'] ?? '').toString();
+
+      for (final key in result.keys) {
+        if (result[key] == 'null') result[key] = '';
+      }
+    } else {
+      result['name'] = value.toString();
+    }
+
+    return result;
+  }
+
+  Future<List<Map<String, dynamic>>> getSuggestedRecipes(String userId) async {
+    // 1. Fetch user's pantry items
+    final userFoodsSnapshot = await _userFoods(userId).get();
+    final pantryNames =
+        userFoodsSnapshot.docs
+            .map((doc) {
+              final data = doc.data();
+              final parsed = _parseIngredient(data['name']);
+              return (parsed['name'] ?? '').toLowerCase().trim();
+            })
+            .where((name) => name.isNotEmpty)
+            .toSet();
+
+    if (pantryNames.isEmpty) return [];
+
+    // 2. Fetch all recipes
+    final recipesSnapshot = await recipes.get();
+    final results = <Map<String, dynamic>>[];
+
+    for (final doc in recipesSnapshot.docs) {
+      final data = doc.data();
+      data['id'] = doc.id;
+
+      final rawIngredients = data['ingredients'];
+      final List<Map<String, String>> ingredients = [];
+
+      if (rawIngredients is List) {
+        for (final item in rawIngredients) {
+          final parsed = _parseIngredient(item);
+          if ((parsed['name'] ?? '').isNotEmpty) {
+            ingredients.add(parsed);
+          }
+        }
+      }
+
+      if (ingredients.isEmpty) continue;
+
+      final matchingIngredients = <Map<String, String>>[];
+      final missingIngredients = <Map<String, String>>[];
+
+      for (final ingredient in ingredients) {
+        final name = ingredient['name'] ?? '';
+        final nameLower = name.toLowerCase().trim();
+        bool found = false;
+        for (final pantryItem in pantryNames) {
+          if (nameLower.contains(pantryItem) ||
+              pantryItem.contains(nameLower)) {
+            found = true;
+            break;
+          }
+        }
+
+        if (found) {
+          matchingIngredients.add(ingredient);
+        } else {
+          missingIngredients.add(ingredient);
+        }
+      }
+
+      if (matchingIngredients.isNotEmpty) {
+        data['matchingCount'] = matchingIngredients.length;
+        data['matchingIngredients'] = matchingIngredients;
+        data['missingIngredients'] = missingIngredients;
+        data['ingredients'] = ingredients;
+        results.add(data);
+      }
+    }
+
+    // 3. Sort by matching count descending
+    results.sort(
+      (a, b) =>
+          (b['matchingCount'] as int).compareTo(a['matchingCount'] as int),
+    );
+
+    return results;
   }
 
   Future<void> addReview(String recipeId, Map<String, dynamic> review) async {
