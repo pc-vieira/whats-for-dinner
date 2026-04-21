@@ -37,7 +37,7 @@ Thank you!
 * António Cardoso (up202407068@edu.fe.up.pt)
 * Rafael Fernandes (up202407231@edu.fe.up.pt)
 * Rafael Correia (up202404127@edu.fe.up.pt)
-* Pedro Vieira (up202407068@edu.fe.up.pt)
+* Pedro Vieira (up202407613@edu.fe.up.pt)
 * Viacheslav-Illia Detsyk (up202412740@edu.fe.up.pt)
 
 ---
@@ -484,12 +484,12 @@ You can find below information and references related with the project managemen
 -->
 
 * Backlog management: Product backlog and Sprint backlog in a [Github Projects board](https://github.com/orgs/LEIC-ES-2025-26-2LEIC09/projects/1/views/1);
-* Release management: [v0](#), v1, v2, v3, ...;
+* Release management: [v0](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v0-prototype), v1, v2, v3, ...;
 
 ### Sprint 0
 
 **Dates:** 25/03/2026 to 08/04/2026
-**Release Target:** v0 (Prototype Foundation)
+**Release Target:** [v0 (Prototype)](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v0-prototype)
 
 #### Sprint Planning & Progress
 * **Beginning of Sprint:**
@@ -543,45 +543,51 @@ You can find below information and references related with the project managemen
 ### Sprint 1
 
 **Dates:** 08/04/2026 to 22/04/2026
-**Release Target:** v1
+**Release Target:** []()
 
 #### Sprint Planning & Progress
-* **Beginning of Sprint:**
-  ![Sprint 1 Start Board](<docs/board/sprint1begin.png>)
-
-* **End of Sprint:**
-  ![Sprint 1 End Board](<docs/board/sprint1end.png>)
+* **Beginning of Sprint:** ![Sprint 1 Start Board](<>)
+* **End of Sprint:** ![Sprint 1 End Board](<>)
 
 #### Sprint Retrospective
 
 * **Did well:**
-  * Successfully implemented the **Allergy Safe Recipe Finder**, allowing users to filter meals based on their dietary restrictions.
-  * Developed the **Intelligent Recipe Finder**, suggesting meals based on current pantry inventory.
-  * Integrated **Expiration Date Tracking** to help users prioritize ingredients that are about to expire, reducing waste.
+  * **Core Feature Delivery:** Fully implemented the "Must Have" features: **Allergy Safe Recipe Finder**, **Intelligent Recipe Finder**, and **Expiration Date Tracking**.
+  * **Automated Inventory:** Successfully integrated the **Smart Inventory Management** using the Open Food Facts API and the `mobile_scanner` package for automatic pantry updates via barcode scanning.
+  * **Infrastructure & Quality:** Introduced **pre-commit hooks** to automate linting and formatting, and created a robust suite of **unit tests** for the Auth, Firestore, Camera, and Receipt Scan services.
+  * **Database Readiness:** Initially populated the Firestore database with real recipes, allowing us to test the filtering algorithms under realistic conditions.
+  * **Architecture Refinement:** Refined our **Physical Architecture diagram** based on professor feedback to accurately reflect our client-cloud model and secure HTTPS communication.
 
 * **Do differently:**
-  * Improve coordination on shared files to minimize merge conflicts during development.
-  * Establish a more consistent schedule for merging feature branches into the main codebase.
+  * We experienced severe merge conflicts in shared files (specifically `DatabaseScreen` and `HomeScreen`), which led to syntax errors and duplicated code. We must improve coordination on shared UI files.
+  * Establish a more consistent, daily schedule for merging feature branches into the `main` branch to avoid massive integration headaches at the end of the sprint.
 
 * **Puzzles:**
-  * Optimizing the performance of the Intelligent Recipe Finder as the recipe database grows.
-  * Determining the best UI/UX pattern for displaying multiple expiration warnings simultaneously.
-  * Addressing the lack of navigation flow between specialized screens (e.g., inability to navigate directly from Preferences back to the Intelligent Recipe Finder without returning to the home menu).
+  * Optimizing the performance of the Intelligent Recipe Finder as the remote recipe database grows.
+  * Determining the best UI/UX pattern for displaying multiple expiration warnings simultaneously without cluttering the screen.
+  * Addressing the lack of navigation flow between specialized screens (e.g., inability to navigate directly from Preferences back to the Intelligent Recipe Finder).
+  * Ensuring our extensive service mocks remain accurate if the live Firebase database structure evolves.
 
-* **Improvements for next Sprint:** 
-  1. Finalize the missing ingredient analysis tool.
+* **Improvements for next Sprint:** 1. Finalize the Missing Ingredient Analysis tool.
   2. Implement push notifications for expiring food items.
-  3. Refine the UI for the allergy settings to make it more intuitive.
+  3. Expand our integration testing, as our current test suite relies heavily on isolated mocks.
 
 #### Testing
 
-  We prioritize quality through a combination of unit, widget, and integration testing.
+We prioritize quality through a combination of unit, widget, and integration testing. During this sprint, we heavily focused on isolating and testing our core logic.
 
-  ##### Unit & Widget Testing
+##### Unit & Widget Testing
+* **Service Layer Tests:** Implemented comprehensive unit tests for `AuthService`, `RealCameraService`, and `FirestoreService`. We successfully isolated these tests from external hardware and live databases using the `mocktail` package and `FakeFirebaseFirestore`.
+* **API & Mock HTTP Tests:** Verified the `OpenFoodFactsService` by mocking HTTP responses to ensure graceful handling of API failures (network issues, missing products, invalid JSON) and correct display name formatting.
+* **Model Serialization Tests:** Verified the parsing logic of the `Food` and `ScannedItem` models. Assured that varying date formats do not cause silent failures and that default scanning values function correctly.
+* **Filter Logic Tests:** Verified that the Allergy Safe Recipe Finder correctly excludes recipes containing user-defined allergens.
 
-  ##### Integration Testing
+##### Integration Testing
+* **Recipe Discovery Flow:** Tested the complete flow from updating the pantry inventory to receiving accurate, safe meal suggestions via the Intelligent Recipe Finder.
 
-  ##### Known Bugs & Issues
+##### Known Bugs & Issues
+1. **Navigation Bug:** Users are currently forced to return to the home menu to navigate between the Preferences and Intelligent Recipe Finder screens.
+2. **UI Clutter:** Displaying more than three expiration warnings at once causes slight UI overlapping on smaller device screens.
 
 ### Sprint 2
 
