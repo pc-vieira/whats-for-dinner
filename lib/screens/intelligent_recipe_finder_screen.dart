@@ -7,10 +7,12 @@ class IntelligentRecipeFinderScreen extends StatefulWidget {
   const IntelligentRecipeFinderScreen({super.key});
 
   @override
-  State<IntelligentRecipeFinderScreen> createState() => _IntelligentRecipeFinderScreenState();
+  State<IntelligentRecipeFinderScreen> createState() =>
+      _IntelligentRecipeFinderScreenState();
 }
 
-class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderScreen> {
+class _IntelligentRecipeFinderScreenState
+    extends State<IntelligentRecipeFinderScreen> {
   final _firestoreService = FirestoreService();
   final _authService = AuthService();
   List<Map<String, dynamic>> _suggestions = [];
@@ -38,7 +40,9 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
 
     try {
       final suggestions = await _firestoreService.getSuggestedRecipes(userId);
-      final expiringItems = await _firestoreService.getExpiringIngredients(userId);
+      final expiringItems = await _firestoreService.getExpiringIngredients(
+        userId,
+      );
       if (mounted) {
         setState(() {
           _suggestions = suggestions;
@@ -59,13 +63,17 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1A1A), // Dark mode background from mockup
+      backgroundColor: const Color(
+        0xFF1A1A1A,
+      ), // Dark mode background from mockup
       body: SafeArea(
         child: _isLoading
             ? const Center(child: CircularProgressIndicator(color: Colors.blue))
             : _error != null
-                ? Center(child: Text(_error!, style: const TextStyle(color: Colors.red)))
-                : _buildContent(),
+            ? Center(
+                child: Text(_error!, style: const TextStyle(color: Colors.red)),
+              )
+            : _buildContent(),
       ),
     );
   }
@@ -108,7 +116,7 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
                   icon: const Icon(Icons.search, color: Colors.white),
                   onPressed: () {},
                 ),
-              )
+              ),
             ],
           ),
           const SizedBox(height: 24),
@@ -137,14 +145,18 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
               decoration: BoxDecoration(
                 color: const Color(0xFF1E242B),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.blue.withOpacity(0.5)),
+                border: Border.all(color: Colors.blue.withValues(alpha: 0.5)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.psychology, color: Colors.blue, size: 20),
+                      const Icon(
+                        Icons.psychology,
+                        color: Colors.blue,
+                        size: 20,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         'SMART INGREDIENT MATCH',
@@ -160,7 +172,11 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
                   const SizedBox(height: 12),
                   const Text(
                     'We prioritized recipes using ingredients\nexpiring soon from your pantry.',
-                    style: TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      height: 1.4,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Wrap(
@@ -198,7 +214,7 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
               ),
             )
           else
-            ..._suggestions.map((recipe) => _buildRecipeCard(recipe)).toList(),
+            ..._suggestions.map((recipe) => _buildRecipeCard(recipe)),
         ],
       ),
     );
@@ -208,7 +224,9 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: isWarning ? Colors.orange.withOpacity(0.15) : Colors.transparent,
+        color: isWarning
+            ? Colors.orange.withValues(alpha: 0.15)
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(
@@ -241,12 +259,12 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
             child: Image.network(
               'https://images.unsplash.com/photo-1621303864082-959c99ec76f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const Center(
+              errorBuilder: (context, error, stackTrace) => const Center(
                 child: Icon(Icons.restaurant, color: Colors.grey, size: 48),
               ),
             ),
           ),
-          
+
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -262,7 +280,11 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
                       style: const TextStyle(color: Colors.grey, fontSize: 13),
                     ),
                     const SizedBox(width: 16),
-                    const Icon(Icons.local_fire_department, color: Colors.grey, size: 16),
+                    const Icon(
+                      Icons.local_fire_department,
+                      color: Colors.grey,
+                      size: 16,
+                    ),
                     const SizedBox(width: 4),
                     const Text(
                       'Easy',
@@ -270,9 +292,12 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
                     ),
                     const Spacer(),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
-                        color: Colors.orange.withOpacity(0.2),
+                        color: Colors.orange.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -283,11 +308,11 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                    )
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                
+
                 // Title
                 Text(
                   recipe['title'] ?? 'Unknown Recipe',
@@ -298,14 +323,14 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
                   ),
                 ),
                 const SizedBox(height: 8),
-                
+
                 // Subtitle
                 Text(
                   'Uses ingredients already in your pantry.',
                   style: TextStyle(color: Colors.grey.shade400, fontSize: 14),
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Button
                 SizedBox(
                   width: double.infinity,
@@ -322,13 +347,17 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => RecipeDetailScreen(recipe: recipe),
+                          builder: (context) =>
+                              RecipeDetailScreen(recipe: recipe),
                         ),
                       );
                     },
                     child: const Text(
                       'View Recipe →',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
