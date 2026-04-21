@@ -1,0 +1,87 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:whats_for_dinner/models/food.dart';
+
+void main() {
+  group('Food Model Tests', () {
+    final now = DateTime.now();
+    final foodMap = {
+      'name': 'Pasta',
+      'description': 'Delicious Italian pasta',
+      'photoPath': 'assets/pasta.jpg',
+      'userId': 'user123',
+      'createdAt': now.toIso8601String(),
+    };
+
+    test('should create Food from map with ISO string', () {
+      final food = Food.fromMap('id123', foodMap);
+
+      expect(food.id, 'id123');
+      expect(food.name, 'Pasta');
+      expect(food.description, 'Delicious Italian pasta');
+      expect(food.photoPath, 'assets/pasta.jpg');
+      expect(food.userId, 'user123');
+      expect(food.createdAt.year, now.year);
+      expect(food.createdAt.month, now.month);
+    });
+
+    test('should create Food from map with Timestamp', () {
+      final timestamp = Timestamp.fromDate(now);
+      final mapWithTimestamp = Map<String, dynamic>.from(foodMap);
+      mapWithTimestamp['createdAt'] = timestamp;
+
+      final food = Food.fromMap('id123', mapWithTimestamp);
+
+      expect(food.createdAt, now);
+    });
+
+    test('should default createdAt to now if missing from map', () {
+      final mapWithoutDate = Map<String, dynamic>.from(foodMap);
+      mapWithoutDate.remove('createdAt');
+
+      final food = Food.fromMap('id123', mapWithoutDate);
+
+      // Verify it's recent (within 1 second)
+      expect(
+        DateTime.now().difference(food.createdAt).inSeconds,
+        lessThanOrEqualTo(1),
+      );
+    });
+
+    test('should convert Food to map correctly', () {
+      final food = Food(
+        id: 'id123',
+        name: 'Pizza',
+        description: 'Cheesy pizza',
+        photoPath: 'assets/pizza.jpg',
+        userId: 'user456',
+        createdAt: now,
+      );
+
+      final map = food.toMap();
+
+      expect(map['name'], 'Pizza');
+      expect(map['description'], 'Cheesy pizza');
+      expect(map['photoPath'], 'assets/pizza.jpg');
+      expect(map['userId'], 'user456');
+      expect(map['createdAt'], now.toIso8601String());
+    });
+
+    test('should copyWith correctly', () {
+      final food = Food(
+        id: 'id123',
+        name: 'Salad',
+        description: 'Green salad',
+        userId: 'user789',
+      );
+
+      final updatedFood = food.copyWith(name: 'Caesar Salad', id: 'id456');
+
+      expect(updatedFood.name, 'Caesar Salad');
+      expect(updatedFood.id, 'id456');
+      expect(updatedFood.description, food.description);
+      expect(updatedFood.userId, food.userId);
+      expect(updatedFood.createdAt, food.createdAt);
+    });
+  });
+}
