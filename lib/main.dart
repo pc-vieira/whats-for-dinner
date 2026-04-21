@@ -8,6 +8,7 @@ import 'database_screen.dart';
 import 'screens/my_foods_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
+import 'screens/preferences_screen.dart';
 import 'services/auth_service.dart';
 import 'services/firestore_service.dart';
 import 'services/recipe_data.dart';
@@ -175,6 +176,19 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             ElevatedButton.icon(
+              key: const ValueKey('preferences_button'),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const PreferencesScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.settings),
+              label: const Text('Preferences'),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton.icon(
               key: const ValueKey('open_camera_button'),
               onPressed: () async {
                 try {
@@ -223,7 +237,9 @@ class HomeScreen extends StatelessWidget {
                 if (hasData) {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Database already has recipes!')),
+                    const SnackBar(
+                      content: Text('Database already has recipes!'),
+                    ),
                   );
                   return;
                 }
@@ -234,7 +250,9 @@ class HomeScreen extends StatelessWidget {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Database populated with intelligent data!'),
+                      content: Text(
+                        'Database populated with intelligent data!',
+                      ),
                     ),
                   );
                 } catch (e) {
