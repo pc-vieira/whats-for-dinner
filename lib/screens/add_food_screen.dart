@@ -160,7 +160,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                     flex: 2,
                     child: TextFormField(
                       controller: _quantityController,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       decoration: const InputDecoration(
                         labelText: 'Quantity',
                         border: OutlineInputBorder(),
@@ -201,7 +203,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                         ? 'No date selected'
                         : '${_expirationDate!.year}-${_expirationDate!.month.toString().padLeft(2, '0')}-${_expirationDate!.day.toString().padLeft(2, '0')}',
                     style: TextStyle(
-                      color: _expirationDate == null ? Colors.grey.shade600 : null,
+                      color: _expirationDate == null
+                          ? Colors.grey.shade600
+                          : null,
                     ),
                   ),
                 ),

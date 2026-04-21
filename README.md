@@ -566,6 +566,7 @@ You can find below information and references related with the project managemen
 * **Puzzles:**
   * Optimizing the performance of the Intelligent Recipe Finder as the recipe database grows.
   * Determining the best UI/UX pattern for displaying multiple expiration warnings simultaneously.
+  * Addressing the lack of navigation flow between specialized screens (e.g., inability to navigate directly from Preferences back to the Intelligent Recipe Finder without returning to the home menu).
 
 * **Improvements for next Sprint:** 
   1. Finalize the missing ingredient analysis tool.

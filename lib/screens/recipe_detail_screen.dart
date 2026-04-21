@@ -73,7 +73,7 @@ class RecipeDetailScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Time & Difficulty
             Row(
               children: [
@@ -84,16 +84,17 @@ class RecipeDetailScreen extends StatelessWidget {
                   style: const TextStyle(color: Colors.grey),
                 ),
                 const SizedBox(width: 16),
-                const Icon(Icons.local_fire_department, color: Colors.grey, size: 16),
-                const SizedBox(width: 4),
-                const Text(
-                  'Easy',
-                  style: TextStyle(color: Colors.grey),
+                const Icon(
+                  Icons.local_fire_department,
+                  color: Colors.grey,
+                  size: 16,
                 ),
+                const SizedBox(width: 4),
+                const Text('Easy', style: TextStyle(color: Colors.grey)),
               ],
             ),
             const SizedBox(height: 8),
-            
+
             // Recipe Title
             Text(
               title,
@@ -122,25 +123,33 @@ class RecipeDetailScreen extends StatelessWidget {
             const SizedBox(height: 16),
 
             // Matching Ingredients
-            ...matchingIngredients.map((ing) => _buildIngredientTile(
-                  name: ing['name'] ?? '',
-                  status: 'In Pantry',
-                  isMissing: false,
-                )),
+            ...matchingIngredients.map(
+              (ing) => _buildIngredientTile(
+                name: ing['name'] ?? '',
+                status: 'In Pantry',
+                isMissing: false,
+              ),
+            ),
 
             // Missing Ingredients
-            ...missingIngredients.map((ing) => _buildIngredientTile(
-                  name: ing['name'] ?? '',
-                  status: 'Low Quantity',
-                  isMissing: true,
-                )),
+            ...missingIngredients.map(
+              (ing) => _buildIngredientTile(
+                name: ing['name'] ?? '',
+                status: 'Low Quantity',
+                isMissing: true,
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildIngredientTile({required String name, required String status, required bool isMissing}) {
+  Widget _buildIngredientTile({
+    required String name,
+    required String status,
+    required bool isMissing,
+  }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -151,7 +160,9 @@ class RecipeDetailScreen extends StatelessWidget {
       child: Row(
         children: [
           Icon(
-            isMissing ? Icons.warning_amber_rounded : Icons.check_circle_outline,
+            isMissing
+                ? Icons.warning_amber_rounded
+                : Icons.check_circle_outline,
             color: isMissing ? Colors.orange : Colors.greenAccent,
             size: 24,
           ),
@@ -159,10 +170,7 @@ class RecipeDetailScreen extends StatelessWidget {
           Expanded(
             child: Text(
               name,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-              ),
+              style: const TextStyle(color: Colors.white, fontSize: 16),
             ),
           ),
           Text(

@@ -87,10 +87,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         title: const Text('Preferences'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.save),
-            onPressed: _saveAllergies,
-          ),
+          IconButton(icon: const Icon(Icons.save), onPressed: _saveAllergies),
         ],
       ),
       body: ListView(
