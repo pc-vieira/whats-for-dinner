@@ -14,6 +14,7 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
   final _firestoreService = FirestoreService();
   final _authService = AuthService();
   List<Map<String, dynamic>> _suggestions = [];
+  List<String> _expiringIngredients = [];
   bool _isLoading = true;
   String? _error;
 
@@ -37,9 +38,11 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
 
     try {
       final suggestions = await _firestoreService.getSuggestedRecipes(userId);
+      final expiringItems = await _firestoreService.getExpiringIngredients(userId);
       if (mounted) {
         setState(() {
           _suggestions = suggestions;
+          _expiringIngredients = expiringItems;
           _isLoading = false;
         });
       }
@@ -128,7 +131,50 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
           ),
           const SizedBox(height: 24),
 
-
+          if (_expiringIngredients.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1E242B),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.blue.withOpacity(0.5)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.psychology, color: Colors.blue, size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        'SMART INGREDIENT MATCH',
+                        style: TextStyle(
+                          color: Colors.blue.shade400,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'We prioritized recipes using ingredients\nexpiring soon from your pantry.',
+                    style: TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: _expiringIngredients
+                        .map((name) => _buildPill('$name (expires soon)', true))
+                        .toList(),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 32),
+          ],
 
           // Best Matches Section
           const Text(
@@ -154,6 +200,24 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
           else
             ..._suggestions.map((recipe) => _buildRecipeCard(recipe)).toList(),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPill(String text, bool isWarning) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: isWarning ? Colors.orange.withOpacity(0.15) : Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: isWarning ? Colors.orange : Colors.blue.shade400,
+          fontSize: 13,
+          fontWeight: isWarning ? FontWeight.bold : FontWeight.normal,
+        ),
       ),
     );
   }

@@ -12,6 +12,7 @@ import 'services/auth_service.dart';
 import 'services/firestore_service.dart';
 import 'services/recipe_data.dart';
 import 'screens/intelligent_recipe_finder_screen.dart';
+import 'screens/expiration_tracker_screen.dart';
 
 List<CameraDescription> cameras = [];
 
@@ -155,6 +156,22 @@ class HomeScreen extends StatelessWidget {
               },
               icon: const Icon(Icons.fastfood),
               label: const Text('My Foods'),
+            ),
+            const SizedBox(height: 10),
+            ElevatedButton.icon(
+              key: const ValueKey('expiration_tracker_button'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.yellow.shade100,
+              ),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const ExpirationTrackerScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.access_time_filled, color: Colors.orange),
+              label: const Text('Expiration Tracker'),
             ),
             const SizedBox(height: 10),
             ElevatedButton.icon(

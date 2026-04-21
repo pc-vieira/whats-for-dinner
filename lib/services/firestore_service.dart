@@ -125,15 +125,38 @@ class FirestoreService {
   Future<List<Map<String, dynamic>>> getSuggestedRecipes(String userId) async {
     // 1. Fetch user's pantry items
     final userFoodsSnapshot = await _userFoods(userId).get();
-    final pantryNames =
-        userFoodsSnapshot.docs
-            .map((doc) {
-              final data = doc.data();
-              final parsed = _parseIngredient(data['name']);
-              return (parsed['name'] ?? '').toLowerCase().trim();
-            })
-            .where((name) => name.isNotEmpty)
-            .toSet();
+    
+    final pantryNames = <String>{};
+    final expiringPantryNames = <String>{};
+    final now = DateTime.now();
+
+    for (final doc in userFoodsSnapshot.docs) {
+      final data = doc.data();
+      final parsed = _parseIngredient(data['name']);
+      final name = (parsed['name'] ?? '').toLowerCase().trim();
+      
+      if (name.isNotEmpty) {
+        pantryNames.add(name);
+        
+        // Check expiration
+        final expRaw = data['expirationDate'];
+        if (expRaw != null) {
+          DateTime? expirationDate;
+          if (expRaw is Timestamp) {
+            expirationDate = expRaw.toDate();
+          } else if (expRaw is String) {
+            expirationDate = DateTime.tryParse(expRaw);
+          }
+          
+          if (expirationDate != null) {
+            final days = expirationDate.difference(now).inDays;
+            if (days >= 0 && days <= 3) {
+              expiringPantryNames.add(name);
+            }
+          }
+        }
+      }
+    }
 
     if (pantryNames.isEmpty) return [];
 
@@ -161,6 +184,7 @@ class FirestoreService {
 
       final matchingIngredients = <Map<String, String>>[];
       final missingIngredients = <Map<String, String>>[];
+      int expiringMatchCount = 0;
 
       for (final ingredient in ingredients) {
         final name = ingredient['name'] ?? '';
@@ -170,6 +194,10 @@ class FirestoreService {
           if (nameLower.contains(pantryItem) ||
               pantryItem.contains(nameLower)) {
             found = true;
+            // Does this recipe use an expiring item?
+            if (expiringPantryNames.contains(pantryItem)) {
+              expiringMatchCount++;
+            }
             break;
           }
         }
@@ -183,6 +211,7 @@ class FirestoreService {
 
       if (matchingIngredients.isNotEmpty) {
         data['matchingCount'] = matchingIngredients.length;
+        data['expiringMatchCount'] = expiringMatchCount;
         data['matchingIngredients'] = matchingIngredients;
         data['missingIngredients'] = missingIngredients;
         data['ingredients'] = ingredients;
@@ -190,14 +219,52 @@ class FirestoreService {
       }
     }
 
-    // 3. Sort by matching count descending
-    results.sort(
-      (a, b) =>
-          (b['matchingCount'] as int).compareTo(a['matchingCount'] as int),
-    );
+    // 3. Sort by priority: expiring items first, then total matching count
+    results.sort((a, b) {
+      final expA = a['expiringMatchCount'] as int;
+      final expB = b['expiringMatchCount'] as int;
+      if (expA != expB) {
+        return expB.compareTo(expA);
+      }
+      return (b['matchingCount'] as int).compareTo(a['matchingCount'] as int);
+    });
 
     return results;
   }
+
+  Future<List<String>> getExpiringIngredients(String userId) async {
+    final userFoodsSnapshot = await _userFoods(userId).get();
+    final expiringNames = <String>{};
+    final now = DateTime.now();
+
+    for (final doc in userFoodsSnapshot.docs) {
+      final data = doc.data();
+      final parsed = _parseIngredient(data['name']);
+      final name = (parsed['name'] ?? '').trim();
+      
+      if (name.isNotEmpty) {
+        final expRaw = data['expirationDate'];
+        if (expRaw != null) {
+          DateTime? expirationDate;
+          if (expRaw is Timestamp) {
+            expirationDate = expRaw.toDate();
+          } else if (expRaw is String) {
+            expirationDate = DateTime.tryParse(expRaw);
+          }
+          
+          if (expirationDate != null) {
+            final days = expirationDate.difference(now).inDays;
+            if (days >= 0 && days <= 3) {
+              expiringNames.add(name); // Retain original case if possible
+            }
+          }
+        }
+      }
+    }
+    
+    return expiringNames.toList();
+  }
+
 
   Future<void> addReview(String recipeId, Map<String, dynamic> review) async {
     final docRef = recipes.doc(recipeId);

@@ -20,16 +20,21 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final _quantityController = TextEditingController(text: '1');
+  final _unitController = TextEditingController(text: 'items');
   final _firestoreService = FirestoreService();
   final _authService = AuthService();
 
   String? _photoPath;
+  DateTime? _expirationDate;
   bool _isSaving = false;
 
   @override
   void dispose() {
     _nameController.dispose();
     _descriptionController.dispose();
+    _quantityController.dispose();
+    _unitController.dispose();
     super.dispose();
   }
 
@@ -65,6 +70,20 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     }
   }
 
+  Future<void> _selectExpirationDate() async {
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now().add(const Duration(days: 3)),
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 3650)),
+    );
+    if (pickedDate != null) {
+      setState(() {
+        _expirationDate = pickedDate;
+      });
+    }
+  }
+
   Future<void> _saveFood() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -82,11 +101,17 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       _isSaving = true;
     });
 
+    final quantity = double.tryParse(_quantityController.text) ?? 1.0;
+    final unitText = _unitController.text.trim();
+
     final food = Food(
       name: _nameController.text.trim(),
       description: _descriptionController.text.trim(),
       photoPath: _photoPath,
       userId: userId,
+      expirationDate: _expirationDate,
+      quantity: quantity,
+      unit: unitText.isEmpty ? 'items' : unitText,
     );
 
     unawaited(_firestoreService.addFood(userId, food.toMap()));
@@ -129,6 +154,59 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 },
               ),
               const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: TextFormField(
+                      controller: _quantityController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(
+                        labelText: 'Quantity',
+                        border: OutlineInputBorder(),
+                        prefixIcon: Icon(Icons.numbers),
+                      ),
+                      validator: (value) {
+                        if (value == null || double.tryParse(value) == null) {
+                          return 'Invalid number';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    flex: 2,
+                    child: TextFormField(
+                      controller: _unitController,
+                      decoration: const InputDecoration(
+                        labelText: 'Unit (e.g. g, items)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              InkWell(
+                onTap: _selectExpirationDate,
+                child: InputDecorator(
+                  decoration: const InputDecoration(
+                    labelText: 'Expiration Date (Optional)',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.calendar_today),
+                  ),
+                  child: Text(
+                    _expirationDate == null
+                        ? 'No date selected'
+                        : '${_expirationDate!.year}-${_expirationDate!.month.toString().padLeft(2, '0')}-${_expirationDate!.day.toString().padLeft(2, '0')}',
+                    style: TextStyle(
+                      color: _expirationDate == null ? Colors.grey.shade600 : null,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               TextFormField(
                 key: const ValueKey('food_description_field'),
                 controller: _descriptionController,
@@ -139,12 +217,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                   prefixIcon: Icon(Icons.description),
                 ),
                 maxLines: 3,
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Please enter a description';
-                  }
-                  return null;
-                },
               ),
               const SizedBox(height: 32),
               ElevatedButton.icon(

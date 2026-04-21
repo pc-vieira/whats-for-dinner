@@ -7,6 +7,9 @@ class Food {
   final String? photoPath;
   final String? userId;
   final DateTime createdAt;
+  final DateTime? expirationDate;
+  final double? quantity;
+  final String? unit;
 
   Food({
     this.id,
@@ -15,6 +18,9 @@ class Food {
     this.photoPath,
     this.userId,
     DateTime? createdAt,
+    this.expirationDate,
+    this.quantity,
+    this.unit,
   }) : createdAt = createdAt ?? DateTime.now();
 
   Map<String, dynamic> toMap() {
@@ -24,6 +30,9 @@ class Food {
       'photoPath': photoPath,
       'userId': userId,
       'createdAt': createdAt.toIso8601String(),
+      'expirationDate': expirationDate?.toIso8601String(),
+      'quantity': quantity,
+      'unit': unit,
     };
   }
 
@@ -38,13 +47,26 @@ class Food {
       createdAt = DateTime.now();
     }
 
+    DateTime? expirationDate;
+    final expRaw = map['expirationDate'];
+    if (expRaw != null) {
+      if (expRaw is Timestamp) {
+        expirationDate = expRaw.toDate();
+      } else if (expRaw is String) {
+        expirationDate = DateTime.tryParse(expRaw);
+      }
+    }
+
     return Food(
       id: docId,
-      name: map['name'] as String,
-      description: map['description'] as String,
+      name: map['name'] as String? ?? 'Unknown',
+      description: map['description'] as String? ?? '',
       photoPath: map['photoPath'] as String?,
       userId: map['userId'] as String?,
       createdAt: createdAt,
+      expirationDate: expirationDate,
+      quantity: (map['quantity'] as num?)?.toDouble(),
+      unit: map['unit'] as String?,
     );
   }
 
@@ -55,6 +77,9 @@ class Food {
     String? photoPath,
     String? userId,
     DateTime? createdAt,
+    DateTime? expirationDate,
+    double? quantity,
+    String? unit,
   }) {
     return Food(
       id: id ?? this.id,
@@ -63,6 +88,9 @@ class Food {
       photoPath: photoPath ?? this.photoPath,
       userId: userId ?? this.userId,
       createdAt: createdAt ?? this.createdAt,
+      expirationDate: expirationDate ?? this.expirationDate,
+      quantity: quantity ?? this.quantity,
+      unit: unit ?? this.unit,
     );
   }
 }
