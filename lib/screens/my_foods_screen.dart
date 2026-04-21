@@ -126,6 +126,17 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                         ),
                       ],
                     ),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline, color: Colors.red),
+                      onPressed: () async {
+                        await _firestoreService.deleteFood(userId, food.id!);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Food deleted')),
+                          );
+                        }
+                      },
+                    ),
                     isThreeLine: true,
                   ),
                 ),

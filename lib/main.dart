@@ -9,7 +9,12 @@ import 'screens/my_foods_screen.dart';
 import 'screens/scan_receipt_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
+import 'screens/preferences_screen.dart';
 import 'services/auth_service.dart';
+import 'services/firestore_service.dart';
+import 'services/recipe_data.dart';
+import 'screens/intelligent_recipe_finder_screen.dart';
+import 'screens/expiration_tracker_screen.dart';
 
 List<CameraDescription> cameras = [];
 
@@ -177,6 +182,97 @@ class HomeScreen extends StatelessWidget {
                   },
                   icon: const Icon(Icons.document_scanner),
                   label: const Text('Scan Food'),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton.icon(
+                  key: const ValueKey('expiration_tracker_button'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.yellow.shade100,
+                  ),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const ExpirationTrackerScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.access_time_filled,
+                    color: Colors.orange,
+                  ),
+                  label: const Text('Expiration Tracker'),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton.icon(
+                  key: const ValueKey('intelligent_finder_button'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green.shade100,
+                  ),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            const IntelligentRecipeFinderScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.psychology, color: Colors.green),
+                  label: const Text('Intelligent Recipe Finder'),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton.icon(
+                  key: const ValueKey('preferences_button'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const PreferencesScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.settings),
+                  label: const Text('Preferences'),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton.icon(
+                  key: const ValueKey('populate_db_button'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange.shade200,
+                  ),
+                  onPressed: () async {
+                    final firestore = FirestoreService();
+                    final hasData = await firestore.hasRecipes();
+                    if (hasData) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Database already has recipes!'),
+                        ),
+                      );
+                      return;
+                    }
+
+                    try {
+                      final recipes = RecipeData.getRecipes();
+                      await firestore.addRecipes(recipes);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Database populated with intelligent data!',
+                          ),
+                        ),
+                      );
+                    } catch (e) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Error populating database: $e'),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.data_saver_on, color: Colors.orange),
+                  label: const Text('Initialize Samples'),
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
