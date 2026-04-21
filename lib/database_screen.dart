@@ -66,8 +66,15 @@ class DatabaseScreen extends StatelessWidget {
                 'Error loading preferences: ${allergiesSnapshot.error}',
               ),
             );
+            return Center(
+              child: Text(
+                'Error loading preferences: ${allergiesSnapshot.error}',
+              ),
+            );
           }
 
+          if (allergiesSnapshot.connectionState == ConnectionState.waiting &&
+              userId != null) {
           if (allergiesSnapshot.connectionState == ConnectionState.waiting &&
               userId != null) {
             return const Center(child: CircularProgressIndicator());
@@ -97,6 +104,9 @@ class DatabaseScreen extends StatelessWidget {
                 final ingredientsList =
                     recipe['ingredients'] as List<dynamic>? ?? [];
 
+                final ingredientsList =
+                    recipe['ingredients'] as List<dynamic>? ?? [];
+
                 // Extract ingredient strings and convert to lowercase for searching
                 final ingredients = ingredientsList
                     .map((e) => e is Map ? e.values.join(' ') : e.toString())
@@ -104,8 +114,12 @@ class DatabaseScreen extends StatelessWidget {
                     .toList();
 
                 for (final allergy in userAllergies) {
-                  final keywords = _allergenKeywords[allergy] ?? [];
+                  final keywords =
+                      FirestoreService.allergenKeywords[allergy] ?? [];
                   for (final keyword in keywords) {
+                    if (ingredients.any(
+                      (ing) => ing.contains(keyword.toLowerCase()),
+                    )) {
                     if (ingredients.any(
                       (ing) => ing.contains(keyword.toLowerCase()),
                     )) {
@@ -149,7 +163,14 @@ class DatabaseScreen extends StatelessWidget {
                       horizontal: 16,
                       vertical: 8,
                     ),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     child: ListTile(
+                      leading: const CircleAvatar(
+                        child: Icon(Icons.restaurant),
+                      ),
                       leading: const CircleAvatar(
                         child: Icon(Icons.restaurant),
                       ),
