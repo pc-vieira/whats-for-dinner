@@ -8,6 +8,7 @@ import 'database_screen.dart';
 import 'screens/my_foods_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
+import 'screens/preferences_screen.dart';
 import 'services/auth_service.dart';
 import 'services/firestore_service.dart';
 import 'services/recipe_data.dart';
@@ -121,133 +122,168 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.restaurant_menu, size: 80, color: Colors.green),
-            const SizedBox(height: 20),
-            const Text(
-              'Manage your food and recipes',
-              style: TextStyle(fontSize: 18),
+      body: SingleChildScrollView(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: 20.0,
+              horizontal: 16.0,
             ),
-            const SizedBox(height: 30),
-            ElevatedButton.icon(
-              key: const ValueKey('view_recipes_button'),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const DatabaseScreen(),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.restaurant_menu,
+                  size: 80,
+                  color: Colors.green,
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Manage your food and recipes',
+                  style: TextStyle(fontSize: 18),
+                ),
+                const SizedBox(height: 30),
+                ElevatedButton.icon(
+                  key: const ValueKey('view_recipes_button'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const DatabaseScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.storage),
+                  label: const Text('View Recipes'),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton.icon(
+                  key: const ValueKey('my_foods_button'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const MyFoodsScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.fastfood),
+                  label: const Text('My Foods'),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton.icon(
+                  key: const ValueKey('preferences_button'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const PreferencesScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.settings),
+                  label: const Text('Preferences'),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton.icon(
+                  key: const ValueKey('expiration_tracker_button'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.yellow.shade100,
                   ),
-                );
-              },
-              icon: const Icon(Icons.storage),
-              label: const Text('View Recipes'),
-            ),
-            const SizedBox(height: 10),
-            ElevatedButton.icon(
-              key: const ValueKey('my_foods_button'),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const MyFoodsScreen(),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const ExpirationTrackerScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.access_time_filled,
+                    color: Colors.orange,
                   ),
-                );
-              },
-              icon: const Icon(Icons.fastfood),
-              label: const Text('My Foods'),
-            ),
-            const SizedBox(height: 10),
-            ElevatedButton.icon(
-              key: const ValueKey('expiration_tracker_button'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.yellow.shade100,
-              ),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const ExpirationTrackerScreen(),
+                  label: const Text('Expiration Tracker'),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton.icon(
+                  key: const ValueKey('open_camera_button'),
+                  onPressed: () async {
+                    try {
+                      final cameras = await availableCameras();
+                      if (!context.mounted) return;
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => CameraScreen(cameras: cameras),
+                        ),
+                      );
+                    } catch (e) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Camera error: $e')),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.camera),
+                  label: const Text('Open Camera'),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton.icon(
+                  key: const ValueKey('intelligent_finder_button'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green.shade100,
                   ),
-                );
-              },
-              icon: const Icon(Icons.access_time_filled, color: Colors.orange),
-              label: const Text('Expiration Tracker'),
-            ),
-            const SizedBox(height: 10),
-            ElevatedButton.icon(
-              key: const ValueKey('open_camera_button'),
-              onPressed: () async {
-                try {
-                  final cameras = await availableCameras();
-                  if (!context.mounted) return;
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => CameraScreen(cameras: cameras),
-                    ),
-                  );
-                } catch (e) {
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text('Camera error: $e')));
-                }
-              },
-              icon: const Icon(Icons.camera),
-              label: const Text('Open Camera'),
-            ),
-            const SizedBox(height: 10),
-            ElevatedButton.icon(
-              key: const ValueKey('intelligent_finder_button'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green.shade100,
-              ),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const IntelligentRecipeFinderScreen(),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            const IntelligentRecipeFinderScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.psychology, color: Colors.green),
+                  label: const Text('Intelligent Recipe Finder'),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton.icon(
+                  key: const ValueKey('populate_db_button'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange.shade200,
                   ),
-                );
-              },
-              icon: const Icon(Icons.psychology, color: Colors.green),
-              label: const Text('Intelligent Recipe Finder'),
-            ),
-            const SizedBox(height: 10),
-            ElevatedButton.icon(
-              key: const ValueKey('populate_db_button'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.orange.shade200,
-              ),
-              onPressed: () async {
-                final firestore = FirestoreService();
-                final hasData = await firestore.hasRecipes();
-                if (hasData) {
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Database already has recipes!')),
-                  );
-                  return;
-                }
+                  onPressed: () async {
+                    final firestore = FirestoreService();
+                    final hasData = await firestore.hasRecipes();
+                    if (hasData) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Database already has recipes!'),
+                        ),
+                      );
+                      return;
+                    }
 
-                try {
-                  final recipes = RecipeData.getRecipes();
-                  await firestore.addRecipes(recipes);
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Database populated with intelligent data!'),
-                    ),
-                  );
-                } catch (e) {
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error populating database: $e')),
-                  );
-                }
-              },
-              icon: const Icon(Icons.data_saver_on, color: Colors.orange),
-              label: const Text('Initialize Samples'),
+                    try {
+                      final recipes = RecipeData.getRecipes();
+                      await firestore.addRecipes(recipes);
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Database populated with intelligent data!',
+                          ),
+                        ),
+                      );
+                    } catch (e) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Error populating database: $e'),
+                        ),
+                      );
+                    }
+                  },
+                  icon: const Icon(Icons.data_saver_on, color: Colors.orange),
+                  label: const Text('Initialize Samples'),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

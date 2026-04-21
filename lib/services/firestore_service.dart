@@ -7,6 +7,22 @@ class FirestoreService {
     return _db.collection('users').doc(userId).collection('foods');
   }
 
+  Stream<List<String>> getUserAllergiesStream(String userId) {
+    return _db.collection('users').doc(userId).snapshots().map((snapshot) {
+      if (snapshot.exists && snapshot.data() != null) {
+        final data = snapshot.data()!;
+        return List<String>.from(data['allergies'] ?? []);
+      }
+      return [];
+    });
+  }
+
+  Future<void> updateUserAllergies(String userId, List<String> allergies) {
+    return _db.collection('users').doc(userId).set({
+      'allergies': allergies,
+    }, SetOptions(merge: true));
+  }
+
   CollectionReference<Map<String, dynamic>> get recipes {
     return _db.collection('recipes');
   }
@@ -90,9 +106,19 @@ class FirestoreService {
           result['name'] = name;
           final cat = extractMapVal(strVal, ['category', 'type']);
           result['category'] = cat.isEmpty ? 'General' : cat;
-          result['quantity'] = extractMapVal(strVal, ['quantity', 'amount', 'qty', 'count']);
+          result['quantity'] = extractMapVal(strVal, [
+            'quantity',
+            'amount',
+            'qty',
+            'count',
+          ]);
           result['unit'] = extractMapVal(strVal, ['unit', 'measure']);
-          result['args'] = extractMapVal(strVal, ['args', 'notes', 'arguments', 'additional']);
+          result['args'] = extractMapVal(strVal, [
+            'args',
+            'notes',
+            'arguments',
+            'additional',
+          ]);
           return result;
         }
       }
@@ -101,16 +127,31 @@ class FirestoreService {
     }
 
     if (value is Map) {
-      final nameStr = (value['name'] ?? value['item'] ?? value['ingredient'] ?? '').toString();
+      final nameStr =
+          (value['name'] ?? value['item'] ?? value['ingredient'] ?? '')
+              .toString();
       if (nameStr.isNotEmpty && nameStr != 'null') {
         result['name'] = nameStr;
       } else {
         result['name'] = value.toString();
       }
-      result['category'] = (value['category'] ?? value['type'] ?? 'General').toString();
-      result['quantity'] = (value['quantity'] ?? value['amount'] ?? value['qty'] ?? value['count'] ?? '').toString();
+      result['category'] = (value['category'] ?? value['type'] ?? 'General')
+          .toString();
+      result['quantity'] =
+          (value['quantity'] ??
+                  value['amount'] ??
+                  value['qty'] ??
+                  value['count'] ??
+                  '')
+              .toString();
       result['unit'] = (value['unit'] ?? value['measure'] ?? '').toString();
-      result['args'] = (value['args'] ?? value['notes'] ?? value['arguments'] ?? value['additional'] ?? '').toString();
+      result['args'] =
+          (value['args'] ??
+                  value['notes'] ??
+                  value['arguments'] ??
+                  value['additional'] ??
+                  '')
+              .toString();
 
       for (final key in result.keys) {
         if (result[key] == 'null') result[key] = '';
@@ -125,7 +166,7 @@ class FirestoreService {
   Future<List<Map<String, dynamic>>> getSuggestedRecipes(String userId) async {
     // 1. Fetch user's pantry items
     final userFoodsSnapshot = await _userFoods(userId).get();
-    
+
     final pantryNames = <String>{};
     final expiringPantryNames = <String>{};
     final now = DateTime.now();
@@ -134,10 +175,10 @@ class FirestoreService {
       final data = doc.data();
       final parsed = _parseIngredient(data['name']);
       final name = (parsed['name'] ?? '').toLowerCase().trim();
-      
+
       if (name.isNotEmpty) {
         pantryNames.add(name);
-        
+
         // Check expiration
         final expRaw = data['expirationDate'];
         if (expRaw != null) {
@@ -147,7 +188,7 @@ class FirestoreService {
           } else if (expRaw is String) {
             expirationDate = DateTime.tryParse(expRaw);
           }
-          
+
           if (expirationDate != null) {
             final days = expirationDate.difference(now).inDays;
             if (days >= 0 && days <= 3) {
@@ -241,7 +282,7 @@ class FirestoreService {
       final data = doc.data();
       final parsed = _parseIngredient(data['name']);
       final name = (parsed['name'] ?? '').trim();
-      
+
       if (name.isNotEmpty) {
         final expRaw = data['expirationDate'];
         if (expRaw != null) {
@@ -251,7 +292,7 @@ class FirestoreService {
           } else if (expRaw is String) {
             expirationDate = DateTime.tryParse(expRaw);
           }
-          
+
           if (expirationDate != null) {
             final days = expirationDate.difference(now).inDays;
             if (days >= 0 && days <= 3) {
@@ -261,10 +302,9 @@ class FirestoreService {
         }
       }
     }
-    
+
     return expiringNames.toList();
   }
-
 
   Future<void> addReview(String recipeId, Map<String, dynamic> review) async {
     final docRef = recipes.doc(recipeId);
