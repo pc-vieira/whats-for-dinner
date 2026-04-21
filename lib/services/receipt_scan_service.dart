@@ -10,7 +10,14 @@ abstract class BarcodeLookupService {
 
 /// Looks up products via the Open Food Facts public API.
 /// Free, no key required.
+///
+/// Accepts an optional [http.Client] so that tests can inject a fake client
+/// instead of making real network calls.
 class OpenFoodFactsService implements BarcodeLookupService {
+  final http.Client _client;
+
+  OpenFoodFactsService({http.Client? client}) : _client = client ?? http.Client();
+
   @override
   Future<ScannedItem?> lookupBarcode(String barcode) async {
     final url = Uri.parse(
@@ -18,7 +25,7 @@ class OpenFoodFactsService implements BarcodeLookupService {
     );
 
     try {
-      final response = await http.get(
+      final response = await _client.get(
         url,
         headers: {
           'User-Agent': 'WhatsForDinner - Flutter - Version 1.0',
