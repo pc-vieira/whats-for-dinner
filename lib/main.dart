@@ -118,78 +118,91 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.restaurant_menu, size: 80, color: Colors.green),
-            const SizedBox(height: 20),
-            const Text(
-              'Manage your food and recipes',
-              style: TextStyle(fontSize: 18),
+      body: SingleChildScrollView(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: 20.0,
+              horizontal: 16.0,
             ),
-            const SizedBox(height: 30),
-            ElevatedButton.icon(
-              key: const ValueKey('view_recipes_button'),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const DatabaseScreen(),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.storage),
-              label: const Text('View Recipes'),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.restaurant_menu,
+                  size: 80,
+                  color: Colors.green,
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'Manage your food and recipes',
+                  style: TextStyle(fontSize: 18),
+                ),
+                const SizedBox(height: 30),
+                ElevatedButton.icon(
+                  key: const ValueKey('view_recipes_button'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const DatabaseScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.storage),
+                  label: const Text('View Recipes'),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton.icon(
+                  key: const ValueKey('my_foods_button'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const MyFoodsScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.fastfood),
+                  label: const Text('My Foods'),
+                ),
+                const SizedBox(height: 10),
+                // ── Scan Food (barcode scanner feature) ──────────────
+                ElevatedButton.icon(
+                  key: const ValueKey('scan_receipt_button'),
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const ScanReceiptScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.document_scanner),
+                  label: const Text('Scan Food'),
+                ),
+                const SizedBox(height: 10),
+                ElevatedButton.icon(
+                  key: const ValueKey('open_camera_button'),
+                  onPressed: () async {
+                    try {
+                      final cameras = await availableCameras();
+                      if (!context.mounted) return;
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => CameraScreen(cameras: cameras),
+                        ),
+                      );
+                    } catch (e) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text('Error: $e')));
+                    }
+                  },
+                  icon: const Icon(Icons.camera_alt),
+                  label: const Text('Open Camera'),
+                ),
+              ],
             ),
-            const SizedBox(height: 10),
-            ElevatedButton.icon(
-              key: const ValueKey('my_foods_button'),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const MyFoodsScreen(),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.fastfood),
-              label: const Text('My Foods'),
-            ),
-            const SizedBox(height: 10),
-            ElevatedButton.icon(
-              key: const ValueKey('scan_receipt_button'),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const ScanReceiptScreen(),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.document_scanner),
-              label: const Text('Scan Food'),
-            ),
-            const SizedBox(height: 10),
-            ElevatedButton.icon(
-              key: const ValueKey('open_camera_button'),
-              onPressed: () async {
-                try {
-                  final cameras = await availableCameras();
-                  if (!context.mounted) return;
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => CameraScreen(cameras: cameras),
-                    ),
-                  );
-                } catch (e) {
-                  if (!context.mounted) return;
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text('Camera error: $e')));
-                }
-              },
-              icon: const Icon(Icons.camera),
-              label: const Text('Open Camera'),
-            ),
-          ],
+          ),
         ),
       ),
     );
