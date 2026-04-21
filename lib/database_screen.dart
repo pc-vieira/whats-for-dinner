@@ -6,19 +6,6 @@ import 'services/firestore_service.dart';
 class DatabaseScreen extends StatelessWidget {
   const DatabaseScreen({super.key});
 
-  static const Map<String, List<String>> _allergenKeywords = {
-    'Peanuts': ['peanut', 'peanuts'],
-    'Dairy': ['milk', 'cheese', 'butter', 'cream', 'yogurt', 'yoghurt', 'iogurte', 'whey', 'dairy'],
-    'Eggs': ['egg', 'eggs', 'mayo', 'mayonnaise'],
-    'Gluten': ['gluten', 'wheat', 'barley', 'rye', 'oats'],
-    'Fish': ['fish', 'salmon', 'tuna', 'cod', 'tilapia', 'halibut', 'trout'],
-    'Shellfish': ['shrimp', 'crab', 'lobster', 'clam', 'oyster', 'mussel', 'scallop'],
-    'Soy': ['soy', 'tofu', 'soybean', 'edamame', 'miso', 'tempeh'],
-    'Tree Nuts': ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'macadamia', 'hazelnut', 'nut'],
-    'Sesame': ['sesame', 'tahini'],
-    'Wheat': ['wheat', 'flour', 'bread', 'pasta', 'couscous'],
-  };
-
   @override
   Widget build(BuildContext context) {
     final userId = AuthService().currentUser?.uid;
@@ -71,7 +58,7 @@ class DatabaseScreen extends StatelessWidget {
                     .toList();
 
                 for (final allergy in userAllergies) {
-                  final keywords = _allergenKeywords[allergy] ?? [];
+                  final keywords = FirestoreService.allergenKeywords[allergy] ?? [];
                   for (final keyword in keywords) {
                     if (ingredients.any((ing) => ing.contains(keyword.toLowerCase()))) {
                       return false; // Found an allergen

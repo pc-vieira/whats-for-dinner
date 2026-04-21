@@ -7,6 +7,19 @@ class FirestoreService {
     return _db.collection('users').doc(userId).collection('foods');
   }
 
+  static const Map<String, List<String>> allergenKeywords = {
+    'Peanuts': ['peanut', 'peanuts'],
+    'Dairy': ['milk', 'cheese', 'butter', 'cream', 'yogurt', 'yoghurt', 'iogurte', 'whey', 'dairy'],
+    'Eggs': ['egg', 'eggs', 'mayo', 'mayonnaise'],
+    'Gluten': ['gluten', 'wheat', 'barley', 'rye', 'oats'],
+    'Fish': ['fish', 'salmon', 'tuna', 'cod', 'tilapia', 'halibut', 'trout'],
+    'Shellfish': ['shrimp', 'crab', 'lobster', 'clam', 'oyster', 'mussel', 'scallop'],
+    'Soy': ['soy', 'tofu', 'soybean', 'edamame', 'miso', 'tempeh'],
+    'Tree Nuts': ['almond', 'walnut', 'pecan', 'cashew', 'pistachio', 'macadamia', 'hazelnut', 'nut'],
+    'Sesame': ['sesame', 'tahini'],
+    'Wheat': ['wheat', 'flour', 'bread', 'pasta', 'couscous'],
+  };
+
   Stream<List<String>> getUserAllergiesStream(String userId) {
     return _db.collection('users').doc(userId).snapshots().map((snapshot) {
       if (snapshot.exists && snapshot.data() != null) {
@@ -176,7 +189,11 @@ class FirestoreService {
 
     if (pantryNames.isEmpty) return [];
 
-    // 2. Fetch all recipes
+    // 2. Fetch user's allergies for filtering
+    final userSnapshot = await _db.collection('users').doc(userId).get();
+    final userAllergies = List<String>.from(userSnapshot.data()?['allergies'] ?? []);
+
+    // 3. Fetch all recipes
     final recipesSnapshot = await recipes.get();
     final results = <Map<String, dynamic>>[];
 
@@ -197,6 +214,26 @@ class FirestoreService {
       }
 
       if (ingredients.isEmpty) continue;
+
+      // --- FILTER BY ALLERGIES ---
+      final ingredientsLower = ingredients
+          .map((ing) => (ing['name'] ?? '').toLowerCase())
+          .toList();
+
+      bool isUnsafe = false;
+      for (final allergy in userAllergies) {
+        final keywords = allergenKeywords[allergy] ?? [];
+        for (final keyword in keywords) {
+          if (ingredientsLower.any((ing) => ing.contains(keyword.toLowerCase()))) {
+            isUnsafe = true;
+            break;
+          }
+        }
+        if (isUnsafe) break;
+      }
+
+      if (isUnsafe) continue; // Skip recipes with allergens
+      // ----------------------------
 
       final matchingIngredients = <Map<String, String>>[];
       final missingIngredients = <Map<String, String>>[];

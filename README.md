@@ -37,7 +37,7 @@ Thank you!
 * António Cardoso (up202407068@edu.fe.up.pt)
 * Rafael Fernandes (up202407231@edu.fe.up.pt)
 * Rafael Correia (up202404127@edu.fe.up.pt)
-* Pedro Vieira (up202407613@edu.fe.up.pt)
+* Pedro Vieira (up202407068@edu.fe.up.pt)
 * Viacheslav-Illia Detsyk (up202412740@edu.fe.up.pt)
 
 ---
@@ -484,12 +484,12 @@ You can find below information and references related with the project managemen
 -->
 
 * Backlog management: Product backlog and Sprint backlog in a [Github Projects board](https://github.com/orgs/LEIC-ES-2025-26-2LEIC09/projects/1/views/1);
-* Release management: [v0](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v0-prototype), v1, v2, v3, ...;
+* Release management: [v0](#), v1, v2, v3, ...;
 
 ### Sprint 0
 
 **Dates:** 25/03/2026 to 08/04/2026
-**Release Target:** [v0 (Prototype)](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v0-prototype)
+**Release Target:** v0 (Prototype Foundation)
 
 #### Sprint Planning & Progress
 * **Beginning of Sprint:**
@@ -541,6 +541,46 @@ You can find below information and references related with the project managemen
   3. **Firebase Initialization:** In rare cases, the app may fail to initialize if there's no internet connection on first boot.
 
 ### Sprint 1
+
+**Dates:** 08/04/2026 to 22/04/2026
+**Release Target:** v1
+
+#### Sprint Planning & Progress
+* **Beginning of Sprint:**
+  ![Sprint 1 Start Board](<docs/board/sprint1begin.png>)
+
+* **End of Sprint:**
+  ![Sprint 1 End Board](<docs/board/sprint1end.png>)
+
+#### Sprint Retrospective
+
+* **Did well:**
+  * Successfully implemented the **Allergy Safe Recipe Finder**, allowing users to filter meals based on their dietary restrictions.
+  * Developed the **Intelligent Recipe Finder**, suggesting meals based on current pantry inventory.
+  * Integrated **Expiration Date Tracking** to help users prioritize ingredients that are about to expire, reducing waste.
+
+* **Do differently:**
+  * Improve coordination on shared files to minimize merge conflicts during development.
+  * Establish a more consistent schedule for merging feature branches into the main codebase.
+
+* **Puzzles:**
+  * Optimizing the performance of the Intelligent Recipe Finder as the recipe database grows.
+  * Determining the best UI/UX pattern for displaying multiple expiration warnings simultaneously.
+
+* **Improvements for next Sprint:** 
+  1. Finalize the missing ingredient analysis tool.
+  2. Implement push notifications for expiring food items.
+  3. Refine the UI for the allergy settings to make it more intuitive.
+
+#### Testing
+
+  We prioritize quality through a combination of unit, widget, and integration testing.
+
+  ##### Unit & Widget Testing
+
+  ##### Integration Testing
+
+  ##### Known Bugs & Issues
 
 ### Sprint 2
 

@@ -143,7 +143,7 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFF2B2011),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.orange.withOpacity(0.5)),
+        border: Border.all(color: Colors.orange.withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

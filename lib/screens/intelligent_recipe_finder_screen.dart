@@ -137,7 +137,7 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
               decoration: BoxDecoration(
                 color: const Color(0xFF1E242B),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.blue.withOpacity(0.5)),
+                border: Border.all(color: Colors.blue.withValues(alpha: 0.5)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,7 +198,7 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
               ),
             )
           else
-            ..._suggestions.map((recipe) => _buildRecipeCard(recipe)).toList(),
+            ..._suggestions.map((recipe) => _buildRecipeCard(recipe)),
         ],
       ),
     );
@@ -208,7 +208,7 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: isWarning ? Colors.orange.withOpacity(0.15) : Colors.transparent,
+        color: isWarning ? Colors.orange.withValues(alpha: 0.15) : Colors.transparent,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(
@@ -241,7 +241,7 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
             child: Image.network(
               'https://images.unsplash.com/photo-1621303864082-959c99ec76f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const Center(
+              errorBuilder: (context, error, stackTrace) => const Center(
                 child: Icon(Icons.restaurant, color: Colors.grey, size: 48),
               ),
             ),
@@ -272,7 +272,7 @@ class _IntelligentRecipeFinderScreenState extends State<IntelligentRecipeFinderS
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.orange.withOpacity(0.2),
+                        color: Colors.orange.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
