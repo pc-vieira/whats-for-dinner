@@ -23,10 +23,7 @@ http.Response _makeResponse({
   final Map<String, dynamic> body = {'status': offStatus};
 
   if (!omitProduct) {
-    body['product'] = {
-      'product_name': ?productName,
-      'brands': ?brand,
-    };
+    body['product'] = {'product_name': ?productName, 'brands': ?brand};
   }
 
   return http.Response(json.encode(body), httpCode);

@@ -15,22 +15,27 @@ void main() {
     const userId = 'test_user_allergy';
 
     group('Allergy Persistence', () {
-      test('updateUserAllergies and getUserAllergiesStream work correctly', () async {
-        final allergies = ['Peanuts', 'Dairy'];
-        
-        await firestoreService.updateUserAllergies(userId, allergies);
-        
-        final stream = firestoreService.getUserAllergiesStream(userId);
-        final result = await stream.first;
-        
-        expect(result, containsAll(allergies));
-        expect(result.length, 2);
-      });
+      test(
+        'updateUserAllergies and getUserAllergiesStream work correctly',
+        () async {
+          final allergies = ['Peanuts', 'Dairy'];
+
+          await firestoreService.updateUserAllergies(userId, allergies);
+
+          final stream = firestoreService.getUserAllergiesStream(userId);
+          final result = await stream.first;
+
+          expect(result, containsAll(allergies));
+          expect(result.length, 2);
+        },
+      );
 
       test('getUserAllergiesStream returns empty list for new user', () async {
-        final stream = firestoreService.getUserAllergiesStream('non_existent_user');
+        final stream = firestoreService.getUserAllergiesStream(
+          'non_existent_user',
+        );
         final result = await stream.first;
-        
+
         expect(result, isEmpty);
       });
     });
@@ -41,7 +46,7 @@ void main() {
         // Common pantry items
         await firestoreService.addFood(userId, {'name': 'Rice'});
         await firestoreService.addFood(userId, {'name': 'Chicken'});
-        
+
         // Sample recipes
         await firestoreService.addRecipe({
           'title': 'Chicken Curry',
@@ -59,18 +64,21 @@ void main() {
 
       test('Returns all matching recipes when no allergies are set', () async {
         final suggestions = await firestoreService.getSuggestedRecipes(userId);
-        
+
         // All three recipes match 'Rice' or 'Chicken'
         expect(suggestions.length, 3);
         final titles = suggestions.map((s) => s['title']).toList();
-        expect(titles, containsAll(['Chicken Curry', 'Peanut Chicken', 'Cheesy Rice']));
+        expect(
+          titles,
+          containsAll(['Chicken Curry', 'Peanut Chicken', 'Cheesy Rice']),
+        );
       });
 
       test('Filters out recipe with Peanuts allergy', () async {
         await firestoreService.updateUserAllergies(userId, ['Peanuts']);
-        
+
         final suggestions = await firestoreService.getSuggestedRecipes(userId);
-        
+
         expect(suggestions.length, 2);
         final titles = suggestions.map((s) => s['title']).toList();
         expect(titles, containsAll(['Chicken Curry', 'Cheesy Rice']));
@@ -79,9 +87,9 @@ void main() {
 
       test('Filters out recipe with Dairy allergy', () async {
         await firestoreService.updateUserAllergies(userId, ['Dairy']);
-        
+
         final suggestions = await firestoreService.getSuggestedRecipes(userId);
-        
+
         // 'Cheesy Rice' has 'Cheese' and 'Butter' which are Dairy keywords
         expect(suggestions.length, 2);
         final titles = suggestions.map((s) => s['title']).toList();
@@ -90,10 +98,13 @@ void main() {
       });
 
       test('Filters multiple allergens', () async {
-        await firestoreService.updateUserAllergies(userId, ['Peanuts', 'Dairy']);
-        
+        await firestoreService.updateUserAllergies(userId, [
+          'Peanuts',
+          'Dairy',
+        ]);
+
         final suggestions = await firestoreService.getSuggestedRecipes(userId);
-        
+
         expect(suggestions.length, 1);
         expect(suggestions.first['title'], 'Chicken Curry');
       });
@@ -101,26 +112,30 @@ void main() {
       test('Case insensitive and substring keyword matching', () async {
         // 'Egg' is a keyword for 'Eggs' allergy
         // 'Mayonnaise' is also a keyword for 'Eggs'
-        
+
         await firestoreService.addRecipe({
           'title': 'Egg Salad',
           'ingredients': ['Egg', 'Mayonnaise', 'Mustard'],
         });
         await firestoreService.addFood(userId, {'name': 'Mustard'});
-        
+
         await firestoreService.updateUserAllergies(userId, ['Eggs']);
-        
+
         final suggestions = await firestoreService.getSuggestedRecipes(userId);
         final titles = suggestions.map((s) => s['title']).toList();
-        
+
         expect(titles, isNot(contains('Egg Salad')));
       });
-      
+
       test('Does not filter recipes without allergens', () async {
-        await firestoreService.updateUserAllergies(userId, ['Shellfish', 'Soy', 'Sesame']);
-        
+        await firestoreService.updateUserAllergies(userId, [
+          'Shellfish',
+          'Soy',
+          'Sesame',
+        ]);
+
         final suggestions = await firestoreService.getSuggestedRecipes(userId);
-        
+
         // None of the base recipes have these allergens
         expect(suggestions.length, 3);
       });
