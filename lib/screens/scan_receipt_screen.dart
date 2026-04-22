@@ -41,6 +41,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
 
   // ── State ──────────────────────────────────────────────────────
   final List<ScannedItem> _scannedItems = [];
+
   /// Barcodes currently locked (being looked up or in cooldown).
   /// Prevents the scanner from re-triggering the same barcode
   /// dozens of times per second.
@@ -83,9 +84,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
           break;
         }
 
-      if (mounted) {
-        setState(() => _lastLookupStatus = 'Looking up $value…');
-      }
+        if (mounted) {
+          setState(() => _lastLookupStatus = 'Looking up $value…');
+        }
 
         final item = await _lookupService.lookupBarcode(value);
         if (!mounted) break;
@@ -116,8 +117,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       } catch (e) {
         if (mounted) {
           setState(() => _lastLookupStatus = null);
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text('Lookup error: $e')));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Lookup error: $e')));
         }
       } finally {
         _lockedBarcodes.remove(value);
@@ -220,9 +222,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     final selected = _scannedItems.where((i) => i.selected).toList();
     if (selected.isEmpty) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No items selected')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('No items selected')));
       }
       return;
     }
@@ -255,15 +257,13 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
               : 0;
           final totalQty = oldQty + newQty;
           await doc.reference.update({
-            'description':
-                'Quantity: $totalQty — added via barcode scan',
+            'description': 'Quantity: $totalQty — added via barcode scan',
           });
         } else {
           // Add as new food
           final food = Food(
             name: item.name,
-            description:
-                'Quantity: $newQty — added via barcode scan',
+            description: 'Quantity: $newQty — added via barcode scan',
             userId: userId,
           );
           await _firestoreService.addFood(userId, food.toMap());
@@ -282,8 +282,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error saving: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error saving: $e')));
         setState(() => _isSaving = false);
       }
     }
@@ -344,8 +345,10 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
               left: 24,
               right: 24,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.black.withAlpha(180),
                   borderRadius: BorderRadius.circular(12),
@@ -369,7 +372,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                       child: Text(
                         _lastLookupStatus!,
                         style: const TextStyle(
-                            color: Colors.white, fontSize: 14),
+                          color: Colors.white,
+                          fontSize: 14,
+                        ),
                         textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -389,13 +394,13 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                 key: const ValueKey('review_items_button'),
                 onPressed: () => setState(() => _showConfirmation = true),
                 icon: const Icon(Icons.checklist),
-                label: Text(
-                  'Review Items (${_scannedItems.length})',
-                ),
+                label: Text('Review Items (${_scannedItems.length})'),
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.green,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 14,
+                  ),
                   textStyle: const TextStyle(fontSize: 16),
                 ),
               ),
@@ -438,8 +443,11 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                     color: Colors.green.withAlpha(40),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.check_circle_outline,
-                      color: Colors.green, size: 28),
+                  child: const Icon(
+                    Icons.check_circle_outline,
+                    color: Colors.green,
+                    size: 28,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -450,13 +458,14 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                         '${_scannedItems.length} '
                         'item${_scannedItems.length != 1 ? 's' : ''} scanned',
                         style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Review and edit before adding to pantry',
-                        style:
-                            TextStyle(fontSize: 13, color: Colors.grey[600]),
+                        style: TextStyle(fontSize: 13, color: Colors.grey[600]),
                       ),
                     ],
                   ),
@@ -474,9 +483,13 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                       children: [
                         Icon(Icons.inbox, size: 48, color: Colors.grey[400]),
                         const SizedBox(height: 12),
-                        Text('No items yet',
-                            style: TextStyle(
-                                color: Colors.grey[500], fontSize: 16)),
+                        Text(
+                          'No items yet',
+                          style: TextStyle(
+                            color: Colors.grey[500],
+                            fontSize: 16,
+                          ),
+                        ),
                         const SizedBox(height: 8),
                         TextButton.icon(
                           onPressed: _addItemManually,
@@ -488,7 +501,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 8),
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     itemCount: _scannedItems.length + 1,
                     itemBuilder: (context, index) {
                       if (index == _scannedItems.length) {
@@ -528,9 +543,10 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                       '$selectedCount '
                       'item${selectedCount != 1 ? 's' : ''} selected',
                       style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey[600],
-                          fontWeight: FontWeight.w500),
+                        fontSize: 14,
+                        color: Colors.grey[600],
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                   FilledButton.icon(
@@ -541,7 +557,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                     style: FilledButton.styleFrom(
                       backgroundColor: Colors.green,
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 12),
+                        horizontal: 20,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ],
@@ -574,8 +592,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
               key: ValueKey('item_checkbox_$index'),
               value: item.selected,
               activeColor: Colors.green,
-              onChanged: (v) =>
-                  setState(() => item.selected = v ?? true),
+              onChanged: (v) => setState(() => item.selected = v ?? true),
             ),
             Expanded(
               child: Column(
@@ -586,8 +603,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      decoration:
-                          item.selected ? null : TextDecoration.lineThrough,
+                      decoration: item.selected
+                          ? null
+                          : TextDecoration.lineThrough,
                       color: item.selected ? null : Colors.grey,
                     ),
                   ),
@@ -606,8 +624,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
               label: const Text('Edit', style: TextStyle(fontSize: 13)),
               style: TextButton.styleFrom(
                 foregroundColor: Colors.green[700],
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               ),
             ),
             IconButton(
@@ -615,8 +632,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
               icon: Icon(Icons.close, size: 20, color: Colors.red[300]),
               onPressed: () => _removeItem(index),
               tooltip: 'Remove item',
-              constraints:
-                  const BoxConstraints(minWidth: 36, minHeight: 36),
+              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
             ),
           ],
         ),
@@ -633,8 +649,10 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
           children: [
             CircularProgressIndicator(color: Colors.green),
             SizedBox(height: 24),
-            Text('Adding items to your pantry…',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+            Text(
+              'Adding items to your pantry…',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            ),
           ],
         ),
       ),
@@ -687,9 +705,15 @@ class _ViewfinderPainter extends CustomPainter {
     canvas.drawLine(Offset(left, top + h), Offset(left + cl, top + h), bp);
 
     canvas.drawLine(
-        Offset(left + w - cl, top + h), Offset(left + w, top + h), bp);
+      Offset(left + w - cl, top + h),
+      Offset(left + w, top + h),
+      bp,
+    );
     canvas.drawLine(
-        Offset(left + w, top + h - cl), Offset(left + w, top + h), bp);
+      Offset(left + w, top + h - cl),
+      Offset(left + w, top + h),
+      bp,
+    );
   }
 
   @override
