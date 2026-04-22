@@ -18,75 +18,94 @@ void main() {
     test('takePhoto returns path when photo is taken', () async {
       // Arrange
       const expectedPath = 'path/to/photo.jpg';
-      when(() => mockImagePicker.pickImage(
-            source: ImageSource.camera,
-            imageQuality: 80,
-          )).thenAnswer((_) async => XFile(expectedPath));
+      when(
+        () => mockImagePicker.pickImage(
+          source: ImageSource.camera,
+          imageQuality: 80,
+        ),
+      ).thenAnswer((_) async => XFile(expectedPath));
 
       // Act
       final result = await cameraService.takePhoto();
 
       // Assert
       expect(result, expectedPath);
-      verify(() => mockImagePicker.pickImage(
-            source: ImageSource.camera,
-            imageQuality: 80,
-          )).called(1);
+      verify(
+        () => mockImagePicker.pickImage(
+          source: ImageSource.camera,
+          imageQuality: 80,
+        ),
+      ).called(1);
     });
 
     test('takePhoto returns null when picking is cancelled', () async {
       // Arrange
-      when(() => mockImagePicker.pickImage(
-            source: ImageSource.camera,
-            imageQuality: 80,
-          )).thenAnswer((_) async => null);
+      when(
+        () => mockImagePicker.pickImage(
+          source: ImageSource.camera,
+          imageQuality: 80,
+        ),
+      ).thenAnswer((_) async => null);
 
       // Act
       final result = await cameraService.takePhoto();
 
       // Assert
       expect(result, isNull);
-      verify(() => mockImagePicker.pickImage(
-            source: ImageSource.camera,
-            imageQuality: 80,
-          )).called(1);
+      verify(
+        () => mockImagePicker.pickImage(
+          source: ImageSource.camera,
+          imageQuality: 80,
+        ),
+      ).called(1);
     });
 
-    test('pickFromGallery returns path when photo is picked from gallery', () async {
-      // Arrange
-      const expectedPath = 'path/to/gallery/photo.jpg';
-      when(() => mockImagePicker.pickImage(
+    test(
+      'pickFromGallery returns path when photo is picked from gallery',
+      () async {
+        // Arrange
+        const expectedPath = 'path/to/gallery/photo.jpg';
+        when(
+          () => mockImagePicker.pickImage(
             source: ImageSource.gallery,
             imageQuality: 80,
-          )).thenAnswer((_) async => XFile(expectedPath));
+          ),
+        ).thenAnswer((_) async => XFile(expectedPath));
 
-      // Act
-      final result = await cameraService.pickFromGallery();
+        // Act
+        final result = await cameraService.pickFromGallery();
 
-      // Assert
-      expect(result, expectedPath);
-      verify(() => mockImagePicker.pickImage(
+        // Assert
+        expect(result, expectedPath);
+        verify(
+          () => mockImagePicker.pickImage(
             source: ImageSource.gallery,
             imageQuality: 80,
-          )).called(1);
-    });
+          ),
+        ).called(1);
+      },
+    );
 
     test('pickFromGallery returns null when picking is cancelled', () async {
       // Arrange
-      when(() => mockImagePicker.pickImage(
-            source: ImageSource.gallery,
-            imageQuality: 80,
-          )).thenAnswer((_) async => null);
+      when(
+        () => mockImagePicker.pickImage(
+          source: ImageSource.gallery,
+          imageQuality: 80,
+        ),
+      ).thenAnswer((_) async => null);
 
       // Act
       final result = await cameraService.pickFromGallery();
 
       // Assert
       expect(result, isNull);
-      verify(() => mockImagePicker.pickImage(
-            source: ImageSource.gallery,
-            imageQuality: 80,
-          )).called(1);
+      verify(
+        () => mockImagePicker.pickImage(
+          source: ImageSource.gallery,
+          imageQuality: 80,
+        ),
+      ).called(1);
     });
   });
 }

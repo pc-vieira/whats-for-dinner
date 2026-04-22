@@ -3,7 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class FirestoreService {
   final FirebaseFirestore _db;
 
-  FirestoreService({FirebaseFirestore? db}) : _db = db ?? FirebaseFirestore.instance;
+  FirestoreService({FirebaseFirestore? db})
+    : _db = db ?? FirebaseFirestore.instance;
 
   CollectionReference<Map<String, dynamic>> _userFoods(String userId) {
     return _db.collection('users').doc(userId).collection('foods');

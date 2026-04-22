@@ -16,7 +16,8 @@ abstract class BarcodeLookupService {
 class OpenFoodFactsService implements BarcodeLookupService {
   final http.Client _client;
 
-  OpenFoodFactsService({http.Client? client}) : _client = client ?? http.Client();
+  OpenFoodFactsService({http.Client? client})
+    : _client = client ?? http.Client();
 
   @override
   Future<ScannedItem?> lookupBarcode(String barcode) async {
@@ -27,9 +28,7 @@ class OpenFoodFactsService implements BarcodeLookupService {
     try {
       final response = await _client.get(
         url,
-        headers: {
-          'User-Agent': 'WhatsForDinner - Flutter - Version 1.0',
-        },
+        headers: {'User-Agent': 'WhatsForDinner - Flutter - Version 1.0'},
       );
 
       if (response.statusCode != 200) return null;

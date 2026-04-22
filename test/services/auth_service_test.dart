@@ -4,7 +4,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:whats_for_dinner/services/auth_service.dart';
 
 class MockFirebaseAuth extends Mock implements FirebaseAuth {}
+
 class MockUser extends Mock implements User {}
+
 class MockUserCredential extends Mock implements UserCredential {}
 
 void main() {
@@ -32,8 +34,9 @@ void main() {
 
     test('authStateChanges returns a stream of User?', () {
       final mockUser = MockUser();
-      when(() => mockFirebaseAuth.authStateChanges())
-          .thenAnswer((_) => Stream.value(mockUser));
+      when(
+        () => mockFirebaseAuth.authStateChanges(),
+      ).thenAnswer((_) => Stream.value(mockUser));
 
       final stream = authService.authStateChanges;
 
@@ -41,43 +44,57 @@ void main() {
       verify(() => mockFirebaseAuth.authStateChanges()).called(1);
     });
 
-    test('signInWithEmailAndPassword calls FirebaseAuth and returns UserCredential', () async {
-      final mockCredential = MockUserCredential();
-      when(() => mockFirebaseAuth.signInWithEmailAndPassword(
+    test(
+      'signInWithEmailAndPassword calls FirebaseAuth and returns UserCredential',
+      () async {
+        final mockCredential = MockUserCredential();
+        when(
+          () => mockFirebaseAuth.signInWithEmailAndPassword(
             email: email,
             password: password,
-          )).thenAnswer((_) async => mockCredential);
+          ),
+        ).thenAnswer((_) async => mockCredential);
 
-      final credential = await authService.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+        final credential = await authService.signInWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
 
-      expect(credential, mockCredential);
-      verify(() => mockFirebaseAuth.signInWithEmailAndPassword(
+        expect(credential, mockCredential);
+        verify(
+          () => mockFirebaseAuth.signInWithEmailAndPassword(
             email: email,
             password: password,
-          )).called(1);
-    });
+          ),
+        ).called(1);
+      },
+    );
 
-    test('registerWithEmailAndPassword calls FirebaseAuth and returns UserCredential', () async {
-      final mockCredential = MockUserCredential();
-      when(() => mockFirebaseAuth.createUserWithEmailAndPassword(
+    test(
+      'registerWithEmailAndPassword calls FirebaseAuth and returns UserCredential',
+      () async {
+        final mockCredential = MockUserCredential();
+        when(
+          () => mockFirebaseAuth.createUserWithEmailAndPassword(
             email: email,
             password: password,
-          )).thenAnswer((_) async => mockCredential);
+          ),
+        ).thenAnswer((_) async => mockCredential);
 
-      final credential = await authService.registerWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+        final credential = await authService.registerWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
 
-      expect(credential, mockCredential);
-      verify(() => mockFirebaseAuth.createUserWithEmailAndPassword(
+        expect(credential, mockCredential);
+        verify(
+          () => mockFirebaseAuth.createUserWithEmailAndPassword(
             email: email,
             password: password,
-          )).called(1);
-    });
+          ),
+        ).called(1);
+      },
+    );
 
     test('signOut calls FirebaseAuth.signOut', () async {
       when(() => mockFirebaseAuth.signOut()).thenAnswer((_) async {});
@@ -88,12 +105,15 @@ void main() {
     });
 
     test('resetPassword calls FirebaseAuth.sendPasswordResetEmail', () async {
-      when(() => mockFirebaseAuth.sendPasswordResetEmail(email: email))
-          .thenAnswer((_) async {});
+      when(
+        () => mockFirebaseAuth.sendPasswordResetEmail(email: email),
+      ).thenAnswer((_) async {});
 
       await authService.resetPassword(email);
 
-      verify(() => mockFirebaseAuth.sendPasswordResetEmail(email: email)).called(1);
+      verify(
+        () => mockFirebaseAuth.sendPasswordResetEmail(email: email),
+      ).called(1);
     });
   });
 }
