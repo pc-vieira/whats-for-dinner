@@ -590,6 +590,24 @@ We prioritize quality through a combination of unit, widget, and integration tes
 1. **Navigation Bug:** Users are currently forced to return to the home menu to navigate between the Preferences and Intelligent Recipe Finder screens.
 2. **UI Clutter:** Displaying more than three expiration warnings at once causes slight UI overlapping on smaller device screens.
 
+#### Automation & Development Tools
+
+To simplify development and maintain high code quality, we have implemented several automation scripts:
+
+- **Deep Clean & Setup:** `scripts/clean_up.sh`
+  - Resets the project state by running `flutter clean`, removing derived folders (e.g., `.dart_tool`, `ios/Pods`), and re-fetching dependencies. Useful for resolving build inconsistencies.
+- **Test Coverage Reporting:** `scripts/coverage.sh`
+  - Runs all tests with coverage enabled and generates a detailed HTML report in `coverage/html/index.html`.
+- **Pre-commit Hooks:** Managed via `.pre-commit-config.yaml` and `scripts/setup-hooks.sh`
+  - Automatically runs formatting, analysis, and tests before every commit to ensure no broken code is pushed.
+
+#### CI/CD (GitHub Actions)
+
+Our CI pipeline (`.github/workflows/main.yml`) automatically performs the following on every push or pull request:
+1. **Formatting & Linting:** Verifies code style and static analysis.
+2. **Automated Testing:** Executes the full suite of unit and widget tests.
+3. **Security & Quality Audit:** Runs `dart pub audit` and checks for outdated dependencies.
+
 ### Sprint 2
 
 ### Sprint 3

@@ -30,3 +30,9 @@ jobs:
 
       - name: Run Tests
         run: flutter test
+
+      - name: Dependency Audit
+        run: dart pub audit
+
+      - name: Check for Outdated Dependencies
+        run: flutter pub outdated || true
