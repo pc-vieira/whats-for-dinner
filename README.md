@@ -40,6 +40,8 @@ Thank you!
 * Pedro Vieira (up202407613@edu.fe.up.pt)
 * Viacheslav-Illia Detsyk (up202412740@edu.fe.up.pt)
 
+[Happiness meters](https://docs.google.com/spreadsheets/d/1_KaVr3WbHCTAYZguzcg88yvtCbro02q5kd8nh8YQWoQ/edit?usp=sharing)
+
 ---
 ## Business Modelling
 
