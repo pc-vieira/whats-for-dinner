@@ -35,7 +35,10 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 20.0,
+                vertical: 16.0,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -44,7 +47,10 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                     children: [
                       Text(
                         'Pantry Inventory',
-                        style: TextStyle(color: Colors.grey.shade400, fontSize: 16),
+                        style: TextStyle(
+                          color: Colors.grey.shade400,
+                          fontSize: 16,
+                        ),
                       ),
                       const Text(
                         'My Ingredients',
@@ -62,7 +68,11 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                       shape: BoxShape.circle,
                     ),
                     child: IconButton(
-                      icon: Icon(Icons.add, color: colorScheme.primary, size: 28),
+                      icon: Icon(
+                        Icons.add,
+                        color: colorScheme.primary,
+                        size: 28,
+                      ),
                       onPressed: () => _navigateToAddFood(context),
                     ),
                   ),
@@ -83,7 +93,12 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
 
                   final docs = snapshot.data?.docs ?? [];
                   final foods = docs
-                      .map((doc) => Food.fromMap(doc.id, doc.data() as Map<String, dynamic>))
+                      .map(
+                        (doc) => Food.fromMap(
+                          doc.id,
+                          doc.data() as Map<String, dynamic>,
+                        ),
+                      )
                       .toList();
 
                   if (foods.isEmpty) {
@@ -114,7 +129,9 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                       noDate.add(food);
                       continue;
                     }
-                    final daysDiff = food.expirationDate!.difference(now).inDays;
+                    final daysDiff = food.expirationDate!
+                        .difference(now)
+                        .inDays;
                     if (daysDiff < 0) {
                       expired.add(food);
                     } else if (daysDiff <= 3) {
@@ -129,22 +146,50 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                     children: [
                       if (expiringSoon.isNotEmpty) ...[
                         _buildSectionHeader('Expiring Soon'),
-                        ...expiringSoon.map((f) => _buildFoodPill(f, colorScheme.tertiary, Icons.warning_amber_rounded, '${f.expirationDate!.difference(now).inDays} days')),
+                        ...expiringSoon.map(
+                          (f) => _buildFoodPill(
+                            f,
+                            colorScheme.tertiary,
+                            Icons.warning_amber_rounded,
+                            '${f.expirationDate!.difference(now).inDays} days',
+                          ),
+                        ),
                         const SizedBox(height: 24),
                       ],
                       if (fresh.isNotEmpty) ...[
                         _buildSectionHeader('Fresh Items'),
-                        ...fresh.map((f) => _buildFoodPill(f, colorScheme.secondary, Icons.check_circle_outline, '${f.expirationDate!.difference(now).inDays} days')),
+                        ...fresh.map(
+                          (f) => _buildFoodPill(
+                            f,
+                            colorScheme.secondary,
+                            Icons.check_circle_outline,
+                            '${f.expirationDate!.difference(now).inDays} days',
+                          ),
+                        ),
                         const SizedBox(height: 24),
                       ],
                       if (noDate.isNotEmpty) ...[
                         _buildSectionHeader('Added Recently'),
-                        ...noDate.map((f) => _buildFoodPill(f, Colors.grey, Icons.help_outline, '--')),
+                        ...noDate.map(
+                          (f) => _buildFoodPill(
+                            f,
+                            Colors.grey,
+                            Icons.help_outline,
+                            '--',
+                          ),
+                        ),
                         const SizedBox(height: 24),
                       ],
                       if (expired.isNotEmpty) ...[
                         _buildSectionHeader('Expired'),
-                        ...expired.map((f) => _buildFoodPill(f, Colors.redAccent, Icons.cancel_outlined, 'Expired')),
+                        ...expired.map(
+                          (f) => _buildFoodPill(
+                            f,
+                            Colors.redAccent,
+                            Icons.cancel_outlined,
+                            'Expired',
+                          ),
+                        ),
                         const SizedBox(height: 24),
                       ],
                     ],
@@ -163,7 +208,11 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Text(
         title,
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.grey),
+        style: const TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+          color: Colors.grey,
+        ),
       ),
     );
   }
@@ -201,9 +250,17 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(food.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   Text(
-                    food.quantity != null ? '${food.quantity} ${food.unit}' : 'Quantity not set',
+                    food.name,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    food.quantity != null
+                        ? '${food.quantity} ${food.unit}'
+                        : 'Quantity not set',
                     style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
                   ),
                 ],
@@ -214,9 +271,17 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
               children: [
                 Text(
                   status,
-                  style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                Icon(Icons.chevron_right, color: Colors.grey.shade600, size: 16),
+                Icon(
+                  Icons.chevron_right,
+                  color: Colors.grey.shade600,
+                  size: 16,
+                ),
               ],
             ),
           ],
@@ -226,14 +291,13 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
   }
 
   Future<void> _navigateToAddFood(BuildContext context) async {
-    final result = await Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => AddFoodScreen()),
-    );
+    final result = await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => AddFoodScreen()));
     if (result == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Food saved successfully')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Food saved successfully')));
     }
   }
-
 }

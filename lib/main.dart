@@ -15,6 +15,7 @@ import 'services/firestore_service.dart';
 import 'services/recipe_data.dart';
 import 'screens/intelligent_recipe_finder_screen.dart';
 import 'screens/expiration_tracker_screen.dart';
+import 'screens/profile_screen.dart';
 
 List<CameraDescription> cameras = [];
 
@@ -170,17 +171,14 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
     const MyFoodsScreen(),
     const ScanReceiptScreen(),
     const PlaceholderScreen(title: 'Shopping List', icon: Icons.shopping_cart),
-    const PlaceholderScreen(title: 'Profile', icon: Icons.person),
+    const ProfileScreen(),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _pages,
-      ),
+      body: IndexedStack(index: _currentIndex, children: _pages),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: Container(
         height: 75,
@@ -204,7 +202,11 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
           backgroundColor: Theme.of(context).colorScheme.primary,
           elevation: 8,
           shape: const CircleBorder(),
-          child: const Icon(Icons.qr_code_scanner, size: 35, color: Colors.white),
+          child: const Icon(
+            Icons.qr_code_scanner,
+            size: 35,
+            color: Colors.white,
+          ),
         ),
       ),
       bottomNavigationBar: BottomAppBar(
@@ -216,8 +218,18 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _buildNavItem(0, Icons.restaurant_menu_outlined, Icons.restaurant_menu, 'Home'),
-            _buildNavItem(1, Icons.inventory_2_outlined, Icons.inventory_2, 'Pantry'),
+            _buildNavItem(
+              0,
+              Icons.restaurant_menu_outlined,
+              Icons.restaurant_menu,
+              'Home',
+            ),
+            _buildNavItem(
+              1,
+              Icons.inventory_2_outlined,
+              Icons.inventory_2,
+              'Pantry',
+            ),
             // Centered Label for Scan
             Column(
               mainAxisSize: MainAxisSize.min,
@@ -227,14 +239,23 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
                 Text(
                   'Scan',
                   style: TextStyle(
-                    color: _currentIndex == 2 ? Theme.of(context).colorScheme.primary : Colors.grey,
+                    color: _currentIndex == 2
+                        ? Theme.of(context).colorScheme.primary
+                        : Colors.grey,
                     fontSize: 12,
-                    fontWeight: _currentIndex == 2 ? FontWeight.bold : FontWeight.normal,
+                    fontWeight: _currentIndex == 2
+                        ? FontWeight.bold
+                        : FontWeight.normal,
                   ),
                 ),
               ],
             ),
-            _buildNavItem(3, Icons.shopping_cart_outlined, Icons.shopping_cart, 'Shop'),
+            _buildNavItem(
+              3,
+              Icons.shopping_cart_outlined,
+              Icons.shopping_cart,
+              'Shop',
+            ),
             _buildNavItem(4, Icons.person_outline, Icons.person, 'Profile'),
           ],
         ),
@@ -242,9 +263,16 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
     );
   }
 
-  Widget _buildNavItem(int index, IconData icon, IconData selectedIcon, String label) {
+  Widget _buildNavItem(
+    int index,
+    IconData icon,
+    IconData selectedIcon,
+    String label,
+  ) {
     bool isSelected = _currentIndex == index;
-    Color color = isSelected ? Theme.of(context).colorScheme.primary : Colors.grey;
+    Color color = isSelected
+        ? Theme.of(context).colorScheme.primary
+        : Colors.grey;
 
     return InkWell(
       onTap: () {

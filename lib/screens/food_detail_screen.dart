@@ -42,9 +42,14 @@ class FoodDetailScreen extends StatelessWidget {
               height: 200,
               width: double.infinity,
               color: colorScheme.surfaceContainerHighest,
-              child: food.photoPath != null && File(food.photoPath!).existsSync()
+              child:
+                  food.photoPath != null && File(food.photoPath!).existsSync()
                   ? Image.file(File(food.photoPath!), fit: BoxFit.cover)
-                  : Icon(Icons.restaurant, size: 80, color: Colors.grey.withAlpha(100)),
+                  : Icon(
+                      Icons.restaurant,
+                      size: 80,
+                      color: Colors.grey.withAlpha(100),
+                    ),
             ),
 
             Padding(
@@ -59,7 +64,10 @@ class FoodDetailScreen extends StatelessWidget {
                       Expanded(
                         child: Text(
                           food.name,
-                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       _buildStatusPill(context, daysToExpire),
@@ -67,8 +75,14 @@ class FoodDetailScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    food.description.isEmpty ? 'No description provided.' : food.description,
-                    style: TextStyle(fontSize: 16, color: Colors.grey.shade400, height: 1.5),
+                    food.description.isEmpty
+                        ? 'No description provided.'
+                        : food.description,
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Colors.grey.shade400,
+                      height: 1.5,
+                    ),
                   ),
                   const SizedBox(height: 32),
 
@@ -131,12 +145,21 @@ class FoodDetailScreen extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 12),
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.bold,
+          fontSize: 12,
+        ),
       ),
     );
   }
 
-  Widget _buildInfoSection(BuildContext context, String title, String value, IconData icon) {
+  Widget _buildInfoSection(
+    BuildContext context,
+    String title,
+    String value,
+    IconData icon,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -158,11 +181,17 @@ class FoodDetailScreen extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
+              Text(
+                title,
+                style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+              ),
               const SizedBox(height: 4),
               Text(
                 value,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -176,7 +205,9 @@ class FoodDetailScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Delete Item?'),
-        content: const Text('Are you sure you want to remove this item from your pantry?'),
+        content: const Text(
+          'Are you sure you want to remove this item from your pantry?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -190,9 +221,9 @@ class FoodDetailScreen extends StatelessWidget {
                 if (context.mounted) {
                   Navigator.pop(ctx); // Close dialog
                   Navigator.pop(context); // Go back to list
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Item deleted')),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(const SnackBar(content: Text('Item deleted')));
                 }
               }
             },

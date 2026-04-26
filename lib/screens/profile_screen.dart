@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+import '../services/auth_service.dart';
+import 'preferences_screen.dart';
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final authService = AuthService();
+    final user = authService.currentUser;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Profile'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () => authService.signOut(),
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            const SizedBox(height: 32),
+            // User Avatar & Name
+            Center(
+              child: Column(
+                children: [
+                  Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary.withAlpha(30),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: colorScheme.primary, width: 2),
+                    ),
+                    child: Icon(Icons.person, size: 60, color: colorScheme.primary),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    user?.email ?? 'User Email',
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.green.withAlpha(30),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      'Premium Member',
+                      style: TextStyle(color: Colors.green, fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 48),
+
+            // Settings Sections
+            _buildSection(
+              context,
+              'Account Settings',
+              [
+                _buildListTile(context, Icons.person_outline, 'Edit Profile'),
+                _buildListTile(context, Icons.notifications_none, 'Notifications'),
+              ],
+            ),
+            const SizedBox(height: 24),
+            _buildSection(
+              context,
+              'Preferences',
+              [
+                _buildListTile(
+                  context,
+                  Icons.favorite_border,
+                  'Dietary Preferences',
+                  subtitle: 'Manage allergies and food restrictions',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const PreferencesScreen()),
+                    );
+                  },
+                ),
+                _buildListTile(context, Icons.language, 'Language'),
+              ],
+            ),
+            const SizedBox(height: 24),
+            TextButton(
+              onPressed: () => authService.signOut(),
+              child: const Text('Sign Out', style: TextStyle(color: Colors.red)),
+            ),
+            const SizedBox(height: 32),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSection(BuildContext context, String title, List<Widget> children) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+          child: Text(
+            title,
+            style: TextStyle(
+              color: Colors.grey.shade500,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.1,
+            ),
+          ),
+        ),
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 20),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1E1E1E),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(children: children),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildListTile(BuildContext context, IconData icon, String title, {String? subtitle, VoidCallback? onTap}) {
+    return ListTile(
+      leading: Icon(icon, color: Colors.grey),
+      title: Text(title),
+      subtitle: subtitle != null ? Text(subtitle, style: const TextStyle(fontSize: 12)) : null,
+      trailing: const Icon(Icons.chevron_right, size: 20, color: Colors.grey),
+      onTap: onTap ?? () {},
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    );
+  }
+}
