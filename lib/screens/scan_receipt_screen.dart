@@ -302,21 +302,55 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   Widget _buildScannerView() {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: const Text('Scan Food'),
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
-      ),
-      body: Stack(
-        children: [
-          // Live barcode scanner
-          MobileScanner(
-            controller: _scannerController!,
-            onDetect: _onBarcodeDetected,
-          ),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            // Live barcode scanner
+            MobileScanner(
+              controller: _scannerController!,
+              onDetect: _onBarcodeDetected,
+            ),
 
-          // Viewfinder overlay
-          Positioned.fill(child: CustomPaint(painter: _ViewfinderPainter())),
+            // Viewfinder overlay
+            Positioned.fill(child: CustomPaint(painter: _ViewfinderPainter())),
+
+            // Top Bar
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withAlpha(150),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Scan Ingredients',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.flash_on, color: Colors.white),
+                      onPressed: () => _scannerController?.toggleTorch(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
 
           // Instruction text
           Positioned(
@@ -404,7 +438,8 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                 ),
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,10 +1,11 @@
-import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../models/food.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 import 'add_food_screen.dart';
+
+import 'food_detail_screen.dart';
 
 class MyFoodsScreen extends StatefulWidget {
   const MyFoodsScreen({super.key});
@@ -20,6 +21,8 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
   @override
   Widget build(BuildContext context) {
     final userId = _authService.currentUser?.uid;
+    final colorScheme = Theme.of(context).colorScheme;
+
     if (userId == null) {
       return const Scaffold(
         body: Center(child: Text('Please sign in to view your foods')),
@@ -27,134 +30,210 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My Foods')),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: _firestoreService.foodsStream(userId),
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
-          }
-
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          final foods = snapshot.data?.docs ?? [];
-
-          if (foods.isEmpty) {
-            return const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Icon(Icons.no_food, size: 64, color: Colors.grey),
-                  SizedBox(height: 16),
-                  Text(
-                    'No foods saved yet',
-                    style: TextStyle(fontSize: 18, color: Colors.grey),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Pantry Inventory',
+                        style: TextStyle(color: Colors.grey.shade400, fontSize: 16),
+                      ),
+                      const Text(
+                        'My Ingredients',
+                        style: TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: -0.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary.withAlpha(30),
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      icon: Icon(Icons.add, color: colorScheme.primary, size: 28),
+                      onPressed: () => _navigateToAddFood(context),
+                    ),
                   ),
                 ],
               ),
-            );
-          }
+            ),
+            Expanded(
+              child: StreamBuilder<QuerySnapshot>(
+                stream: _firestoreService.foodsStream(userId),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return Center(child: Text('Error: ${snapshot.error}'));
+                  }
 
-          return ListView.builder(
-            key: const ValueKey('foods_list'),
-            padding: const EdgeInsets.all(8),
-            itemCount: foods.length,
-            itemBuilder: (context, index) {
-              final doc = foods[index];
-              final food = Food.fromMap(
-                doc.id,
-                doc.data() as Map<String, dynamic>,
-              );
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-              return Dismissible(
-                key: Key(food.id!),
-                direction: DismissDirection.endToStart,
-                background: Container(
-                  color: Colors.red,
-                  alignment: Alignment.centerRight,
-                  padding: const EdgeInsets.only(right: 16),
-                  child: const Icon(Icons.delete, color: Colors.white),
-                ),
-                onDismissed: (direction) async {
-                  await _firestoreService.deleteFood(userId, food.id!);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Food deleted')),
+                  final docs = snapshot.data?.docs ?? [];
+                  final foods = docs
+                      .map((doc) => Food.fromMap(doc.id, doc.data() as Map<String, dynamic>))
+                      .toList();
+
+                  if (foods.isEmpty) {
+                    return const Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.no_food, size: 64, color: Colors.grey),
+                          SizedBox(height: 16),
+                          Text(
+                            'No foods saved yet',
+                            style: TextStyle(fontSize: 18, color: Colors.grey),
+                          ),
+                        ],
+                      ),
                     );
                   }
-                },
-                child: Card(
-                  key: ValueKey('food_card_${food.id}'),
-                  margin: const EdgeInsets.symmetric(vertical: 4),
-                  child: ListTile(
-                    leading:
-                        food.photoPath != null &&
-                            File(food.photoPath!).existsSync()
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.file(
-                              File(food.photoPath!),
-                              width: 50,
-                              height: 50,
-                              fit: BoxFit.cover,
-                            ),
-                          )
-                        : const CircleAvatar(child: Icon(Icons.restaurant)),
-                    title: Text(food.name),
-                    subtitle: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 4),
-                        Text(food.description),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Added: ${_formatDate(food.createdAt)}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey[600],
-                          ),
-                        ),
+
+                  // Categorize
+                  final now = DateTime.now();
+                  final expired = <Food>[];
+                  final expiringSoon = <Food>[];
+                  final fresh = <Food>[];
+                  final noDate = <Food>[];
+
+                  for (final food in foods) {
+                    if (food.expirationDate == null) {
+                      noDate.add(food);
+                      continue;
+                    }
+                    final daysDiff = food.expirationDate!.difference(now).inDays;
+                    if (daysDiff < 0) {
+                      expired.add(food);
+                    } else if (daysDiff <= 3) {
+                      expiringSoon.add(food);
+                    } else {
+                      fresh.add(food);
+                    }
+                  }
+
+                  return ListView(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    children: [
+                      if (expiringSoon.isNotEmpty) ...[
+                        _buildSectionHeader('Expiring Soon'),
+                        ...expiringSoon.map((f) => _buildFoodPill(f, colorScheme.tertiary, Icons.warning_amber_rounded, '${f.expirationDate!.difference(now).inDays} days')),
+                        const SizedBox(height: 24),
                       ],
-                    ),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline, color: Colors.red),
-                      onPressed: () async {
-                        await _firestoreService.deleteFood(userId, food.id!);
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Food deleted')),
-                          );
-                        }
-                      },
-                    ),
-                    isThreeLine: true,
-                  ),
-                ),
-              );
-            },
-          );
-        },
-      ),
-      floatingActionButton: FloatingActionButton(
-        key: const ValueKey('add_food_fab'),
-        onPressed: () async {
-          final result = await Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (context) => AddFoodScreen()));
-          if (result == true && context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Food saved successfully')),
-            );
-          }
-        },
-        child: const Icon(Icons.add),
+                      if (fresh.isNotEmpty) ...[
+                        _buildSectionHeader('Fresh Items'),
+                        ...fresh.map((f) => _buildFoodPill(f, colorScheme.secondary, Icons.check_circle_outline, '${f.expirationDate!.difference(now).inDays} days')),
+                        const SizedBox(height: 24),
+                      ],
+                      if (noDate.isNotEmpty) ...[
+                        _buildSectionHeader('Added Recently'),
+                        ...noDate.map((f) => _buildFoodPill(f, Colors.grey, Icons.help_outline, '--')),
+                        const SizedBox(height: 24),
+                      ],
+                      if (expired.isNotEmpty) ...[
+                        _buildSectionHeader('Expired'),
+                        ...expired.map((f) => _buildFoodPill(f, Colors.redAccent, Icons.cancel_outlined, 'Expired')),
+                        const SizedBox(height: 24),
+                      ],
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  String _formatDate(DateTime date) {
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+  Widget _buildSectionHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(
+        title,
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.grey),
+      ),
+    );
   }
+
+  Widget _buildFoodPill(Food food, Color color, IconData icon, String status) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => FoodDetailScreen(food: food)),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withAlpha(5)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: color.withAlpha(20),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: color, size: 24),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(food.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text(
+                    food.quantity != null ? '${food.quantity} ${food.unit}' : 'Quantity not set',
+                    style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  status,
+                  style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.bold),
+                ),
+                Icon(Icons.chevron_right, color: Colors.grey.shade600, size: 16),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _navigateToAddFood(BuildContext context) async {
+    final result = await Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => AddFoodScreen()),
+    );
+    if (result == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Food saved successfully')),
+      );
+    }
+  }
+
 }
