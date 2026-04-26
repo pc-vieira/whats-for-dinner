@@ -441,7 +441,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                     borderRadius: BorderRadius.circular(30),
                     boxShadow: [
                       BoxShadow(
-                        color: Theme.of(context).colorScheme.primary.withAlpha(80),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withAlpha(80),
                         blurRadius: 15,
                         offset: const Offset(0, 4),
                       ),
@@ -451,7 +453,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                     key: const ValueKey('review_items_button'),
                     onPressed: () => setState(() => _showConfirmation = true),
                     icon: const Icon(Icons.checklist_rounded),
-                    label: Text('Review Scanned Items (${_scannedItems.length})'),
+                    label: Text(
+                      'Review Scanned Items (${_scannedItems.length})',
+                    ),
                     style: FilledButton.styleFrom(
                       backgroundColor: Theme.of(context).colorScheme.primary,
                       foregroundColor: Colors.white,
@@ -463,7 +467,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                         borderRadius: BorderRadius.circular(30),
                       ),
                       textStyle: const TextStyle(
-                        fontSize: 16, 
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,
                       ),
@@ -508,9 +512,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.primary.withAlpha(40),
+                    color: Theme.of(context).colorScheme.primary.withAlpha(40),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -692,7 +694,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: item.selected ? Colors.white : Colors.grey,
-                        decoration: item.selected ? null : TextDecoration.lineThrough,
+                        decoration: item.selected
+                            ? null
+                            : TextDecoration.lineThrough,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -700,7 +704,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                       'Quantity: ${item.quantity}',
                       style: TextStyle(
                         fontSize: 13,
-                        color: item.selected ? Colors.grey[400] : Colors.grey[600],
+                        color: item.selected
+                            ? Colors.grey[400]
+                            : Colors.grey[600],
                       ),
                     ),
                   ],
@@ -711,7 +717,11 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                   IconButton(
                     key: ValueKey('edit_item_$index'),
                     onPressed: () => _editItem(index),
-                    icon: Icon(Icons.edit_outlined, size: 20, color: primaryColor),
+                    icon: Icon(
+                      Icons.edit_outlined,
+                      size: 20,
+                      color: primaryColor,
+                    ),
                     tooltip: 'Edit item',
                   ),
                   IconButton(
@@ -761,10 +771,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
             const SizedBox(height: 8),
             Text(
               'Updating your ingredients inventory',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey.shade400,
-              ),
+              style: TextStyle(fontSize: 14, color: Colors.grey.shade400),
             ),
           ],
         ),
@@ -782,7 +789,7 @@ class _ViewfinderPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final primaryColor = const Color(0xFF2196F3); // Bright Blue accent
-    
+
     // Dim the background outside viewfinder
     final overlayPaint = Paint()
       ..color = Colors.black.withAlpha(160)
@@ -794,7 +801,10 @@ class _ViewfinderPainter extends CustomPainter {
     final double top = (size.height - h) / 2;
 
     final viewfinderRect = Rect.fromLTWH(left, top, w, h);
-    final rrect = RRect.fromRectAndRadius(viewfinderRect, const Radius.circular(20));
+    final rrect = RRect.fromRectAndRadius(
+      viewfinderRect,
+      const Radius.circular(20),
+    );
 
     final path = Path()
       ..addRect(Rect.fromLTWH(0, 0, size.width, size.height))

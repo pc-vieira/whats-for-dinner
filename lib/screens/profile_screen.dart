@@ -37,23 +37,37 @@ class ProfileScreen extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: colorScheme.primary, width: 2),
                     ),
-                    child: Icon(Icons.person, size: 60, color: colorScheme.primary),
+                    child: Icon(
+                      Icons.person,
+                      size: 60,
+                      color: colorScheme.primary,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Text(
                     user?.email ?? 'User Email',
-                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.green.withAlpha(30),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Text(
                       'Premium Member',
-                      style: TextStyle(color: Colors.green, fontSize: 12, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        color: Colors.green,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -62,38 +76,39 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 48),
 
             // Settings Sections
-            _buildSection(
-              context,
-              'Account Settings',
-              [
-                _buildListTile(context, Icons.person_outline, 'Edit Profile'),
-                _buildListTile(context, Icons.notifications_none, 'Notifications'),
-              ],
-            ),
+            _buildSection(context, 'Account Settings', [
+              _buildListTile(context, Icons.person_outline, 'Edit Profile'),
+              _buildListTile(
+                context,
+                Icons.notifications_none,
+                'Notifications',
+              ),
+            ]),
             const SizedBox(height: 24),
-            _buildSection(
-              context,
-              'Preferences',
-              [
-                _buildListTile(
-                  context,
-                  Icons.favorite_border,
-                  'Dietary Preferences',
-                  subtitle: 'Manage allergies and food restrictions',
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const PreferencesScreen()),
-                    );
-                  },
-                ),
-                _buildListTile(context, Icons.language, 'Language'),
-              ],
-            ),
+            _buildSection(context, 'Preferences', [
+              _buildListTile(
+                context,
+                Icons.favorite_border,
+                'Dietary Preferences',
+                subtitle: 'Manage allergies and food restrictions',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const PreferencesScreen(),
+                    ),
+                  );
+                },
+              ),
+              _buildListTile(context, Icons.language, 'Language'),
+            ]),
             const SizedBox(height: 24),
             TextButton(
               onPressed: () => authService.signOut(),
-              child: const Text('Sign Out', style: TextStyle(color: Colors.red)),
+              child: const Text(
+                'Sign Out',
+                style: TextStyle(color: Colors.red),
+              ),
             ),
             const SizedBox(height: 32),
           ],
@@ -102,7 +117,11 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSection(BuildContext context, String title, List<Widget> children) {
+  Widget _buildSection(
+    BuildContext context,
+    String title,
+    List<Widget> children,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -130,11 +149,19 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildListTile(BuildContext context, IconData icon, String title, {String? subtitle, VoidCallback? onTap}) {
+  Widget _buildListTile(
+    BuildContext context,
+    IconData icon,
+    String title, {
+    String? subtitle,
+    VoidCallback? onTap,
+  }) {
     return ListTile(
       leading: Icon(icon, color: Colors.grey),
       title: Text(title),
-      subtitle: subtitle != null ? Text(subtitle, style: const TextStyle(fontSize: 12)) : null,
+      subtitle: subtitle != null
+          ? Text(subtitle, style: const TextStyle(fontSize: 12))
+          : null,
       trailing: const Icon(Icons.chevron_right, size: 20, color: Colors.grey),
       onTap: onTap ?? () {},
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

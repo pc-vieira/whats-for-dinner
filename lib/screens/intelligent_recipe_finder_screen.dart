@@ -226,74 +226,105 @@ class _IntelligentRecipeFinderScreenState
 
   Widget _buildRecipeCard(Map<String, dynamic> recipe) {
     final colorScheme = Theme.of(context).colorScheme;
+    final ingredients = recipe['ingredients'] as List<dynamic>? ?? [];
+    
+    // Determine if recipe uses any expiring ingredients
+    bool hasExpiring = ingredients.any((ing) => 
+      _expiringIngredients.any((exp) => 
+        ing.toString().toLowerCase().contains(exp.toLowerCase()) || 
+        exp.toLowerCase().contains(ing.toString().toLowerCase())
+      )
+    );
 
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
+        color: colorScheme.surfaceContainerHighest.withAlpha(150),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: hasExpiring 
+              ? colorScheme.tertiary.withAlpha(50) 
+              : Colors.white.withAlpha(10),
+        ),
       ),
-      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Image Placeholder
-          Container(
-            height: 180,
-            width: double.infinity,
-            color: Colors.grey.shade800,
-            child: Image.network(
-              'https://images.unsplash.com/photo-1621303864082-959c99ec76f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => const Center(
-                child: Icon(Icons.restaurant, color: Colors.grey, size: 48),
+          // Premium Rounded Image
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Container(
+              height: 200,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withAlpha(40),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Image.network(
+                  recipe['imageUrl'] ?? 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    color: Colors.grey.shade900,
+                    child: const Icon(Icons.restaurant, color: Colors.grey, size: 48),
+                  ),
+                ),
               ),
             ),
           ),
 
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Metatags
+                // Priority Badge & Tags
                 Row(
                   children: [
-                    const Icon(Icons.access_time, color: Colors.grey, size: 16),
+                    if (hasExpiring)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        margin: const EdgeInsets.only(right: 12),
+                        decoration: BoxDecoration(
+                          color: colorScheme.tertiary,
+                          borderRadius: BorderRadius.circular(30),
+                          boxShadow: [
+                            BoxShadow(
+                              color: colorScheme.tertiary.withAlpha(100),
+                              blurRadius: 10,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: const Text(
+                          'USE FIRST',
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                    Icon( Icons.access_time, color: Colors.grey.shade500, size: 14),
                     const SizedBox(width: 4),
                     Text(
                       '${recipe['prepTime'] ?? 20} min',
-                      style: const TextStyle(color: Colors.grey, fontSize: 13),
+                      style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
                     ),
                     const SizedBox(width: 16),
-                    const Icon(
-                      Icons.local_fire_department,
-                      color: Colors.grey,
-                      size: 16,
-                    ),
+                    Icon(Icons.local_fire_department, color: Colors.grey.shade500, size: 14),
                     const SizedBox(width: 4),
-                    const Text(
-                      'Easy',
-                      style: TextStyle(color: Colors.grey, fontSize: 13),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colorScheme.tertiary.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'USE FIRST',
-                        style: TextStyle(
-                          color: colorScheme.tertiary,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                    Text(
+                      recipe['category'] ?? 'Main',
+                      style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
                     ),
                   ],
                 ),
@@ -303,37 +334,58 @@ class _IntelligentRecipeFinderScreenState
                 Text(
                   recipe['title'] ?? 'Unknown Recipe',
                   style: const TextStyle(
-                    fontSize: 20,
+                    fontSize: 22,
                     fontWeight: FontWeight.bold,
+                    letterSpacing: -0.5,
                   ),
                 ),
                 const SizedBox(height: 8),
 
-                // Subtitle
+                // Description / Subtitle
                 Text(
-                  'Uses ingredients already in your pantry.',
-                  style: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                  hasExpiring 
+                    ? 'Perfect for using up items expiring soon!'
+                    : 'Recommended based on your inventory.',
+                  style: TextStyle(
+                    color: hasExpiring ? colorScheme.tertiary.withAlpha(200) : Colors.grey.shade400,
+                    fontSize: 14,
+                    fontStyle: hasExpiring ? FontStyle.italic : FontStyle.normal,
+                  ),
                 ),
                 const SizedBox(height: 24),
 
-                // Button
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              RecipeDetailScreen(recipe: recipe),
-                        ),
-                      );
-                    },
-                    child: const Text(
-                      'View Recipe →',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                // Action Button
+                InkWell(
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => RecipeDetailScreen(recipe: recipe),
+                      ),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: colorScheme.primary.withAlpha(100)),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'View Details',
+                            style: TextStyle(
+                              color: colorScheme.primary,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(Icons.arrow_forward_rounded, size: 18, color: colorScheme.primary),
+                        ],
                       ),
                     ),
                   ),
