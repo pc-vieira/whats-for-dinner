@@ -124,10 +124,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Add New Food'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
+      appBar: AppBar(title: const Text('Add New Food')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -143,7 +140,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Food Name',
                   hintText: 'Enter the name of the food',
-                  border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.restaurant),
                 ),
                 validator: (value) {
@@ -165,7 +161,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                       ),
                       decoration: const InputDecoration(
                         labelText: 'Quantity',
-                        border: OutlineInputBorder(),
                         prefixIcon: Icon(Icons.numbers),
                       ),
                       validator: (value) {
@@ -183,7 +178,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                       controller: _unitController,
                       decoration: const InputDecoration(
                         labelText: 'Unit (e.g. g, items)',
-                        border: OutlineInputBorder(),
                       ),
                     ),
                   ),
@@ -195,7 +189,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 child: InputDecorator(
                   decoration: const InputDecoration(
                     labelText: 'Expiration Date (Optional)',
-                    border: OutlineInputBorder(),
                     prefixIcon: Icon(Icons.calendar_today),
                   ),
                   child: Text(
@@ -217,7 +210,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 decoration: const InputDecoration(
                   labelText: 'Description',
                   hintText: 'Describe the meal',
-                  border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.description),
                 ),
                 maxLines: 3,
@@ -234,9 +226,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                       )
                     : const Icon(Icons.save),
                 label: Text(_isSaving ? 'Saving...' : 'Save Food'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
               ),
             ],
           ),
@@ -246,6 +235,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   }
 
   Widget _buildPhotoSection() {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -261,9 +252,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             height: 200,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: Colors.grey[200],
+              color: colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey[300]!),
             ),
             child: _photoPath != null
                 ? ClipRRect(

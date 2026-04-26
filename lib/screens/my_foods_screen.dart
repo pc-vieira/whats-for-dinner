@@ -27,10 +27,7 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Foods'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
+      appBar: AppBar(title: const Text('My Foods')),
       body: StreamBuilder<QuerySnapshot>(
         stream: _firestoreService.foodsStream(userId),
         builder: (context, snapshot) {
@@ -104,12 +101,7 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                               fit: BoxFit.cover,
                             ),
                           )
-                        : CircleAvatar(
-                            child: Icon(
-                              Icons.restaurant,
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                          ),
+                        : const CircleAvatar(child: Icon(Icons.restaurant)),
                     title: Text(food.name),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

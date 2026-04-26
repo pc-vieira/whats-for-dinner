@@ -63,12 +63,9 @@ class _IntelligentRecipeFinderScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(
-        0xFF1A1A1A,
-      ), // Dark mode background from mockup
       body: SafeArea(
         child: _isLoading
-            ? const Center(child: CircularProgressIndicator(color: Colors.blue))
+            ? const Center(child: CircularProgressIndicator())
             : _error != null
             ? Center(
                 child: Text(_error!, style: const TextStyle(color: Colors.red)),
@@ -79,6 +76,8 @@ class _IntelligentRecipeFinderScreenState
   }
 
   Widget _buildContent() {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
       child: Column(
@@ -99,7 +98,6 @@ class _IntelligentRecipeFinderScreenState
                   const Text(
                     'Recipe Finder',
                     style: TextStyle(
-                      color: Colors.white,
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
                       letterSpacing: -0.5,
@@ -109,11 +107,11 @@ class _IntelligentRecipeFinderScreenState
               ),
               Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2A2A2A),
+                  color: colorScheme.surfaceContainerHighest,
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
-                  icon: const Icon(Icons.search, color: Colors.white),
+                  icon: const Icon(Icons.search),
                   onPressed: () {},
                 ),
               ),
@@ -123,18 +121,9 @@ class _IntelligentRecipeFinderScreenState
 
           // Search Bar
           TextField(
-            style: const TextStyle(color: Colors.white),
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: 'Search by ingredient or recipe...',
-              hintStyle: TextStyle(color: Colors.grey.shade600),
-              prefixIcon: Icon(Icons.search, color: Colors.grey.shade500),
-              filled: true,
-              fillColor: const Color(0xFF262626),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-              contentPadding: const EdgeInsets.symmetric(vertical: 16),
+              prefixIcon: Icon(Icons.search),
             ),
           ),
           const SizedBox(height: 24),
@@ -145,23 +134,25 @@ class _IntelligentRecipeFinderScreenState
               decoration: BoxDecoration(
                 color: const Color(0xFF1E242B),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.blue.withValues(alpha: 0.5)),
+                border: Border.all(
+                  color: colorScheme.primary.withValues(alpha: 0.3),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.psychology,
-                        color: Colors.blue,
+                        color: colorScheme.primary,
                         size: 20,
                       ),
                       const SizedBox(width: 8),
                       Text(
                         'SMART INGREDIENT MATCH',
                         style: TextStyle(
-                          color: Colors.blue.shade400,
+                          color: colorScheme.primary,
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
                           letterSpacing: 1.2,
@@ -172,11 +163,7 @@ class _IntelligentRecipeFinderScreenState
                   const SizedBox(height: 12),
                   const Text(
                     'We prioritized recipes using ingredients\nexpiring soon from your pantry.',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      height: 1.4,
-                    ),
+                    style: TextStyle(fontSize: 15, height: 1.4),
                   ),
                   const SizedBox(height: 16),
                   Wrap(
@@ -195,11 +182,7 @@ class _IntelligentRecipeFinderScreenState
           // Best Matches Section
           const Text(
             'Best Matches',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
 
@@ -221,18 +204,19 @@ class _IntelligentRecipeFinderScreenState
   }
 
   Widget _buildPill(String text, bool isWarning) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final color = isWarning ? colorScheme.tertiary : colorScheme.primary;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: isWarning
-            ? Colors.orange.withValues(alpha: 0.15)
-            : Colors.transparent,
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(
         text,
         style: TextStyle(
-          color: isWarning ? Colors.orange : Colors.blue.shade400,
+          color: color,
           fontSize: 13,
           fontWeight: isWarning ? FontWeight.bold : FontWeight.normal,
         ),
@@ -241,10 +225,12 @@ class _IntelligentRecipeFinderScreenState
   }
 
   Widget _buildRecipeCard(Map<String, dynamic> recipe) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
       decoration: BoxDecoration(
-        color: const Color(0xFF222222),
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(16),
       ),
       clipBehavior: Clip.antiAlias,
@@ -297,13 +283,13 @@ class _IntelligentRecipeFinderScreenState
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.orange.withValues(alpha: 0.2),
+                        color: colorScheme.tertiary.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         'USE FIRST',
                         style: TextStyle(
-                          color: Colors.orange.shade400,
+                          color: colorScheme.tertiary,
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
@@ -319,7 +305,6 @@ class _IntelligentRecipeFinderScreenState
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -335,14 +320,6 @@ class _IntelligentRecipeFinderScreenState
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue.shade700,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
                     onPressed: () {
                       Navigator.push(
                         context,

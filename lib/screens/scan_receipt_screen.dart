@@ -306,7 +306,6 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
         title: const Text('Scan Food'),
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
-        elevation: 0,
       ),
       body: Stack(
         children: [
@@ -357,13 +356,13 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (_lastLookupStatus!.startsWith('Looking up'))
-                      const Padding(
-                        padding: EdgeInsets.only(right: 12),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 12),
                         child: SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
-                            color: Colors.green,
+                            color: Theme.of(context).colorScheme.primary,
                             strokeWidth: 2,
                           ),
                         ),
@@ -396,7 +395,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                 icon: const Icon(Icons.checklist),
                 label: Text('Review Items (${_scannedItems.length})'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: Colors.green,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,
                     vertical: 14,
@@ -417,7 +416,6 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Confirm Items'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => setState(() => _showConfirmation = false),
@@ -430,9 +428,11 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.green.withAlpha(25),
+              color: Theme.of(context).colorScheme.secondary.withAlpha(25),
               border: Border(
-                bottom: BorderSide(color: Colors.green.withAlpha(50)),
+                bottom: BorderSide(
+                  color: Theme.of(context).colorScheme.secondary.withAlpha(50),
+                ),
               ),
             ),
             child: Row(
@@ -440,12 +440,14 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.green.withAlpha(40),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.secondary.withAlpha(40),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.check_circle_outline,
-                    color: Colors.green,
+                    color: Theme.of(context).colorScheme.secondary,
                     size: 28,
                   ),
                 ),
@@ -555,7 +557,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                     icon: const Icon(Icons.add_shopping_cart),
                     label: Text('Add to Pantry ($selectedCount)'),
                     style: FilledButton.styleFrom(
-                      backgroundColor: Colors.green,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 12,

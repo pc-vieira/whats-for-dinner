@@ -21,21 +21,14 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
   @override
   Widget build(BuildContext context) {
     final userId = _authService.currentUser?.uid;
+    final colorScheme = Theme.of(context).colorScheme;
+
     if (userId == null) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF1A1A1A),
-        body: Center(
-          child: Text('Please sign in.', style: TextStyle(color: Colors.white)),
-        ),
-      );
+      return const Scaffold(body: Center(child: Text('Please sign in.')));
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1A1A),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -45,11 +38,7 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
             ),
             const Text(
               'Expiration Tracker',
-              style: TextStyle(
-                fontSize: 22,
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -121,17 +110,13 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                 if (expiringSoon.isNotEmpty) ...[
                   const Text(
                     'Expiring Soon',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   ...expiringSoon.map(
                     (f) => _buildFoodPill(
                       f,
-                      Colors.orange,
+                      colorScheme.tertiary,
                       Icons.warning_amber_rounded,
                       '${f.expirationDate!.difference(now).inDays} days',
                     ),
@@ -142,17 +127,13 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                 if (fresh.isNotEmpty) ...[
                   const Text(
                     'Fresh Items',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   ...fresh.map(
                     (f) => _buildFoodPill(
                       f,
-                      Colors.greenAccent,
+                      colorScheme.secondary,
                       Icons.check_circle_outline,
                       '${f.expirationDate!.difference(now).inDays} days',
                     ),
@@ -163,11 +144,7 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                 if (expired.isNotEmpty) ...[
                   const Text(
                     'Expired',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   ...expired.map(
@@ -184,11 +161,7 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                 if (noDate.isNotEmpty) ...[
                   const Text(
                     'No Expiration Date',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   ...noDate.map(
@@ -215,29 +188,30 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
       final days = f.expirationDate!.difference(now).inDays;
       maxDays = max(maxDays, days);
     }
+    final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: const Color(0xFF2B2011),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.orange.withValues(alpha: 0.5)),
+        border: Border.all(color: colorScheme.tertiary.withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.warning_amber_rounded,
-                color: Colors.orange,
+                color: colorScheme.tertiary,
                 size: 20,
               ),
               const SizedBox(width: 8),
               Text(
                 'EXPIRING SOON',
                 style: TextStyle(
-                  color: Colors.orange.shade400,
+                  color: colorScheme.tertiary,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                   letterSpacing: 1.2,
@@ -272,7 +246,7 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
             width: double.infinity,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1E1E1E),
+                backgroundColor: colorScheme.surfaceContainerHighest,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
@@ -297,11 +271,13 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
   }
 
   Widget _buildFoodPill(Food food, Color color, IconData icon, String status) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF222222),
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -312,10 +288,7 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  food.name,
-                  style: const TextStyle(color: Colors.white, fontSize: 16),
-                ),
+                Text(food.name, style: const TextStyle(fontSize: 16)),
                 if (food.quantity != null && food.quantity! > 0)
                   Text(
                     '${food.quantity} ${food.unit}',
