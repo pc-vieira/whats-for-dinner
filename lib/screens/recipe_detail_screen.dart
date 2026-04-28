@@ -125,6 +125,8 @@ class RecipeDetailScreen extends StatelessWidget {
               (ing) => _buildIngredientTile(
                 context: context,
                 name: ing['name'] ?? '',
+                quantity: ing['quantity'] ?? '',
+                unit: ing['unit'] ?? '',
                 status: 'In Pantry',
                 isMissing: false,
               ),
@@ -135,6 +137,8 @@ class RecipeDetailScreen extends StatelessWidget {
               (ing) => _buildIngredientTile(
                 context: context,
                 name: ing['name'] ?? '',
+                quantity: ing['quantity'] ?? '',
+                unit: ing['unit'] ?? '',
                 status: 'Low Quantity',
                 isMissing: true,
               ),
@@ -148,6 +152,8 @@ class RecipeDetailScreen extends StatelessWidget {
   Widget _buildIngredientTile({
     required BuildContext context,
     required String name,
+    required String quantity,
+    required String unit,
     required String status,
     required bool isMissing,
   }) {
@@ -173,9 +179,22 @@ class RecipeDetailScreen extends StatelessWidget {
           ),
           const SizedBox(width: 16),
           Expanded(
-            child: Text(
-              name,
-              style: const TextStyle(color: Colors.white, fontSize: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                ),
+                if (quantity.isNotEmpty || unit.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4.0),
+                    child: Text(
+                      '${quantity}${quantity.isNotEmpty && unit.isNotEmpty ? ' ' : ''}${unit}',
+                      style: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                    ),
+                  ),
+              ],
             ),
           ),
           Text(

@@ -116,6 +116,7 @@ class FirestoreService {
   }
 
   Map<String, String> _parseIngredient(dynamic value) {
+    print('Parsing ingredient value: $value (type: ${value.runtimeType})');
     final result = {
       'name': '',
       'category': 'General',
@@ -144,7 +145,7 @@ class FirestoreService {
     if (value is String) {
       final strVal = value.trim();
       if (strVal.startsWith('{') && strVal.endsWith('}')) {
-        final name = extractMapVal(strVal, ['name', 'item', 'ingredient']);
+        final name = extractMapVal(strVal, ['name', 'food', 'text', 'item', 'ingredient', 'product_name', 'product']);
         if (name.isNotEmpty) {
           result['name'] = name;
           final cat = extractMapVal(strVal, ['category', 'type']);
@@ -171,7 +172,7 @@ class FirestoreService {
 
     if (value is Map) {
       final nameStr =
-          (value['name'] ?? value['item'] ?? value['ingredient'] ?? '')
+          (value['name'] ?? value['food'] ?? value['text'] ?? value['item'] ?? value['ingredient'] ?? value['product_name'] ?? value['product'] ?? '')
               .toString();
       if (nameStr.isNotEmpty && nameStr != 'null') {
         result['name'] = nameStr;
