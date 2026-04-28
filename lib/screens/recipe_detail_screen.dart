@@ -161,6 +161,12 @@ class RecipeDetailScreen extends StatelessWidget {
         ? Theme.of(context).colorScheme.tertiary
         : Theme.of(context).colorScheme.secondary;
 
+    String displayQuantity = quantity;
+    final qtyNum = double.tryParse(quantity);
+    if (qtyNum != null) {
+      displayQuantity = qtyNum == qtyNum.toInt() ? qtyNum.toInt().toString() : qtyNum.toString();
+    }
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -190,7 +196,7 @@ class RecipeDetailScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 4.0),
                     child: Text(
-                      '$quantity${quantity.isNotEmpty && unit.isNotEmpty ? ' ' : ''}$unit',
+                      '$displayQuantity${displayQuantity.isNotEmpty && unit.isNotEmpty ? ' ' : ''}$unit',
                       style: TextStyle(
                         color: Colors.grey.shade400,
                         fontSize: 14,

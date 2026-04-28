@@ -259,7 +259,7 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                   ),
                   Text(
                     food.quantity != null
-                        ? '${food.quantity} ${food.unit}'
+                        ? '${food.quantity == food.quantity!.toInt() ? food.quantity!.toInt() : food.quantity} ${food.unit}'
                         : 'Quantity not set',
                     style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
                   ),
