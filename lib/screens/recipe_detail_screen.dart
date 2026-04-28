@@ -164,7 +164,9 @@ class RecipeDetailScreen extends StatelessWidget {
     String displayQuantity = quantity;
     final qtyNum = double.tryParse(quantity);
     if (qtyNum != null) {
-      displayQuantity = qtyNum == qtyNum.toInt() ? qtyNum.toInt().toString() : qtyNum.toString();
+      displayQuantity = qtyNum == qtyNum.toInt()
+          ? qtyNum.toInt().toString()
+          : qtyNum.toString();
     }
 
     return Container(
