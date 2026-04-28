@@ -227,13 +227,14 @@ class _IntelligentRecipeFinderScreenState
   Widget _buildRecipeCard(Map<String, dynamic> recipe) {
     final colorScheme = Theme.of(context).colorScheme;
     final ingredients = recipe['ingredients'] as List<dynamic>? ?? [];
-    
+
     // Determine if recipe uses any expiring ingredients
-    bool hasExpiring = ingredients.any((ing) => 
-      _expiringIngredients.any((exp) => 
-        ing.toString().toLowerCase().contains(exp.toLowerCase()) || 
-        exp.toLowerCase().contains(ing.toString().toLowerCase())
-      )
+    bool hasExpiring = ingredients.any(
+      (ing) => _expiringIngredients.any(
+        (exp) =>
+            ing.toString().toLowerCase().contains(exp.toLowerCase()) ||
+            exp.toLowerCase().contains(ing.toString().toLowerCase()),
+      ),
     );
 
     return Container(
@@ -242,8 +243,8 @@ class _IntelligentRecipeFinderScreenState
         color: colorScheme.surfaceContainerHighest.withAlpha(150),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: hasExpiring 
-              ? colorScheme.tertiary.withAlpha(50) 
+          color: hasExpiring
+              ? colorScheme.tertiary.withAlpha(50)
               : Colors.white.withAlpha(10),
         ),
       ),
@@ -269,11 +270,16 @@ class _IntelligentRecipeFinderScreenState
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
                 child: Image.network(
-                  recipe['imageUrl'] ?? 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                  recipe['imageUrl'] ??
+                      'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => Container(
                     color: Colors.grey.shade900,
-                    child: const Icon(Icons.restaurant, color: Colors.grey, size: 48),
+                    child: const Icon(
+                      Icons.restaurant,
+                      color: Colors.grey,
+                      size: 48,
+                    ),
                   ),
                 ),
               ),
@@ -290,7 +296,10 @@ class _IntelligentRecipeFinderScreenState
                   children: [
                     if (hasExpiring)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         margin: const EdgeInsets.only(right: 12),
                         decoration: BoxDecoration(
                           color: colorScheme.tertiary,
@@ -313,18 +322,32 @@ class _IntelligentRecipeFinderScreenState
                           ),
                         ),
                       ),
-                    Icon( Icons.access_time, color: Colors.grey.shade500, size: 14),
+                    Icon(
+                      Icons.access_time,
+                      color: Colors.grey.shade500,
+                      size: 14,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       '${recipe['prepTime'] ?? 20} min',
-                      style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+                      style: TextStyle(
+                        color: Colors.grey.shade500,
+                        fontSize: 13,
+                      ),
                     ),
                     const SizedBox(width: 16),
-                    Icon(Icons.local_fire_department, color: Colors.grey.shade500, size: 14),
+                    Icon(
+                      Icons.local_fire_department,
+                      color: Colors.grey.shade500,
+                      size: 14,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       recipe['category'] ?? 'Main',
-                      style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+                      style: TextStyle(
+                        color: Colors.grey.shade500,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
@@ -343,13 +366,17 @@ class _IntelligentRecipeFinderScreenState
 
                 // Description / Subtitle
                 Text(
-                  hasExpiring 
-                    ? 'Perfect for using up items expiring soon!'
-                    : 'Recommended based on your inventory.',
+                  hasExpiring
+                      ? 'Perfect for using up items expiring soon!'
+                      : 'Recommended based on your inventory.',
                   style: TextStyle(
-                    color: hasExpiring ? colorScheme.tertiary.withAlpha(200) : Colors.grey.shade400,
+                    color: hasExpiring
+                        ? colorScheme.tertiary.withAlpha(200)
+                        : Colors.grey.shade400,
                     fontSize: 14,
-                    fontStyle: hasExpiring ? FontStyle.italic : FontStyle.normal,
+                    fontStyle: hasExpiring
+                        ? FontStyle.italic
+                        : FontStyle.normal,
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -360,7 +387,8 @@ class _IntelligentRecipeFinderScreenState
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => RecipeDetailScreen(recipe: recipe),
+                        builder: (context) =>
+                            RecipeDetailScreen(recipe: recipe),
                       ),
                     );
                   },
@@ -368,7 +396,9 @@ class _IntelligentRecipeFinderScreenState
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
-                      border: Border.all(color: colorScheme.primary.withAlpha(100)),
+                      border: Border.all(
+                        color: colorScheme.primary.withAlpha(100),
+                      ),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Center(
@@ -384,7 +414,11 @@ class _IntelligentRecipeFinderScreenState
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Icon(Icons.arrow_forward_rounded, size: 18, color: colorScheme.primary),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 18,
+                            color: colorScheme.primary,
+                          ),
                         ],
                       ),
                     ),
