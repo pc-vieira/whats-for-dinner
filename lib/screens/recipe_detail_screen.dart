@@ -190,8 +190,11 @@ class RecipeDetailScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 4.0),
                     child: Text(
-                      '${quantity}${quantity.isNotEmpty && unit.isNotEmpty ? ' ' : ''}${unit}',
-                      style: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                      '$quantity${quantity.isNotEmpty && unit.isNotEmpty ? ' ' : ''}$unit',
+                      style: TextStyle(
+                        color: Colors.grey.shade400,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
               ],
