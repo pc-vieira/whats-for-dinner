@@ -11,10 +11,7 @@ class DatabaseScreen extends StatelessWidget {
     final userId = AuthService().currentUser?.uid;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Recipes'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
+      appBar: AppBar(title: const Text('Recipes')),
       body: StreamBuilder<List<String>>(
         stream: userId != null
             ? FirestoreService().getUserAllergiesStream(userId)

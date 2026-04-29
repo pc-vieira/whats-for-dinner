@@ -20,10 +20,8 @@ class RecipeDetailScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      backgroundColor: const Color(0xFF1A1A1A), // Dark mockup background
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +60,7 @@ class RecipeDetailScreen extends StatelessWidget {
             Container(
               height: 200,
               decoration: BoxDecoration(
-                color: Colors.grey.shade800,
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(16),
                 image: const DecorationImage(
                   image: NetworkImage(
@@ -125,6 +123,7 @@ class RecipeDetailScreen extends StatelessWidget {
             // Matching Ingredients
             ...matchingIngredients.map(
               (ing) => _buildIngredientTile(
+                context: context,
                 name: ing['name'] ?? '',
                 status: 'In Pantry',
                 isMissing: false,
@@ -134,6 +133,7 @@ class RecipeDetailScreen extends StatelessWidget {
             // Missing Ingredients
             ...missingIngredients.map(
               (ing) => _buildIngredientTile(
+                context: context,
                 name: ing['name'] ?? '',
                 status: 'Low Quantity',
                 isMissing: true,
@@ -146,15 +146,20 @@ class RecipeDetailScreen extends StatelessWidget {
   }
 
   Widget _buildIngredientTile({
+    required BuildContext context,
     required String name,
     required String status,
     required bool isMissing,
   }) {
+    final color = isMissing
+        ? Theme.of(context).colorScheme.tertiary
+        : Theme.of(context).colorScheme.secondary;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF222222),
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -163,7 +168,7 @@ class RecipeDetailScreen extends StatelessWidget {
             isMissing
                 ? Icons.warning_amber_rounded
                 : Icons.check_circle_outline,
-            color: isMissing ? Colors.orange : Colors.greenAccent,
+            color: color,
             size: 24,
           ),
           const SizedBox(width: 16),
@@ -176,7 +181,7 @@ class RecipeDetailScreen extends StatelessWidget {
           Text(
             status,
             style: TextStyle(
-              color: isMissing ? Colors.orange : Colors.greenAccent,
+              color: color,
               fontSize: 14,
               fontWeight: FontWeight.w500,
             ),

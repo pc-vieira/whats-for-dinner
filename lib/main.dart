@@ -15,6 +15,7 @@ import 'services/firestore_service.dart';
 import 'services/recipe_data.dart';
 import 'screens/intelligent_recipe_finder_screen.dart';
 import 'screens/expiration_tracker_screen.dart';
+import 'screens/profile_screen.dart';
 
 List<CameraDescription> cameras = [];
 
@@ -36,9 +37,59 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: "What's For Dinner",
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
         useMaterial3: true,
+        brightness: Brightness.dark,
+        colorScheme: ColorScheme.dark(
+          primary: const Color(0xFF007AFF), // Bright Blue
+          onPrimary: Colors.white,
+          surface: const Color(0xFF121212),
+          onSurface: Colors.white,
+          surfaceContainerHighest: const Color(0xFF1E1E1E),
+          secondary: const Color(0xFF34C759), // Green for available
+          tertiary: const Color(0xFFFF9500), // Orange for expiring
+        ),
+        scaffoldBackgroundColor: const Color(0xFF121212),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF121212),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          titleTextStyle: TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+          iconTheme: IconThemeData(color: Colors.white),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF007AFF),
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          ),
+        ),
+        cardTheme: CardThemeData(
+          color: const Color(0xFF1E1E1E),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          elevation: 0,
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFF262626),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
+          hintStyle: TextStyle(color: Colors.grey.shade600),
+          prefixIconColor: Colors.grey.shade500,
+        ),
       ),
       home: const AuthWrapper(),
     );
@@ -90,7 +141,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
         }
 
         if (snapshot.hasData) {
-          return const HomeScreen();
+          return const MainNavigationWrapper();
         }
 
         return LoginScreen(
@@ -105,6 +156,177 @@ class _AuthWrapperState extends State<AuthWrapper> {
   }
 }
 
+class MainNavigationWrapper extends StatefulWidget {
+  const MainNavigationWrapper({super.key});
+
+  @override
+  State<MainNavigationWrapper> createState() => _MainNavigationWrapperState();
+}
+
+class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
+  int _currentIndex = 0;
+
+  final List<Widget> _pages = [
+    const IntelligentRecipeFinderScreen(),
+    const MyFoodsScreen(),
+    const ScanReceiptScreen(),
+    const PlaceholderScreen(title: 'Shopping List', icon: Icons.shopping_cart),
+    const ProfileScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      extendBody: true,
+      body: IndexedStack(index: _currentIndex, children: _pages),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: Container(
+        height: 75,
+        width: 75,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Theme.of(context).colorScheme.primary.withAlpha(80),
+              blurRadius: 20,
+              spreadRadius: 2,
+            ),
+          ],
+        ),
+        child: FloatingActionButton(
+          onPressed: () {
+            setState(() {
+              _currentIndex = 2;
+            });
+          },
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          elevation: 8,
+          shape: const CircleBorder(),
+          child: const Icon(
+            Icons.qr_code_scanner,
+            size: 35,
+            color: Colors.white,
+          ),
+        ),
+      ),
+      bottomNavigationBar: BottomAppBar(
+        height: 75,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        notchMargin: 10,
+        color: const Color(0xFF1A1A1A),
+        shape: const CircularNotchedRectangle(),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _buildNavItem(
+              0,
+              Icons.restaurant_menu_outlined,
+              Icons.restaurant_menu,
+              'Home',
+            ),
+            _buildNavItem(
+              1,
+              Icons.inventory_2_outlined,
+              Icons.inventory_2,
+              'Pantry',
+            ),
+            // Centered Label for Scan
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox(height: 32), // Space occupied by the FAB top
+                Text(
+                  'Scan',
+                  style: TextStyle(
+                    color: _currentIndex == 2
+                        ? Theme.of(context).colorScheme.primary
+                        : Colors.grey,
+                    fontSize: 12,
+                    fontWeight: _currentIndex == 2
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                  ),
+                ),
+              ],
+            ),
+            _buildNavItem(
+              3,
+              Icons.shopping_cart_outlined,
+              Icons.shopping_cart,
+              'Shop',
+            ),
+            _buildNavItem(4, Icons.person_outline, Icons.person, 'Profile'),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem(
+    int index,
+    IconData icon,
+    IconData selectedIcon,
+    String label,
+  ) {
+    bool isSelected = _currentIndex == index;
+    Color color = isSelected
+        ? Theme.of(context).colorScheme.primary
+        : Colors.grey;
+
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _currentIndex = index;
+        });
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(isSelected ? selectedIcon : icon, color: color, size: 26),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class PlaceholderScreen extends StatelessWidget {
+  final String title;
+  final IconData icon;
+
+  const PlaceholderScreen({super.key, required this.title, required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 80, color: Colors.grey.withAlpha(100)),
+            const SizedBox(height: 16),
+            Text(
+              '$title coming soon!',
+              style: const TextStyle(fontSize: 18, color: Colors.grey),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -112,7 +334,6 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: const Text("What's For Dinner"),
         actions: [
           IconButton(
@@ -136,12 +357,12 @@ class HomeScreen extends StatelessWidget {
                 const Icon(
                   Icons.restaurant_menu,
                   size: 80,
-                  color: Colors.green,
+                  color: Color(0xFF007AFF), // Changed from green to blue
                 ),
                 const SizedBox(height: 20),
                 const Text(
                   'Manage your food and recipes',
-                  style: TextStyle(fontSize: 18),
+                  style: TextStyle(fontSize: 18, color: Colors.white),
                 ),
                 const SizedBox(height: 30),
                 ElevatedButton.icon(
@@ -187,7 +408,10 @@ class HomeScreen extends StatelessWidget {
                 ElevatedButton.icon(
                   key: const ValueKey('expiration_tracker_button'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.yellow.shade100,
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.tertiary.withAlpha(40),
+                    foregroundColor: Theme.of(context).colorScheme.tertiary,
                   ),
                   onPressed: () {
                     Navigator.of(context).push(
@@ -196,17 +420,17 @@ class HomeScreen extends StatelessWidget {
                       ),
                     );
                   },
-                  icon: const Icon(
-                    Icons.access_time_filled,
-                    color: Colors.orange,
-                  ),
+                  icon: const Icon(Icons.access_time_filled),
                   label: const Text('Expiration Tracker'),
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
                   key: const ValueKey('intelligent_finder_button'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade100,
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.secondary.withAlpha(40),
+                    foregroundColor: Theme.of(context).colorScheme.secondary,
                   ),
                   onPressed: () {
                     Navigator.of(context).push(
@@ -216,7 +440,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.psychology, color: Colors.green),
+                  icon: const Icon(Icons.psychology),
                   label: const Text('Intelligent Recipe Finder'),
                 ),
                 const SizedBox(height: 10),
@@ -236,7 +460,10 @@ class HomeScreen extends StatelessWidget {
                 ElevatedButton.icon(
                   key: const ValueKey('populate_db_button'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange.shade200,
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.tertiary.withAlpha(40),
+                    foregroundColor: Theme.of(context).colorScheme.tertiary,
                   ),
                   onPressed: () async {
                     final firestore = FirestoreService();
@@ -271,7 +498,7 @@ class HomeScreen extends StatelessWidget {
                       );
                     }
                   },
-                  icon: const Icon(Icons.data_saver_on, color: Colors.orange),
+                  icon: const Icon(Icons.data_saver_on),
                   label: const Text('Initialize Samples'),
                 ),
                 const SizedBox(height: 10),

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -49,6 +50,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   bool _showConfirmation = false;
   bool _isSaving = false;
   String? _lastLookupStatus; // brief status message shown on scanner
+  Timer? _statusClearTimer;
 
   @override
   void initState() {
@@ -63,6 +65,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   @override
   void dispose() {
     _scannerController?.dispose();
+    _statusClearTimer?.cancel();
     super.dispose();
   }
 
@@ -84,9 +87,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
           break;
         }
 
-        if (mounted) {
-          setState(() => _lastLookupStatus = 'Looking up $value…');
-        }
+        _updateLookupStatus('Looking up $value…');
 
         final item = await _lookupService.lookupBarcode(value);
         if (!mounted) break;
@@ -94,10 +95,10 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
         if (item != null) {
           setState(() {
             _scannedItems.add(item);
-            _lastLookupStatus = 'Found: ${item.name}';
           });
+          _updateLookupStatus('Found: ${item.name}', clearAfter: 2);
         } else {
-          setState(() => _lastLookupStatus = 'Not found: $value');
+          _updateLookupStatus('Not found: $value', clearAfter: 3);
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -110,13 +111,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
             );
           }
         }
-
-        // Cooldown before allowing this barcode again
-        await Future.delayed(const Duration(seconds: 2));
-        if (mounted) setState(() => _lastLookupStatus = null);
       } catch (e) {
         if (mounted) {
-          setState(() => _lastLookupStatus = null);
+          _updateLookupStatus(null);
           ScaffoldMessenger.of(
             context,
           ).showSnackBar(SnackBar(content: Text('Lookup error: $e')));
@@ -126,6 +123,25 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       }
 
       break; // one barcode at a time
+    }
+  }
+
+  void _updateLookupStatus(String? status, {int? clearAfter}) {
+    _statusClearTimer?.cancel();
+    if (!mounted) return;
+
+    setState(() {
+      _lastLookupStatus = status;
+    });
+
+    if (status != null && clearAfter != null) {
+      _statusClearTimer = Timer(Duration(seconds: clearAfter), () {
+        if (mounted) {
+          setState(() {
+            _lastLookupStatus = null;
+          });
+        }
+      });
     }
   }
 
@@ -302,110 +318,165 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   Widget _buildScannerView() {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: const Text('Scan Food'),
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-      body: Stack(
-        children: [
-          // Live barcode scanner
-          MobileScanner(
-            controller: _scannerController!,
-            onDetect: _onBarcodeDetected,
-          ),
-
-          // Viewfinder overlay
-          Positioned.fill(child: CustomPaint(painter: _ViewfinderPainter())),
-
-          // Instruction text
-          Positioned(
-            top: 24,
-            left: 24,
-            right: 24,
-            child: Text(
-              'Point camera at a barcode',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white.withAlpha(220),
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                shadows: [
-                  Shadow(blurRadius: 8, color: Colors.black.withAlpha(130)),
-                ],
-              ),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            // Live barcode scanner
+            MobileScanner(
+              controller: _scannerController!,
+              onDetect: _onBarcodeDetected,
             ),
-          ),
 
-          // Lookup status indicator
-          if (_lastLookupStatus != null)
+            // Viewfinder overlay
+            Positioned.fill(child: CustomPaint(painter: _ViewfinderPainter())),
+
+            // Top Bar
             Positioned(
-              bottom: 100,
-              left: 24,
-              right: 24,
+              top: 0,
+              left: 0,
+              right: 0,
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.black.withAlpha(180),
-                  borderRadius: BorderRadius.circular(12),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.black.withAlpha(150), Colors.transparent],
+                  ),
                 ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (_lastLookupStatus!.startsWith('Looking up'))
-                      const Padding(
-                        padding: EdgeInsets.only(right: 12),
-                        child: SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            color: Colors.green,
-                            strokeWidth: 2,
-                          ),
-                        ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Scan Ingredients',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
                       ),
-                    Flexible(
-                      child: Text(
-                        _lastLookupStatus!,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                        ),
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.flash_on, color: Colors.white),
+                      onPressed: () => _scannerController?.toggleTorch(),
                     ),
                   ],
                 ),
               ),
             ),
 
-          // Scanned items count + review button
-          if (_scannedItems.isNotEmpty)
+            // Instruction text
             Positioned(
-              bottom: 24,
+              top: 80, // Moved down from 24
               left: 24,
               right: 24,
-              child: FilledButton.icon(
-                key: const ValueKey('review_items_button'),
-                onPressed: () => setState(() => _showConfirmation = true),
-                icon: const Icon(Icons.checklist),
-                label: Text('Review Items (${_scannedItems.length})'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                    vertical: 14,
-                  ),
-                  textStyle: const TextStyle(fontSize: 16),
+              child: Text(
+                'Point camera at a barcode',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white.withAlpha(220),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  shadows: [
+                    Shadow(blurRadius: 8, color: Colors.black.withAlpha(150)),
+                  ],
                 ),
               ),
             ),
-        ],
+
+            // Lookup status indicator
+            if (_lastLookupStatus != null)
+              Positioned(
+                bottom: 160, // Moved up to make room
+                left: 24,
+                right: 24,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withAlpha(180),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (_lastLookupStatus!.startsWith('Looking up'))
+                        Padding(
+                          padding: const EdgeInsets.only(right: 12),
+                          child: SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              color: Theme.of(context).colorScheme.primary,
+                              strokeWidth: 2,
+                            ),
+                          ),
+                        ),
+                      Flexible(
+                        child: Text(
+                          _lastLookupStatus!,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                          ),
+                          textAlign: TextAlign.center,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+            // Scanned items count + review button
+            if (_scannedItems.isNotEmpty)
+              Positioned(
+                bottom: 100, // Moved up from 24 to clear bottom bar
+                left: 32,
+                right: 32,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.primary.withAlpha(80),
+                        blurRadius: 15,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: FilledButton.icon(
+                    key: const ValueKey('review_items_button'),
+                    onPressed: () => setState(() => _showConfirmation = true),
+                    icon: const Icon(Icons.checklist_rounded),
+                    label: Text(
+                      'Review Scanned Items (${_scannedItems.length})',
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 16,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -417,7 +488,6 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Confirm Items'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => setState(() => _showConfirmation = false),
@@ -430,9 +500,11 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.green.withAlpha(25),
+              color: Theme.of(context).colorScheme.primary.withAlpha(25),
               border: Border(
-                bottom: BorderSide(color: Colors.green.withAlpha(50)),
+                bottom: BorderSide(
+                  color: Theme.of(context).colorScheme.primary.withAlpha(50),
+                ),
               ),
             ),
             child: Row(
@@ -440,12 +512,12 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.green.withAlpha(40),
+                    color: Theme.of(context).colorScheme.primary.withAlpha(40),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.check_circle_outline,
-                    color: Colors.green,
+                    color: Theme.of(context).colorScheme.primary,
                     size: 28,
                   ),
                 ),
@@ -555,7 +627,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                     icon: const Icon(Icons.add_shopping_cart),
                     label: Text('Add to Pantry ($selectedCount)'),
                     style: FilledButton.styleFrom(
-                      backgroundColor: Colors.green,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 12,
@@ -573,68 +645,95 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
 
   Widget _buildItemCard(int index) {
     final item = _scannedItems[index];
-    return Card(
-      key: ValueKey('scanned_item_$index'),
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
+    final colorScheme = Theme.of(context).colorScheme;
+    final primaryColor = colorScheme.primary;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
           color: item.selected
-              ? Colors.green.withAlpha(75)
-              : Colors.grey.withAlpha(50),
+              ? primaryColor.withAlpha(50)
+              : Colors.white.withAlpha(5),
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        child: Row(
-          children: [
-            Checkbox(
-              key: ValueKey('item_checkbox_$index'),
-              value: item.selected,
-              activeColor: Colors.green,
-              onChanged: (v) => setState(() => item.selected = v ?? true),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.name.isEmpty ? '(unnamed)' : item.name,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      decoration: item.selected
-                          ? null
-                          : TextDecoration.lineThrough,
-                      color: item.selected ? null : Colors.grey,
+      child: InkWell(
+        onTap: () => setState(() => item.selected = !item.selected),
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: item.selected
+                      ? primaryColor.withAlpha(30)
+                      : Colors.grey.withAlpha(20),
+                  shape: BoxShape.circle,
+                ),
+                child: Checkbox(
+                  key: ValueKey('item_checkbox_$index'),
+                  value: item.selected,
+                  activeColor: primaryColor,
+                  checkColor: Colors.white,
+                  side: BorderSide.none,
+                  shape: const CircleBorder(),
+                  onChanged: (v) => setState(() => item.selected = v ?? true),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.name.isEmpty ? '(unnamed item)' : item.name,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: item.selected ? Colors.white : Colors.grey,
+                        decoration: item.selected
+                            ? null
+                            : TextDecoration.lineThrough,
+                      ),
                     ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Quantity: ${item.quantity}',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: item.selected
+                            ? Colors.grey[400]
+                            : Colors.grey[600],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Row(
+                children: [
+                  IconButton(
+                    key: ValueKey('edit_item_$index'),
+                    onPressed: () => _editItem(index),
+                    icon: Icon(
+                      Icons.edit_outlined,
+                      size: 20,
+                      color: primaryColor,
+                    ),
+                    tooltip: 'Edit item',
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Qty: ${item.quantity}',
-                    style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                  IconButton(
+                    key: ValueKey('delete_item_$index'),
+                    icon: Icon(Icons.close, size: 20, color: Colors.red[300]),
+                    onPressed: () => _removeItem(index),
+                    tooltip: 'Remove',
                   ),
                 ],
               ),
-            ),
-            TextButton.icon(
-              key: ValueKey('edit_item_$index'),
-              onPressed: () => _editItem(index),
-              icon: const Icon(Icons.edit, size: 18),
-              label: const Text('Edit', style: TextStyle(fontSize: 13)),
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.green[700],
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              ),
-            ),
-            IconButton(
-              key: ValueKey('delete_item_$index'),
-              icon: Icon(Icons.close, size: 20, color: Colors.red[300]),
-              onPressed: () => _removeItem(index),
-              tooltip: 'Remove item',
-              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -642,16 +741,37 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
 
   // ── Saving view ───────────────────────────────────────────────
   Widget _buildSavingView() {
-    return const Scaffold(
+    final colorScheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      backgroundColor: Colors.black,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircularProgressIndicator(color: Colors.green),
-            SizedBox(height: 24),
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: colorScheme.primary.withAlpha(20),
+                shape: BoxShape.circle,
+              ),
+              child: CircularProgressIndicator(
+                color: colorScheme.primary,
+                strokeWidth: 3,
+              ),
+            ),
+            const SizedBox(height: 32),
+            const Text(
+              'Adding to Pantry...',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 8),
             Text(
-              'Adding items to your pantry…',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              'Updating your ingredients inventory',
+              style: TextStyle(fontSize: 14, color: Colors.grey.shade400),
             ),
           ],
         ),
@@ -664,20 +784,26 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
 //  Viewfinder overlay painter
 // ═════════════════════════════════════════════════════════════════
 class _ViewfinderPainter extends CustomPainter {
+  _ViewfinderPainter();
+
   @override
   void paint(Canvas canvas, Size size) {
+    final primaryColor = const Color(0xFF2196F3); // Bright Blue accent
+
+    // Dim the background outside viewfinder
     final overlayPaint = Paint()
-      ..color = Colors.black.withAlpha(100)
+      ..color = Colors.black.withAlpha(160)
       ..style = PaintingStyle.fill;
 
-    final double w = size.width * 0.75;
-    final double h = w * 0.6; // landscape rectangle for barcodes
+    final double w = size.width * 0.8;
+    final double h = w * 0.6;
     final double left = (size.width - w) / 2;
     final double top = (size.height - h) / 2;
 
+    final viewfinderRect = Rect.fromLTWH(left, top, w, h);
     final rrect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(left, top, w, h),
-      const Radius.circular(12),
+      viewfinderRect,
+      const Radius.circular(20),
     );
 
     final path = Path()
@@ -686,33 +812,79 @@ class _ViewfinderPainter extends CustomPainter {
       ..fillType = PathFillType.evenOdd;
     canvas.drawPath(path, overlayPaint);
 
-    // Green corner brackets
-    final bp = Paint()
-      ..color = const Color(0xFF4CAF50)
+    // Glowing main border
+    final borderPaint = Paint()
+      ..color = primaryColor.withAlpha(50)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
+      ..strokeWidth = 2;
+    canvas.drawRRect(rrect, borderPaint);
+
+    // Premium corner brackets
+    final bracketPaint = Paint()
+      ..color = primaryColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6
       ..strokeCap = StrokeCap.round;
 
-    const cl = 30.0;
+    const cl = 40.0; // Corner length
+    const cr = 20.0; // Corner radius
 
-    canvas.drawLine(Offset(left, top + cl), Offset(left, top), bp);
-    canvas.drawLine(Offset(left, top), Offset(left + cl, top), bp);
-
-    canvas.drawLine(Offset(left + w - cl, top), Offset(left + w, top), bp);
-    canvas.drawLine(Offset(left + w, top), Offset(left + w, top + cl), bp);
-
-    canvas.drawLine(Offset(left, top + h - cl), Offset(left, top + h), bp);
-    canvas.drawLine(Offset(left, top + h), Offset(left + cl, top + h), bp);
-
-    canvas.drawLine(
-      Offset(left + w - cl, top + h),
-      Offset(left + w, top + h),
-      bp,
+    // Top Left
+    canvas.drawPath(
+      Path()
+        ..moveTo(left, top + cl)
+        ..lineTo(left, top + cr)
+        ..quadraticBezierTo(left, top, left + cr, top)
+        ..lineTo(left + cl, top),
+      bracketPaint,
     );
+
+    // Top Right
+    canvas.drawPath(
+      Path()
+        ..moveTo(left + w - cl, top)
+        ..lineTo(left + w - cr, top)
+        ..quadraticBezierTo(left + w, top, left + w, top + cr)
+        ..lineTo(left + w, top + cl),
+      bracketPaint,
+    );
+
+    // Bottom Left
+    canvas.drawPath(
+      Path()
+        ..moveTo(left, top + h - cl)
+        ..lineTo(left, top + h - cr)
+        ..quadraticBezierTo(left, top + h, left + cr, top + h)
+        ..lineTo(left + cl, top + h),
+      bracketPaint,
+    );
+
+    // Bottom Right
+    canvas.drawPath(
+      Path()
+        ..moveTo(left + w - cl, top + h)
+        ..lineTo(left + w - cr, top + h)
+        ..quadraticBezierTo(left + w, top + h, left + w, top + h - cr)
+        ..lineTo(left + w, top + h - cl),
+      bracketPaint,
+    );
+
+    // Subtle scan line (animated if state provided)
+    final scanLinePaint = Paint()
+      ..shader = LinearGradient(
+        colors: [
+          primaryColor.withAlpha(0),
+          primaryColor.withAlpha(150),
+          primaryColor.withAlpha(0),
+        ],
+      ).createShader(Rect.fromLTWH(left, top + h * 0.4, w, 2))
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
     canvas.drawLine(
-      Offset(left + w, top + h - cl),
-      Offset(left + w, top + h),
-      bp,
+      Offset(left, top + h * 0.5),
+      Offset(left + w, top + h * 0.5),
+      scanLinePaint,
     );
   }
 
