@@ -24,8 +24,17 @@ import '../services/auth_service.dart';
 /// ```
 class ScanReceiptScreen extends StatefulWidget {
   final BarcodeLookupService? lookupService;
+  final FirestoreService? firestoreService;
+  final AuthServiceInterface? authService;
+  final MobileScannerController? controller;
 
-  const ScanReceiptScreen({super.key, this.lookupService});
+  const ScanReceiptScreen({
+    super.key,
+    this.lookupService,
+    this.firestoreService,
+    this.authService,
+    this.controller,
+  });
 
   @override
   State<ScanReceiptScreen> createState() => _ScanReceiptScreenState();
@@ -34,8 +43,8 @@ class ScanReceiptScreen extends StatefulWidget {
 class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   // ── Services ───────────────────────────────────────────────────
   late final BarcodeLookupService _lookupService;
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
+  late final FirestoreService _firestoreService;
+  late final AuthServiceInterface _authService;
 
   // ── Scanner ────────────────────────────────────────────────────
   MobileScannerController? _scannerController;
@@ -56,10 +65,23 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   void initState() {
     super.initState();
     _lookupService = widget.lookupService ?? OpenFoodFactsService();
-    _scannerController = MobileScannerController(
-      detectionSpeed: DetectionSpeed.normal,
-      facing: CameraFacing.back,
-    );
+    _firestoreService = widget.firestoreService ?? FirestoreService();
+    _authService = widget.authService ?? AuthService();
+
+    // In tests, we might want to skip controller initialization
+    if (widget.controller != null) {
+      _scannerController = widget.controller;
+    } else {
+      // Avoid initializing in tests if possible, but keep original logic
+      try {
+        _scannerController = MobileScannerController(
+          detectionSpeed: DetectionSpeed.normal,
+          facing: CameraFacing.back,
+        );
+      } catch (e) {
+        debugPrint('Failed to initialize MobileScannerController: $e');
+      }
+    }
   }
 
   @override

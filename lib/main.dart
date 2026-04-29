@@ -157,7 +157,14 @@ class _AuthWrapperState extends State<AuthWrapper> {
 }
 
 class MainNavigationWrapper extends StatefulWidget {
-  const MainNavigationWrapper({super.key});
+  final FirestoreService? firestoreService;
+  final AuthServiceInterface? authService;
+
+  const MainNavigationWrapper({
+    super.key,
+    this.firestoreService,
+    this.authService,
+  });
 
   @override
   State<MainNavigationWrapper> createState() => _MainNavigationWrapperState();
@@ -165,14 +172,31 @@ class MainNavigationWrapper extends StatefulWidget {
 
 class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
   int _currentIndex = 0;
+  late final List<Widget> _pages;
 
-  final List<Widget> _pages = [
-    const IntelligentRecipeFinderScreen(),
-    const MyFoodsScreen(),
-    const ScanReceiptScreen(),
-    const PlaceholderScreen(title: 'Shopping List', icon: Icons.shopping_cart),
-    const ProfileScreen(),
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _pages = [
+      IntelligentRecipeFinderScreen(
+        firestoreService: widget.firestoreService,
+        authService: widget.authService,
+      ),
+      MyFoodsScreen(
+        firestoreService: widget.firestoreService,
+        authService: widget.authService,
+      ),
+      ScanReceiptScreen(
+        firestoreService: widget.firestoreService,
+        authService: widget.authService,
+      ),
+      const PlaceholderScreen(
+        title: 'Shopping List',
+        icon: Icons.shopping_cart,
+      ),
+      ProfileScreen(authService: widget.authService),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {

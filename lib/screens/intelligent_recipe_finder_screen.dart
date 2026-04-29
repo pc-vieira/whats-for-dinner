@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
+import '../utils/recipe_utils.dart';
 import 'recipe_detail_screen.dart';
 
 class IntelligentRecipeFinderScreen extends StatefulWidget {
-  const IntelligentRecipeFinderScreen({super.key});
+  final FirestoreService? firestoreService;
+  final AuthServiceInterface? authService;
+
+  const IntelligentRecipeFinderScreen({
+    super.key,
+    this.firestoreService,
+    this.authService,
+  });
 
   @override
   State<IntelligentRecipeFinderScreen> createState() =>
@@ -13,8 +21,8 @@ class IntelligentRecipeFinderScreen extends StatefulWidget {
 
 class _IntelligentRecipeFinderScreenState
     extends State<IntelligentRecipeFinderScreen> {
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
+  late final FirestoreService _firestoreService;
+  late final AuthServiceInterface _authService;
   List<Map<String, dynamic>> _suggestions = [];
   List<String> _expiringIngredients = [];
   bool _isLoading = true;
@@ -23,6 +31,8 @@ class _IntelligentRecipeFinderScreenState
   @override
   void initState() {
     super.initState();
+    _firestoreService = widget.firestoreService ?? FirestoreService();
+    _authService = widget.authService ?? AuthService();
     _loadSuggestions();
   }
 
@@ -229,12 +239,9 @@ class _IntelligentRecipeFinderScreenState
     final ingredients = recipe['ingredients'] as List<dynamic>? ?? [];
 
     // Determine if recipe uses any expiring ingredients
-    bool hasExpiring = ingredients.any(
-      (ing) => _expiringIngredients.any(
-        (exp) =>
-            ing.toString().toLowerCase().contains(exp.toLowerCase()) ||
-            exp.toLowerCase().contains(ing.toString().toLowerCase()),
-      ),
+    bool hasExpiring = RecipeUtils.hasExpiringIngredients(
+      ingredients,
+      _expiringIngredients,
     );
 
     return Container(

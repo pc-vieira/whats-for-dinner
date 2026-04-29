@@ -3,12 +3,13 @@ import '../services/auth_service.dart';
 import 'preferences_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  final AuthServiceInterface? authService;
+  const ProfileScreen({super.key, this.authService});
 
   @override
   Widget build(BuildContext context) {
-    final authService = AuthService();
-    final user = authService.currentUser;
+    final effectiveAuthService = authService ?? AuthService();
+    final user = effectiveAuthService.currentUser;
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -17,7 +18,7 @@ class ProfileScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () => authService.signOut(),
+            onPressed: () => effectiveAuthService.signOut(),
           ),
         ],
       ),
@@ -104,7 +105,7 @@ class ProfileScreen extends StatelessWidget {
             ]),
             const SizedBox(height: 24),
             TextButton(
-              onPressed: () => authService.signOut(),
+              onPressed: () => effectiveAuthService.signOut(),
               child: const Text(
                 'Sign Out',
                 style: TextStyle(color: Colors.red),

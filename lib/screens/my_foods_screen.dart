@@ -8,15 +8,25 @@ import 'add_food_screen.dart';
 import 'food_detail_screen.dart';
 
 class MyFoodsScreen extends StatefulWidget {
-  const MyFoodsScreen({super.key});
+  final FirestoreService? firestoreService;
+  final AuthServiceInterface? authService;
+
+  const MyFoodsScreen({super.key, this.firestoreService, this.authService});
 
   @override
   State<MyFoodsScreen> createState() => _MyFoodsScreenState();
 }
 
 class _MyFoodsScreenState extends State<MyFoodsScreen> {
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
+  late final FirestoreService _firestoreService;
+  late final AuthServiceInterface _authService;
+
+  @override
+  void initState() {
+    super.initState();
+    _firestoreService = widget.firestoreService ?? FirestoreService();
+    _authService = widget.authService ?? AuthService();
+  }
 
   @override
   Widget build(BuildContext context) {
