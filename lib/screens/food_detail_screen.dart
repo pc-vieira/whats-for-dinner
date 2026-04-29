@@ -90,7 +90,7 @@ class FoodDetailScreen extends StatelessWidget {
                   _buildInfoSection(
                     context,
                     'Quantity',
-                    '${food.quantity ?? 0} ${food.unit ?? 'units'}',
+                    '${food.quantity != null ? (food.quantity == food.quantity!.toInt() ? food.quantity!.toInt() : food.quantity) : 0} ${food.unit ?? 'units'}',
                     Icons.inventory_2_outlined,
                   ),
                   const SizedBox(height: 16),

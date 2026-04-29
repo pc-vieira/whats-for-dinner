@@ -615,6 +615,8 @@ Our CI pipeline (`.github/workflows/main.yml`) automatically performs the follow
 #### AI Prompts
 - **UI/UX Improvements:** "Act as a Flutter UI/UX expert. I want to refactor the `IntelligentRecipeFinderScreen` and `RecipeDetailScreen` to use a modern, visually appealing design system. The app uses a dark theme with a primary accent color. Please refactor the code to implement the following changes: 1. Use rounded image cards for recipes with better aspect ratio handling. 2. Add a "USE FIRST" badge to recipes that use expiring ingredients. 3. Improve the overall visual hierarchy and spacing. 4. Maintain the existing functionality and data flow. 5. Provide the complete refactored code for both screens." 
 
+- **Changing product_names in the recipe list:** "Act as a Flutter developer. I want to refactor the `IntelligentRecipeFinderScreen` to display the product names in the recipe list. Please refactor the code to implement the following changes: 1. Display the product names in the recipe list. 2. Maintain the existing functionality and data flow. 3. Provide the complete refactored code for the screen." 
+
 ### Sprint 3
 
 ### Sprint 4
