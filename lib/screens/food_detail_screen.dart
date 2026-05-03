@@ -46,17 +46,20 @@ class FoodDetailScreen extends StatelessWidget {
               color: colorScheme.surfaceContainerHighest,
               child: food.photoPath != null
                   ? (kIsWeb && food.photoPath!.startsWith('data:')
-                      ? Image.memory(
-                          base64Decode(food.photoPath!.split(',').last),
-                          fit: BoxFit.cover,
-                        )
-                      : (!kIsWeb && File(food.photoPath!).existsSync()
-                          ? Image.file(File(food.photoPath!), fit: BoxFit.cover)
-                          : Icon(
-                              Icons.restaurant,
-                              size: 80,
-                              color: Colors.grey.withAlpha(100),
-                            )))
+                        ? Image.memory(
+                            base64Decode(food.photoPath!.split(',').last),
+                            fit: BoxFit.cover,
+                          )
+                        : (!kIsWeb && File(food.photoPath!).existsSync()
+                              ? Image.file(
+                                  File(food.photoPath!),
+                                  fit: BoxFit.cover,
+                                )
+                              : Icon(
+                                  Icons.restaurant,
+                                  size: 80,
+                                  color: Colors.grey.withAlpha(100),
+                                )))
                   : Icon(
                       Icons.restaurant,
                       size: 80,

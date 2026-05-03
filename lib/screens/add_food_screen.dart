@@ -47,9 +47,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       final cameras = await availableCameras();
       if (!mounted) return;
       final photoPath = await Navigator.of(context).push<String>(
-        MaterialPageRoute(
-          builder: (context) => CameraScreen(cameras: cameras),
-        ),
+        MaterialPageRoute(builder: (context) => CameraScreen(cameras: cameras)),
       );
       if (photoPath != null && mounted) {
         setState(() {
