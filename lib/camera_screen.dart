@@ -48,6 +48,7 @@ class _CameraScreenState extends State<CameraScreen> {
       if (kIsWeb) {
         // On web, XFile.path is just a filename — convert to a data URL
         final bytes = await image.readAsBytes();
+        if (!mounted) return;
         final base64Str = base64Encode(bytes);
         final dataUrl = 'data:image/png;base64,$base64Str';
         Navigator.of(context).pop(dataUrl);
@@ -88,6 +89,7 @@ class _CameraScreenState extends State<CameraScreen> {
       }
     } catch (e) {
       debugPrint(e.toString());
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error with video recording: $e')));
