@@ -234,7 +234,7 @@ class FirestoreService {
       final rawName = data['name'] as String? ?? '';
       final parsed = _parseIngredient(rawName);
       final name = (parsed['name'] ?? '').toLowerCase().trim();
-      
+
       // Prioritize explicit quantity field, fall back to parsed quantity, then default to 1.0
       double qty = 1.0;
       final explicitQty = data['quantity'];
@@ -331,13 +331,15 @@ class FirestoreService {
       for (final ingredient in ingredients) {
         final name = ingredient['name'] ?? '';
         final nameLower = name.toLowerCase().trim();
-        final requiredQty = double.tryParse(ingredient['quantity'] ?? '') ?? 0.0;
-        
+        final requiredQty =
+            double.tryParse(ingredient['quantity'] ?? '') ?? 0.0;
+
         bool found = false;
         double availableQty = 0.0;
 
         for (final pantryName in pantryQuantities.keys) {
-          if (nameLower.contains(pantryName) || pantryName.contains(nameLower)) {
+          if (nameLower.contains(pantryName) ||
+              pantryName.contains(nameLower)) {
             found = true;
             availableQty += pantryQuantities[pantryName]!;
             // Does this recipe use an expiring item?

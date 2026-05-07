@@ -208,8 +208,8 @@ class RecipeDetailScreen extends StatelessWidget {
             isMissing
                 ? Icons.cancel_outlined
                 : (status == 'Low Quantity'
-                    ? Icons.warning_amber_rounded
-                    : Icons.check_circle_outline),
+                      ? Icons.warning_amber_rounded
+                      : Icons.check_circle_outline),
             color: color,
             size: 24,
           ),
@@ -222,19 +222,23 @@ class RecipeDetailScreen extends StatelessWidget {
                   name,
                   style: const TextStyle(color: Colors.white, fontSize: 16),
                 ),
-                if (quantity.isNotEmpty || unit.isNotEmpty || availableQuantity != null)
+                if (quantity.isNotEmpty ||
+                    unit.isNotEmpty ||
+                    availableQuantity != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4.0),
                     child: Text(
                       availableQuantity != null && quantity.isNotEmpty
                           ? '$availableQuantity / $displayQuantity${unit.isNotEmpty ? ' ' : ''}$unit'
                           : (availableQuantity != null
-                              ? '$availableQuantity${unit.isNotEmpty ? ' ' : ''}$unit'
-                              : '$displayQuantity${unit.isNotEmpty ? ' ' : ''}$unit'),
+                                ? '$availableQuantity${unit.isNotEmpty ? ' ' : ''}$unit'
+                                : '$displayQuantity${unit.isNotEmpty ? ' ' : ''}$unit'),
                       style: TextStyle(
                         color: Colors.grey.shade400,
                         fontSize: 14,
-                        fontWeight: availableQuantity != null ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: availableQuantity != null
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                       ),
                     ),
                   ),
