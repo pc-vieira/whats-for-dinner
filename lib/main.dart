@@ -49,6 +49,7 @@ class MyApp extends StatelessWidget {
           surfaceContainerHighest: const Color(0xFF1E1E1E),
           secondary: const Color(0xFF34C759), // Green for available
           tertiary: const Color(0xFFFF9500), // Orange for expiring
+          error: const Color(0xFFFF3B30), // iOS Red for missing
         ),
         scaffoldBackgroundColor: const Color(0xFF121212),
         appBarTheme: const AppBarTheme(

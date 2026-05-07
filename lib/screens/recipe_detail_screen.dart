@@ -18,6 +18,11 @@ class RecipeDetailScreen extends StatelessWidget {
         (e) => Map<String, String>.from(e),
       ),
     );
+    final lowQuantityIngredients = List<Map<String, String>>.from(
+      (recipe['lowQuantityIngredients'] as List? ?? []).map(
+        (e) => Map<String, String>.from(e),
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -127,8 +132,22 @@ class RecipeDetailScreen extends StatelessWidget {
                 name: ing['name'] ?? '',
                 quantity: ing['quantity'] ?? '',
                 unit: ing['unit'] ?? '',
-                status: 'In Pantry',
+                status: 'Available',
                 isMissing: false,
+                availableQuantity: ing['availableQty'],
+              ),
+            ),
+
+            // Low Quantity Ingredients
+            ...lowQuantityIngredients.map(
+              (ing) => _buildIngredientTile(
+                context: context,
+                name: ing['name'] ?? '',
+                quantity: ing['quantity'] ?? '',
+                unit: ing['unit'] ?? '',
+                status: 'Low Quantity',
+                isMissing: false,
+                availableQuantity: ing['availableQty'],
               ),
             ),
 
@@ -139,8 +158,9 @@ class RecipeDetailScreen extends StatelessWidget {
                 name: ing['name'] ?? '',
                 quantity: ing['quantity'] ?? '',
                 unit: ing['unit'] ?? '',
-                status: 'Low Quantity',
+                status: 'Missing',
                 isMissing: true,
+                availableQuantity: ing['availableQty'],
               ),
             ),
           ],
@@ -156,10 +176,16 @@ class RecipeDetailScreen extends StatelessWidget {
     required String unit,
     required String status,
     required bool isMissing,
+    String? availableQuantity,
   }) {
-    final color = isMissing
-        ? Theme.of(context).colorScheme.tertiary
-        : Theme.of(context).colorScheme.secondary;
+    Color color;
+    if (isMissing) {
+      color = Theme.of(context).colorScheme.error;
+    } else if (status == 'Low Quantity') {
+      color = Theme.of(context).colorScheme.tertiary;
+    } else {
+      color = Theme.of(context).colorScheme.secondary;
+    }
 
     String displayQuantity = quantity;
     final qtyNum = double.tryParse(quantity);
@@ -180,8 +206,10 @@ class RecipeDetailScreen extends StatelessWidget {
         children: [
           Icon(
             isMissing
-                ? Icons.warning_amber_rounded
-                : Icons.check_circle_outline,
+                ? Icons.cancel_outlined
+                : (status == 'Low Quantity'
+                    ? Icons.warning_amber_rounded
+                    : Icons.check_circle_outline),
             color: color,
             size: 24,
           ),
@@ -194,14 +222,19 @@ class RecipeDetailScreen extends StatelessWidget {
                   name,
                   style: const TextStyle(color: Colors.white, fontSize: 16),
                 ),
-                if (quantity.isNotEmpty || unit.isNotEmpty)
+                if (quantity.isNotEmpty || unit.isNotEmpty || availableQuantity != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4.0),
                     child: Text(
-                      '$displayQuantity${displayQuantity.isNotEmpty && unit.isNotEmpty ? ' ' : ''}$unit',
+                      availableQuantity != null && quantity.isNotEmpty
+                          ? '$availableQuantity / $displayQuantity${unit.isNotEmpty ? ' ' : ''}$unit'
+                          : (availableQuantity != null
+                              ? '$availableQuantity${unit.isNotEmpty ? ' ' : ''}$unit'
+                              : '$displayQuantity${unit.isNotEmpty ? ' ' : ''}$unit'),
                       style: TextStyle(
                         color: Colors.grey.shade400,
                         fontSize: 14,
+                        fontWeight: availableQuantity != null ? FontWeight.bold : FontWeight.normal,
                       ),
                     ),
                   ),

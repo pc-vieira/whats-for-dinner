@@ -222,20 +222,34 @@ class FirestoreService {
   }
 
   Future<List<Map<String, dynamic>>> getSuggestedRecipes(String userId) async {
-    // 1. Fetch user's pantry items
+    // 1. Fetch user's pantry items and aggregate quantities
     final userFoodsSnapshot = await _userFoods(userId).get();
 
-    final pantryNames = <String>{};
+    final pantryQuantities = <String, double>{};
     final expiringPantryNames = <String>{};
     final now = DateTime.now();
 
     for (final doc in userFoodsSnapshot.docs) {
       final data = doc.data();
-      final parsed = _parseIngredient(data['name']);
+      final rawName = data['name'] as String? ?? '';
+      final parsed = _parseIngredient(rawName);
       final name = (parsed['name'] ?? '').toLowerCase().trim();
+      
+      // Prioritize explicit quantity field, fall back to parsed quantity, then default to 1.0
+      double qty = 1.0;
+      final explicitQty = data['quantity'];
+      if (explicitQty != null) {
+        if (explicitQty is num) {
+          qty = explicitQty.toDouble();
+        } else if (explicitQty is String) {
+          qty = double.tryParse(explicitQty) ?? 1.0;
+        }
+      } else {
+        qty = double.tryParse(parsed['quantity'] ?? '') ?? 1.0;
+      }
 
       if (name.isNotEmpty) {
-        pantryNames.add(name);
+        pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qty;
 
         // Check expiration
         final expRaw = data['expirationDate'];
@@ -257,7 +271,7 @@ class FirestoreService {
       }
     }
 
-    if (pantryNames.isEmpty) return [];
+    if (pantryQuantities.isEmpty) return [];
 
     // 2. Fetch user's allergies for filtering
     final userSnapshot = await _db.collection('users').doc(userId).get();
@@ -310,36 +324,53 @@ class FirestoreService {
       // ----------------------------
 
       final matchingIngredients = <Map<String, String>>[];
+      final lowQuantityIngredients = <Map<String, String>>[];
       final missingIngredients = <Map<String, String>>[];
       int expiringMatchCount = 0;
 
       for (final ingredient in ingredients) {
         final name = ingredient['name'] ?? '';
         final nameLower = name.toLowerCase().trim();
+        final requiredQty = double.tryParse(ingredient['quantity'] ?? '') ?? 0.0;
+        
         bool found = false;
-        for (final pantryItem in pantryNames) {
-          if (nameLower.contains(pantryItem) ||
-              pantryItem.contains(nameLower)) {
+        double availableQty = 0.0;
+
+        for (final pantryName in pantryQuantities.keys) {
+          if (nameLower.contains(pantryName) || pantryName.contains(nameLower)) {
             found = true;
+            availableQty += pantryQuantities[pantryName]!;
             // Does this recipe use an expiring item?
-            if (expiringPantryNames.contains(pantryItem)) {
+            if (expiringPantryNames.contains(pantryName)) {
               expiringMatchCount++;
             }
-            break;
           }
         }
 
         if (found) {
-          matchingIngredients.add(ingredient);
+          final displayAvailable = availableQty == availableQty.toInt()
+              ? availableQty.toInt().toString()
+              : availableQty.toString();
+          ingredient['availableQty'] = displayAvailable;
+
+          // If required quantity is specified and we have less than that, it's low quantity
+          if (requiredQty > 0 && availableQty < requiredQty) {
+            lowQuantityIngredients.add(ingredient);
+          } else {
+            matchingIngredients.add(ingredient);
+          }
         } else {
+          ingredient['availableQty'] = "0";
           missingIngredients.add(ingredient);
         }
       }
 
-      if (matchingIngredients.isNotEmpty) {
+      if (matchingIngredients.isNotEmpty || lowQuantityIngredients.isNotEmpty) {
         data['matchingCount'] = matchingIngredients.length;
+        data['lowQuantityCount'] = lowQuantityIngredients.length;
         data['expiringMatchCount'] = expiringMatchCount;
         data['matchingIngredients'] = matchingIngredients;
+        data['lowQuantityIngredients'] = lowQuantityIngredients;
         data['missingIngredients'] = missingIngredients;
         data['ingredients'] = ingredients;
         results.add(data);
