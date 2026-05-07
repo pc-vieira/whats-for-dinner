@@ -8,15 +8,29 @@ import 'add_food_screen.dart';
 import 'food_detail_screen.dart';
 
 class MyFoodsScreen extends StatefulWidget {
-  const MyFoodsScreen({super.key});
+  final FirestoreService? firestoreService;
+  final AuthServiceInterface? authService;
+
+  const MyFoodsScreen({
+    super.key,
+    this.firestoreService,
+    this.authService,
+  });
 
   @override
   State<MyFoodsScreen> createState() => _MyFoodsScreenState();
 }
 
 class _MyFoodsScreenState extends State<MyFoodsScreen> {
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
+  late final FirestoreService _firestoreService;
+  late final AuthServiceInterface _authService;
+
+  @override
+  void initState() {
+    super.initState();
+    _firestoreService = widget.firestoreService ?? FirestoreService();
+    _authService = widget.authService ?? AuthService();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +81,8 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                       color: colorScheme.primary.withAlpha(30),
                       shape: BoxShape.circle,
                     ),
-                    child: IconButton(
+                     child: IconButton(
+                      key: const Key('add_food_button'),
                       icon: Icon(
                         Icons.add,
                         color: colorScheme.primary,
@@ -293,7 +308,12 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
   Future<void> _navigateToAddFood(BuildContext context) async {
     final result = await Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (context) => AddFoodScreen()));
+    ).push(MaterialPageRoute(
+      builder: (context) => AddFoodScreen(
+        firestoreService: _firestoreService,
+        authService: _authService,
+      ),
+    ));
     if (result == true && context.mounted) {
       ScaffoldMessenger.of(
         context,

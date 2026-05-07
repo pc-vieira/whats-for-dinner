@@ -3,49 +3,59 @@ import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 
 class PreferencesScreen extends StatefulWidget {
-  const PreferencesScreen({super.key});
+  final FirestoreService? firestoreService;
+  final AuthServiceInterface? authService;
+  final List<String>? availableAllergies;
+
+  const PreferencesScreen({
+    super.key,
+    this.firestoreService,
+    this.authService,
+    this.availableAllergies,
+  });
 
   @override
   State<PreferencesScreen> createState() => _PreferencesScreenState();
 }
 
 class _PreferencesScreenState extends State<PreferencesScreen> {
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
+  late final FirestoreService _firestoreService;
+  late final AuthServiceInterface _authService;
+  late final List<String> _availableAllergies;
   List<String> _selectedAllergies = [];
   bool _isLoading = true;
-
-  final List<String> _availableAllergies = [
-    'Peanuts',
-    'Dairy',
-    'Eggs',
-    'Gluten',
-    'Fish',
-    'Shellfish',
-    'Soy',
-    'Tree Nuts',
-    'Sesame',
-    'Wheat',
-  ];
 
   @override
   void initState() {
     super.initState();
+    _firestoreService = widget.firestoreService ?? FirestoreService();
+    _authService = widget.authService ?? AuthService();
+    _availableAllergies = widget.availableAllergies ?? [
+      'Peanuts',
+      'Dairy',
+      'Eggs',
+      'Gluten',
+      'Fish',
+      'Shellfish',
+      'Soy',
+      'Tree Nuts',
+      'Wheat',
+    ];
     _loadAllergies();
   }
+
+
 
   Future<void> _loadAllergies() async {
     final userId = _authService.currentUser?.uid;
     if (userId != null) {
-      final allergiesStream = _firestoreService.getUserAllergiesStream(userId);
-      allergiesStream.first.then((allergies) {
-        if (mounted) {
-          setState(() {
-            _selectedAllergies = allergies;
-            _isLoading = false;
-          });
-        }
-      });
+      final allergies = await _firestoreService.getUserAllergiesStream(userId).first;
+      if (mounted) {
+        setState(() {
+          _selectedAllergies = allergies;
+          _isLoading = false;
+        });
+      }
     } else {
       if (mounted) {
         setState(() {

@@ -115,7 +115,7 @@ class FirestoreService {
     await batch.commit();
   }
 
-  Map<String, String> _parseIngredient(dynamic value) {
+  Map<String, String> parseIngredient(dynamic value) {
     final result = {
       'name': '',
       'category': 'General',
@@ -231,7 +231,7 @@ class FirestoreService {
 
     for (final doc in userFoodsSnapshot.docs) {
       final data = doc.data();
-      final parsed = _parseIngredient(data['name']);
+      final parsed = parseIngredient(data['name']);
       final name = (parsed['name'] ?? '').toLowerCase().trim();
 
       if (name.isNotEmpty) {
@@ -278,7 +278,7 @@ class FirestoreService {
 
       if (rawIngredients is List) {
         for (final item in rawIngredients) {
-          final parsed = _parseIngredient(item);
+          final parsed = parseIngredient(item);
           if ((parsed['name'] ?? '').isNotEmpty) {
             ingredients.add(parsed);
           }
@@ -366,7 +366,7 @@ class FirestoreService {
 
     for (final doc in userFoodsSnapshot.docs) {
       final data = doc.data();
-      final parsed = _parseIngredient(data['name']);
+      final parsed = parseIngredient(data['name']);
       final name = (parsed['name'] ?? '').trim();
 
       if (name.isNotEmpty) {

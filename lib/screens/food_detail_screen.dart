@@ -6,13 +6,20 @@ import '../services/auth_service.dart';
 
 class FoodDetailScreen extends StatelessWidget {
   final Food food;
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
+  final FirestoreService? firestoreService;
+  final AuthServiceInterface? authService;
 
-  FoodDetailScreen({super.key, required this.food});
+  FoodDetailScreen({
+    super.key,
+    required this.food,
+    this.firestoreService,
+    this.authService,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final firestoreService = this.firestoreService ?? FirestoreService();
+    final authService = this.authService ?? AuthService();
     final colorScheme = Theme.of(context).colorScheme;
     final now = DateTime.now();
     final daysToExpire = food.expirationDate?.difference(now).inDays;
@@ -29,7 +36,11 @@ class FoodDetailScreen extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red),
-            onPressed: () => _showDeleteConfirmation(context),
+            onPressed: () => _showDeleteConfirmation(
+              context,
+              firestoreService,
+              authService,
+            ),
           ),
         ],
       ),
@@ -200,7 +211,11 @@ class FoodDetailScreen extends StatelessWidget {
     );
   }
 
-  void _showDeleteConfirmation(BuildContext context) {
+  void _showDeleteConfirmation(
+    BuildContext context,
+    FirestoreService firestoreService,
+    AuthServiceInterface authService,
+  ) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -215,9 +230,9 @@ class FoodDetailScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () async {
-              final userId = _authService.currentUser?.uid;
+              final userId = authService.currentUser?.uid;
               if (userId != null && food.id != null) {
-                await _firestoreService.deleteFood(userId, food.id!);
+                await firestoreService.deleteFood(userId, food.id!);
                 if (context.mounted) {
                   Navigator.pop(ctx); // Close dialog
                   Navigator.pop(context); // Go back to list

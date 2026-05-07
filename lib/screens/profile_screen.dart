@@ -3,11 +3,13 @@ import '../services/auth_service.dart';
 import 'preferences_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  final AuthServiceInterface? authService;
+
+  const ProfileScreen({super.key, this.authService});
 
   @override
   Widget build(BuildContext context) {
-    final authService = AuthService();
+    final authService = this.authService ?? AuthService();
     final user = authService.currentUser;
     final colorScheme = Theme.of(context).colorScheme;
 
