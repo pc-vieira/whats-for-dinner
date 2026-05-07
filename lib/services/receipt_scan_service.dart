@@ -55,7 +55,6 @@ class OpenFoodFactsService implements BarcodeLookupService {
         barcode: barcode,
       );
     } catch (e) {
-      debugPrint('OpenFoodFacts lookup error: $e');
       return null;
     }
   }

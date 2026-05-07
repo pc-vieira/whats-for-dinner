@@ -223,12 +223,14 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
               Icons.restaurant_menu_outlined,
               Icons.restaurant_menu,
               'Home',
+              key: const ValueKey('nav_home'),
             ),
             _buildNavItem(
               1,
               Icons.inventory_2_outlined,
               Icons.inventory_2,
               'Pantry',
+              key: const ValueKey('nav_pantry'),
             ),
             // Centered Label for Scan
             Column(
@@ -255,8 +257,15 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
               Icons.shopping_cart_outlined,
               Icons.shopping_cart,
               'Shop',
+              key: const ValueKey('nav_shop'),
             ),
-            _buildNavItem(4, Icons.person_outline, Icons.person, 'Profile'),
+            _buildNavItem(
+              4,
+              Icons.person_outline,
+              Icons.person,
+              'Profile',
+              key: const ValueKey('nav_profile'),
+            ),
           ],
         ),
       ),
@@ -267,14 +276,16 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
     int index,
     IconData icon,
     IconData selectedIcon,
-    String label,
-  ) {
+    String label, {
+    Key? key,
+  }) {
     bool isSelected = _currentIndex == index;
     Color color = isSelected
         ? Theme.of(context).colorScheme.primary
         : Colors.grey;
 
     return InkWell(
+      key: key,
       onTap: () {
         setState(() {
           _currentIndex = index;

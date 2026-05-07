@@ -127,6 +127,45 @@ void main() {
         expect(titles, isNot(contains('Egg Salad')));
       });
 
+      test('Filters out recipe with Gluten allergy', () async {
+        await firestoreService.addRecipe({
+          'title': 'Wheat Pasta',
+          'ingredients': ['Pasta', 'Wheat Flour', 'Tomato Sauce'],
+        });
+        await firestoreService.updateUserAllergies(userId, ['Gluten']);
+
+        final suggestions = await firestoreService.getSuggestedRecipes(userId);
+        final titles = suggestions.map((s) => s['title']).toList();
+
+        expect(titles, isNot(contains('Wheat Pasta')));
+      });
+
+      test('Filters out recipe with Soy allergy', () async {
+        await firestoreService.addRecipe({
+          'title': 'Tofu Stir Fry',
+          'ingredients': ['Tofu', 'Soy Sauce', 'Broccoli'],
+        });
+        await firestoreService.updateUserAllergies(userId, ['Soy']);
+
+        final suggestions = await firestoreService.getSuggestedRecipes(userId);
+        final titles = suggestions.map((s) => s['title']).toList();
+
+        expect(titles, isNot(contains('Tofu Stir Fry')));
+      });
+
+      test('Filters out recipe with Sesame allergy', () async {
+        await firestoreService.addRecipe({
+          'title': 'Sesame Chicken',
+          'ingredients': ['Chicken', 'Sesame Seeds', 'Tahini'],
+        });
+        await firestoreService.updateUserAllergies(userId, ['Sesame']);
+
+        final suggestions = await firestoreService.getSuggestedRecipes(userId);
+        final titles = suggestions.map((s) => s['title']).toList();
+
+        expect(titles, isNot(contains('Sesame Chicken')));
+      });
+
       test('Does not filter recipes without allergens', () async {
         await firestoreService.updateUserAllergies(userId, [
           'Shellfish',
