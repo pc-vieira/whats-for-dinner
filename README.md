@@ -608,7 +608,7 @@ To simplify development and maintain high code quality, we have implemented seve
 Our CI pipeline (`.github/workflows/main.yml`) automatically performs the following on every push or pull request:
 1. **Formatting & Linting:** Verifies code style and static analysis.
 2. **Automated Testing:** Executes the full suite of unit and widget tests.
-3. **Security & Quality Audit:** Runs `dart pub audit` and checks for outdated dependencies.
+3. **Security & Quality Audit:** Uses `dep_audit` to check for security vulnerabilities and package health.
 
 ### Static Analysis (SonarQube)
 To maintain high code quality, we use SonarQube. To set it up locally:
