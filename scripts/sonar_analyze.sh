@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# Exit immediately if a command exits with a non-zero status.
+set -e
+
+echo "Running flutter analyze..."
+# We allow this to fail because we want sonar to capture the issues
+flutter analyze > flutter_analyze_report.txt || true
+
+echo "Running tests with coverage..."
+flutter test --coverage
+
+echo "Running sonar-scanner..."
+
+# Load the automatically generated token if it exists
+if [ -f .env.sonar ]; then
+    export $(cat .env.sonar | xargs)
+fi
+
+# Execute the sonar-scanner CLI via Docker, using host network so it can access localhost:9000
+docker run \
+    --rm \
+    --network host \
+    -e SONAR_HOST_URL="http://localhost:9000" \
+    -e SONAR_TOKEN="${SONAR_TOKEN}" \
+    -v "$(pwd)/scripts/dummy_flutter.sh:/usr/local/bin/flutter" \
+    -v "$(pwd):/usr/src" \
+    sonarsource/sonar-scanner-cli
