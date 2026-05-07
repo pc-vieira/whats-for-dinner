@@ -22,7 +22,9 @@ void main() {
     });
 
     test('should parse JSON-like string with name and quantity', () {
-      final result = service.parseIngredient('{"name": "Egg", "quantity": "2"}');
+      final result = service.parseIngredient(
+        '{"name": "Egg", "quantity": "2"}',
+      );
       expect(result['name'], 'Egg');
       expect(result['quantity'], '2');
     });
@@ -80,7 +82,9 @@ void main() {
     });
 
     test('should handle numeric values in JSON-like string', () {
-      final result = service.parseIngredient('{"name": "Bread", "quantity": 2}');
+      final result = service.parseIngredient(
+        '{"name": "Bread", "quantity": 2}',
+      );
       expect(result['name'], 'Bread');
       expect(result['quantity'], '2');
     });

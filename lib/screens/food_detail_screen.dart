@@ -9,7 +9,7 @@ class FoodDetailScreen extends StatelessWidget {
   final FirestoreService? firestoreService;
   final AuthServiceInterface? authService;
 
-  FoodDetailScreen({
+  const FoodDetailScreen({
     super.key,
     required this.food,
     this.firestoreService,
@@ -36,11 +36,8 @@ class FoodDetailScreen extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red),
-            onPressed: () => _showDeleteConfirmation(
-              context,
-              firestoreService,
-              authService,
-            ),
+            onPressed: () =>
+                _showDeleteConfirmation(context, firestoreService, authService),
           ),
         ],
       ),

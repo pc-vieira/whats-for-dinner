@@ -30,26 +30,28 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     super.initState();
     _firestoreService = widget.firestoreService ?? FirestoreService();
     _authService = widget.authService ?? AuthService();
-    _availableAllergies = widget.availableAllergies ?? [
-      'Peanuts',
-      'Dairy',
-      'Eggs',
-      'Gluten',
-      'Fish',
-      'Shellfish',
-      'Soy',
-      'Tree Nuts',
-      'Wheat',
-    ];
+    _availableAllergies =
+        widget.availableAllergies ??
+        [
+          'Peanuts',
+          'Dairy',
+          'Eggs',
+          'Gluten',
+          'Fish',
+          'Shellfish',
+          'Soy',
+          'Tree Nuts',
+          'Wheat',
+        ];
     _loadAllergies();
   }
-
-
 
   Future<void> _loadAllergies() async {
     final userId = _authService.currentUser?.uid;
     if (userId != null) {
-      final allergies = await _firestoreService.getUserAllergiesStream(userId).first;
+      final allergies = await _firestoreService
+          .getUserAllergiesStream(userId)
+          .first;
       if (mounted) {
         setState(() {
           _selectedAllergies = allergies;

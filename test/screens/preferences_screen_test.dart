@@ -8,7 +8,9 @@ import 'package:whats_for_dinner/services/auth_service.dart';
 import 'package:whats_for_dinner/services/firestore_service.dart';
 
 class MockAuthService extends Mock implements AuthServiceInterface {}
+
 class MockFirestoreService extends Mock implements FirestoreService {}
+
 class MockUser extends Mock implements User {}
 
 void main() {
@@ -23,8 +25,9 @@ void main() {
 
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
     when(() => mockUser.uid).thenReturn('user123');
-    when(() => mockFirestoreService.getUserAllergiesStream(any()))
-        .thenAnswer((_) => Stream.value(['Peanuts', 'Dairy']));
+    when(
+      () => mockFirestoreService.getUserAllergiesStream(any()),
+    ).thenAnswer((_) => Stream.value(['Peanuts', 'Dairy']));
   });
 
   Widget createWidgetUnderTest() {
@@ -38,21 +41,26 @@ void main() {
   }
 
   group('PreferencesScreen Widget Tests', () {
-    testWidgets('displays loading indicator initially', (WidgetTester tester) async {
+    testWidgets('displays loading indicator initially', (
+      WidgetTester tester,
+    ) async {
       final completer = Completer<List<String>>();
-      when(() => mockFirestoreService.getUserAllergiesStream(any()))
-          .thenAnswer((_) => Stream.fromFuture(completer.future));
+      when(
+        () => mockFirestoreService.getUserAllergiesStream(any()),
+      ).thenAnswer((_) => Stream.fromFuture(completer.future));
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pump(); // Trigger initState
-      
+
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      
+
       completer.complete([]); // Cleanup
       await tester.pumpAndSettle();
     });
 
-    testWidgets('displays list of allergies after loading', (WidgetTester tester) async {
+    testWidgets('displays list of allergies after loading', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pump(); // Trigger initState
       await tester.pump(); // Allow stream to emit
@@ -61,23 +69,29 @@ void main() {
       expect(find.text('Peanuts'), findsOneWidget);
       expect(find.text('Dairy'), findsOneWidget);
       expect(find.text('Eggs'), findsOneWidget);
-      
+
       // Check if Peanuts is checked
       final peanutsCheckbox = tester.widget<CheckboxListTile>(
-        find.ancestor(of: find.text('Peanuts'), matching: find.byType(CheckboxListTile))
+        find.ancestor(
+          of: find.text('Peanuts'),
+          matching: find.byType(CheckboxListTile),
+        ),
       );
       expect(peanutsCheckbox.value, isTrue);
 
       // Check if Eggs is unchecked
       final eggsCheckbox = tester.widget<CheckboxListTile>(
-        find.ancestor(of: find.text('Eggs'), matching: find.byType(CheckboxListTile))
+        find.ancestor(
+          of: find.text('Eggs'),
+          matching: find.byType(CheckboxListTile),
+        ),
       );
       expect(eggsCheckbox.value, isFalse);
     });
 
     testWidgets('toggling allergy updates state', (WidgetTester tester) async {
       await tester.pumpWidget(createWidgetUnderTest());
-      await tester.pump(); 
+      await tester.pump();
       await tester.pump();
       await tester.pump();
 
@@ -85,14 +99,20 @@ void main() {
       await tester.pump();
 
       final eggsCheckbox = tester.widget<CheckboxListTile>(
-        find.ancestor(of: find.text('Eggs'), matching: find.byType(CheckboxListTile))
+        find.ancestor(
+          of: find.text('Eggs'),
+          matching: find.byType(CheckboxListTile),
+        ),
       );
       expect(eggsCheckbox.value, isTrue);
     });
 
-    testWidgets('save button calls firestore service', (WidgetTester tester) async {
-      when(() => mockFirestoreService.updateUserAllergies(any(), any()))
-          .thenAnswer((_) async {});
+    testWidgets('save button calls firestore service', (
+      WidgetTester tester,
+    ) async {
+      when(
+        () => mockFirestoreService.updateUserAllergies(any(), any()),
+      ).thenAnswer((_) async {});
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pump();
@@ -108,12 +128,17 @@ void main() {
       await tester.pump(); // Start save async
       await tester.pump(); // Finish save
 
-      verify(() => mockFirestoreService.updateUserAllergies('user123', any())).called(1);
+      verify(
+        () => mockFirestoreService.updateUserAllergies('user123', any()),
+      ).called(1);
     });
 
-    testWidgets('shows success snackbar after saving', (WidgetTester tester) async {
-      when(() => mockFirestoreService.updateUserAllergies(any(), any()))
-          .thenAnswer((_) async {});
+    testWidgets('shows success snackbar after saving', (
+      WidgetTester tester,
+    ) async {
+      when(
+        () => mockFirestoreService.updateUserAllergies(any(), any()),
+      ).thenAnswer((_) async {});
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pump();

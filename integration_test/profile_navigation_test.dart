@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:whats_for_dinner/main.dart';
 
 void main() {
@@ -25,7 +24,9 @@ void main() {
   }
 
   group('Profile Navigation Integration Tests', () {
-    testWidgets('should navigate to profile screen and back', (WidgetTester tester) async {
+    testWidgets('should navigate to profile screen and back', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle(const Duration(seconds: 3));
       await loginAsUser(tester);
@@ -40,11 +41,13 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.arrow_back));
       await tester.pumpAndSettle();
-      
+
       expect(find.text("What's For Dinner"), findsOneWidget);
     });
 
-    testWidgets('should navigate to preferences from profile', (WidgetTester tester) async {
+    testWidgets('should navigate to preferences from profile', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle(const Duration(seconds: 3));
       await loginAsUser(tester);
@@ -56,10 +59,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Preferences'), findsOneWidget);
-      expect(find.text('Select your allergies so we can filter recipes for you:'), findsOneWidget);
+      expect(
+        find.text('Select your allergies so we can filter recipes for you:'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('should toggle an allergy in preferences and go back', (WidgetTester tester) async {
+    testWidgets('should toggle an allergy in preferences and go back', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle(const Duration(seconds: 3));
       await loginAsUser(tester);
@@ -80,7 +88,9 @@ void main() {
       expect(find.text('Profile'), findsOneWidget);
     });
 
-    testWidgets('should logout from profile screen', (WidgetTester tester) async {
+    testWidgets('should logout from profile screen', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle(const Duration(seconds: 3));
       await loginAsUser(tester);

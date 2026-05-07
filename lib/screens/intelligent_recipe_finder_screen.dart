@@ -30,11 +30,11 @@ class _IntelligentRecipeFinderScreenState
     _authService = widget.authService ?? AuthService();
     _loadSuggestions();
   }
+
   List<Map<String, dynamic>> _suggestions = [];
   List<String> _expiringIngredients = [];
   bool _isLoading = true;
   String? _error;
-
 
   Future<void> _loadSuggestions() async {
     final userId = _authService.currentUser?.uid;

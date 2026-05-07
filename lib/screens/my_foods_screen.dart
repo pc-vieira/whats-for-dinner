@@ -11,11 +11,7 @@ class MyFoodsScreen extends StatefulWidget {
   final FirestoreService? firestoreService;
   final AuthServiceInterface? authService;
 
-  const MyFoodsScreen({
-    super.key,
-    this.firestoreService,
-    this.authService,
-  });
+  const MyFoodsScreen({super.key, this.firestoreService, this.authService});
 
   @override
   State<MyFoodsScreen> createState() => _MyFoodsScreenState();
@@ -81,7 +77,7 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                       color: colorScheme.primary.withAlpha(30),
                       shape: BoxShape.circle,
                     ),
-                     child: IconButton(
+                    child: IconButton(
                       key: const Key('add_food_button'),
                       icon: Icon(
                         Icons.add,
@@ -306,14 +302,14 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
   }
 
   Future<void> _navigateToAddFood(BuildContext context) async {
-    final result = await Navigator.of(
-      context,
-    ).push(MaterialPageRoute(
-      builder: (context) => AddFoodScreen(
-        firestoreService: _firestoreService,
-        authService: _authService,
+    final result = await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => AddFoodScreen(
+          firestoreService: _firestoreService,
+          authService: _authService,
+        ),
       ),
-    ));
+    );
     if (result == true && context.mounted) {
       ScaffoldMessenger.of(
         context,
