@@ -610,6 +610,14 @@ Our CI pipeline (`.github/workflows/main.yml`) automatically performs the follow
 2. **Automated Testing:** Executes the full suite of unit and widget tests.
 3. **Security & Quality Audit:** Runs `dart pub audit` and checks for outdated dependencies.
 
+### Static Analysis (SonarQube)
+To maintain high code quality, we use SonarQube. To set it up locally:
+1. Start the services: `docker compose up -d`
+2. Run the one-time setup: `./scripts/init_sonarqube.sh`
+3. Run the analysis: `./scripts/sonar_analyze.sh`
+
+*Note: If you run into issues with stale tokens or passwords, run `docker compose down -v` to reset the environment.*
+
 ### Sprint 2
 
 #### AI Prompts
