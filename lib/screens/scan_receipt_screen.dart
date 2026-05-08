@@ -1,4 +1,8 @@
 import 'dart:async';
+import 'dart:io';
+import 'package:camera/camera.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:image/image.dart' as img;
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -7,14 +11,21 @@ import '../models/food.dart';
 import '../services/receipt_scan_service.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
+import '../services/ocr_service.dart';
+import '../services/receipt_parser_service.dart';
 
-/// Barcode-based food scanning screen.
+/// Scanning mode selected by the user.
+enum _ScanMode { barcode, receipt }
+
+/// Dual-mode food scanning screen.
 ///
-/// Flow:
-///   1. Live camera scans barcodes automatically
-///   2. Each detected barcode is looked up via Open Food Facts
-///   3. User reviews the list and can edit items ("Change Manually")
-///   4. User taps "Add to Pantry" to save all selected items
+/// Modes:
+///   • **Barcode** – live scanner reads barcodes via Open Food Facts.
+///   • **Receipt** – captures a still photo and runs on-device OCR
+///     to extract grocery items from a printed receipt.
+///
+/// Both modes feed items into the same review/confirm flow before
+/// saving to the user's Firestore pantry.
 ///
 /// Usage:
 /// ```dart
@@ -37,8 +48,22 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   final _firestoreService = FirestoreService();
   final _authService = AuthService();
 
-  // ── Scanner ────────────────────────────────────────────────────
+  // ── Scan mode ──────────────────────────────────────────────────
+  _ScanMode _scanMode = _ScanMode.barcode;
+
+  // ── Barcode scanner ────────────────────────────────────────────
   MobileScannerController? _scannerController;
+
+  // ── Receipt / OCR camera ───────────────────────────────────────
+  CameraController? _cameraController;
+  bool _isCameraReady = false;
+  bool _isProcessingOcr = false;
+  bool _isFlashOn = false;
+  double _receiptViewfinderWScale = 1.0;
+  double _receiptViewfinderHScale = 1.0;
+  final _picker = ImagePicker();
+  final _ocrService = OcrService();
+  final _parserService = ReceiptParserService();
 
   // ── State ──────────────────────────────────────────────────────
   final List<ScannedItem> _scannedItems = [];
@@ -62,16 +87,41 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     );
   }
 
+  /// Lazily initialises the still-camera used in Receipt mode.
+  /// Called the first time the user switches to Receipt mode.
+  Future<void> _initCamera() async {
+    if (_isCameraReady) return;
+    try {
+      final cameras = await availableCameras();
+      if (cameras.isEmpty || !mounted) return;
+      final controller = CameraController(
+        cameras.first,
+        ResolutionPreset.high,
+        enableAudio: false,
+      );
+      await controller.initialize();
+      if (!mounted) return;
+      setState(() {
+        _cameraController = controller;
+        _isCameraReady = true;
+      });
+    } catch (e) {
+      debugPrint('Camera init error: $e');
+    }
+  }
+
   @override
   void dispose() {
     _scannerController?.dispose();
+    _cameraController?.dispose();
     _statusClearTimer?.cancel();
+    _ocrService.close();
     super.dispose();
   }
 
   // ─────────────────────────────────────────── Barcode handling ──
   void _onBarcodeDetected(BarcodeCapture capture) async {
-    if (_showConfirmation) return;
+    if (_showConfirmation || _scanMode != _ScanMode.barcode) return;
 
     for (final barcode in capture.barcodes) {
       final value = barcode.rawValue;
@@ -273,13 +323,13 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
               : 0;
           final totalQty = oldQty + newQty;
           await doc.reference.update({
-            'description': 'Quantity: $totalQty — added via barcode scan',
+            'description': 'Quantity: $totalQty — added via scanner',
           });
         } else {
           // Add as new food
           final food = Food(
             name: item.name,
-            description: 'Quantity: $newQty — added via barcode scan',
+            description: 'Quantity: $newQty — added via scanner',
             userId: userId,
           );
           await _firestoreService.addFood(userId, food.toMap());
@@ -294,7 +344,13 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
             ),
           ),
         );
-        Navigator.of(context).pop(true);
+        
+        // Reset state instead of popping, since we are in a tab
+        setState(() {
+          _scannedItems.clear();
+          _showConfirmation = false;
+          _isSaving = false;
+        });
       }
     } catch (e) {
       if (mounted) {
@@ -310,38 +366,57 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isSaving) return _buildSavingView();
+    if (_isProcessingOcr) return _buildProcessingView();
     if (_showConfirmation) return _buildConfirmationView();
     return _buildScannerView();
   }
 
-  // ── Scanner view ──────────────────────────────────────────────
+  // ── Scanner view ───────────────────────────────────────────────
   Widget _buildScannerView() {
+    final primary = Theme.of(context).colorScheme.primary;
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
         child: Stack(
           children: [
-            // Live barcode scanner
-            MobileScanner(
-              controller: _scannerController!,
-              onDetect: _onBarcodeDetected,
+            // ── Camera feed (mode-dependent) ───────────────────────
+            if (_scanMode == _ScanMode.barcode)
+              MobileScanner(
+                controller: _scannerController!,
+                onDetect: _onBarcodeDetected,
+              )
+            else
+              _isCameraReady && _cameraController != null
+                  ? SizedBox.expand(
+                      child: CameraPreview(_cameraController!),
+                    )
+                  : const Center(
+                      child: CircularProgressIndicator(color: Colors.white),
+                    ),
+
+            // ── Viewfinder overlay ─────────────────────────────────
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _scanMode == _ScanMode.barcode
+                    ? _ViewfinderPainter()
+                    : _ReceiptViewfinderPainter(
+                        wScale: _receiptViewfinderWScale,
+                        hScale: _receiptViewfinderHScale,
+                        color: primary,
+                      ),
+              ),
             ),
 
-            // Viewfinder overlay
-            Positioned.fill(child: CustomPaint(painter: _ViewfinderPainter())),
-
-            // Top Bar
+            // ── Top bar ────────────────────────────────────────────
             Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
+              top: 0, left: 0, right: 0,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.black.withAlpha(150), Colors.transparent],
+                    colors: [Colors.black.withAlpha(180), Colors.transparent],
                   ),
                 ),
                 child: Row(
@@ -357,25 +432,68 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                     ),
                     const Spacer(),
                     IconButton(
-                      icon: const Icon(Icons.flash_on, color: Colors.white),
-                      onPressed: () => _scannerController?.toggleTorch(),
+                      icon: Icon(
+                        _scanMode == _ScanMode.receipt && _isFlashOn
+                            ? Icons.flash_on
+                            : Icons.flash_off,
+                        color: Colors.white,
+                      ),
+                      onPressed: _toggleFlash,
                     ),
                   ],
                 ),
               ),
             ),
 
-            // Instruction text
+            // ── Mode toggle pill ───────────────────────────────────
             Positioned(
-              top: 80, // Moved down from 24
+              top: 60,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withAlpha(160),
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _modeTab(
+                        key: const ValueKey('barcode_mode_tab'),
+                        icon: Icons.qr_code_scanner,
+                        label: 'Barcode',
+                        mode: _ScanMode.barcode,
+                        primary: primary,
+                      ),
+                      const SizedBox(width: 4),
+                      _modeTab(
+                        key: const ValueKey('receipt_mode_tab'),
+                        icon: Icons.receipt_long,
+                        label: 'Receipt',
+                        mode: _ScanMode.receipt,
+                        primary: primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+            // ── Instruction text ───────────────────────────────────
+            Positioned(
+              top: 110,
               left: 24,
               right: 24,
               child: Text(
-                'Point camera at a barcode',
+                _scanMode == _ScanMode.barcode
+                    ? 'Point camera at a barcode'
+                    : 'Align receipt in the frame, then tap capture',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: Colors.white.withAlpha(220),
-                  fontSize: 16,
+                  fontSize: 15,
                   fontWeight: FontWeight.w500,
                   shadows: [
                     Shadow(blurRadius: 8, color: Colors.black.withAlpha(150)),
@@ -384,16 +502,15 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
               ),
             ),
 
-            // Lookup status indicator
-            if (_lastLookupStatus != null)
+            // ── Barcode lookup status ──────────────────────────────
+            if (_scanMode == _ScanMode.barcode && _lastLookupStatus != null)
               Positioned(
-                bottom: 160, // Moved up to make room
+                bottom: 160,
                 left: 24,
                 right: 24,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
+                    horizontal: 16, vertical: 12,
                   ),
                   decoration: BoxDecoration(
                     color: Colors.black.withAlpha(180),
@@ -406,21 +523,16 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                         Padding(
                           padding: const EdgeInsets.only(right: 12),
                           child: SizedBox(
-                            width: 18,
-                            height: 18,
+                            width: 18, height: 18,
                             child: CircularProgressIndicator(
-                              color: Theme.of(context).colorScheme.primary,
-                              strokeWidth: 2,
+                              color: primary, strokeWidth: 2,
                             ),
                           ),
                         ),
                       Flexible(
                         child: Text(
                           _lastLookupStatus!,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                          ),
+                          style: const TextStyle(color: Colors.white, fontSize: 14),
                           textAlign: TextAlign.center,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -430,10 +542,96 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                 ),
               ),
 
-            // Scanned items count + review button
+            // ── Drag-to-resize Gesture Overlay (Receipt mode only) ──
+            if (_scanMode == _ScanMode.receipt)
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onPanUpdate: (details) {
+                    final size = MediaQuery.of(context).size;
+                    final center = Offset(size.width / 2, size.height / 2);
+                    final touch = details.localPosition;
+                    
+                    // Independent axis scaling based on distance from center
+                    final dx = (touch.dx - center.dx).abs();
+                    final dy = (touch.dy - center.dy).abs();
+                    
+                    // Base half-dimensions at 1.0 scale
+                    final baseHalfW = size.width * 0.75 / 2;
+                    final baseHalfH = size.height * 0.65 / 2;
+                    
+                    setState(() {
+                      _receiptViewfinderWScale = (dx / baseHalfW).clamp(0.05, 1.3);
+                      _receiptViewfinderHScale = (dy / baseHalfH).clamp(0.08, 1.4);
+                    });
+                  },
+                ),
+              ),
+
+            // ── Receipt capture & Gallery buttons ──────────────────
+            if (_scanMode == _ScanMode.receipt)
+              Positioned(
+                bottom: 100,
+                left: 0,
+                right: 0,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Gallery button
+                    IconButton.filledTonal(
+                      iconSize: 28,
+                      padding: const EdgeInsets.all(16),
+                      onPressed: _onPickImage,
+                      icon: const Icon(Icons.photo_library_rounded),
+                      style: IconButton.styleFrom(
+                        backgroundColor: primary.withAlpha(40),
+                        foregroundColor: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(width: 32),
+                    // Capture button
+                    GestureDetector(
+                      key: const ValueKey('capture_receipt_button'),
+                      onTap: _onCapture,
+                      child: Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 4),
+                          color: Colors.white.withAlpha(30),
+                        ),
+                        child: Center(
+                          child: Container(
+                            width: 54,
+                            height: 54,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: primary,
+                            ),
+                            child: const Icon(
+                              Icons.camera_alt,
+                              color: Colors.white,
+                              size: 28,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 32),
+                    // Placeholder for balance
+                    const Opacity(
+                      opacity: 0,
+                      child: IconButton(onPressed: null, icon: Icon(Icons.photo_library)),
+                    ),
+                  ],
+                ),
+              ),
+
+            // ── Barcode review button ──────────────────────────────
             if (_scannedItems.isNotEmpty)
               Positioned(
-                bottom: 100, // Moved up from 24 to clear bottom bar
+                bottom: _scanMode == _ScanMode.barcode ? 100 : 30,
                 left: 32,
                 right: 32,
                 child: Container(
@@ -441,9 +639,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                     borderRadius: BorderRadius.circular(30),
                     boxShadow: [
                       BoxShadow(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.primary.withAlpha(80),
+                        color: primary.withAlpha(80),
                         blurRadius: 15,
                         offset: const Offset(0, 4),
                       ),
@@ -453,15 +649,12 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                     key: const ValueKey('review_items_button'),
                     onPressed: () => setState(() => _showConfirmation = true),
                     icon: const Icon(Icons.checklist_rounded),
-                    label: Text(
-                      'Review Scanned Items (${_scannedItems.length})',
-                    ),
+                    label: Text('Review Scanned Items (${_scannedItems.length})'),
                     style: FilledButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      backgroundColor: primary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 16,
+                        horizontal: 24, vertical: 16,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30),
@@ -475,6 +668,247 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                   ),
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Pill-shaped tab button used inside the mode toggle.
+  Widget _modeTab({
+    required Key key,
+    required IconData icon,
+    required String label,
+    required _ScanMode mode,
+    required Color primary,
+  }) {
+    final isSelected = _scanMode == mode;
+    return GestureDetector(
+      key: key,
+      onTap: () async {
+        if (_scanMode == mode) return;
+        
+        final targetMode = mode;
+
+        try {
+          if (targetMode == _ScanMode.receipt) {
+            // 1. Stop barcode scanner first to release camera
+            await _scannerController?.stop();
+            _isFlashOn = false;
+            // 2. Initialize receipt camera
+            await _initCamera();
+            if (mounted) setState(() => _scanMode = targetMode);
+          } else {
+            // 1. Dispose receipt camera first
+            if (_cameraController != null) {
+              await _cameraController!.dispose();
+              _cameraController = null;
+            }
+            _isCameraReady = false;
+            _isFlashOn = false;
+            
+            // 2. Switch UI mode so MobileScanner is re-added to tree
+            if (mounted) setState(() => _scanMode = targetMode);
+            
+            // 3. Small delay to let OS release camera hardware
+            await Future.delayed(const Duration(milliseconds: 150));
+            
+            // 4. Resume barcode scanner
+            await _scannerController?.start();
+          }
+        } catch (e) {
+          debugPrint('Error switching scan modes: $e');
+        }
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? primary : Colors.transparent,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18, color: Colors.white),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  // ── Flash / Torch toggle ───────────────────────────────────────
+  Future<void> _toggleFlash() async {
+    if (_scanMode == _ScanMode.barcode) {
+      await _scannerController?.toggleTorch();
+    } else {
+      if (_cameraController == null || !_cameraController!.value.isInitialized) return;
+      try {
+        final newMode = _isFlashOn ? FlashMode.off : FlashMode.torch;
+        await _cameraController!.setFlashMode(newMode);
+        setState(() => _isFlashOn = !_isFlashOn);
+      } catch (e) {
+        debugPrint('Error toggling flash: $e');
+      }
+    }
+  }
+
+  // ── Gallery image picker ──────────────────────────────────────
+  Future<void> _onPickImage() async {
+    try {
+      final XFile? image = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 2000,
+      );
+      if (image == null) return;
+      await _processImageFile(image.path);
+    } catch (e) {
+      debugPrint('Error picking image: $e');
+    }
+  }
+
+  // ── OCR capture handler ─────────────────────────────────────────
+  Future<void> _onCapture() async {
+    final controller = _cameraController;
+    if (controller == null || !controller.value.isInitialized) return;
+
+    try {
+      final file = await controller.takePicture();
+      
+      // Calculate relative crop coordinates from our state
+      // (Mirroring the logic in _ReceiptViewfinderPainter)
+      final double relW = 0.75 * _receiptViewfinderWScale;
+      final double relH = 0.65 * _receiptViewfinderHScale;
+      final double relX = (1.0 - relW) / 2;
+      final double relY = (1.0 - relH) / 2;
+
+      setState(() => _isProcessingOcr = true);
+
+      // Perform physical crop
+      final croppedPath = await _cropImage(file.path, relX, relY, relW, relH);
+      
+      await _processImageFile(croppedPath, isTemporary: true);
+      
+      // Clean up the original full-size photo
+      try { await File(file.path).delete(); } catch (_) {}
+    } catch (e) {
+      debugPrint('Error capturing or cropping photo: $e');
+      if (mounted) {
+        setState(() => _isProcessingOcr = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to capture or crop image')),
+        );
+      }
+    }
+  }
+
+  /// Crops the image at [path] using relative coordinates [0..1]
+  Future<String> _cropImage(
+    String path, 
+    double relX, 
+    double relY, 
+    double relW, 
+    double relH
+  ) async {
+    final bytes = await File(path).readAsBytes();
+    final image = img.decodeImage(bytes);
+    if (image == null) return path;
+
+    // Handle potential orientation issues from camera EXIF
+    final orientedImage = img.bakeOrientation(image);
+
+    final int x = (relX * orientedImage.width).toInt();
+    final int y = (relY * orientedImage.height).toInt();
+    final int w = (relW * orientedImage.width).toInt();
+    final int h = (relH * orientedImage.height).toInt();
+
+    final cropped = img.copyCrop(
+      orientedImage, 
+      x: x, 
+      y: y, 
+      width: w, 
+      height: h
+    );
+    
+    final croppedPath = path.replaceAll('.jpg', '_cropped.jpg');
+    await File(croppedPath).writeAsBytes(img.encodeJpg(cropped));
+    return croppedPath;
+  }
+
+  /// Shared processing logic for both camera and gallery
+  Future<void> _processImageFile(String path, {bool isTemporary = false}) async {
+    setState(() => _isProcessingOcr = true);
+    try {
+      final rawLines = await _ocrService.extractLines(path);
+      final items = _parserService.parse(rawLines);
+      if (isTemporary) {
+        try { await File(path).delete(); } catch (_) {}
+      }
+      if (!mounted) return;
+      if (items.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No items found. Try a clearer photo.')),
+        );
+        setState(() => _isProcessingOcr = false);
+        return;
+      }
+      setState(() {
+        _scannedItems.addAll(items);
+        _isProcessingOcr = false;
+        _showConfirmation = true;
+      });
+    } catch (e) {
+      debugPrint('OCR error: $e');
+      if (mounted) {
+        setState(() => _isProcessingOcr = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to process image')),
+        );
+      }
+    }
+  }
+
+  // ── Processing overlay (shown while OCR runs) ─────────────────────
+  Widget _buildProcessingView() {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(28),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary.withAlpha(20),
+                shape: BoxShape.circle,
+              ),
+              child: CircularProgressIndicator(
+                color: Theme.of(context).colorScheme.primary,
+                strokeWidth: 3,
+              ),
+            ),
+            const SizedBox(height: 32),
+            const Text(
+              'Reading Receipt…',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Extracting items with OCR',
+              style: TextStyle(fontSize: 14, color: Colors.grey.shade400),
+            ),
           ],
         ),
       ),
@@ -700,14 +1134,47 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      'Quantity: ${item.quantity}',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: item.selected
-                            ? Colors.grey[400]
-                            : Colors.grey[600],
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          'Qty: ${item.quantity}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: item.selected
+                                ? Colors.grey[400]
+                                : Colors.grey[600],
+                          ),
+                        ),
+                        if (item.category != null) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: item.source == 'ocr'
+                                  ? primaryColor.withAlpha(30)
+                                  : Theme.of(context).colorScheme.primary.withAlpha(30),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: item.source == 'ocr'
+                                    ? primaryColor.withAlpha(80)
+                                    : Theme.of(context).colorScheme.primary.withAlpha(80),
+                              ),
+                            ),
+                            child: Text(
+                              item.category!,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: item.source == 'ocr'
+                                    ? primaryColor
+                                    : Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ],
                 ),
@@ -890,4 +1357,123 @@ class _ViewfinderPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ═════════════════════════════════════════════════════════════════
+//  Receipt viewfinder overlay painter
+//  Draws a tall portrait rectangle suited for grocery receipts.
+// ═════════════════════════════════════════════════════════════════
+class _ReceiptViewfinderPainter extends CustomPainter {
+  final double wScale;
+  final double hScale;
+  final Color color;
+  _ReceiptViewfinderPainter({
+    this.wScale = 1.0, 
+    this.hScale = 1.0,
+    this.color = const Color(0xFF007AFF),
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final primaryColor = color;
+
+    // Dim area outside the receipt frame
+    final overlayPaint = Paint()
+      ..color = Colors.black.withAlpha(160)
+      ..style = PaintingStyle.fill;
+
+    // Portrait rectangle — base: 75 % width, 65 % height, adjusted by axis scales
+    final double w = size.width * 0.75 * wScale;
+    final double h = size.height * 0.65 * hScale;
+    final double left = (size.width - w) / 2;
+    final double top = (size.height - h) / 2;
+
+    final viewfinderRect = Rect.fromLTWH(left, top, w, h);
+    final rrect = RRect.fromRectAndRadius(
+      viewfinderRect,
+      const Radius.circular(16),
+    );
+
+    final path = Path()
+      ..addRect(Rect.fromLTWH(0, 0, size.width, size.height))
+      ..addRRect(rrect)
+      ..fillType = PathFillType.evenOdd;
+    canvas.drawPath(path, overlayPaint);
+
+    // Glowing border
+    final borderPaint = Paint()
+      ..color = primaryColor.withAlpha(60)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    canvas.drawRRect(rrect, borderPaint);
+
+    // Corner brackets
+    final bracketPaint = Paint()
+      ..color = primaryColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round;
+
+    const cl = 32.0;
+    const cr = 16.0;
+
+    // Top Left
+    canvas.drawPath(
+      Path()
+        ..moveTo(left, top + cl)
+        ..lineTo(left, top + cr)
+        ..quadraticBezierTo(left, top, left + cr, top)
+        ..lineTo(left + cl, top),
+      bracketPaint,
+    );
+    // Top Right
+    canvas.drawPath(
+      Path()
+        ..moveTo(left + w - cl, top)
+        ..lineTo(left + w - cr, top)
+        ..quadraticBezierTo(left + w, top, left + w, top + cr)
+        ..lineTo(left + w, top + cl),
+      bracketPaint,
+    );
+    // Bottom Left
+    canvas.drawPath(
+      Path()
+        ..moveTo(left, top + h - cl)
+        ..lineTo(left, top + h - cr)
+        ..quadraticBezierTo(left, top + h, left + cr, top + h)
+        ..lineTo(left + cl, top + h),
+      bracketPaint,
+    );
+    // Bottom Right
+    canvas.drawPath(
+      Path()
+        ..moveTo(left + w - cl, top + h)
+        ..lineTo(left + w - cr, top + h)
+        ..quadraticBezierTo(left + w, top + h, left + w, top + h - cr)
+        ..lineTo(left + w, top + h - cl),
+      bracketPaint,
+    );
+
+    // Horizontal scan line
+    final scanLinePaint = Paint()
+      ..shader = LinearGradient(
+        colors: [
+          primaryColor.withAlpha(0),
+          primaryColor.withAlpha(140),
+          primaryColor.withAlpha(0),
+        ],
+      ).createShader(Rect.fromLTWH(left, top + h * 0.4, w, 2))
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    canvas.drawLine(
+      Offset(left, top + h * 0.5),
+      Offset(left + w, top + h * 0.5),
+      scanLinePaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ReceiptViewfinderPainter oldDelegate) =>
+      oldDelegate.wScale != wScale || oldDelegate.hScale != hScale;
 }
