@@ -23,8 +23,15 @@ enum _ScanMode { barcode, receipt }
 /// Dual-mode food scanning screen.
 class ScanReceiptScreen extends StatefulWidget {
   final BarcodeLookupService? lookupService;
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
 
-  const ScanReceiptScreen({super.key, this.lookupService});
+  const ScanReceiptScreen({
+    super.key,
+    this.lookupService,
+    this.firestoreService,
+    this.authService,
+  });
 
   @override
   State<ScanReceiptScreen> createState() => _ScanReceiptScreenState();
@@ -41,6 +48,8 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
 
   // ── Scan mode ──────────────────────────────────────────────────
   _ScanMode _scanMode = _ScanMode.barcode;
+  late final FirestoreService _firestoreService;
+  late final AuthService _authService;
 
   // ── Barcode scanner ────────────────────────────────────────────
   MobileScannerController? _scannerController;
@@ -66,6 +75,8 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   void initState() {
     super.initState();
     _lookupService = widget.lookupService ?? OpenFoodFactsService();
+    _firestoreService = widget.firestoreService ?? FirestoreService();
+    _authService = widget.authService ?? AuthService();
     _scannerController = MobileScannerController(
       detectionSpeed: DetectionSpeed.normal,
       facing: CameraFacing.back,

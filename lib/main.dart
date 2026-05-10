@@ -31,7 +31,10 @@ Future<void> main() async {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final AuthService? authService;
+  final FirestoreService? firestoreService;
+
+  const MyApp({super.key, this.authService, this.firestoreService});
 
   @override
   Widget build(BuildContext context) {
@@ -91,27 +94,42 @@ class MyApp extends StatelessWidget {
           prefixIconColor: Colors.grey.shade500,
         ),
       ),
-      home: const AuthWrapper(),
+      home: AuthWrapper(
+        authService: authService,
+        firestoreService: firestoreService,
+      ),
     );
   }
 }
 
 class AuthWrapper extends StatefulWidget {
-  const AuthWrapper({super.key});
+  final AuthService? authService;
+  final FirestoreService? firestoreService;
+
+  const AuthWrapper({super.key, this.authService, this.firestoreService});
 
   @override
   State<AuthWrapper> createState() => _AuthWrapperState();
 }
 
 class _AuthWrapperState extends State<AuthWrapper> {
-  final _authService = AuthService();
+  late final AuthService _authService;
+  late final FirestoreService _firestoreService;
   bool _showLogin = false;
   bool _showRegister = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _authService = widget.authService ?? AuthService();
+    _firestoreService = widget.firestoreService ?? FirestoreService();
+  }
 
   @override
   Widget build(BuildContext context) {
     if (_showRegister) {
       return RegisterScreen(
+        authService: _authService,
         onNavigateToLogin: () {
           setState(() {
             _showRegister = false;
@@ -122,6 +140,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
 
     if (_showLogin) {
       return LoginScreen(
+        authService: _authService,
         onNavigateToRegister: () {
           setState(() {
             _showLogin = false;
@@ -141,10 +160,14 @@ class _AuthWrapperState extends State<AuthWrapper> {
         }
 
         if (snapshot.hasData) {
-          return const MainNavigationWrapper();
+          return MainNavigationWrapper(
+            authService: _authService,
+            firestoreService: _firestoreService,
+          );
         }
 
         return LoginScreen(
+          authService: _authService,
           onNavigateToRegister: () {
             setState(() {
               _showRegister = true;
@@ -157,7 +180,14 @@ class _AuthWrapperState extends State<AuthWrapper> {
 }
 
 class MainNavigationWrapper extends StatefulWidget {
-  const MainNavigationWrapper({super.key});
+  final AuthService authService;
+  final FirestoreService firestoreService;
+
+  const MainNavigationWrapper({
+    super.key,
+    required this.authService,
+    required this.firestoreService,
+  });
 
   @override
   State<MainNavigationWrapper> createState() => _MainNavigationWrapperState();
@@ -166,13 +196,31 @@ class MainNavigationWrapper extends StatefulWidget {
 class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
   int _currentIndex = 0;
 
-  final List<Widget> _pages = [
-    const IntelligentRecipeFinderScreen(),
-    const MyFoodsScreen(),
-    const ScanReceiptScreen(),
-    const PlaceholderScreen(title: 'Shopping List', icon: Icons.shopping_cart),
-    const ProfileScreen(),
-  ];
+  late final List<Widget> _pages;
+
+  @override
+  void initState() {
+    super.initState();
+    _pages = [
+      IntelligentRecipeFinderScreen(
+        authService: widget.authService,
+        firestoreService: widget.firestoreService,
+      ),
+      MyFoodsScreen(
+        authService: widget.authService,
+        firestoreService: widget.firestoreService,
+      ),
+      ScanReceiptScreen(
+        authService: widget.authService,
+        firestoreService: widget.firestoreService,
+      ),
+      const PlaceholderScreen(
+        title: 'Shopping List',
+        icon: Icons.shopping_cart,
+      ),
+      ProfileScreen(authService: widget.authService),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -223,12 +271,14 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
               Icons.restaurant_menu_outlined,
               Icons.restaurant_menu,
               'Home',
+              key: const ValueKey('nav_home'),
             ),
             _buildNavItem(
               1,
               Icons.inventory_2_outlined,
               Icons.inventory_2,
               'Pantry',
+              key: const ValueKey('nav_pantry'),
             ),
             // Centered Label for Scan
             Column(
@@ -255,8 +305,15 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
               Icons.shopping_cart_outlined,
               Icons.shopping_cart,
               'Shop',
+              key: const ValueKey('nav_shop'),
             ),
-            _buildNavItem(4, Icons.person_outline, Icons.person, 'Profile'),
+            _buildNavItem(
+              4,
+              Icons.person_outline,
+              Icons.person,
+              'Profile',
+              key: const ValueKey('nav_profile'),
+            ),
           ],
         ),
       ),
@@ -267,14 +324,16 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
     int index,
     IconData icon,
     IconData selectedIcon,
-    String label,
-  ) {
+    String label, {
+    Key? key,
+  }) {
     bool isSelected = _currentIndex == index;
     Color color = isSelected
         ? Theme.of(context).colorScheme.primary
         : Colors.grey;
 
     return InkWell(
+      key: key,
       onTap: () {
         setState(() {
           _currentIndex = index;
