@@ -40,8 +40,6 @@ class ScanReceiptScreen extends StatefulWidget {
 class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   // ── Services ───────────────────────────────────────────────────
   late final BarcodeLookupService _lookupService;
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
   final _ocrService = OcrService();
   final _parserService = ReceiptParserService();
   final _imageProcessor = ImageProcessor();

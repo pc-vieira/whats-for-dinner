@@ -45,7 +45,9 @@ void main() {
     }
   }
 
-  testWidgets('Allergy-safe recipe filtering flow', (WidgetTester tester) async {
+  testWidgets('Allergy-safe recipe filtering flow', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle(const Duration(seconds: 3));
 
