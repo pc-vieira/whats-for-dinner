@@ -96,6 +96,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           const SizedBox(height: 16),
           ..._availableAllergies.map((allergy) {
             return CheckboxListTile(
+              key: ValueKey('allergy_checkbox_$allergy'),
               title: Text(allergy),
               value: _selectedAllergies.contains(allergy),
               onChanged: (bool? value) {
@@ -111,6 +112,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           }),
           const SizedBox(height: 24),
           ElevatedButton(
+            key: const ValueKey('save_preferences_button'),
             onPressed: _saveAllergies,
             child: const Text('Save Preferences'),
           ),
