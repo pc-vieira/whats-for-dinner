@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 class CameraScreen extends StatefulWidget {
@@ -42,11 +44,21 @@ class _CameraScreenState extends State<CameraScreen> {
       final image = await _controller.takePicture();
 
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Picture saved to ${image.path}')));
+
+      if (kIsWeb) {
+        // On web, XFile.path is just a filename — convert to a data URL
+        final bytes = await image.readAsBytes();
+        if (!mounted) return;
+        final base64Str = base64Encode(bytes);
+        final dataUrl = 'data:image/png;base64,$base64Str';
+        Navigator.of(context).pop(dataUrl);
+      } else {
+        // On native, the file path works directly
+        Navigator.of(context).pop(image.path);
+      }
     } catch (e) {
       debugPrint(e.toString());
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error taking picture: $e')));
@@ -77,6 +89,7 @@ class _CameraScreenState extends State<CameraScreen> {
       }
     } catch (e) {
       debugPrint(e.toString());
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error with video recording: $e')));

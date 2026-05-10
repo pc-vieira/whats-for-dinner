@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../models/food.dart';
 import '../services/firestore_service.dart';
@@ -42,9 +44,22 @@ class FoodDetailScreen extends StatelessWidget {
               height: 200,
               width: double.infinity,
               color: colorScheme.surfaceContainerHighest,
-              child:
-                  food.photoPath != null && File(food.photoPath!).existsSync()
-                  ? Image.file(File(food.photoPath!), fit: BoxFit.cover)
+              child: food.photoPath != null
+                  ? (kIsWeb && food.photoPath!.startsWith('data:')
+                        ? Image.memory(
+                            base64Decode(food.photoPath!.split(',').last),
+                            fit: BoxFit.cover,
+                          )
+                        : (!kIsWeb && File(food.photoPath!).existsSync()
+                              ? Image.file(
+                                  File(food.photoPath!),
+                                  fit: BoxFit.cover,
+                                )
+                              : Icon(
+                                  Icons.restaurant,
+                                  size: 80,
+                                  color: Colors.grey.withAlpha(100),
+                                )))
                   : Icon(
                       Icons.restaurant,
                       size: 80,
