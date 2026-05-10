@@ -24,8 +24,15 @@ import '../services/auth_service.dart';
 /// ```
 class ScanReceiptScreen extends StatefulWidget {
   final BarcodeLookupService? lookupService;
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
 
-  const ScanReceiptScreen({super.key, this.lookupService});
+  const ScanReceiptScreen({
+    super.key,
+    this.lookupService,
+    this.firestoreService,
+    this.authService,
+  });
 
   @override
   State<ScanReceiptScreen> createState() => _ScanReceiptScreenState();
@@ -34,8 +41,8 @@ class ScanReceiptScreen extends StatefulWidget {
 class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   // ── Services ───────────────────────────────────────────────────
   late final BarcodeLookupService _lookupService;
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
+  late final FirestoreService _firestoreService;
+  late final AuthService _authService;
 
   // ── Scanner ────────────────────────────────────────────────────
   MobileScannerController? _scannerController;
@@ -56,6 +63,8 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   void initState() {
     super.initState();
     _lookupService = widget.lookupService ?? OpenFoodFactsService();
+    _firestoreService = widget.firestoreService ?? FirestoreService();
+    _authService = widget.authService ?? AuthService();
     _scannerController = MobileScannerController(
       detectionSpeed: DetectionSpeed.normal,
       facing: CameraFacing.back,
