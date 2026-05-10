@@ -20,6 +20,9 @@ class OcrService {
   /// text line found, preserving reading order.
   Future<List<String>> extractLines(String imagePath) async {
     try {
+      if (kIsWeb) {
+        return []; // ML Kit Text Recognition does not support Web yet
+      }
       final inputImage = InputImage.fromFile(File(imagePath));
       final recognizedText = await _recognizer.processImage(inputImage);
 

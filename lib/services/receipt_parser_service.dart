@@ -11,48 +11,147 @@ class ReceiptParserService {
   // matching category wins.
   static const Map<String, List<String>> _categoryKeywords = {
     'Dairy': [
-      'milk', 'cheese', 'butter', 'cream', 'yogurt', 'yoghurt',
-      'iogurte', 'whey', 'quark', 'kefir', 'leite', 'queijo',
-      'manteiga', 'nata',
+      'milk',
+      'cheese',
+      'butter',
+      'cream',
+      'yogurt',
+      'yoghurt',
+      'iogurte',
+      'whey',
+      'quark',
+      'kefir',
+      'leite',
+      'queijo',
+      'manteiga',
+      'nata',
     ],
     'Meat': [
-      'chicken', 'beef', 'pork', 'lamb', 'turkey', 'bacon',
-      'sausage', 'ham', 'steak', 'mince', 'veal', 'frango',
-      'carne', 'presunto', 'linguiça', 'salsicha',
+      'chicken',
+      'beef',
+      'pork',
+      'lamb',
+      'turkey',
+      'bacon',
+      'sausage',
+      'ham',
+      'steak',
+      'mince',
+      'veal',
+      'frango',
+      'carne',
+      'presunto',
+      'linguiça',
+      'salsicha',
     ],
     'Fish & Seafood': [
-      'salmon', 'tuna', 'cod', 'shrimp', 'prawn', 'fish',
-      'tilapia', 'sardine', 'anchovy', 'atum', 'bacalhau',
-      'salmão', 'camarão',
+      'salmon',
+      'tuna',
+      'cod',
+      'shrimp',
+      'prawn',
+      'fish',
+      'tilapia',
+      'sardine',
+      'anchovy',
+      'atum',
+      'bacalhau',
+      'salmão',
+      'camarão',
     ],
     'Produce': [
-      'apple', 'banana', 'orange', 'grape', 'tomato', 'lettuce',
-      'spinach', 'broccoli', 'carrot', 'onion', 'garlic', 'potato',
-      'pepper', 'cucumber', 'avocado', 'lemon', 'maçã', 'tomate',
-      'alface', 'cebola', 'batata', 'cenoura', 'limão', 'fruta',
-      'legume', 'verdura',
+      'apple',
+      'banana',
+      'orange',
+      'grape',
+      'tomato',
+      'lettuce',
+      'spinach',
+      'broccoli',
+      'carrot',
+      'onion',
+      'garlic',
+      'potato',
+      'pepper',
+      'cucumber',
+      'avocado',
+      'lemon',
+      'maçã',
+      'tomate',
+      'alface',
+      'cebola',
+      'batata',
+      'cenoura',
+      'limão',
+      'fruta',
+      'legume',
+      'verdura',
     ],
     'Bakery': [
-      'bread', 'roll', 'bun', 'croissant', 'baguette', 'cake',
-      'muffin', 'pastry', 'pão', 'bolo', 'torrada',
+      'bread',
+      'roll',
+      'bun',
+      'croissant',
+      'baguette',
+      'cake',
+      'muffin',
+      'pastry',
+      'pão',
+      'bolo',
+      'torrada',
     ],
     'Beverages': [
-      'juice', 'water', 'soda', 'cola', 'beer', 'wine', 'coffee',
-      'tea', 'agua', 'água', 'sumo', 'cerveja', 'vinho', 'café',
-      'chá', 'refrigerante',
+      'juice',
+      'water',
+      'soda',
+      'cola',
+      'beer',
+      'wine',
+      'coffee',
+      'tea',
+      'agua',
+      'água',
+      'sumo',
+      'cerveja',
+      'vinho',
+      'café',
+      'chá',
+      'refrigerante',
     ],
-    'Frozen': [
-      'frozen', 'ice cream', 'pizza', 'gelado', 'congelado',
-    ],
+    'Frozen': ['frozen', 'ice cream', 'pizza', 'gelado', 'congelado'],
     'Snacks': [
-      'chips', 'crisp', 'biscuit', 'cookie', 'chocolate',
-      'candy', 'sweets', 'nuts', 'popcorn', 'bolachas',
+      'chips',
+      'crisp',
+      'biscuit',
+      'cookie',
+      'chocolate',
+      'candy',
+      'sweets',
+      'nuts',
+      'popcorn',
+      'bolachas',
     ],
     'Pantry': [
-      'rice', 'pasta', 'flour', 'sugar', 'salt', 'oil',
-      'vinegar', 'sauce', 'ketchup', 'mustard', 'arroz',
-      'massa', 'farinha', 'açúcar', 'sal', 'azeite', 'molho',
-      'feijão', 'lentilhas', 'grão',
+      'rice',
+      'pasta',
+      'flour',
+      'sugar',
+      'salt',
+      'oil',
+      'vinegar',
+      'sauce',
+      'ketchup',
+      'mustard',
+      'arroz',
+      'massa',
+      'farinha',
+      'açúcar',
+      'sal',
+      'azeite',
+      'molho',
+      'feijão',
+      'lentilhas',
+      'grão',
     ],
   };
 
@@ -118,12 +217,14 @@ class ReceiptParserService {
 
       final category = _categorise(name);
 
-      items.add(ScannedItem(
-        name: name,
-        quantity: qty,
-        category: category,
-        source: 'ocr',
-      ));
+      items.add(
+        ScannedItem(
+          name: name,
+          quantity: qty,
+          category: category,
+          source: 'ocr',
+        ),
+      );
     }
 
     return items;
@@ -153,10 +254,13 @@ class ReceiptParserService {
 
   /// Simple title-case: capitalises the first letter of each word.
   String _toTitleCase(String text) {
-    return text.split(' ').map((word) {
-      if (word.isEmpty) return word;
-      return word[0].toUpperCase() + word.substring(1).toLowerCase();
-    }).join(' ');
+    return text
+        .split(' ')
+        .map((word) {
+          if (word.isEmpty) return word;
+          return word[0].toUpperCase() + word.substring(1).toLowerCase();
+        })
+        .join(' ');
   }
 
   /// Returns the first matching category for [name], or `'General'`.
