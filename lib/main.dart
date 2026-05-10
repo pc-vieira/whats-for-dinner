@@ -214,7 +214,10 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
         authService: widget.authService,
         firestoreService: widget.firestoreService,
       ),
-      const PlaceholderScreen(title: 'Shopping List', icon: Icons.shopping_cart),
+      const PlaceholderScreen(
+        title: 'Shopping List',
+        icon: Icons.shopping_cart,
+      ),
       ProfileScreen(authService: widget.authService),
     ];
   }

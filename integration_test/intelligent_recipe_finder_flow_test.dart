@@ -11,9 +11,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class MockFirestoreService extends Mock implements FirestoreService {}
+
 class MockAuthService extends Mock implements AuthService {}
+
 class MockUser extends Mock implements User {}
-class MockQuerySnapshot extends Mock implements QuerySnapshot<Map<String, dynamic>> {}
+
+class MockQuerySnapshot extends Mock
+    implements QuerySnapshot<Map<String, dynamic>> {}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -29,71 +33,101 @@ void main() {
     mockUser = MockUser();
     authStateController = StreamController<User?>.broadcast();
 
-    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
     // Mock mobile_scanner platform channels to avoid MissingPluginException on Linux
-    const methodChannel = MethodChannel('dev.steenbakker.mobile_scanner/scanner/method');
+    const methodChannel = MethodChannel(
+      'dev.steenbakker.mobile_scanner/scanner/method',
+    );
     messenger.setMockMethodCallHandler(methodChannel, (methodCall) async {
-      if (methodCall.method == 'state') return 1;
-      if (methodCall.method == 'start') return {'width': 640.0, 'height': 480.0};
-      if (methodCall.method == 'stop') return null;
+      if (methodCall.method == 'state') {
+        return 1;
+      }
+      if (methodCall.method == 'start') {
+        return {'width': 640.0, 'height': 480.0};
+      }
+      if (methodCall.method == 'stop') {
+        return null;
+      }
       return null;
     });
 
     // Mock event channels (listen/cancel)
-    const eventChannel = MethodChannel('dev.steenbakker.mobile_scanner/scanner/event');
-    messenger.setMockMethodCallHandler(eventChannel, (methodCall) async => null);
+    const eventChannel = MethodChannel(
+      'dev.steenbakker.mobile_scanner/scanner/event',
+    );
+    messenger.setMockMethodCallHandler(
+      eventChannel,
+      (methodCall) async => null,
+    );
 
-    const orientationChannel = MethodChannel('dev.steenbakker.mobile_scanner/scanner/deviceOrientation');
-    messenger.setMockMethodCallHandler(orientationChannel, (methodCall) async => null);
+    const orientationChannel = MethodChannel(
+      'dev.steenbakker.mobile_scanner/scanner/deviceOrientation',
+    );
+    messenger.setMockMethodCallHandler(
+      orientationChannel,
+      (methodCall) async => null,
+    );
 
     when(() => mockUser.uid).thenReturn('test-user-id');
     when(() => mockUser.email).thenReturn('test@example.com');
-    
+
     // Setup initial auth state
     when(() => mockAuthService.currentUser).thenReturn(null);
-    when(() => mockAuthService.authStateChanges).thenAnswer((_) => authStateController.stream);
-    
+    when(
+      () => mockAuthService.authStateChanges,
+    ).thenAnswer((_) => authStateController.stream);
+
     // Mock login
-    when(() => mockAuthService.signInWithEmailAndPassword(
-      email: any(named: 'email'),
-      password: any(named: 'password'),
-    )).thenAnswer((_) async {
+    when(
+      () => mockAuthService.signInWithEmailAndPassword(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+      ),
+    ).thenAnswer((_) async {
       when(() => mockAuthService.currentUser).thenReturn(mockUser);
       return FakeUserCredential(mockUser);
     });
 
     // Mock firestore calls
-    when(() => mockFirestoreService.getSuggestedRecipes(any()))
-        .thenAnswer((_) async => [
-          {
-            'title': 'Integration Chicken',
-            'ingredients': ['Chicken'],
-            'imageUrl': null,
-            'prepTime': 20,
-            'category': 'Test',
-          }
-        ]);
-    when(() => mockFirestoreService.getExpiringIngredients(any()))
-        .thenAnswer((_) async => ['Chicken']);
-    
+    when(() => mockFirestoreService.getSuggestedRecipes(any())).thenAnswer(
+      (_) async => [
+        {
+          'title': 'Integration Chicken',
+          'ingredients': ['Chicken'],
+          'imageUrl': null,
+          'prepTime': 20,
+          'category': 'Test',
+        },
+      ],
+    );
+    when(
+      () => mockFirestoreService.getExpiringIngredients(any()),
+    ).thenAnswer((_) async => ['Chicken']);
+
     final mockSnapshot = MockQuerySnapshot();
     when(() => mockSnapshot.docs).thenReturn([]);
-    when(() => mockFirestoreService.foodsStream(any()))
-        .thenAnswer((_) => Stream.value(mockSnapshot));
+    when(
+      () => mockFirestoreService.foodsStream(any()),
+    ).thenAnswer((_) => Stream.value(mockSnapshot));
   });
 
   tearDown(() {
     authStateController.close();
   });
 
-  testWidgets('Full flow: Login and navigate to Intelligent Recipe Finder', (WidgetTester tester) async {
+  testWidgets('Full flow: Login and navigate to Intelligent Recipe Finder', (
+    WidgetTester tester,
+  ) async {
     // 1. Launch App
-    await tester.pumpWidget(MyApp(
-      authService: mockAuthService,
-      firestoreService: mockFirestoreService,
-    ));
-    
+    await tester.pumpWidget(
+      MyApp(
+        authService: mockAuthService,
+        firestoreService: mockFirestoreService,
+      ),
+    );
+
     authStateController.add(null);
     await tester.pumpAndSettle();
 
@@ -101,15 +135,18 @@ void main() {
     expect(find.text('Sign in to continue'), findsOneWidget);
 
     // 3. Perform Login
-    await tester.enterText(find.byType(TextFormField).at(0), 'test@example.com');
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'test@example.com',
+    );
     await tester.enterText(find.byType(TextFormField).at(1), 'password123');
     await tester.pump();
 
     await tester.tap(find.text('Sign In'));
-    
+
     // Simulate successful login event
     authStateController.add(mockUser);
-    
+
     // Wait for transition
     await tester.pumpAndSettle();
 
