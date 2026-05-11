@@ -97,6 +97,10 @@ class FirestoreService {
     return recipes.orderBy('title').snapshots();
   }
 
+  Stream<DocumentSnapshot<Map<String, dynamic>>> getRecipeStream(String recipeId) {
+    return recipes.doc(recipeId).snapshots();
+  }
+
   Future<bool> hasRecipes() async {
     final snapshot = await recipes.limit(1).get();
     return snapshot.docs.isNotEmpty;
