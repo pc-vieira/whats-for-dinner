@@ -259,16 +259,20 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
               key: const ValueKey('nav_pantry'),
             ),
             // Centered Scan Button (Replaces FAB)
-            GestureDetector(
-              onTap: () {
-                setState(() {
-                  _currentIndex = 2;
-                });
-              },
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
+            Semantics(
+              button: true,
+              label: 'Scan Food',
+              child: InkWell(
+                onTap: () {
+                  setState(() {
+                    _currentIndex = 2;
+                  });
+                },
+                borderRadius: BorderRadius.circular(40),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
                   Transform.translate(
                     offset: const Offset(0, -12),
                     child: Container(
@@ -309,6 +313,7 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
                   ),
                 ],
               ),
+            ),
             ),
             _buildNavItem(
               3,

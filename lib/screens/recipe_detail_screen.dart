@@ -63,10 +63,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     });
 
     final user = _authService.currentUser;
-    final userEmail = user?.email ?? 'Anonymous';
-    final displayName = userEmail.split('@')[0];
+    final userId = user?.uid;
+    final displayName = user?.displayName != null && user!.displayName!.isNotEmpty 
+        ? user.displayName 
+        : 'Anonymous Cook';
 
     final reviewData = {
+      'userId': userId,
       'rating': _selectedRating,
       'comment': comment,
       'authorName': displayName,
@@ -426,12 +429,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                       ),
                       Row(
                         children: List.generate(5, (index) {
+                          const double starSize = 20.0;
                           return GestureDetector(
                             onTapDown: (details) {
                               final tapX = details.localPosition.dx;
                               setState(() {
-                                // Since the icon size is 20, < 10 means tapping the left half
-                                if (tapX < 10) {
+                                if (tapX < starSize / 2) {
                                   _selectedRating = index + 0.5;
                                 } else {
                                   _selectedRating = index + 1.0;
@@ -443,7 +446,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                                   ? Icons.star_half
                                   : (_selectedRating >= index + 1 ? Icons.star : Icons.star_border),
                               color: _selectedRating > index ? Colors.amber : Colors.grey,
-                              size: 20,
+                              size: starSize,
                             ),
                           );
                         }),
@@ -509,7 +512,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             const SizedBox(height: 24),
 
             // Review List
-            ...reviews.map((rev) => _buildReviewItem(rev)),
+            ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: reviews.length,
+              itemBuilder: (context, index) {
+                return _buildReviewItem(reviews[index]);
+              },
+            ),
           ],
         );
       },

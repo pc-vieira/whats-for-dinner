@@ -404,14 +404,25 @@ class FirestoreService {
 
       final data = doc.data()!;
       final reviews = List<Map<String, dynamic>>.from(data['reviews'] ?? []);
-      reviews.add(review);
+      
+      final userId = review['userId'];
+      if (userId != null && userId.toString().isNotEmpty) {
+        final existingIndex = reviews.indexWhere((r) => r['userId'] == userId);
+        if (existingIndex != -1) {
+          reviews[existingIndex] = review;
+        } else {
+          reviews.add(review);
+        }
+      } else {
+        reviews.add(review);
+      }
 
       final totalReviews = reviews.length;
       final ratingSum = reviews.fold<double>(
         0.0,
         (acc, rev) => acc + (rev['rating'] as num).toDouble(),
       );
-      final averageRating = ratingSum / totalReviews;
+      final averageRating = totalReviews > 0 ? ratingSum / totalReviews : 0.0;
 
       transaction.update(docRef, {
         'reviews': reviews,

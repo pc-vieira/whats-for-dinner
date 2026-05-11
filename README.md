@@ -619,6 +619,8 @@ Our CI pipeline (`.github/workflows/main.yml`) automatically performs the follow
 
 - **Community Recipe Reviews Implementation:** "Act as a Flutter developer. I want to implement the 'Community Recipe Reviews' feature. Please refactor the code to implement the following changes: 1. Refactor the `RecipeDetailScreen` to be a stateful widget. 2. Allow users to rate recipes (1-5 stars) and leave comments, making comments optional and supporting half-star ratings. 3. Use a StreamBuilder to load community reviews from Firestore in real-time. 4. Write unit, widget, and integration tests to ensure code quality. 5. Fix the `BottomNavigationBar` layout to properly dock the Scan button and prevent the camera from starting automatically in the background. 6. Provide the complete refactored code and run the tests."
 
+- **Community Recipe Reviews PR Corrections:** "Act as a Flutter developer. I need to address PR feedback on the 'Community Recipe Reviews' feature. Please implement the following corrections: 1. Update the Firestore service to enforce a single review per user, updating the existing review if they submit again. 2. Improve privacy by using the user's `displayName` or 'Anonymous Cook' instead of their email prefix. 3. Make the star-rating tap threshold dynamic based on the icon size instead of hard-coding 10px. 4. Improve performance on the `RecipeDetailScreen` by rendering the list of reviews using `ListView.builder` instead of an eager mapping. 5. Improve accessibility by wrapping the `GestureDetector` of the main scan button with `InkWell` and `Semantics`. 6. Display the average rating on the recipe cards inside the `IntelligentRecipeFinderScreen`."
+
 ### Sprint 3
 
 ### Sprint 4
