@@ -617,6 +617,8 @@ Our CI pipeline (`.github/workflows/main.yml`) automatically performs the follow
 
 - **Changing product_names in the recipe list:** "Act as a Flutter developer. I want to refactor the `IntelligentRecipeFinderScreen` to display the product names in the recipe list. Please refactor the code to implement the following changes: 1. Display the product names in the recipe list. 2. Maintain the existing functionality and data flow. 3. Provide the complete refactored code for the screen." 
 
+- **Community Recipe Reviews Implementation:** "Act as a Flutter developer. I want to implement the 'Community Recipe Reviews' feature. Please refactor the code to implement the following changes: 1. Refactor the `RecipeDetailScreen` to be a stateful widget. 2. Allow users to rate recipes (1-5 stars) and leave comments, making comments optional and supporting half-star ratings. 3. Use a StreamBuilder to load community reviews from Firestore in real-time. 4. Write unit, widget, and integration tests to ensure code quality. 5. Fix the `BottomNavigationBar` layout to properly dock the Scan button and prevent the camera from starting automatically in the background. 6. Provide the complete refactored code and run the tests."
+
 ### Sprint 3
 
 ### Sprint 4
