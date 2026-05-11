@@ -24,7 +24,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   late final AuthService _authService;
 
   final TextEditingController _commentController = TextEditingController();
-  int _selectedRating = 0;
+  double _selectedRating = 0.0;
   bool _isSubmitting = false;
 
   @override
@@ -49,12 +49,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     }
 
     final comment = _commentController.text.trim();
-    if (comment.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please leave a comment.')),
-      );
-      return;
-    }
 
     final recipeId = widget.recipe['id'];
     if (recipeId == null) {
@@ -433,14 +427,22 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                       Row(
                         children: List.generate(5, (index) {
                           return GestureDetector(
-                            onTap: () {
+                            onTapDown: (details) {
+                              final tapX = details.localPosition.dx;
                               setState(() {
-                                _selectedRating = index + 1;
+                                // Since the icon size is 20, < 10 means tapping the left half
+                                if (tapX < 10) {
+                                  _selectedRating = index + 0.5;
+                                } else {
+                                  _selectedRating = index + 1.0;
+                                }
                               });
                             },
                             child: Icon(
-                              index < _selectedRating ? Icons.star : Icons.star_border,
-                              color: index < _selectedRating ? Colors.amber : Colors.grey,
+                              _selectedRating > index && _selectedRating < index + 1
+                                  ? Icons.star_half
+                                  : (_selectedRating >= index + 1 ? Icons.star : Icons.star_border),
+                              color: _selectedRating > index ? Colors.amber : Colors.grey,
                               size: 20,
                             ),
                           );
@@ -603,15 +605,17 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               _buildStarRating(rating, size: 14),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            comment,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Colors.white,
-              height: 1.5,
+          if (comment.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              comment,
+              style: const TextStyle(
+                fontSize: 14,
+                color: Colors.white,
+                height: 1.5,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
