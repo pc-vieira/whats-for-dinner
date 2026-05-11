@@ -1,12 +1,32 @@
 import 'package:flutter/material.dart';
+import '../services/ingredient_scaler.dart';
 
-class RecipeDetailScreen extends StatelessWidget {
+class RecipeDetailScreen extends StatefulWidget {
   final Map<String, dynamic> recipe;
+  final int numGuests;
 
-  const RecipeDetailScreen({super.key, required this.recipe});
+  const RecipeDetailScreen({
+    super.key,
+    required this.recipe,
+    this.numGuests = 1,
+  });
+
+  @override
+  State<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
+}
+
+class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
+  late int _numGuests;
+
+  @override
+  void initState() {
+    super.initState();
+    _numGuests = widget.numGuests;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final recipe = widget.recipe;
     final title = recipe['title'] ?? 'Recipe Detail';
     final matchingIngredients = List<Map<String, String>>.from(
       (recipe['matchingIngredients'] as List? ?? []).map(
@@ -109,6 +129,10 @@ class RecipeDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
 
+            // Guest Selector
+            _buildGuestSelector(),
+            const SizedBox(height: 32),
+
             // Ingredient Breakdown Text
             const Text(
               'Ingredient Breakdown',
@@ -149,6 +173,86 @@ class RecipeDetailScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildGuestSelector() {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest.withAlpha(100),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withAlpha(10)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.people_outline, color: colorScheme.primary),
+              const SizedBox(width: 12),
+              const Text(
+                'Guests',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              _buildRoundButton(
+                icon: Icons.remove,
+                onPressed:
+                    _numGuests > 1
+                        ? () => setState(() => _numGuests--)
+                        : null,
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  '$_numGuests',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              _buildRoundButton(
+                icon: Icons.add,
+                onPressed: () => setState(() => _numGuests++),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoundButton({required IconData icon, VoidCallback? onPressed}) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color:
+                  onPressed != null
+                      ? colorScheme.primary.withAlpha(100)
+                      : Colors.grey.withAlpha(50),
+            ),
+          ),
+          child: Icon(
+            icon,
+            size: 20,
+            color: onPressed != null ? colorScheme.primary : Colors.grey,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildIngredientTile({
     required BuildContext context,
     required String name,
@@ -157,17 +261,12 @@ class RecipeDetailScreen extends StatelessWidget {
     required String status,
     required bool isMissing,
   }) {
-    final color = isMissing
-        ? Theme.of(context).colorScheme.tertiary
-        : Theme.of(context).colorScheme.secondary;
+    final color =
+        isMissing
+            ? Theme.of(context).colorScheme.tertiary
+            : Theme.of(context).colorScheme.secondary;
 
-    String displayQuantity = quantity;
-    final qtyNum = double.tryParse(quantity);
-    if (qtyNum != null) {
-      displayQuantity = qtyNum == qtyNum.toInt()
-          ? qtyNum.toInt().toString()
-          : qtyNum.toString();
-    }
+    final displayQuantity = IngredientScaler.scaleQuantity(quantity, _numGuests);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),

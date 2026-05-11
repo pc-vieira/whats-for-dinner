@@ -26,6 +26,7 @@ class _IntelligentRecipeFinderScreenState
   List<String> _expiringIngredients = [];
   bool _isLoading = true;
   String? _error;
+  int _numGuests = 1;
 
   @override
   void initState() {
@@ -188,6 +189,12 @@ class _IntelligentRecipeFinderScreenState
             const SizedBox(height: 32),
           ],
 
+          const SizedBox(height: 24),
+
+          // Guest Selector
+          _buildGuestSelector(),
+          const SizedBox(height: 32),
+
           // Best Matches Section
           const Text(
             'Best Matches',
@@ -228,6 +235,86 @@ class _IntelligentRecipeFinderScreenState
           color: color,
           fontSize: 13,
           fontWeight: isWarning ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGuestSelector() {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest.withAlpha(100),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withAlpha(10)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.people_outline, color: colorScheme.primary),
+              const SizedBox(width: 12),
+              const Text(
+                'Number of Guests',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              _buildRoundButton(
+                icon: Icons.remove,
+                onPressed:
+                    _numGuests > 1
+                        ? () => setState(() => _numGuests--)
+                        : null,
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  '$_numGuests',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              _buildRoundButton(
+                icon: Icons.add,
+                onPressed: () => setState(() => _numGuests++),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoundButton({required IconData icon, VoidCallback? onPressed}) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color:
+                  onPressed != null
+                      ? colorScheme.primary.withAlpha(100)
+                      : Colors.grey.withAlpha(50),
+            ),
+          ),
+          child: Icon(
+            icon,
+            size: 20,
+            color: onPressed != null ? colorScheme.primary : Colors.grey,
+          ),
         ),
       ),
     );
@@ -397,7 +484,10 @@ class _IntelligentRecipeFinderScreenState
                       context,
                       MaterialPageRoute(
                         builder: (context) =>
-                            RecipeDetailScreen(recipe: recipe),
+                            RecipeDetailScreen(
+                              recipe: recipe,
+                              numGuests: _numGuests,
+                            ),
                       ),
                     );
                   },

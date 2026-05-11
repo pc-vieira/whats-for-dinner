@@ -274,7 +274,9 @@ void main() {
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('View Details'));
+    final viewDetails = find.text('View Details');
+    await tester.ensureVisible(viewDetails);
+    await tester.tap(viewDetails);
     await tester.pumpAndSettle();
 
     expect(find.byType(RecipeDetailScreen), findsOneWidget);
