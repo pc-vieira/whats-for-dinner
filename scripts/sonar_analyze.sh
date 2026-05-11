@@ -3,6 +3,9 @@
 # Exit immediately if a command exits with a non-zero status.
 set -e
 
+# Ensure we are in the project root
+cd "$(dirname "$0")/.."
+
 echo "Running flutter analyze..."
 # We allow this to fail because we want sonar to capture the issues
 flutter analyze > flutter_analyze_report.txt || true

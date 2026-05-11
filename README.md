@@ -605,18 +605,42 @@ To simplify development and maintain high code quality, we have implemented seve
 
 #### CI/CD (GitHub Actions)
 
-Our CI pipeline (`.github/workflows/main.yml`) automatically performs the following on every push or pull request:
-1. **Formatting & Linting:** Verifies code style and static analysis.
-2. **Automated Testing:** Executes the full suite of unit and widget tests.
-3. **Security & Quality Audit:** Uses `dep_audit` to check for security vulnerabilities and package health.
+We have split our CI/CD pipelines into specialized workflows for better clarity and performance:
+
+1. **CI Pipeline (`.github/workflows/ci.yml`):**
+   - Triggered on push to any branch and all Pull Requests.
+   - Performs formatting, linting, and automated unit/integration tests with coverage.
+   - Executes **SonarQube Scan** to ensure code quality standards.
+   - Runs **Security Audit** (`dep_audit`).
+
+2. **Build Pipeline (`.github/workflows/main.yml`):**
+   - Triggered on push to `main` and Pull Requests.
+   - Generates release APKs for distribution.
+
+3. **Release Pipeline (`.github/workflows/release.yml`):**
+   - Triggered on push to `main`.
+   - Automatically generates version tags and creates a GitHub Release with changelogs.
 
 ### Static Analysis (SonarQube)
-To maintain high code quality, we use SonarQube. To set it up locally:
-1. Start the services: `docker compose up -d`
-2. Run the one-time setup: `./scripts/init_sonarqube.sh`
-3. Run the analysis: `./scripts/sonar_analyze.sh`
 
-*Note: If you run into issues with stale tokens or passwords, run `docker compose down -v` to reset the environment.*
+To maintain the highest engineering and code quality standards, we use SonarQube for static analysis. We have automated the local environment setup to make it easy for all team members:
+
+1. **Start the services:**
+   ```bash
+   docker compose up -d
+   ```
+2. **One-time configuration (token generation):**
+   ```bash
+   ./scripts/init_sonarqube.sh
+   ```
+   *Note: The default admin password is set to `!1!1ADMINadmin`. The script handles this, but you'll need it if you log in to the dashboard at http://localhost:9000.*
+
+3. **Run the analysis:**
+   ```bash
+   ./scripts/sonar_analyze.sh
+   ```
+
+*Tip: If you encounter issues (like database corruption or forgotten passwords), run `docker compose down -v` to reset the persistent volumes and start fresh.*
 
 ### Sprint 2
 
@@ -630,4 +654,3 @@ To maintain high code quality, we use SonarQube. To set it up locally:
 ### Sprint 4
 
 ### Final Release
-

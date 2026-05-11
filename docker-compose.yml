@@ -2,6 +2,7 @@ version: '3.8'
 
 services:
   sonarqube:
+    # Default admin credentials: admin / !1!1ADMINadmin
     image: sonarqube:community
     container_name: sonarqube
     ports:
