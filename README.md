@@ -600,7 +600,8 @@ You can find below information and references related with the project managemen
 To maintain a consistent development environment and high code quality, we follow strict engineering standards and leverage automated infrastructure.
 
 ### Engineering Standards
-- **Style Guide:** We strictly adhere to the [Official Dart Style Guide](https://dart.dev/guides/language/effective-dart/style) and [Flutter Design Principles](https://docs.flutter.dev/perf/ui-performance).
+- **Style Guide:** We follow the [Official Dart Style Guide](https://dart.dev/guides/language/effective-dart/style) and our own **[Team Style Guide](docs/STYLE_GUIDE.md)** for project-specific patterns.
+- **Enforcement:** Code standards are enforced via `analysis_options.yaml` and verified by `flutter analyze` in our CI pipeline.
 - **Architecture:** We follow a **Layered Architecture** (Presentation, Business Logic, Data Access) to ensure modularity and testability.
 - **Contribution:** All team members must follow the rules defined in [CONTRIBUTING.md](CONTRIBUTING.md), including pair programming and the Definition of Done.
 - **Setup:** Follow the "zero-to-code" guide in [SETUP.md](SETUP.md) for local environment initialization.
