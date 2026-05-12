@@ -226,45 +226,23 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(index: _currentIndex, children: _pages),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: Container(
-        height: 75,
-        width: 75,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Theme.of(context).colorScheme.primary.withAlpha(80),
-              blurRadius: 20,
-              spreadRadius: 2,
-            ),
-          ],
-        ),
-        child: FloatingActionButton(
-          onPressed: () {
-            setState(() {
-              _currentIndex = 2;
-            });
-          },
-          backgroundColor: Theme.of(context).colorScheme.primary,
-          elevation: 8,
-          shape: const CircleBorder(),
-          child: const Icon(
-            Icons.qr_code_scanner,
-            size: 35,
-            color: Colors.white,
-          ),
-        ),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: [
+          _pages[0],
+          _pages[1],
+          _currentIndex == 2 ? _pages[2] : const SizedBox.shrink(),
+          _pages[3],
+          _pages[4],
+        ],
       ),
       bottomNavigationBar: BottomAppBar(
         height: 75,
         padding: const EdgeInsets.symmetric(horizontal: 10),
-        notchMargin: 10,
         color: const Color(0xFF1A1A1A),
-        shape: const CircularNotchedRectangle(),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             _buildNavItem(
               0,
@@ -280,25 +258,64 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
               'Pantry',
               key: const ValueKey('nav_pantry'),
             ),
-            // Centered Label for Scan
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(height: 32), // Space occupied by the FAB top
-                Text(
-                  'Scan',
-                  style: TextStyle(
-                    color: _currentIndex == 2
-                        ? Theme.of(context).colorScheme.primary
-                        : Colors.grey,
-                    fontSize: 12,
-                    fontWeight: _currentIndex == 2
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                  ),
+            // Centered Scan Button (Replaces FAB)
+            Semantics(
+              button: true,
+              label: 'Scan Food',
+              child: InkWell(
+                onTap: () {
+                  setState(() {
+                    _currentIndex = 2;
+                  });
+                },
+                borderRadius: BorderRadius.circular(40),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Transform.translate(
+                      offset: const Offset(0, -12),
+                      child: Container(
+                        height: 54,
+                        width: 54,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primary,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.primary.withAlpha(80),
+                              blurRadius: 16,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.qr_code_scanner,
+                          size: 26,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    Transform.translate(
+                      offset: const Offset(0, -8),
+                      child: Text(
+                        'Scan',
+                        style: TextStyle(
+                          color: _currentIndex == 2
+                              ? Theme.of(context).colorScheme.primary
+                              : Colors.grey,
+                          fontSize: 12,
+                          fontWeight: _currentIndex == 2
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
             _buildNavItem(
               3,

@@ -358,6 +358,18 @@ class _IntelligentRecipeFinderScreenState
                         fontSize: 13,
                       ),
                     ),
+                    const SizedBox(width: 16),
+                    Icon(Icons.star, color: Colors.amber, size: 14),
+                    const SizedBox(width: 4),
+                    Text(
+                      (recipe['averageRating'] ?? 0.0)
+                          .toDouble()
+                          .toStringAsFixed(1),
+                      style: TextStyle(
+                        color: Colors.grey.shade500,
+                        fontSize: 13,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -397,7 +409,11 @@ class _IntelligentRecipeFinderScreenState
                       context,
                       MaterialPageRoute(
                         builder: (context) =>
-                            RecipeDetailScreen(recipe: recipe),
+                            RecipeDetailScreen(
+                              recipe: recipe,
+                              firestoreService: _firestoreService,
+                              authService: _authService,
+                            ),
                       ),
                     );
                   },
