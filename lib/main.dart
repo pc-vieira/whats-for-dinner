@@ -20,6 +20,9 @@ import 'screens/intelligent_recipe_finder_screen.dart';
 import 'screens/expiration_tracker_screen.dart';
 import 'screens/profile_screen.dart';
 
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+final GlobalKey _authWrapperKey = GlobalKey();
+final GlobalKey _mainNavKey = GlobalKey();
 List<CameraDescription> cameras = [];
 
 Future<void> main() async {
@@ -51,8 +54,14 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<ThemeProvider>(
+      child: AuthWrapper(
+        key: _authWrapperKey,
+        authService: authService,
+        firestoreService: firestoreService,
+      ),
       builder: (context, themeProvider, child) {
         return MaterialApp(
+          navigatorKey: navigatorKey,
           title: "What's For Dinner",
           debugShowCheckedModeBanner: false,
           themeMode: themeProvider.themeMode,
@@ -177,10 +186,15 @@ class MyApp extends StatelessWidget {
               surfaceTintColor: Colors.transparent,
             ),
           ),
-          home: AuthWrapper(
-            authService: authService,
-            firestoreService: firestoreService,
-          ),
+          home: child,
+          builder: (context, child) {
+            return AnimatedTheme(
+              data: Theme.of(context),
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeInOut,
+              child: child!,
+            );
+          },
         );
       },
     );
@@ -246,6 +260,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
 
         if (snapshot.hasData) {
           return MainNavigationWrapper(
+            key: _mainNavKey,
             authService: _authService,
             firestoreService: _firestoreService,
           );

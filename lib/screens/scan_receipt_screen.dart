@@ -414,9 +414,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
             const Spacer(),
             IconButton(
               icon: Icon(
-                _scanMode == _ScanMode.receipt && _isFlashOn
-                    ? Icons.flash_on
-                    : Icons.flash_off,
+                _isFlashOn ? Icons.flash_on : Icons.flash_off,
                 color: Colors.white,
               ),
               onPressed: _toggleFlash,
@@ -703,6 +701,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   Future<void> _toggleFlash() async {
     if (_scanMode == _ScanMode.barcode) {
       await _scannerController?.toggleTorch();
+      if (mounted) setState(() => _isFlashOn = !_isFlashOn);
     } else {
       if (_cameraController == null ||
           !_cameraController!.value.isInitialized) {

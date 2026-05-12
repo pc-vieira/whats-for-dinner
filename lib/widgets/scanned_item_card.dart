@@ -31,8 +31,8 @@ class ScannedItemCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: item.selected
-              ? primaryColor.withAlpha(50)
-              : Colors.white.withAlpha(5),
+              ? primaryColor.withAlpha(120)
+              : colorScheme.onSurface.withAlpha(20),
         ),
       ),
       child: InkWell(
@@ -69,7 +69,7 @@ class ScannedItemCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: item.selected ? Colors.white : Colors.grey,
+                        color: colorScheme.onSurface,
                         decoration: item.selected
                             ? null
                             : TextDecoration.lineThrough,
@@ -82,9 +82,7 @@ class ScannedItemCard extends StatelessWidget {
                           'Qty: ${item.quantity}',
                           style: TextStyle(
                             fontSize: 13,
-                            color: item.selected
-                                ? Colors.grey[400]
-                                : Colors.grey[600],
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                         if (item.category != null) ...[
@@ -140,7 +138,7 @@ class ScannedItemCard extends StatelessWidget {
                   ),
                   IconButton(
                     key: ValueKey('delete_item_$index'),
-                    icon: Icon(Icons.close, size: 20, color: Colors.red[300]),
+                    icon: Icon(Icons.close, size: 20, color: colorScheme.error),
                     onPressed: onDelete,
                     tooltip: 'Remove',
                   ),
