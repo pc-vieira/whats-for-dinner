@@ -1,17 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
-
+import '../services/theme_provider.dart';
 class PreferencesScreen extends StatefulWidget {
-  const PreferencesScreen({super.key});
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
+
+  const PreferencesScreen({
+    super.key,
+    this.firestoreService,
+    this.authService,
+  });
 
   @override
   State<PreferencesScreen> createState() => _PreferencesScreenState();
 }
 
 class _PreferencesScreenState extends State<PreferencesScreen> {
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
+  late final FirestoreService _firestoreService;
+  late final AuthService _authService;
   List<String> _selectedAllergies = [];
   bool _isLoading = true;
 
@@ -31,6 +39,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   @override
   void initState() {
     super.initState();
+    _firestoreService = widget.firestoreService ?? FirestoreService();
+    _authService = widget.authService ?? AuthService();
     _loadAllergies();
   }
 
@@ -89,6 +99,23 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const Text(
+            'App Settings',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          Consumer<ThemeProvider>(
+            builder: (context, themeProvider, child) {
+              return SwitchListTile(
+                key: const ValueKey('light_mode_switch'),
+                title: const Text('Light Mode'),
+                value: !themeProvider.isDarkMode,
+                onChanged: (bool value) {
+                  themeProvider.toggleTheme(!value);
+                },
+              );
+            },
+          ),
+          const Divider(height: 32),
           const Text(
             'Select your allergies so we can filter recipes for you:',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
