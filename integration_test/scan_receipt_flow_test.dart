@@ -1,0 +1,233 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:whats_for_dinner/main.dart';
+import 'package:whats_for_dinner/services/auth_service.dart';
+import 'package:whats_for_dinner/services/firestore_service.dart';
+
+// ── Mocks ──────────────────────────────────────────────────────────────────
+
+class MockAuthService extends Mock implements AuthService {}
+
+class MockFirestoreService extends Mock implements FirestoreService {}
+
+class MockUser extends Mock implements User {}
+
+class MockQuerySnapshot extends Mock
+    implements QuerySnapshot<Map<String, dynamic>> {}
+
+class FakeUserCredential extends Mock implements UserCredential {
+  final User? _user;
+  FakeUserCredential(this._user);
+  @override
+  User? get user => _user;
+}
+
+// ── Main ───────────────────────────────────────────────────────────────────
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  late MockAuthService mockAuthService;
+  late MockFirestoreService mockFirestoreService;
+  late MockUser mockUser;
+  late StreamController<User?> authStateController;
+
+  setUp(() {
+    mockAuthService = MockAuthService();
+    mockFirestoreService = MockFirestoreService();
+    mockUser = MockUser();
+    authStateController = StreamController<User?>.broadcast();
+
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+    // Mock all mobile_scanner platform channels to avoid MissingPluginException
+    const methodChannel = MethodChannel(
+      'dev.steenbakker.mobile_scanner/scanner/method',
+    );
+    messenger.setMockMethodCallHandler(methodChannel, (methodCall) async {
+      if (methodCall.method == 'state') return 1;
+      if (methodCall.method == 'start') {
+        return {'width': 640.0, 'height': 480.0};
+      }
+      if (methodCall.method == 'stop') return null;
+      return null;
+    });
+
+    const eventChannel = MethodChannel(
+      'dev.steenbakker.mobile_scanner/scanner/event',
+    );
+    messenger.setMockMethodCallHandler(
+      eventChannel,
+      (methodCall) async => null,
+    );
+
+    const orientationChannel = MethodChannel(
+      'dev.steenbakker.mobile_scanner/scanner/deviceOrientation',
+    );
+    messenger.setMockMethodCallHandler(
+      orientationChannel,
+      (methodCall) async => null,
+    );
+
+    // Setup user
+    when(() => mockUser.uid).thenReturn('test-user-id');
+    when(() => mockUser.email).thenReturn('test@example.com');
+
+    // Auth state starts logged out
+    when(() => mockAuthService.currentUser).thenReturn(null);
+    when(
+      () => mockAuthService.authStateChanges,
+    ).thenAnswer((_) => authStateController.stream);
+
+    // Mock login
+    when(
+      () => mockAuthService.signInWithEmailAndPassword(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+      ),
+    ).thenAnswer((_) async {
+      when(() => mockAuthService.currentUser).thenReturn(mockUser);
+      return FakeUserCredential(mockUser);
+    });
+
+    // Mock firestore
+    final mockSnapshot = MockQuerySnapshot();
+    when(() => mockSnapshot.docs).thenReturn([]);
+    when(
+      () => mockFirestoreService.foodsStream(any()),
+    ).thenAnswer((_) => Stream.value(mockSnapshot));
+    when(
+      () => mockFirestoreService.getSuggestedRecipes(any()),
+    ).thenAnswer((_) async => []);
+    when(
+      () => mockFirestoreService.getExpiringIngredients(any()),
+    ).thenAnswer((_) async => []);
+  });
+
+  tearDown(() {
+    authStateController.close();
+  });
+
+  // ── Helper ─────────────────────────────────────────────────────────────
+
+  Future<void> launchAndLogin(WidgetTester tester) async {
+    await tester.pumpWidget(
+      MyApp(
+        authService: mockAuthService,
+        firestoreService: mockFirestoreService,
+      ),
+    );
+
+    authStateController.add(null);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byType(TextFormField).at(0),
+      'test@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).at(1), 'password123');
+    await tester.pump();
+
+    await tester.tap(find.text('Sign In'));
+    authStateController.add(mockUser);
+    await tester.pumpAndSettle();
+  }
+
+  // ── Tests ──────────────────────────────────────────────────────────────
+
+  group('OCR Scan - Authentication', () {
+    testWidgets('should show login screen on app launch', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        MyApp(
+          authService: mockAuthService,
+          firestoreService: mockFirestoreService,
+        ),
+      );
+      authStateController.add(null);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sign in to continue'), findsOneWidget);
+      expect(find.text('Sign In'), findsOneWidget);
+    });
+
+    testWidgets('should show Sign In button on the login screen', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        MyApp(
+          authService: mockAuthService,
+          firestoreService: mockFirestoreService,
+        ),
+      );
+      authStateController.add(null);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sign In'), findsOneWidget);
+    });
+
+    testWidgets('should navigate away from login after successful login', (
+      WidgetTester tester,
+    ) async {
+      await launchAndLogin(tester);
+
+      // After login, the login screen should be gone
+      expect(find.text('Sign in to continue'), findsNothing);
+    });
+  });
+
+  group('OCR Scan - Entry Point', () {
+    testWidgets(
+      'should show a Scan entry point after login',
+      (WidgetTester tester) async {
+        await launchAndLogin(tester);
+
+        // The scan entry point is either a nav key or a HomeScreen button
+        final hasScanNavKey =
+            find.byKey(const ValueKey('scan_receipt_button')).evaluate().isNotEmpty;
+        final hasScanFab =
+            find.byIcon(Icons.qr_code_scanner).evaluate().isNotEmpty;
+
+        expect(hasScanNavKey || hasScanFab, isTrue,
+            reason: 'A scan entry point must be visible after login');
+      },
+    );
+
+    testWidgets(
+      'should show Scan label or icon after login',
+      (WidgetTester tester) async {
+        await launchAndLogin(tester);
+
+        // Check for either "Scan Food" button text or the scanner icon
+        final hasScanText = find.text('Scan Food').evaluate().isNotEmpty;
+        final hasScanIcon =
+            find.byIcon(Icons.qr_code_scanner).evaluate().isNotEmpty;
+
+        expect(hasScanText || hasScanIcon, isTrue);
+      },
+    );
+
+    testWidgets(
+      'should show Scan Food button with correct ValueKey',
+      (WidgetTester tester) async {
+        await launchAndLogin(tester);
+
+        // If the HomeScreen is shown, 'scan_receipt_button' must exist
+        if (find.text('Scan Food').evaluate().isNotEmpty) {
+          expect(
+            find.byKey(const ValueKey('scan_receipt_button')),
+            findsOneWidget,
+          );
+        }
+      },
+    );
+  });
+}

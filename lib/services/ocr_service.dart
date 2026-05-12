@@ -12,9 +12,13 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 /// await service.close();
 /// ```
 class OcrService {
-  final TextRecognizer _recognizer = TextRecognizer(
-    script: TextRecognitionScript.latin,
-  );
+  final TextRecognizer _recognizer;
+
+  /// Creates an [OcrService]. You can optionally provide a [recognizer]
+  /// for unit testing (mocking).
+  OcrService({TextRecognizer? recognizer})
+      : _recognizer = recognizer ??
+            TextRecognizer(script: TextRecognitionScript.latin);
 
   /// Processes the image at [imagePath] and returns every non-empty
   /// text line found, preserving reading order.
