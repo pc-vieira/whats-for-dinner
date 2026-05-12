@@ -1,6 +1,0 @@
-00:00 +0: loading /home/rafael-fernandes/Secretária/ES_project/2LEIC09T1/integration_test/intelligent_recipe_finder_flow_test.dart
-Building Linux application...                                   
-✓ Built build/linux/x64/debug/bundle/whats_for_dinner
-00:00 +0: Full flow: Login and navigate to Intelligent Recipe Finder
-00:03 +1: (tearDownAll)
-00:03 +1: All tests passed!

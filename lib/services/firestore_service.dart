@@ -231,7 +231,7 @@ class FirestoreService {
     // 1. Fetch user's pantry items
     final userFoodsSnapshot = await _userFoods(userId).get();
 
-    final pantryNames = <String>{};
+    final pantryQuantities = <String, double>{};
     final expiringPantryNames = <String>{};
     final now = DateTime.now();
 
@@ -241,7 +241,10 @@ class FirestoreService {
       final name = (parsed['name'] ?? '').toLowerCase().trim();
 
       if (name.isNotEmpty) {
-        pantryNames.add(name);
+        final qty =
+            double.tryParse(parsed['quantity'] ?? '0') ??
+            1.0; // Default to 1 if present but no qty
+        pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qty;
 
         // Check expiration
         final expRaw = data['expirationDate'];
@@ -263,7 +266,7 @@ class FirestoreService {
       }
     }
 
-    if (pantryNames.isEmpty) return [];
+    if (pantryQuantities.isEmpty) return [];
 
     // 2. Fetch user's allergies for filtering
     final userSnapshot = await _db.collection('users').doc(userId).get();
@@ -323,10 +326,12 @@ class FirestoreService {
         final name = ingredient['name'] ?? '';
         final nameLower = name.toLowerCase().trim();
         bool found = false;
-        for (final pantryItem in pantryNames) {
+        for (final entry in pantryQuantities.entries) {
+          final pantryItem = entry.key;
           if (nameLower.contains(pantryItem) ||
               pantryItem.contains(nameLower)) {
             found = true;
+            ingredient['availableQuantity'] = entry.value.toString();
             // Does this recipe use an expiring item?
             if (expiringPantryNames.contains(pantryItem)) {
               expiringMatchCount++;

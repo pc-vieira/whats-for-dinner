@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import '../services/ingredient_scaler.dart';
+
+class RecipeDetailScreen extends StatefulWidget {
+  final Map<String, dynamic> recipe;
+  final int numGuests;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
@@ -11,6 +16,7 @@ class RecipeDetailScreen extends StatefulWidget {
   const RecipeDetailScreen({
     super.key,
     required this.recipe,
+    this.numGuests = 1,
     this.firestoreService,
     this.authService,
   });
@@ -20,6 +26,7 @@ class RecipeDetailScreen extends StatefulWidget {
 }
 
 class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
+  late int _numGuests;
   late final FirestoreService _firestoreService;
   late final AuthService _authService;
 
@@ -31,6 +38,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   @override
   void initState() {
     super.initState();
+    _numGuests = widget.numGuests;
     _firestoreService = widget.firestoreService ?? FirestoreService();
     _authService = widget.authService ?? AuthService();
   }
@@ -108,6 +116,16 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final recipe = widget.recipe;
+    final title = recipe['title'] ?? 'Recipe Detail';
+    final matchingIngredients = List<Map<String, dynamic>>.from(
+      (recipe['matchingIngredients'] as List? ?? []).map(
+        (e) => Map<String, dynamic>.from(e),
+      ),
+    );
+    final missingIngredients = List<Map<String, dynamic>>.from(
+      (recipe['missingIngredients'] as List? ?? []).map(
+        (e) => Map<String, dynamic>.from(e),
     final title = widget.recipe['title'] ?? 'Recipe Detail';
     final matchingIngredients = List<Map<String, String>>.from(
       (widget.recipe['matchingIngredients'] as List? ?? []).map(
@@ -119,6 +137,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         (e) => Map<String, String>.from(e),
       ),
     );
+    final allIngredients = [...matchingIngredients, ...missingIngredients];
 
     return Scaffold(
       appBar: AppBar(
@@ -210,6 +229,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ),
             const SizedBox(height: 24),
 
+            // Guest Selector
+            _buildGuestSelector(),
+            const SizedBox(height: 32),
+
             // Ingredient Breakdown Text
             const Text(
               'Ingredient Breakdown',
@@ -221,29 +244,120 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ),
             const SizedBox(height: 16),
 
-            // Matching Ingredients
-            ...matchingIngredients.map(
-              (ing) => _buildIngredientTile(
-                context: context,
-                name: ing['name'] ?? '',
-                quantity: ing['quantity'] ?? '',
-                unit: ing['unit'] ?? '',
-                status: 'In Pantry',
-                isMissing: false,
-              ),
-            ),
+            // All Ingredients with dynamic status
+            ...allIngredients.map((ing) {
+              final name = ing['name'] ?? '';
+              final originalQuantity = ing['quantity'] ?? '';
+              final unit = ing['unit'] ?? '';
+              final availableQuantityStr = ing['availableQuantity'];
 
-            // Missing Ingredients
-            ...missingIngredients.map(
-              (ing) => _buildIngredientTile(
+              // Calculate needed quantity for current guests
+              final scaledQuantityStr = IngredientScaler.scaleQuantity(
+                originalQuantity,
+                _numGuests,
+              );
+
+              final needed = double.tryParse(scaledQuantityStr) ?? 0.0;
+              final available =
+                  double.tryParse(availableQuantityStr ?? '0') ?? 0.0;
+
+              // It's missing if it wasn't found in pantry OR if we need more than we have
+              // (Note: if needed is 0 because it's non-numeric, we rely on whether it was found)
+              bool isLow = false;
+              if (availableQuantityStr == null) {
+                isLow = true;
+              } else if (needed > 0 && needed > available) {
+                isLow = true;
+              }
+
+              return _buildIngredientTile(
                 context: context,
-                name: ing['name'] ?? '',
-                quantity: ing['quantity'] ?? '',
-                unit: ing['unit'] ?? '',
-                status: 'Low Quantity',
-                isMissing: true,
+                name: name,
+                quantity: originalQuantity,
+                unit: unit,
+                status: isLow ? 'Low Quantity' : 'In Pantry',
+                isMissing: isLow,
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGuestSelector() {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest.withAlpha(100),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withAlpha(10)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.people_outline, color: colorScheme.primary),
+              const SizedBox(width: 12),
+              const Text(
+                'Guests',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
               ),
+            ],
+          ),
+          Row(
+            children: [
+              _buildRoundButton(
+                icon: Icons.remove,
+                onPressed: _numGuests > 1
+                    ? () => setState(() => _numGuests--)
+                    : null,
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  '$_numGuests',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              _buildRoundButton(
+                icon: Icons.add,
+                onPressed: () => setState(() => _numGuests++),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRoundButton({required IconData icon, VoidCallback? onPressed}) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: onPressed != null
+                  ? colorScheme.primary.withAlpha(100)
+                  : Colors.grey.withAlpha(50),
             ),
+          ),
+          child: Icon(
+            icon,
+            size: 20,
+            color: onPressed != null ? colorScheme.primary : Colors.grey,
+          ),
 
             const SizedBox(height: 32),
             _buildCommunityReviewsSection(),
@@ -265,13 +379,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         ? Theme.of(context).colorScheme.tertiary
         : Theme.of(context).colorScheme.secondary;
 
-    String displayQuantity = quantity;
-    final qtyNum = double.tryParse(quantity);
-    if (qtyNum != null) {
-      displayQuantity = qtyNum == qtyNum.toInt()
-          ? qtyNum.toInt().toString()
-          : qtyNum.toString();
-    }
+    final displayQuantity = IngredientScaler.scaleQuantity(
+      quantity,
+      _numGuests,
+    );
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
