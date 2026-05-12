@@ -96,19 +96,18 @@ void main() {
       },
     );
 
-    test(
-      'getRecipeStream returns a stream for a specific recipe',
-      () async {
-        final recipeData = {'title': 'Stream Recipe'};
-        final recipeRef = await fakeFirestore.collection('recipes').add(recipeData);
+    test('getRecipeStream returns a stream for a specific recipe', () async {
+      final recipeData = {'title': 'Stream Recipe'};
+      final recipeRef = await fakeFirestore
+          .collection('recipes')
+          .add(recipeData);
 
-        final stream = firestoreService.getRecipeStream(recipeRef.id);
-        final snapshot = await stream.first;
+      final stream = firestoreService.getRecipeStream(recipeRef.id);
+      final snapshot = await stream.first;
 
-        expect(snapshot.exists, true);
-        expect(snapshot.data()?['title'], 'Stream Recipe');
-      },
-    );
+      expect(snapshot.exists, true);
+      expect(snapshot.data()?['title'], 'Stream Recipe');
+    });
 
     test(
       'addReview updates recipe with average rating and new review',

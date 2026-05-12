@@ -1,3 +1,4 @@
+// ignore_for_file: subtype_of_sealed_class
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -46,15 +47,68 @@ class MockHttpClientResponse extends Mock implements HttpClientResponse {
     bool? cancelOnError,
   }) {
     return Stream<List<int>>.fromIterable([
-      [0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x01, 0x00, 0x01, 0x00, 0x80, 0x00, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x21, 0xf9, 0x04, 0x01, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x02, 0x02, 0x44, 0x01, 0x00, 0x3b],
-    ]).listen(onData, onError: onError, onDone: onDone, cancelOnError: cancelOnError);
+      [
+        0x47,
+        0x49,
+        0x46,
+        0x38,
+        0x39,
+        0x61,
+        0x01,
+        0x00,
+        0x01,
+        0x00,
+        0x80,
+        0x00,
+        0x00,
+        0xff,
+        0xff,
+        0xff,
+        0x00,
+        0x00,
+        0x00,
+        0x21,
+        0xf9,
+        0x04,
+        0x01,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x2c,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x01,
+        0x00,
+        0x01,
+        0x00,
+        0x00,
+        0x02,
+        0x02,
+        0x44,
+        0x01,
+        0x00,
+        0x3b,
+      ],
+    ]).listen(
+      onData,
+      onError: onError,
+      onDone: onDone,
+      cancelOnError: cancelOnError,
+    );
   }
 }
 
 class MockFirestoreService extends Mock implements FirestoreService {}
+
 class MockAuthService extends Mock implements AuthService {}
+
 class MockUser extends Mock implements User {}
-class MockDocumentSnapshot extends Mock implements DocumentSnapshot<Map<String, dynamic>> {}
+
+class MockDocumentSnapshot extends Mock
+    implements DocumentSnapshot<Map<String, dynamic>> {}
 
 void main() {
   setUpAll(() {
@@ -87,11 +141,8 @@ void main() {
   }
 
   testWidgets('renders Community Reviews section', (WidgetTester tester) async {
-    final recipe = {
-      'id': 'recipe1',
-      'title': 'Test Recipe',
-    };
-    
+    final recipe = {'id': 'recipe1', 'title': 'Test Recipe'};
+
     final mockDoc = MockDocumentSnapshot();
     when(() => mockDoc.data()).thenReturn({
       'averageRating': 4.5,
@@ -101,12 +152,13 @@ void main() {
           'comment': 'Great!',
           'authorName': 'user1',
           'createdAt': Timestamp.now(),
-        }
-      ]
+        },
+      ],
     });
-    
-    when(() => mockFirestoreService.getRecipeStream('recipe1'))
-        .thenAnswer((_) => Stream.value(mockDoc));
+
+    when(
+      () => mockFirestoreService.getRecipeStream('recipe1'),
+    ).thenAnswer((_) => Stream.value(mockDoc));
 
     await tester.pumpWidget(createWidgetUnderTest(recipe));
     await tester.pumpAndSettle();
@@ -118,19 +170,18 @@ void main() {
   });
 
   testWidgets('adds a review on submit', (WidgetTester tester) async {
-    final recipe = {
-      'id': 'recipe1',
-      'title': 'Test Recipe',
-    };
-    
+    final recipe = {'id': 'recipe1', 'title': 'Test Recipe'};
+
     final mockDoc = MockDocumentSnapshot();
     when(() => mockDoc.data()).thenReturn({});
-    
-    when(() => mockFirestoreService.getRecipeStream('recipe1'))
-        .thenAnswer((_) => Stream.value(mockDoc));
-    
-    when(() => mockFirestoreService.addReview('recipe1', any()))
-        .thenAnswer((_) => Future.value());
+
+    when(
+      () => mockFirestoreService.getRecipeStream('recipe1'),
+    ).thenAnswer((_) => Stream.value(mockDoc));
+
+    when(
+      () => mockFirestoreService.addReview('recipe1', any()),
+    ).thenAnswer((_) => Future.value());
 
     await tester.pumpWidget(createWidgetUnderTest(recipe));
     await tester.pumpAndSettle();
@@ -167,6 +218,6 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => mockFirestoreService.addReview('recipe1', any())).called(1);
-    expect(find.text('Review submitted successfully!'), findsOneWidget);
+    expect(find.text('Review saved successfully!'), findsOneWidget);
   });
 }

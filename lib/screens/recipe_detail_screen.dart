@@ -26,6 +26,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   final TextEditingController _commentController = TextEditingController();
   double _selectedRating = 0.0;
   bool _isSubmitting = false;
+  bool _hasInitializedReviewForm = false;
 
   @override
   void initState() {
@@ -42,9 +43,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
   Future<void> _submitReview() async {
     if (_selectedRating == 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a rating.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please select a rating.')));
       return;
     }
 
@@ -64,8 +65,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
     final user = _authService.currentUser;
     final userId = user?.uid;
-    final displayName = user?.displayName != null && user!.displayName!.isNotEmpty 
-        ? user.displayName 
+    final displayName =
+        (user?.displayName != null && user!.displayName!.isNotEmpty)
+        ? user.displayName
+        : (user?.email != null && user!.email!.isNotEmpty)
+        ? user.email!.split('@')[0]
         : 'Anonymous Cook';
 
     final reviewData = {
@@ -84,14 +88,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           _commentController.clear();
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Review submitted successfully!')),
+          const SnackBar(content: Text('Review saved successfully!')),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to submit review: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to submit review: $e')));
       }
     } finally {
       if (mounted) {
@@ -336,11 +340,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         }
 
         final data = snapshot.data?.data();
-        
+
         // If data is null, fallback to the initial recipe data just in case
         final reviewsRaw = data?['reviews'] ?? widget.recipe['reviews'] ?? [];
         final reviews = List<Map<String, dynamic>>.from(reviewsRaw);
-        
+
         // Sort reviews newest first
         reviews.sort((a, b) {
           final tA = a['createdAt'] as Timestamp?;
@@ -351,8 +355,31 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           return 0;
         });
 
-        final double averageRating = (data?['averageRating'] ?? widget.recipe['averageRating'] ?? 0.0).toDouble();
+        final double averageRating =
+            (data?['averageRating'] ?? widget.recipe['averageRating'] ?? 0.0)
+                .toDouble();
         final int reviewCount = reviews.length;
+
+        // Check if current user has already reviewed
+        final currentUserId = _authService.currentUser?.uid;
+        final existingReview = reviews.firstWhere(
+          (r) => r['userId'] == currentUserId,
+          orElse: () => {},
+        );
+        final bool hasExistingReview = existingReview.isNotEmpty;
+
+        // Pre-fill the form once if an existing review is found
+        if (hasExistingReview && !_hasInitializedReviewForm) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              setState(() {
+                _selectedRating = (existingReview['rating'] ?? 0.0).toDouble();
+                _commentController.text = existingReview['comment'] ?? '';
+                _hasInitializedReviewForm = true;
+              });
+            }
+          });
+        }
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -366,7 +393,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            
+
             // Rating Overview
             if (reviewCount > 0)
               Row(
@@ -403,7 +430,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 'No reviews yet. Be the first to review!',
                 style: TextStyle(color: Colors.grey),
               ),
-            
+
             const SizedBox(height: 24),
 
             // Write Review Card
@@ -419,9 +446,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Rate this recipe',
-                        style: TextStyle(
+                      Text(
+                        hasExistingReview
+                            ? 'Edit your review'
+                            : 'Rate this recipe',
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
@@ -442,10 +471,15 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                               });
                             },
                             child: Icon(
-                              _selectedRating > index && _selectedRating < index + 1
+                              _selectedRating > index &&
+                                      _selectedRating < index + 1
                                   ? Icons.star_half
-                                  : (_selectedRating >= index + 1 ? Icons.star : Icons.star_border),
-                              color: _selectedRating > index ? Colors.amber : Colors.grey,
+                                  : (_selectedRating >= index + 1
+                                        ? Icons.star
+                                        : Icons.star_border),
+                              color: _selectedRating > index
+                                  ? Colors.amber
+                                  : Colors.grey,
                               size: starSize,
                             ),
                           );
@@ -458,8 +492,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                     controller: _commentController,
                     style: const TextStyle(fontSize: 14, color: Colors.white),
                     decoration: InputDecoration(
-                      hintText: 'Leave a comment about substitutions, taste, or difficulty...',
-                      hintStyle: TextStyle(fontSize: 14, color: Colors.grey.shade500),
+                      hintText:
+                          'Leave a comment about substitutions, taste, or difficulty...',
+                      hintStyle: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey.shade500,
+                      ),
                       filled: true,
                       fillColor: Colors.black12,
                       border: OutlineInputBorder(
@@ -472,7 +510,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide(color: Theme.of(context).colorScheme.primary),
+                        borderSide: BorderSide(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                       contentPadding: const EdgeInsets.all(12),
                     ),
@@ -493,22 +533,29 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                         ),
                         elevation: 0,
                       ),
-                      child: _isSubmitting 
-                        ? const SizedBox(
-                            width: 20, 
-                            height: 20, 
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black)
-                          )
-                        : const Text(
-                            'Submit Review',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
+                      child: _isSubmitting
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.black,
+                              ),
+                            )
+                          : Text(
+                              hasExistingReview
+                                  ? 'Update Review'
+                                  : 'Submit Review',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                     ),
                   ),
                 ],
               ),
             ),
-            
+
             const SizedBox(height: 24),
 
             // Review List
@@ -535,7 +582,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         } else if (index == rating.floor() && rating % 1 != 0) {
           return Icon(Icons.star_half, color: Colors.amber, size: size);
         } else {
-          return Icon(Icons.star_border, color: Colors.grey.shade600, size: size);
+          return Icon(
+            Icons.star_border,
+            color: Colors.grey.shade600,
+            size: size,
+          );
         }
       }),
     );
@@ -545,7 +596,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final rating = (review['rating'] ?? 0).toDouble();
     final comment = review['comment'] ?? '';
     final authorName = review['authorName'] ?? 'Anonymous';
-    
+
     // Format timestamp to "X days ago" string
     String timeAgoStr = 'Just now';
     if (review['createdAt'] is Timestamp) {
@@ -556,18 +607,19 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       } else if (diff.inHours > 0) {
         timeAgoStr = '${diff.inHours} hour${diff.inHours == 1 ? '' : 's'} ago';
       } else if (diff.inMinutes > 0) {
-        timeAgoStr = '${diff.inMinutes} minute${diff.inMinutes == 1 ? '' : 's'} ago';
+        timeAgoStr =
+            '${diff.inMinutes} minute${diff.inMinutes == 1 ? '' : 's'} ago';
       }
     }
 
-    final avatarText = authorName.isNotEmpty ? authorName.substring(0, 1).toUpperCase() : 'A';
+    final avatarText = authorName.isNotEmpty
+        ? authorName.substring(0, 1).toUpperCase()
+        : 'A';
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: Colors.grey.shade800),
-        ),
+        border: Border(bottom: BorderSide(color: Colors.grey.shade800)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -583,8 +635,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                     child: Text(
                       avatarText,
                       style: const TextStyle(
-                        fontSize: 14, 
-                        fontWeight: FontWeight.bold, 
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
                         color: Colors.black,
                       ),
                     ),

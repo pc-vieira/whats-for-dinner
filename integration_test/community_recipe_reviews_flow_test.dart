@@ -35,7 +35,9 @@ void main() {
   }
 
   group('Community Recipe Reviews Flow', () {
-    testWidgets('should submit a review and display it', (WidgetTester tester) async {
+    testWidgets('should submit a review and display it', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle(const Duration(seconds: 3));
 
@@ -52,7 +54,7 @@ void main() {
         // No recipes available to test, abort gracefully
         return;
       }
-      
+
       await tester.tap(viewDetailsButton.first);
       await tester.pumpAndSettle(const Duration(seconds: 3));
 
@@ -67,7 +69,7 @@ void main() {
       // 5. Rate 4 stars
       final starIcons = find.byIcon(Icons.star_border);
       expect(starIcons, findsWidgets);
-      
+
       // Tap the 4th star (index 3)
       await tester.tap(starIcons.at(3));
       await tester.pumpAndSettle();
@@ -90,7 +92,7 @@ void main() {
         const Offset(0, -300),
       );
       await tester.pumpAndSettle();
-      
+
       expect(find.text('This is an automated test review!'), findsOneWidget);
     });
   });

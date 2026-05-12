@@ -227,7 +227,7 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
     return Scaffold(
       extendBody: true,
       body: IndexedStack(
-        index: _currentIndex, 
+        index: _currentIndex,
         children: [
           _pages[0],
           _pages[1],
@@ -273,47 +273,49 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                  Transform.translate(
-                    offset: const Offset(0, -12),
-                    child: Container(
-                      height: 54,
-                      width: 54,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primary,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Theme.of(context).colorScheme.primary.withAlpha(80),
-                            blurRadius: 16,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.qr_code_scanner,
-                        size: 26,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  Transform.translate(
-                    offset: const Offset(0, -8),
-                    child: Text(
-                      'Scan',
-                      style: TextStyle(
-                        color: _currentIndex == 2
-                            ? Theme.of(context).colorScheme.primary
-                            : Colors.grey,
-                        fontSize: 12,
-                        fontWeight: _currentIndex == 2
-                            ? FontWeight.bold
-                            : FontWeight.normal,
+                    Transform.translate(
+                      offset: const Offset(0, -12),
+                      child: Container(
+                        height: 54,
+                        width: 54,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primary,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.primary.withAlpha(80),
+                              blurRadius: 16,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.qr_code_scanner,
+                          size: 26,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    Transform.translate(
+                      offset: const Offset(0, -8),
+                      child: Text(
+                        'Scan',
+                        style: TextStyle(
+                          color: _currentIndex == 2
+                              ? Theme.of(context).colorScheme.primary
+                              : Colors.grey,
+                          fontSize: 12,
+                          fontWeight: _currentIndex == 2
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
             ),
             _buildNavItem(
               3,

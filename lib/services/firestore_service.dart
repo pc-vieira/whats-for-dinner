@@ -97,7 +97,9 @@ class FirestoreService {
     return recipes.orderBy('title').snapshots();
   }
 
-  Stream<DocumentSnapshot<Map<String, dynamic>>> getRecipeStream(String recipeId) {
+  Stream<DocumentSnapshot<Map<String, dynamic>>> getRecipeStream(
+    String recipeId,
+  ) {
     return recipes.doc(recipeId).snapshots();
   }
 
@@ -404,7 +406,7 @@ class FirestoreService {
 
       final data = doc.data()!;
       final reviews = List<Map<String, dynamic>>.from(data['reviews'] ?? []);
-      
+
       final userId = review['userId'];
       if (userId != null && userId.toString().isNotEmpty) {
         final existingIndex = reviews.indexWhere((r) => r['userId'] == userId);
@@ -429,5 +431,14 @@ class FirestoreService {
         'averageRating': averageRating,
       });
     });
+  }
+
+  Future<void> clearAllReviews() async {
+    final snapshot = await recipes.get();
+    final batch = _db.batch();
+    for (final doc in snapshot.docs) {
+      batch.update(doc.reference, {'reviews': [], 'averageRating': 0.0});
+    }
+    await batch.commit();
   }
 }
