@@ -595,49 +595,35 @@ You can find below information and references related with the project managemen
   2. Implement push notifications for expiring food items.
   3. Expand our integration testing, as our current test suite relies heavily on isolated mocks.
 
-#### Project Standards & Setup
+## Standards & Infrastructure
 
-To maintain a consistent development environment and high code quality, please refer to the following guides:
+To maintain a consistent development environment and high code quality, we follow strict engineering standards and leverage automated infrastructure.
 
-- **[Local Development Setup](SETUP.md):** Step-by-step instructions for setting up Flutter, Docker, and SonarQube.
-- **[Contribution Guidelines](CONTRIBUTING.md):** Rules for branching, commit messages (pair programming), and our Definition of Done.
+### Engineering Standards
+- **Style Guide:** We strictly adhere to the [Official Dart Style Guide](https://dart.dev/guides/language/effective-dart/style) and [Flutter Design Principles](https://docs.flutter.dev/perf/ui-performance).
+- **Architecture:** We follow a **Layered Architecture** (Presentation, Business Logic, Data Access) to ensure modularity and testability.
+- **Contribution:** All team members must follow the rules defined in [CONTRIBUTING.md](CONTRIBUTING.md), including pair programming and the Definition of Done.
+- **Setup:** Follow the "zero-to-code" guide in [SETUP.md](SETUP.md) for local environment initialization.
 
-#### Automation & Development Tools
+### Automation & Development Tools
+We use several automation scripts to simplify the developer experience:
+- **`scripts/clean_up.sh`**: Resets the project state (cleans build artifacts, re-installs dependencies).
+- **`scripts/coverage.sh`**: Generates a detailed HTML test coverage report.
+- **`scripts/setup-hooks.sh`**: Installs pre-commit hooks that run linting and tests before every commit.
 
-To simplify development and maintain high code quality, we have implemented several automation scripts:
+### CI/CD Pipeline (GitHub Actions)
+Our DevOps pipeline ensures that every change is validated before reaching production.
 
-- **Deep Clean & Setup:** `scripts/clean_up.sh`
-  - Resets the project state by running `flutter clean`, removing derived folders (e.g., `.dart_tool`, `ios/Pods`), and re-fetching dependencies. Useful for resolving build inconsistencies.
-- **Test Coverage Reporting:** `scripts/coverage.sh`
-  - Runs all tests with coverage enabled and generates a detailed HTML report in `coverage/html/index.html`.
-- **Pre-commit Hooks:** Managed via `.pre-commit-config.yaml` and `scripts/setup-hooks.sh`
-  - Automatically runs formatting, analysis, and tests before every commit to ensure no broken code is pushed.
-
-#### CI/CD (GitHub Actions)
-
-We have split our CI/CD pipelines into specialized workflows for better clarity and performance:
-
-1. **CI Pipeline (`.github/workflows/ci.yml`):**
-   - Triggered on push to any branch and all Pull Requests.
-   - Performs formatting, linting, and automated unit/integration tests with coverage.
-   - Executes **SonarQube Scan** to ensure code quality standards.
-   - Runs **Security Audit** (`dep_audit`).
-
-2. **Build Pipeline (`.github/workflows/main.yml`):**
-   - Triggered on push to `main` and Pull Requests.
-   - Generates release APKs for distribution.
-
-3. **Release Pipeline (`.github/workflows/release.yml`):**
-   - Triggered on push to `main`.
-   - Automatically generates version tags and creates a GitHub Release with changelogs.
+| Workflow | Triggers | Purpose |
+| :--- | :--- | :--- |
+| **CI Pipeline** (`ci.yml`) | Push to any branch, All Pull Requests | Runs linting, unit tests, integration tests, and SonarQube analysis. |
+| **Build Pipeline** (`main.yml`) | Push to `main`, Pull Requests to `main` | Builds the release APK for Android. |
+| **Release Pipeline** (`release.yml`) | Push to `main` | Generates tags and creates GitHub Releases with changelogs. |
 
 ### Static Analysis (SonarQube)
-To maintain high code quality, we use SonarQube. To set it up locally:
-1. Start the services: `docker compose up -d`
-2. Run the one-time setup: `./scripts/init_sonarqube.sh`
-3. Run the analysis: `./scripts/sonar_analyze.sh`
-
-*Note: If you run into issues with stale tokens or passwords, run `docker compose down -v` to reset the environment.*
+We use SonarQube for deep static analysis to track technical debt and maintainability.
+- **Local Analysis:** Instructions are available in [SETUP.md](SETUP.md).
+- **Dashboard:** Access the local dashboard at [http://localhost:9000](http://localhost:9000) after starting the services.
 
 ### Sprint 2
 

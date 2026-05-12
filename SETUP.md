@@ -22,7 +22,22 @@ flutter pub get
 ./scripts/setup-hooks.sh
 ```
 
-## 2. Static Analysis (SonarQube)
+## 2. Running the Application
+
+To run the application on your local machine:
+
+1.  **Ensure a device is connected:**
+    ```bash
+    flutter devices
+    ```
+2.  **Run the app:**
+    ```bash
+    flutter run
+    ```
+    > [!TIP]
+    > For faster development, use `r` for Hot Reload and `R` for Hot Restart in the terminal where the app is running.
+
+## 3. Static Analysis (SonarQube)
 
 We use SonarQube for code quality monitoring. To run it locally:
 
@@ -42,7 +57,7 @@ We use SonarQube for code quality monitoring. To run it locally:
    ./scripts/sonar_analyze.sh
    ```
 
-## 3. Running Tests
+## 4. Running Tests
 
 ```bash
 # Run all tests
@@ -51,3 +66,9 @@ flutter test
 # Run tests with coverage report
 ./scripts/coverage.sh
 ```
+
+## 5. Troubleshooting
+
+- **Missing `sonar-scanner`:** Ensure you have the SonarQube Docker container running.
+- **Flutter Build Errors:** Try running `./scripts/clean_up.sh` to reset the project state.
+- **Firebase Issues:** Ensure you have a valid `google-services.json` (Android) or `GoogleService-Info.plist` (iOS) if you are not using our shared development environment.
