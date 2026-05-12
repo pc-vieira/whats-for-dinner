@@ -17,10 +17,11 @@ It is organised by the following activities:
   * [User stories](#User-stories)
   * [Domain model](#Domain-model)
   * [User interfaces](#User-interfaces)
-* [Architecture and Design](#Architecture-And-Design)
+* [Architecture and Design](#Architecture-And-Design) 
   * [Logical architecture](#Logical-Architecture)
   * [Physical architecture](#Physical-Architecture)
   * [Functional prototype](#Functional-Prototype)
+* [Quality Assurance](#Quality-Assurance)
 * [Project management](#Project-Management)
   * [Sprint 0](#Sprint-0)
   * [Sprint 1](#Sprint-1)
@@ -463,6 +464,25 @@ Finally, we connected these components in a dedicated **Recipes Screen** (`lib/d
   <p>The Recipes Screen Prototype</p>
 </div>
 
+## Quality Assurance
+
+To maintain high code quality and ensure the reliability of _"What's for dinner?"_, we follow a comprehensive Quality Assurance strategy:
+
+### Automated Testing
+We implement tests at different levels of the architecture:
+- **Unit Testing:** We test individual business logic components (e.g., `AuthService`, `FirestoreService`, `InventoryManager`) using the standard Flutter test framework and `mocktail` for dependency isolation.
+- **Widget Testing:** We verify the UI behavior and state transitions of individual widgets (e.g., `LoginScreen`, `InventoryCard`).
+- **Integration Testing:** We perform end-to-end testing of core user flows (e.g., "Add Food Item", "Scan Receipt") using the `integration_test` package on real devices or emulators.
+
+### Static Analysis
+- **SonarQube:** We use SonarQube for deep static analysis of our code. It helps us identify code smells, vulnerabilities, and maintain a high level of technical debt control.
+- **Flutter Analyzer:** We strictly follow the `flutter_lints` rules to ensure idiomatic Dart code across the repository.
+
+### CI/CD Pipeline
+Every Pull Request is automatically analyzed and tested by our GitHub Actions pipeline. Merging is only permitted if all CI checks pass, ensuring that no broken code or poor-quality logic reaches the `main` branch.
+
+---
+
 ## Project management
 <!--
 Software project management is the art and science of planning and leading software projects, in which they are planned, implemented, monitored and controlled.
@@ -477,7 +497,7 @@ You can find below information and references related with the project managemen
 * Release management: [v0](#), v1, v2, v3, ...;
 * Sprint planning and retrospectives: 
   * plans: screenshots of Github Projects board at begin and end of each Sprint;
-  * retrospectives: meeting notes in a document in the repository, addressing the following questions:
+  * retrospectives: meeting notes in a document in the retrospective, addressing the following questions:
     * Did well: things we did well and should continue;
     * Do differently: things we should do differently and how;
     * Puzzles: things we don’t know yet if they are right or wrong;
@@ -575,22 +595,12 @@ You can find below information and references related with the project managemen
   2. Implement push notifications for expiring food items.
   3. Expand our integration testing, as our current test suite relies heavily on isolated mocks.
 
-#### Testing
+#### Project Standards & Setup
 
-We prioritize quality through a combination of unit, widget, and integration testing. During this sprint, we heavily focused on isolating and testing our core logic.
+To maintain a consistent development environment and high code quality, please refer to the following guides:
 
-##### Unit & Widget Testing
-* **Service Layer Tests:** Implemented comprehensive unit tests for `AuthService`, `RealCameraService`, and `FirestoreService`. We successfully isolated these tests from external hardware and live databases using the `mocktail` package and `FakeFirebaseFirestore`.
-* **API & Mock HTTP Tests:** Verified the `OpenFoodFactsService` by mocking HTTP responses to ensure graceful handling of API failures (network issues, missing products, invalid JSON) and correct display name formatting.
-* **Model Serialization Tests:** Verified the parsing logic of the `Food` and `ScannedItem` models. Assured that varying date formats do not cause silent failures and that default scanning values function correctly.
-* **Filter Logic Tests:** Verified that the Allergy Safe Recipe Finder correctly excludes recipes containing user-defined allergens.
-
-##### Integration Testing
-* **Recipe Discovery Flow:** Tested the complete flow from updating the pantry inventory to receiving accurate, safe meal suggestions via the Intelligent Recipe Finder.
-
-##### Known Bugs & Issues
-1. **Navigation Bug:** Users are currently forced to return to the home menu to navigate between the Preferences and Intelligent Recipe Finder screens.
-2. **UI Clutter:** Displaying more than three expiration warnings at once causes slight UI overlapping on smaller device screens.
+- **[Local Development Setup](SETUP.md):** Step-by-step instructions for setting up Flutter, Docker, and SonarQube.
+- **[Contribution Guidelines](CONTRIBUTING.md):** Rules for branching, commit messages (pair programming), and our Definition of Done.
 
 #### Automation & Development Tools
 
@@ -605,10 +615,29 @@ To simplify development and maintain high code quality, we have implemented seve
 
 #### CI/CD (GitHub Actions)
 
-Our CI pipeline (`.github/workflows/main.yml`) automatically performs the following on every push or pull request:
-1. **Formatting & Linting:** Verifies code style and static analysis.
-2. **Automated Testing:** Executes the full suite of unit and widget tests.
-3. **Security & Quality Audit:** Runs `dart pub audit` and checks for outdated dependencies.
+We have split our CI/CD pipelines into specialized workflows for better clarity and performance:
+
+1. **CI Pipeline (`.github/workflows/ci.yml`):**
+   - Triggered on push to any branch and all Pull Requests.
+   - Performs formatting, linting, and automated unit/integration tests with coverage.
+   - Executes **SonarQube Scan** to ensure code quality standards.
+   - Runs **Security Audit** (`dep_audit`).
+
+2. **Build Pipeline (`.github/workflows/main.yml`):**
+   - Triggered on push to `main` and Pull Requests.
+   - Generates release APKs for distribution.
+
+3. **Release Pipeline (`.github/workflows/release.yml`):**
+   - Triggered on push to `main`.
+   - Automatically generates version tags and creates a GitHub Release with changelogs.
+
+### Static Analysis (SonarQube)
+To maintain high code quality, we use SonarQube. To set it up locally:
+1. Start the services: `docker compose up -d`
+2. Run the one-time setup: `./scripts/init_sonarqube.sh`
+3. Run the analysis: `./scripts/sonar_analyze.sh`
+
+*Note: If you run into issues with stale tokens or passwords, run `docker compose down -v` to reset the environment.*
 
 ### Sprint 2
 
@@ -622,4 +651,3 @@ Our CI pipeline (`.github/workflows/main.yml`) automatically performs the follow
 ### Sprint 4
 
 ### Final Release
-
