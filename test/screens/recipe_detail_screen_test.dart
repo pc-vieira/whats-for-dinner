@@ -1,0 +1,223 @@
+// ignore_for_file: subtype_of_sealed_class
+import 'dart:async';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:whats_for_dinner/screens/recipe_detail_screen.dart';
+import 'package:whats_for_dinner/services/firestore_service.dart';
+import 'package:whats_for_dinner/services/auth_service.dart';
+
+class MockHttpOverrides extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    return MockHttpClient();
+  }
+}
+
+class MockHttpClient extends Mock implements HttpClient {
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) {
+    return Future.value(MockHttpClientRequest());
+  }
+}
+
+class MockHttpClientRequest extends Mock implements HttpClientRequest {
+  @override
+  Future<HttpClientResponse> close() {
+    return Future.value(MockHttpClientResponse());
+  }
+}
+
+class MockHttpClientResponse extends Mock implements HttpClientResponse {
+  @override
+  int get statusCode => 200;
+  @override
+  int get contentLength => 0;
+  @override
+  HttpClientResponseCompressionState get compressionState =>
+      HttpClientResponseCompressionState.notCompressed;
+  @override
+  StreamSubscription<List<int>> listen(
+    void Function(List<int> event)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) {
+    return Stream<List<int>>.fromIterable([
+      [
+        0x47,
+        0x49,
+        0x46,
+        0x38,
+        0x39,
+        0x61,
+        0x01,
+        0x00,
+        0x01,
+        0x00,
+        0x80,
+        0x00,
+        0x00,
+        0xff,
+        0xff,
+        0xff,
+        0x00,
+        0x00,
+        0x00,
+        0x21,
+        0xf9,
+        0x04,
+        0x01,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x2c,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x01,
+        0x00,
+        0x01,
+        0x00,
+        0x00,
+        0x02,
+        0x02,
+        0x44,
+        0x01,
+        0x00,
+        0x3b,
+      ],
+    ]).listen(
+      onData,
+      onError: onError,
+      onDone: onDone,
+      cancelOnError: cancelOnError,
+    );
+  }
+}
+
+class MockFirestoreService extends Mock implements FirestoreService {}
+
+class MockAuthService extends Mock implements AuthService {}
+
+class MockUser extends Mock implements User {}
+
+class MockDocumentSnapshot extends Mock
+    implements DocumentSnapshot<Map<String, dynamic>> {}
+
+void main() {
+  setUpAll(() {
+    HttpOverrides.global = MockHttpOverrides();
+    registerFallbackValue(<String, dynamic>{});
+  });
+
+  late MockFirestoreService mockFirestoreService;
+  late MockAuthService mockAuthService;
+  late MockUser mockUser;
+
+  setUp(() {
+    mockFirestoreService = MockFirestoreService();
+    mockAuthService = MockAuthService();
+    mockUser = MockUser();
+
+    when(() => mockUser.uid).thenReturn('test-uid');
+    when(() => mockUser.email).thenReturn('tester@example.com');
+    when(() => mockAuthService.currentUser).thenReturn(mockUser);
+  });
+
+  Widget createWidgetUnderTest(Map<String, dynamic> recipe) {
+    return MaterialApp(
+      home: RecipeDetailScreen(
+        recipe: recipe,
+        firestoreService: mockFirestoreService,
+        authService: mockAuthService,
+      ),
+    );
+  }
+
+  testWidgets('renders Community Reviews section', (WidgetTester tester) async {
+    final recipe = {'id': 'recipe1', 'title': 'Test Recipe'};
+
+    final mockDoc = MockDocumentSnapshot();
+    when(() => mockDoc.data()).thenReturn({
+      'averageRating': 4.5,
+      'reviews': [
+        {
+          'rating': 5,
+          'comment': 'Great!',
+          'authorName': 'user1',
+          'createdAt': Timestamp.now(),
+        },
+      ],
+    });
+
+    when(
+      () => mockFirestoreService.getRecipeStream('recipe1'),
+    ).thenAnswer((_) => Stream.value(mockDoc));
+
+    await tester.pumpWidget(createWidgetUnderTest(recipe));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Community Reviews'), findsOneWidget);
+    expect(find.text('4.5'), findsOneWidget);
+    expect(find.text('Great!'), findsOneWidget);
+    expect(find.text('user1'), findsOneWidget);
+  });
+
+  testWidgets('adds a review on submit', (WidgetTester tester) async {
+    final recipe = {'id': 'recipe1', 'title': 'Test Recipe'};
+
+    final mockDoc = MockDocumentSnapshot();
+    when(() => mockDoc.data()).thenReturn({});
+
+    when(
+      () => mockFirestoreService.getRecipeStream('recipe1'),
+    ).thenAnswer((_) => Stream.value(mockDoc));
+
+    when(
+      () => mockFirestoreService.addReview('recipe1', any()),
+    ).thenAnswer((_) => Future.value());
+
+    await tester.pumpWidget(createWidgetUnderTest(recipe));
+    await tester.pumpAndSettle();
+
+    // Scroll to the stars
+    await tester.dragUntilVisible(
+      find.byIcon(Icons.star_border).last,
+      find.byType(SingleChildScrollView),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+
+    // Select 4th star
+    final stars = find.byIcon(Icons.star_border);
+    expect(stars, findsWidgets);
+    await tester.tap(stars.at(3)); // 0-indexed, so 4th star
+    await tester.pump();
+
+    // Enter comment
+    await tester.enterText(find.byType(TextField), 'Very tasty!');
+    await tester.pump();
+
+    // Scroll to submit button
+    final submitButton = find.text('Submit Review');
+    await tester.dragUntilVisible(
+      submitButton,
+      find.byType(SingleChildScrollView),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+
+    // Submit
+    await tester.tap(submitButton);
+    await tester.pumpAndSettle();
+
+    verify(() => mockFirestoreService.addReview('recipe1', any())).called(1);
+    expect(find.text('Review saved successfully!'), findsOneWidget);
+  });
+}

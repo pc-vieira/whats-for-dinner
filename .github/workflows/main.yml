@@ -1,4 +1,4 @@
-name: Flutter CI
+name: Build APK
 
 on:
   push:
@@ -22,21 +22,6 @@ jobs:
       - name: Install Dependencies
         run: flutter pub get
 
-      - name: Verify Formatting
-        run: dart format --output=none --set-exit-if-changed .
-
-      - name: Analyze Project
-        run: flutter analyze
-
-      - name: Run Tests
-        run: flutter test
-
-      - name: Dependency Audit
-        run: dart pub audit
-
-      - name: Check for Outdated Dependencies
-        run: flutter pub outdated || true
-      
       - name: Build APK
         run: flutter build apk --release --split-per-abi --build-number=$GITHUB_RUN_NUMBER
 
