@@ -128,149 +128,174 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final allIngredients = [...matchingIngredients, ...missingIngredients];
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Recipe Tools',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade400,
-                fontWeight: FontWeight.w500,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            expandedHeight: 250,
+            pinned: true,
+            flexibleSpace: FlexibleSpaceBar(
+              background: Stack(
+                fit: StackFit.expand,
+                children: [
+                  RepaintBoundary(
+                    child: Image.network(
+                      (recipe['imageUrl'] != null && recipe['imageUrl'].toString().isNotEmpty)
+                          ? recipe['imageUrl']
+                          : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => _buildImagePlaceholder(),
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return Container(
+                          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                          child: Center(
+                            child: Icon(
+                              Icons.image_outlined,
+                              color: Theme.of(context).colorScheme.onSurface.withAlpha(50),
+                              size: 48,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.transparent,
+                          Colors.black26,
+                          Colors.black54,
+                        ],
+                        stops: [0.6, 0.8, 1.0],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const Text(
-              'Ingredient Check',
-              style: TextStyle(
-                fontSize: 22,
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.all(16.0),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                // Title Section
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurface,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Time & Difficulty
+                Row(
+                  children: [
+                    const Icon(Icons.access_time, color: Colors.grey, size: 16),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${widget.recipe['prepTime'] ?? 30} min',
+                      style: const TextStyle(color: Colors.grey),
+                    ),
+                    const SizedBox(width: 16),
+                    const Icon(
+                      Icons.local_fire_department,
+                      color: Colors.grey,
+                      size: 16,
+                    ),
+                    const SizedBox(width: 4),
+                    const Text('Easy', style: TextStyle(color: Colors.grey)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Inventory comparison completed.',
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+                ),
+                const SizedBox(height: 24),
+
+                // Guest Selector
+                RepaintBoundary(child: _buildGuestSelector()),
+                const SizedBox(height: 32),
+
+                // Ingredient Breakdown Text
+                Text(
+                  'Ingredient Breakdown',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ]),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final ing = allIngredients[index];
+                  final name = ing['name'] ?? '';
+                  final originalQuantity = ing['quantity'] ?? '';
+                  final unit = ing['unit'] ?? '';
+                  final availableQuantityStr = ing['availableQuantity'];
+
+                  final scaledQuantityStr = IngredientScaler.scaleQuantity(
+                    originalQuantity,
+                    _numGuests,
+                  );
+
+                  final needed = double.tryParse(scaledQuantityStr) ?? 0.0;
+                  final available = double.tryParse(availableQuantityStr ?? '0') ?? 0.0;
+
+                  bool isLow = false;
+                  if (availableQuantityStr == null) {
+                    isLow = true;
+                  } else if (needed > 0 && needed > available) {
+                    isLow = true;
+                  }
+
+                  return _buildIngredientTile(
+                    context: context,
+                    name: name,
+                    quantity: originalQuantity,
+                    unit: unit,
+                    status: isLow ? 'Low Quantity' : 'In Pantry',
+                    isMissing: isLow,
+                  );
+                },
+                childCount: allIngredients.length,
               ),
             ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.assignment, color: Colors.grey),
-            onPressed: () {},
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.all(16),
+            sliver: SliverToBoxAdapter(
+              child: _buildCommunityReviewsSection(),
+            ),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Recipe Image Placeholder
-            Container(
-              height: 200,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(16),
-                image: const DecorationImage(
-                  image: NetworkImage(
-                    'https://images.unsplash.com/photo-1621303864082-959c99ec76f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-                  ), // Placeholder image similar to mockup
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
+    );
+  }
 
-            // Time & Difficulty
-            Row(
-              children: [
-                const Icon(Icons.access_time, color: Colors.grey, size: 16),
-                const SizedBox(width: 4),
-                Text(
-                  '${widget.recipe['prepTime'] ?? 30} min',
-                  style: const TextStyle(color: Colors.grey),
-                ),
-                const SizedBox(width: 16),
-                const Icon(
-                  Icons.local_fire_department,
-                  color: Colors.grey,
-                  size: 16,
-                ),
-                const SizedBox(width: 4),
-                const Text('Easy', style: TextStyle(color: Colors.grey)),
-              ],
-            ),
-            const SizedBox(height: 8),
-
-            // Recipe Title
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Inventory comparison completed.',
-              style: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-            ),
-            const SizedBox(height: 24),
-
-            // Guest Selector
-            _buildGuestSelector(),
-            const SizedBox(height: 32),
-
-            // Ingredient Breakdown Text
-            const Text(
-              'Ingredient Breakdown',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // All Ingredients with dynamic status
-            ...allIngredients.map((ing) {
-              final name = ing['name'] ?? '';
-              final originalQuantity = ing['quantity'] ?? '';
-              final unit = ing['unit'] ?? '';
-              final availableQuantityStr = ing['availableQuantity'];
-
-              // Calculate needed quantity for current guests
-              final scaledQuantityStr = IngredientScaler.scaleQuantity(
-                originalQuantity,
-                _numGuests,
-              );
-
-              final needed = double.tryParse(scaledQuantityStr) ?? 0.0;
-              final available =
-                  double.tryParse(availableQuantityStr ?? '0') ?? 0.0;
-
-              // It's missing if it wasn't found in pantry OR if we need more than we have
-              // (Note: if needed is 0 because it's non-numeric, we rely on whether it was found)
-              bool isLow = false;
-              if (availableQuantityStr == null) {
-                isLow = true;
-              } else if (needed > 0 && needed > available) {
-                isLow = true;
-              }
-
-              return _buildIngredientTile(
-                context: context,
-                name: name,
-                quantity: originalQuantity,
-                unit: unit,
-                status: isLow ? 'Low Quantity' : 'In Pantry',
-                isMissing: isLow,
-              );
-            }),
-            const SizedBox(height: 32),
-            _buildCommunityReviewsSection(),
-          ],
-        ),
+  Widget _buildImagePlaceholder() {
+    return Container(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      alignment: Alignment.center,
+      child: Icon(
+        Icons.restaurant,
+        size: 80,
+        color: Colors.grey.withAlpha(100),
       ),
     );
   }
@@ -393,7 +418,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               children: [
                 Text(
                   name,
-                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                  style: const TextStyle(fontSize: 16),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 if (quantity.isNotEmpty || unit.isNotEmpty)
                   Padding(
@@ -481,12 +508,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Community Reviews',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 16),
@@ -498,10 +525,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 children: [
                   Text(
                     averageRating.toStringAsFixed(1),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 48,
                       fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.onSurface,
                       height: 1.0,
                     ),
                   ),
@@ -547,10 +574,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                         hasExistingReview
                             ? 'Edit your review'
                             : 'Rate this recipe',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       Row(
@@ -587,7 +614,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _commentController,
-                    style: const TextStyle(fontSize: 14, color: Colors.white),
+                    style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface),
                     decoration: InputDecoration(
                       hintText:
                           'Leave a comment about substitutions, taste, or difficulty...',
@@ -596,7 +623,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                         color: Colors.grey.shade500,
                       ),
                       filled: true,
-                      fillColor: Colors.black12,
+                      fillColor: Theme.of(context).colorScheme.onSurface.withAlpha(5),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(color: Colors.grey.shade800),
@@ -724,42 +751,48 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 16,
-                    backgroundColor: Theme.of(context).colorScheme.primary,
-                    child: Text(
-                      avatarText,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        authorName,
+              Expanded(
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 16,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      child: Text(
+                        avatarText,
                         style: const TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
                         ),
                       ),
-                      Text(
-                        timeAgoStr,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey.shade400,
-                        ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            authorName,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            timeAgoStr,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey.shade400,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
               _buildStarRating(rating, size: 14),
             ],
@@ -768,9 +801,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             const SizedBox(height: 12),
             Text(
               comment,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.onSurface,
                 height: 1.5,
               ),
             ),

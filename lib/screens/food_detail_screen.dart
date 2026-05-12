@@ -95,7 +95,7 @@ class FoodDetailScreen extends StatelessWidget {
                         : food.description,
                     style: TextStyle(
                       fontSize: 16,
-                      color: Colors.grey.shade400,
+                      color: Colors.grey.shade600,
                       height: 1.5,
                     ),
                   ),
@@ -175,19 +175,21 @@ class FoodDetailScreen extends StatelessWidget {
     String value,
     IconData icon,
   ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withAlpha(10)),
+        border: Border.all(color: colorScheme.onSurface.withAlpha(10)),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.white.withAlpha(5),
+              color: colorScheme.onSurface.withAlpha(5),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, size: 24, color: Colors.grey),
@@ -198,7 +200,7 @@ class FoodDetailScreen extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
               ),
               const SizedBox(height: 4),
               Text(

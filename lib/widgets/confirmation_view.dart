@@ -78,7 +78,10 @@ class ConfirmationView extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         'Review and edit before adding to pantry',
-                        style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -99,7 +102,7 @@ class ConfirmationView extends StatelessWidget {
                         Text(
                           'No items yet',
                           style: TextStyle(
-                            color: Colors.grey[500],
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                             fontSize: 16,
                           ),
                         ),

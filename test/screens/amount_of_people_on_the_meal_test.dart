@@ -184,6 +184,8 @@ void main() {
       expect(find.text('1'), findsOneWidget);
 
       // Verify initial quantities: 200 * 1 = 200, 2 * 1 = 2
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.pump();
       expect(find.text('200 g'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
 
@@ -197,6 +199,8 @@ void main() {
       expect(find.text('3'), findsOneWidget);
 
       // Verify adjusted quantities: 200 * 3 = 600, 2 * 3 = 6
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+      await tester.pump();
       expect(find.text('600 g'), findsOneWidget);
       expect(find.text('6'), findsOneWidget);
     },
@@ -233,6 +237,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Initial state: 200ml needed, 500ml available -> In Pantry
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await tester.pump();
     expect(find.text('200 ml'), findsOneWidget);
     expect(find.text('In Pantry'), findsOneWidget);
 
@@ -243,6 +249,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('3'), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await tester.pump();
     expect(find.text('600 ml'), findsOneWidget);
     expect(find.text('Low Quantity'), findsOneWidget);
 
@@ -251,6 +259,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('2'), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
+    await tester.pump();
     expect(find.text('400 ml'), findsOneWidget);
     expect(find.text('In Pantry'), findsOneWidget);
   });

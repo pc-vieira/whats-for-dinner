@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../services/auth_service.dart';
+import '../services/theme_provider.dart';
 import 'preferences_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -88,6 +90,24 @@ class ProfileScreen extends StatelessWidget {
             ]),
             const SizedBox(height: 24),
             _buildSection(context, 'Preferences', [
+              Consumer<ThemeProvider>(
+                builder: (context, themeProvider, child) {
+                  return SwitchListTile(
+                    key: const ValueKey('light_mode_switch'),
+                    title: const Text('Light Mode'),
+                    secondary: Icon(
+                      themeProvider.isDarkMode
+                          ? Icons.dark_mode_outlined
+                          : Icons.light_mode_outlined,
+                      color: Colors.grey,
+                    ),
+                    value: !themeProvider.isDarkMode,
+                    onChanged: (bool value) {
+                      themeProvider.toggleTheme(!value);
+                    },
+                  );
+                },
+              ),
               _buildListTile(
                 context,
                 Icons.favorite_border,
@@ -142,8 +162,17 @@ class ProfileScreen extends StatelessWidget {
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 20),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E1E1E),
+            color: Theme.of(context).cardTheme.color,
             borderRadius: BorderRadius.circular(16),
+            boxShadow: Theme.of(context).brightness == Brightness.light
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withAlpha(15),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    )
+                  ]
+                : null,
           ),
           child: Column(children: children),
         ),
