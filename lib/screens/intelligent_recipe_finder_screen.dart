@@ -408,12 +408,11 @@ class _IntelligentRecipeFinderScreenState
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) =>
-                            RecipeDetailScreen(
-                              recipe: recipe,
-                              firestoreService: _firestoreService,
-                              authService: _authService,
-                            ),
+                        builder: (context) => RecipeDetailScreen(
+                          recipe: recipe,
+                          firestoreService: _firestoreService,
+                          authService: _authService,
+                        ),
                       ),
                     );
                   },

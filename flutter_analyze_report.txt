@@ -1,2 +1,17 @@
 Analyzing 2LEIC09T1...                                          
-No issues found! (ran in 1.7s)
+
+warning • The class 'DocumentReference' shouldn't be extended, mixed in, or implemented because it's sealed • test/screens/add_food_screen_test.dart:86:1 • subtype_of_sealed_class
+warning • The class 'DocumentSnapshot' shouldn't be extended, mixed in, or implemented because it's sealed • test/screens/add_food_screen_test.dart:93:1 • subtype_of_sealed_class
+warning • The class 'DocumentSnapshot' shouldn't be extended, mixed in, or implemented because it's sealed • test/screens/expiration_tracker_screen_test.dart:14:1 • subtype_of_sealed_class
+warning • The class 'QueryDocumentSnapshot' shouldn't be extended, mixed in, or implemented because it's sealed • test/screens/expiration_tracker_screen_test.dart:14:1 • subtype_of_sealed_class
+warning • The class 'DocumentSnapshot' shouldn't be extended, mixed in, or implemented because it's sealed • test/screens/my_foods_screen_test.dart:14:1 • subtype_of_sealed_class
+warning • The class 'QueryDocumentSnapshot' shouldn't be extended, mixed in, or implemented because it's sealed • test/screens/my_foods_screen_test.dart:14:1 • subtype_of_sealed_class
+warning • The class 'DocumentSnapshot' shouldn't be extended, mixed in, or implemented because it's sealed • test/screens/recipe_detail_screen_review_test.dart:13:1 • subtype_of_sealed_class
+warning • The class 'DocumentSnapshot' shouldn't be extended, mixed in, or implemented because it's sealed • test/services/inventory_service_test.dart:9:1 • subtype_of_sealed_class
+warning • The class 'QueryDocumentSnapshot' shouldn't be extended, mixed in, or implemented because it's sealed • test/services/inventory_service_test.dart:9:1 • subtype_of_sealed_class
+warning • The class 'DocumentReference' shouldn't be extended, mixed in, or implemented because it's sealed • test/services/inventory_service_test.dart:85:1 • subtype_of_sealed_class
+warning • Unused import: 'package:whats_for_dinner/models/scanned_item.dart' • test/services/receipt_parser_service_test.dart:3:8 • unused_import
+   info • Unnecessary use of multiple underscores • test/widgets/confirmation_view_test.dart:21:31 • unnecessary_underscores
+   info • Unnecessary use of multiple underscores • test/widgets/confirmation_view_test.dart:44:31 • unnecessary_underscores
+   info • Unnecessary use of multiple underscores • test/widgets/confirmation_view_test.dart:64:31 • unnecessary_underscores
+

@@ -301,9 +301,14 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
   }
 
   Future<void> _navigateToAddFood(BuildContext context) async {
-    final result = await Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => AddFoodScreen()));
+    final result = await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => AddFoodScreen(
+          firestoreService: _firestoreService,
+          authService: _authService,
+        ),
+      ),
+    );
     if (result == true && context.mounted) {
       ScaffoldMessenger.of(
         context,

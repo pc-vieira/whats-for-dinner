@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../services/firestore_service.dart';
+import '../services/auth_service.dart';
 import '../services/ingredient_scaler.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   final Map<String, dynamic> recipe;
   final int numGuests;
-import 'package:cloud_firestore/cloud_firestore.dart';
-import '../services/firestore_service.dart';
-import '../services/auth_service.dart';
-
-class RecipeDetailScreen extends StatefulWidget {
-  final Map<String, dynamic> recipe;
   final FirestoreService? firestoreService;
   final AuthService? authService;
 
@@ -126,15 +123,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final missingIngredients = List<Map<String, dynamic>>.from(
       (recipe['missingIngredients'] as List? ?? []).map(
         (e) => Map<String, dynamic>.from(e),
-    final title = widget.recipe['title'] ?? 'Recipe Detail';
-    final matchingIngredients = List<Map<String, String>>.from(
-      (widget.recipe['matchingIngredients'] as List? ?? []).map(
-        (e) => Map<String, String>.from(e),
-      ),
-    );
-    final missingIngredients = List<Map<String, String>>.from(
-      (widget.recipe['missingIngredients'] as List? ?? []).map(
-        (e) => Map<String, String>.from(e),
       ),
     );
     final allIngredients = [...matchingIngredients, ...missingIngredients];
@@ -179,14 +167,28 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             // Recipe Image Placeholder
             Container(
               height: 200,
+              width: double.infinity,
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(16),
-                image: const DecorationImage(
-                  image: NetworkImage(
-                    'https://images.unsplash.com/photo-1621303864082-959c99ec76f1?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-                  ), // Placeholder image similar to mockup
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.network(
+                  'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
                   fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.surfaceContainerHighest,
+                      child: const Icon(
+                        Icons.restaurant,
+                        size: 50,
+                        color: Colors.grey,
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -279,6 +281,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 isMissing: isLow,
               );
             }),
+            const SizedBox(height: 32),
+            _buildCommunityReviewsSection(),
           ],
         ),
       ),
@@ -358,10 +362,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             size: 20,
             color: onPressed != null ? colorScheme.primary : Colors.grey,
           ),
-
-            const SizedBox(height: 32),
-            _buildCommunityReviewsSection(),
-          ],
         ),
       ),
     );

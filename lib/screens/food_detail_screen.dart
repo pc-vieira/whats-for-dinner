@@ -8,10 +8,16 @@ import '../services/auth_service.dart';
 
 class FoodDetailScreen extends StatelessWidget {
   final Food food;
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
+  final FirestoreService _firestoreService;
+  final AuthService _authService;
 
-  FoodDetailScreen({super.key, required this.food});
+  FoodDetailScreen({
+    super.key,
+    required this.food,
+    FirestoreService? firestoreService,
+    AuthService? authService,
+  }) : _firestoreService = firestoreService ?? FirestoreService(),
+       _authService = authService ?? AuthService();
 
   @override
   Widget build(BuildContext context) {

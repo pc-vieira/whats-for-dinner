@@ -1,0 +1,159 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:whats_for_dinner/screens/my_foods_screen.dart';
+import 'package:whats_for_dinner/services/firestore_service.dart';
+import 'package:whats_for_dinner/services/auth_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+class MockFirestoreService extends Mock implements FirestoreService {}
+
+class MockAuthService extends Mock implements AuthService {}
+
+class MockUser extends Mock implements User {}
+
+// ignore: subtype_of_sealed_class
+class MockQuerySnapshot extends Mock
+    implements QuerySnapshot<Map<String, dynamic>> {}
+
+// ignore: subtype_of_sealed_class
+class MockQueryDocumentSnapshot extends Mock
+    implements QueryDocumentSnapshot<Map<String, dynamic>> {}
+
+void main() {
+  late MockFirestoreService mockFirestoreService;
+  late MockAuthService mockAuthService;
+  late MockUser mockUser;
+
+  setUp(() {
+    mockFirestoreService = MockFirestoreService();
+    mockAuthService = MockAuthService();
+    mockUser = MockUser();
+
+    when(() => mockAuthService.currentUser).thenReturn(mockUser);
+    when(() => mockUser.uid).thenReturn('test_user');
+  });
+
+  Widget createWidgetUnderTest() {
+    return MaterialApp(
+      theme: ThemeData.dark(),
+      home: MyFoodsScreen(
+        firestoreService: mockFirestoreService,
+        authService: mockAuthService,
+      ),
+    );
+  }
+
+  group('MyFoodsScreen', () {
+    testWidgets('displays "Please sign in" if userId is null', (tester) async {
+      when(() => mockAuthService.currentUser).thenReturn(null);
+      await tester.pumpWidget(createWidgetUnderTest());
+      expect(find.text('Please sign in to view your foods'), findsOneWidget);
+    });
+
+    testWidgets('displays loading indicator while waiting for data', (
+      tester,
+    ) async {
+      when(
+        () => mockFirestoreService.foodsStream(any()),
+      ).thenAnswer((_) => const Stream.empty());
+
+      await tester.pumpWidget(createWidgetUnderTest());
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+
+    testWidgets('displays "No foods saved yet" if list is empty', (
+      tester,
+    ) async {
+      final mockSnapshot = MockQuerySnapshot();
+      when(() => mockSnapshot.docs).thenReturn([]);
+      when(
+        () => mockFirestoreService.foodsStream(any()),
+      ).thenAnswer((_) => Stream.value(mockSnapshot));
+
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpAndSettle();
+
+      expect(find.text('No foods saved yet'), findsOneWidget);
+    });
+
+    testWidgets('categorizes and displays foods correctly', (tester) async {
+      final mockSnapshot = MockQuerySnapshot();
+      final now = DateTime.now();
+
+      final mockDoc1 = MockQueryDocumentSnapshot();
+      when(() => mockDoc1.id).thenReturn('id1');
+      when(() => mockDoc1.data()).thenReturn({
+        'name': 'Expired Milk',
+        'expirationDate': Timestamp.fromDate(
+          now.subtract(const Duration(days: 1)),
+        ),
+        'quantity': 1,
+        'unit': 'bottle',
+      });
+
+      final mockDoc2 = MockQueryDocumentSnapshot();
+      when(() => mockDoc2.id).thenReturn('id2');
+      when(() => mockDoc2.data()).thenReturn({
+        'name': 'Expiring Soon Eggs',
+        'expirationDate': Timestamp.fromDate(now.add(const Duration(days: 2))),
+        'quantity': 6,
+        'unit': 'pcs',
+      });
+
+      final mockDoc3 = MockQueryDocumentSnapshot();
+      when(() => mockDoc3.id).thenReturn('id3');
+      when(() => mockDoc3.data()).thenReturn({
+        'name': 'Fresh Apples',
+        'expirationDate': Timestamp.fromDate(now.add(const Duration(days: 10))),
+        'quantity': 5,
+        'unit': 'kg',
+      });
+
+      final mockDoc4 = MockQueryDocumentSnapshot();
+      when(() => mockDoc4.id).thenReturn('id4');
+      when(
+        () => mockDoc4.data(),
+      ).thenReturn({'name': 'No Date Bread', 'quantity': 1, 'unit': 'loaf'});
+
+      when(
+        () => mockSnapshot.docs,
+      ).thenReturn([mockDoc1, mockDoc2, mockDoc3, mockDoc4]);
+      when(
+        () => mockFirestoreService.foodsStream(any()),
+      ).thenAnswer((_) => Stream.value(mockSnapshot));
+
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Expiring Soon'), findsOneWidget);
+      expect(find.text('Fresh Items'), findsOneWidget);
+      expect(find.text('Added Recently'), findsOneWidget);
+
+      expect(find.text('Expired Milk'), findsOneWidget);
+      expect(find.text('Expiring Soon Eggs'), findsOneWidget);
+      expect(find.text('Fresh Apples'), findsOneWidget);
+      expect(find.text('No Date Bread'), findsOneWidget);
+    });
+
+    testWidgets('navigates to AddFoodScreen when add button is pressed', (
+      tester,
+    ) async {
+      final mockSnapshot = MockQuerySnapshot();
+      when(() => mockSnapshot.docs).thenReturn([]);
+      when(
+        () => mockFirestoreService.foodsStream(any()),
+      ).thenAnswer((_) => Stream.value(mockSnapshot));
+
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+
+      // Verify navigation happened by checking for text in AddFoodScreen
+      expect(find.text('Add New Food'), findsOneWidget);
+    });
+  });
+}

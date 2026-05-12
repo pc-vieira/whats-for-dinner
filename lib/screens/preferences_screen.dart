@@ -3,15 +3,18 @@ import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 
 class PreferencesScreen extends StatefulWidget {
-  const PreferencesScreen({super.key});
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
+
+  const PreferencesScreen({super.key, this.firestoreService, this.authService});
 
   @override
   State<PreferencesScreen> createState() => _PreferencesScreenState();
 }
 
 class _PreferencesScreenState extends State<PreferencesScreen> {
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
+  late final FirestoreService _firestoreService;
+  late final AuthService _authService;
   List<String> _selectedAllergies = [];
   bool _isLoading = true;
 
@@ -31,6 +34,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   @override
   void initState() {
     super.initState();
+    _firestoreService = widget.firestoreService ?? FirestoreService();
+    _authService = widget.authService ?? AuthService();
     _loadAllergies();
   }
 

@@ -154,7 +154,12 @@ void main() {
             {'name': 'Eggs', 'quantity': '2', 'unit': ''},
           ],
           'matchingIngredients': [
-            {'name': 'Flour', 'quantity': '200', 'unit': 'g', 'availableQuantity': '1000'},
+            {
+              'name': 'Flour',
+              'quantity': '200',
+              'unit': 'g',
+              'availableQuantity': '1000',
+            },
           ],
           'missingIngredients': [
             {'name': 'Eggs', 'quantity': '2', 'unit': ''},
@@ -212,7 +217,12 @@ void main() {
           {'name': 'Milk', 'quantity': '200', 'unit': 'ml'},
         ],
         'matchingIngredients': [
-          {'name': 'Milk', 'quantity': '200', 'unit': 'ml', 'availableQuantity': '500'},
+          {
+            'name': 'Milk',
+            'quantity': '200',
+            'unit': 'ml',
+            'availableQuantity': '500',
+          },
         ],
         'missingIngredients': [],
       },
