@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:whats_for_dinner/screens/preferences_screen.dart';
+import 'package:whats_for_dinner/screens/profile_screen.dart';
 import 'package:whats_for_dinner/services/theme_provider.dart';
 import 'package:whats_for_dinner/services/auth_service.dart';
 import 'package:whats_for_dinner/services/firestore_service.dart';
@@ -31,27 +31,26 @@ void main() {
         .thenAnswer((_) => Stream.value([]));
   });
 
-  Widget createPreferencesScreen(ThemeProvider themeProvider) {
+  Widget createProfileScreen(ThemeProvider themeProvider) {
     return ChangeNotifierProvider<ThemeProvider>.value(
       value: themeProvider,
       child: MaterialApp(
         themeMode: themeProvider.themeMode,
         theme: ThemeData(brightness: Brightness.light),
         darkTheme: ThemeData(brightness: Brightness.dark),
-        home: PreferencesScreen(
+        home: ProfileScreen(
           authService: mockAuthService,
-          firestoreService: mockFirestoreService,
         ),
       ),
     );
   }
 
-  testWidgets('Preferences screen toggles light mode', (WidgetTester tester) async {
+  testWidgets('Profile screen toggles light mode', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({'theme_mode': 'dark'});
     final prefs = await SharedPreferences.getInstance();
     final themeProvider = ThemeProvider(prefs);
 
-    await tester.pumpWidget(createPreferencesScreen(themeProvider));
+    await tester.pumpWidget(createProfileScreen(themeProvider));
     await tester.pumpAndSettle();
 
     // Initially in dark mode (as set in preferences)
@@ -109,7 +108,6 @@ void main() {
 
     // 3. Verify it's in light mode
     expect(find.text('Theme: Brightness.light'), findsOneWidget);
-    final appBar = tester.widget<AppBar>(find.byType(AppBar));
     // In light mode, our primary color (or whatever we check) should be there
     // But since I used a simple MaterialApp for the test home, I'll just check brightness.
   });

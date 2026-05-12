@@ -113,6 +113,11 @@ class MyApp extends StatelessWidget {
               hintStyle: TextStyle(color: Colors.grey.shade500),
               prefixIconColor: Colors.grey.shade600,
             ),
+            bottomAppBarTheme: const BottomAppBarThemeData(
+              color: Colors.white,
+              elevation: 8,
+              surfaceTintColor: Colors.transparent,
+            ),
           ),
           darkTheme: ThemeData(
             useMaterial3: true,
@@ -165,6 +170,11 @@ class MyApp extends StatelessWidget {
               ),
               hintStyle: TextStyle(color: Colors.grey.shade600),
               prefixIconColor: Colors.grey.shade500,
+            ),
+            bottomAppBarTheme: const BottomAppBarThemeData(
+              color: Color(0xFF1A1A1A),
+              elevation: 0,
+              surfaceTintColor: Colors.transparent,
             ),
           ),
           home: AuthWrapper(
@@ -314,7 +324,6 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
       bottomNavigationBar: BottomAppBar(
         height: 75,
         padding: const EdgeInsets.symmetric(horizontal: 10),
-        color: const Color(0xFF1A1A1A),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           crossAxisAlignment: CrossAxisAlignment.center,
