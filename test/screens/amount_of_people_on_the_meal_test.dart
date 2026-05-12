@@ -49,13 +49,64 @@ class MockHttpClientResponse extends Mock implements HttpClientResponse {
     bool? cancelOnError,
   }) {
     return Stream<List<int>>.fromIterable([
-      [0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x01, 0x00, 0x01, 0x00, 0x80, 0x00, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x21, 0xf9, 0x04, 0x01, 0x00, 0x00, 0x00, 0x00, 0x2c, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x02, 0x02, 0x44, 0x01, 0x00, 0x3b],
-    ]).listen(onData, onError: onError, onDone: onDone, cancelOnError: cancelOnError);
+      [
+        0x47,
+        0x49,
+        0x46,
+        0x38,
+        0x39,
+        0x61,
+        0x01,
+        0x00,
+        0x01,
+        0x00,
+        0x80,
+        0x00,
+        0x00,
+        0xff,
+        0xff,
+        0xff,
+        0x00,
+        0x00,
+        0x00,
+        0x21,
+        0xf9,
+        0x04,
+        0x01,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x2c,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x01,
+        0x00,
+        0x01,
+        0x00,
+        0x00,
+        0x02,
+        0x02,
+        0x44,
+        0x01,
+        0x00,
+        0x3b,
+      ],
+    ]).listen(
+      onData,
+      onError: onError,
+      onDone: onDone,
+      cancelOnError: cancelOnError,
+    );
   }
 }
 
 class MockFirestoreService extends Mock implements FirestoreService {}
+
 class MockAuthService extends Mock implements AuthService {}
+
 class MockUser extends Mock implements User {}
 
 void main() {
@@ -92,117 +143,115 @@ void main() {
     );
   }
 
-  testWidgets('guest selector is present and functional in IntelligentRecipeFinderScreen', (WidgetTester tester) async {
-    when(() => mockFirestoreService.getSuggestedRecipes(any())).thenAnswer((_) async => []);
-    when(() => mockFirestoreService.getExpiringIngredients(any())).thenAnswer((_) async => []);
+  testWidgets(
+    'guest count can be adjusted on RecipeDetailScreen and adjusts quantities',
+    (WidgetTester tester) async {
+      final recipes = [
+        {
+          'title': 'Test Recipe',
+          'ingredients': [
+            {'name': 'Flour', 'quantity': '200', 'unit': 'g'},
+            {'name': 'Eggs', 'quantity': '2', 'unit': ''},
+          ],
+          'matchingIngredients': [
+            {'name': 'Flour', 'quantity': '200', 'unit': 'g', 'availableQuantity': '1000'},
+          ],
+          'missingIngredients': [
+            {'name': 'Eggs', 'quantity': '2', 'unit': ''},
+          ],
+        },
+      ];
 
-    await tester.pumpWidget(createWidgetUnderTest());
-    await tester.pumpAndSettle();
+      when(
+        () => mockFirestoreService.getSuggestedRecipes(any()),
+      ).thenAnswer((_) async => recipes);
+      when(
+        () => mockFirestoreService.getExpiringIngredients(any()),
+      ).thenAnswer((_) async => []);
 
-    // Verify guest selector exists
-    expect(find.text('Number of Guests'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpAndSettle();
 
-    // Increment guests
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-    expect(find.text('2'), findsOneWidget);
+      // Navigate to details - scroll first to avoid hit test issues
+      await tester.ensureVisible(find.text('View Details'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View Details'));
+      await tester.pumpAndSettle();
 
-    // Increment again
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-    expect(find.text('3'), findsOneWidget);
+      // Verify on detail screen
+      expect(find.byType(RecipeDetailScreen), findsOneWidget);
+      expect(find.text('Guests'), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
 
-    // Decrement guests
-    await tester.tap(find.byIcon(Icons.remove));
-    await tester.pump();
-    expect(find.text('2'), findsOneWidget);
-  });
+      // Verify initial quantities: 200 * 1 = 200, 2 * 1 = 2
+      expect(find.text('200 g'), findsOneWidget);
+      expect(find.text('2'), findsOneWidget);
 
-  testWidgets('guest count is passed to RecipeDetailScreen and adjusts quantities', (WidgetTester tester) async {
+      // Increment guests to 3
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+
+      // Check guest count in the selector
+      expect(find.text('3'), findsOneWidget);
+
+      // Verify adjusted quantities: 200 * 3 = 600, 2 * 3 = 6
+      expect(find.text('600 g'), findsOneWidget);
+      expect(find.text('6'), findsOneWidget);
+    },
+  );
+
+  testWidgets('ingredient status updates when guest count changes', (
+    WidgetTester tester,
+  ) async {
     final recipes = [
       {
         'title': 'Test Recipe',
         'ingredients': [
-          {'name': 'Flour', 'quantity': '200', 'unit': 'g'},
-          {'name': 'Eggs', 'quantity': '2', 'unit': ''},
+          {'name': 'Milk', 'quantity': '200', 'unit': 'ml'},
         ],
         'matchingIngredients': [
-          {'name': 'Flour', 'quantity': '200', 'unit': 'g'},
+          {'name': 'Milk', 'quantity': '200', 'unit': 'ml', 'availableQuantity': '500'},
         ],
-        'missingIngredients': [
-          {'name': 'Eggs', 'quantity': '2', 'unit': ''},
-        ],
+        'missingIngredients': [],
       },
     ];
 
-    when(() => mockFirestoreService.getSuggestedRecipes(any())).thenAnswer((_) async => recipes);
-    when(() => mockFirestoreService.getExpiringIngredients(any())).thenAnswer((_) async => []);
+    when(
+      () => mockFirestoreService.getSuggestedRecipes(any()),
+    ).thenAnswer((_) async => recipes);
+    when(
+      () => mockFirestoreService.getExpiringIngredients(any()),
+    ).thenAnswer((_) async => []);
 
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
 
-    // Set guests to 3
+    // Navigate to details
+    await tester.tap(find.text('View Details'));
+    await tester.pumpAndSettle();
+
+    // Initial state: 200ml needed, 500ml available -> In Pantry
+    expect(find.text('200 ml'), findsOneWidget);
+    expect(find.text('In Pantry'), findsOneWidget);
+
+    // Increase guests to 3: 200 * 3 = 600ml needed, 500ml available -> Low Quantity
     await tester.tap(find.byIcon(Icons.add));
     await tester.pump();
     await tester.tap(find.byIcon(Icons.add));
     await tester.pump();
+
     expect(find.text('3'), findsOneWidget);
+    expect(find.text('600 ml'), findsOneWidget);
+    expect(find.text('Low Quantity'), findsOneWidget);
 
-    // Navigate to details - scroll first to avoid hit test issues
-    await tester.ensureVisible(find.text('View Details'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('View Details'));
-    await tester.pumpAndSettle();
-
-    // Verify on detail screen
-    expect(find.byType(RecipeDetailScreen), findsOneWidget);
-    expect(find.text('Guests'), findsOneWidget);
-    
-    // Check guest count in the selector
-    expect(find.descendant(of: find.byType(Row), matching: find.text('3')), findsOneWidget);
-
-    // Verify adjusted quantities: 200 * 3 = 600, 2 * 3 = 6
-    expect(find.text('600 g'), findsOneWidget);
-    expect(find.text('6'), findsOneWidget);
-  });
-
-  testWidgets('guest count can be adjusted on RecipeDetailScreen', (WidgetTester tester) async {
-    final recipes = [
-      {
-        'title': 'Test Recipe',
-        'ingredients': [
-          {'name': 'Eggs', 'quantity': '2', 'unit': ''},
-        ],
-        'matchingIngredients': [],
-        'missingIngredients': [
-          {'name': 'Eggs', 'quantity': '2', 'unit': ''},
-        ],
-      },
-    ];
-
-    when(() => mockFirestoreService.getSuggestedRecipes(any())).thenAnswer((_) async => recipes);
-    when(() => mockFirestoreService.getExpiringIngredients(any())).thenAnswer((_) async => []);
-
-    await tester.pumpWidget(createWidgetUnderTest());
-    await tester.pumpAndSettle();
-
-    // Navigate to details with 1 guest
-    await tester.ensureVisible(find.text('View Details'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('View Details'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('2'), findsOneWidget); // Original quantity
-
-    // Increment guests on detail screen
-    await tester.tap(find.byIcon(Icons.add));
+    // Decrease guests to 2: 200 * 2 = 400ml needed, 500ml available -> In Pantry
+    await tester.tap(find.byIcon(Icons.remove));
     await tester.pump();
-    
-    // Guest count is 2 (in the selector)
-    expect(find.descendant(of: find.byType(Row), matching: find.text('2')), findsOneWidget);
-    
-    // Adjusted quantity 2 * 2 = 4
-    expect(find.text('4'), findsOneWidget);
+
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('400 ml'), findsOneWidget);
+    expect(find.text('In Pantry'), findsOneWidget);
   });
 }

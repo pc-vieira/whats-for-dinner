@@ -35,7 +35,7 @@ void main() {
       // 0.25 * 4 = 1.0
       expect(IngredientScaler.scaleQuantity('0.25', 4), equals('1'));
     });
-    
+
     test('handles large multipliers', () {
       expect(IngredientScaler.scaleQuantity('10', 10), equals('100'));
     });
