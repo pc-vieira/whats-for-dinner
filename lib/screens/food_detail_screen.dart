@@ -1,26 +1,34 @@
+import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../models/food.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 
 class FoodDetailScreen extends StatelessWidget {
+  const FoodDetailScreen({
+    super.key, 
+    required this.food,
+    this.firestoreService,
+    this.authService,
+  });
   final Food food;
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
-
-  FoodDetailScreen({super.key, required this.food});
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final now = DateTime.now();
-    final daysToExpire = food.expirationDate?.difference(now).inDays;
+    final FirestoreService firestoreService = this.firestoreService ?? FirestoreService();
+    final AuthService authService = this.authService ?? AuthService();
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final DateTime now = DateTime.now();
+    final int? daysToExpire = food.expirationDate?.difference(now).inDays;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Item Details'),
-        actions: [
+        actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             onPressed: () {
@@ -29,22 +37,36 @@ class FoodDetailScreen extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red),
-            onPressed: () => _showDeleteConfirmation(context),
+            onPressed: () =>
+                _showDeleteConfirmation(context, firestoreService, authService),
           ),
         ],
       ),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: <Widget>[
             // Image / Icon Header
             Container(
               height: 200,
               width: double.infinity,
               color: colorScheme.surfaceContainerHighest,
-              child:
-                  food.photoPath != null && File(food.photoPath!).existsSync()
-                  ? Image.file(File(food.photoPath!), fit: BoxFit.cover)
+              child: food.photoPath != null
+                  ? (kIsWeb && food.photoPath!.startsWith('data:')
+                        ? Image.memory(
+                            base64Decode(food.photoPath!.split(',').last),
+                            fit: BoxFit.cover,
+                          )
+                        : (!kIsWeb && File(food.photoPath!).existsSync()
+                              ? Image.file(
+                                  File(food.photoPath!),
+                                  fit: BoxFit.cover,
+                                )
+                              : Icon(
+                                  Icons.restaurant,
+                                  size: 80,
+                                  color: Colors.grey.withAlpha(100),
+                                )))
                   : Icon(
                       Icons.restaurant,
                       size: 80,
@@ -56,11 +78,11 @@ class FoodDetailScreen extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   // Title and Category Pill
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
+                    children: <Widget>[
                       Expanded(
                         child: Text(
                           food.name,
@@ -80,7 +102,7 @@ class FoodDetailScreen extends StatelessWidget {
                         : food.description,
                     style: TextStyle(
                       fontSize: 16,
-                      color: Colors.grey.shade400,
+                      color: Colors.grey.shade600,
                       height: 1.5,
                     ),
                   ),
@@ -121,7 +143,7 @@ class FoodDetailScreen extends StatelessWidget {
   Widget _buildStatusPill(BuildContext context, int? days) {
     if (days == null) return const SizedBox.shrink();
 
-    final colorScheme = Theme.of(context).colorScheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     Color color;
     String label;
 
@@ -160,19 +182,21 @@ class FoodDetailScreen extends StatelessWidget {
     String value,
     IconData icon,
   ) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withAlpha(10)),
+        border: Border.all(color: colorScheme.onSurface.withAlpha(10)),
       ),
       child: Row(
-        children: [
+        children: <Widget>[
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.white.withAlpha(5),
+              color: colorScheme.onSurface.withAlpha(5),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, size: 24, color: Colors.grey),
@@ -180,10 +204,10 @@ class FoodDetailScreen extends StatelessWidget {
           const SizedBox(width: 16),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+            children: <Widget>[
               Text(
                 title,
-                style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
               ),
               const SizedBox(height: 4),
               Text(
@@ -200,24 +224,28 @@ class FoodDetailScreen extends StatelessWidget {
     );
   }
 
-  void _showDeleteConfirmation(BuildContext context) {
+  void _showDeleteConfirmation(
+    BuildContext context,
+    FirestoreService firestoreService,
+    AuthServiceInterface authService,
+  ) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (BuildContext ctx) => AlertDialog(
         title: const Text('Delete Item?'),
         content: const Text(
           'Are you sure you want to remove this item from your pantry?',
         ),
-        actions: [
+        actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () async {
-              final userId = _authService.currentUser?.uid;
+              final String? userId = authService.currentUser?.uid;
               if (userId != null && food.id != null) {
-                await _firestoreService.deleteFood(userId, food.id!);
+                await firestoreService.deleteFood(userId, food.id!);
                 if (context.mounted) {
                   Navigator.pop(ctx); // Close dialog
                   Navigator.pop(context); // Go back to list

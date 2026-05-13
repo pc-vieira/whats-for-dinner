@@ -19,35 +19,35 @@ void main() {
   });
 
   group('AuthService', () {
-    const email = 'test@example.com';
-    const password = 'password123';
+    const String email = 'test@example.com';
+    const String password = 'password123';
 
     test('currentUser returns the current user from FirebaseAuth', () {
-      final mockUser = MockUser();
+      final MockUser mockUser = MockUser();
       when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
 
-      final user = authService.currentUser;
+      final User? user = authService.currentUser;
 
       expect(user, mockUser);
       verify(() => mockFirebaseAuth.currentUser).called(1);
     });
 
     test('authStateChanges returns a stream of User?', () {
-      final mockUser = MockUser();
+      final MockUser mockUser = MockUser();
       when(
         () => mockFirebaseAuth.authStateChanges(),
-      ).thenAnswer((_) => Stream.value(mockUser));
+      ).thenAnswer((_) => Stream<User?>.value(mockUser));
 
-      final stream = authService.authStateChanges;
+      final Stream<User?> stream = authService.authStateChanges;
 
-      expect(stream, emitsInOrder([mockUser]));
+      expect(stream, emitsInOrder(<dynamic>[mockUser]));
       verify(() => mockFirebaseAuth.authStateChanges()).called(1);
     });
 
     test(
       'signInWithEmailAndPassword calls FirebaseAuth and returns UserCredential',
       () async {
-        final mockCredential = MockUserCredential();
+        final MockUserCredential mockCredential = MockUserCredential();
         when(
           () => mockFirebaseAuth.signInWithEmailAndPassword(
             email: email,
@@ -55,7 +55,7 @@ void main() {
           ),
         ).thenAnswer((_) async => mockCredential);
 
-        final credential = await authService.signInWithEmailAndPassword(
+        final UserCredential credential = await authService.signInWithEmailAndPassword(
           email: email,
           password: password,
         );
@@ -73,7 +73,7 @@ void main() {
     test(
       'registerWithEmailAndPassword calls FirebaseAuth and returns UserCredential',
       () async {
-        final mockCredential = MockUserCredential();
+        final MockUserCredential mockCredential = MockUserCredential();
         when(
           () => mockFirebaseAuth.createUserWithEmailAndPassword(
             email: email,
@@ -81,7 +81,7 @@ void main() {
           ),
         ).thenAnswer((_) async => mockCredential);
 
-        final credential = await authService.registerWithEmailAndPassword(
+        final UserCredential credential = await authService.registerWithEmailAndPassword(
           email: email,
           password: password,
         );

@@ -7,7 +7,14 @@ import '../services/firestore_service.dart';
 import 'intelligent_recipe_finder_screen.dart';
 
 class ExpirationTrackerScreen extends StatefulWidget {
-  const ExpirationTrackerScreen({super.key});
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
+
+  const ExpirationTrackerScreen({
+    super.key,
+    this.firestoreService,
+    this.authService,
+  });
 
   @override
   State<ExpirationTrackerScreen> createState() =>
@@ -15,13 +22,20 @@ class ExpirationTrackerScreen extends StatefulWidget {
 }
 
 class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
+  late final FirestoreService _firestoreService;
+  late final AuthService _authService;
+
+  @override
+  void initState() {
+    super.initState();
+    _firestoreService = widget.firestoreService ?? FirestoreService();
+    _authService = widget.authService ?? AuthService();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final userId = _authService.currentUser?.uid;
-    final colorScheme = Theme.of(context).colorScheme;
+    final String? userId = _authService.currentUser?.uid;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     if (userId == null) {
       return const Scaffold(body: Center(child: Text('Please sign in.')));
@@ -31,7 +45,7 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: <Widget>[
             Text(
               'Pantry Control',
               style: TextStyle(fontSize: 12, color: Colors.grey.shade400),
@@ -42,16 +56,16 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
             ),
           ],
         ),
-        actions: [
+        actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.access_time_filled, color: Colors.grey),
             onPressed: () {},
           ),
         ],
       ),
-      body: StreamBuilder<QuerySnapshot>(
+      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: _firestoreService.foodsStream(userId),
-        builder: (context, snapshot) {
+        builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<Object?>> snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -64,24 +78,24 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
             );
           }
 
-          final docs = snapshot.data?.docs ?? [];
-          final foods = docs
-              .map((d) => Food.fromMap(d.id, d.data() as Map<String, dynamic>))
+          final List<QueryDocumentSnapshot<Object?>> docs = snapshot.data?.docs ?? <QueryDocumentSnapshot<Object?>>[];
+          final List<Food> foods = docs
+              .map((QueryDocumentSnapshot<Object?> d) => Food.fromMap(d.id, d.data() as Map<String, dynamic>))
               .toList();
-          final now = DateTime.now();
+          final DateTime now = DateTime.now();
 
           // Categorize
-          final expired = <Food>[];
-          final expiringSoon = <Food>[];
-          final fresh = <Food>[];
-          final noDate = <Food>[];
+          final List<Food> expired = <Food>[];
+          final List<Food> expiringSoon = <Food>[];
+          final List<Food> fresh = <Food>[];
+          final List<Food> noDate = <Food>[];
 
-          for (final food in foods) {
+          for (final Food food in foods) {
             if (food.expirationDate == null) {
               noDate.add(food);
               continue;
             }
-            final daysDiff = food.expirationDate!.difference(now).inDays;
+            final int daysDiff = food.expirationDate!.difference(now).inDays;
             if (daysDiff < 0) {
               expired.add(food);
             } else if (daysDiff <= 3) {
@@ -93,28 +107,28 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
 
           // Sort by closest to expiring
           expiringSoon.sort(
-            (a, b) => a.expirationDate!.compareTo(b.expirationDate!),
+            (Food a, Food b) => a.expirationDate!.compareTo(b.expirationDate!),
           );
-          fresh.sort((a, b) => a.expirationDate!.compareTo(b.expirationDate!));
+          fresh.sort((Food a, Food b) => a.expirationDate!.compareTo(b.expirationDate!));
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (expiringSoon.isNotEmpty) ...[
+              children: <Widget>[
+                if (expiringSoon.isNotEmpty) ...<Widget>[
                   _buildExpiringBanner(expiringSoon, now),
                   const SizedBox(height: 24),
                 ],
 
-                if (expiringSoon.isNotEmpty) ...[
+                if (expiringSoon.isNotEmpty) ...<Widget>[
                   const Text(
                     'Expiring Soon',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   ...expiringSoon.map(
-                    (f) => _buildFoodPill(
+                    (Food f) => _buildFoodPill(
                       f,
                       colorScheme.tertiary,
                       Icons.warning_amber_rounded,
@@ -124,14 +138,14 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                   const SizedBox(height: 24),
                 ],
 
-                if (fresh.isNotEmpty) ...[
+                if (fresh.isNotEmpty) ...<Widget>[
                   const Text(
                     'Fresh Items',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   ...fresh.map(
-                    (f) => _buildFoodPill(
+                    (Food f) => _buildFoodPill(
                       f,
                       colorScheme.secondary,
                       Icons.check_circle_outline,
@@ -141,14 +155,14 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                   const SizedBox(height: 24),
                 ],
 
-                if (expired.isNotEmpty) ...[
+                if (expired.isNotEmpty) ...<Widget>[
                   const Text(
                     'Expired',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   ...expired.map(
-                    (f) => _buildFoodPill(
+                    (Food f) => _buildFoodPill(
                       f,
                       Colors.redAccent,
                       Icons.cancel_outlined,
@@ -158,14 +172,14 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                   const SizedBox(height: 24),
                 ],
 
-                if (noDate.isNotEmpty) ...[
+                if (noDate.isNotEmpty) ...<Widget>[
                   const Text(
                     'No Expiration Date',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   ...noDate.map(
-                    (f) => _buildFoodPill(
+                    (Food f) => _buildFoodPill(
                       f,
                       Colors.grey,
                       Icons.help_outline,
@@ -184,11 +198,11 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
 
   Widget _buildExpiringBanner(List<Food> expiringSoon, DateTime now) {
     int maxDays = 0;
-    for (final f in expiringSoon) {
-      final days = f.expirationDate!.difference(now).inDays;
+    for (final Food f in expiringSoon) {
+      final int days = f.expirationDate!.difference(now).inDays;
       maxDays = max(maxDays, days);
     }
-    final colorScheme = Theme.of(context).colorScheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -199,9 +213,9 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: <Widget>[
           Row(
-            children: [
+            children: <Widget>[
               Icon(
                 Icons.warning_amber_rounded,
                 color: colorScheme.tertiary,
@@ -227,7 +241,7 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                 fontSize: 15,
                 height: 1.4,
               ),
-              children: [
+              children: <InlineSpan>[
                 const TextSpan(text: 'You have '),
                 TextSpan(
                   text: '${expiringSoon.length} items',
@@ -256,8 +270,8 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
               onPressed: () {
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const IntelligentRecipeFinderScreen(),
+                  MaterialPageRoute<void>(
+                    builder: (BuildContext _) => const IntelligentRecipeFinderScreen(),
                   ),
                 );
               },
@@ -271,7 +285,7 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
   }
 
   Widget _buildFoodPill(Food food, Color color, IconData icon, String status) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -281,13 +295,13 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
-        children: [
+        children: <Widget>[
           Icon(icon, color: color, size: 24),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: <Widget>[
                 Text(food.name, style: const TextStyle(fontSize: 16)),
                 if (food.quantity != null && food.quantity! > 0)
                   Text(
@@ -309,7 +323,7 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.grey),
             onPressed: () async {
-              final userId = _authService.currentUser?.uid;
+              final String? userId = _authService.currentUser?.uid;
               if (userId != null && food.id != null) {
                 await _firestoreService.deleteFood(userId, food.id!);
                 if (mounted) {

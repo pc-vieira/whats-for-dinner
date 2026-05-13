@@ -4,8 +4,8 @@ import 'package:whats_for_dinner/models/food.dart';
 
 void main() {
   group('Food Model Tests', () {
-    final now = DateTime.now();
-    final foodMap = {
+    final DateTime now = DateTime.now();
+    final Map<String, String> foodMap = <String, String>{
       'name': 'Pasta',
       'description': 'Delicious Italian pasta',
       'photoPath': 'assets/pasta.jpg',
@@ -14,7 +14,7 @@ void main() {
     };
 
     test('should create Food from map with ISO string', () {
-      final food = Food.fromMap('id123', foodMap);
+      final Food food = Food.fromMap('id123', foodMap);
 
       expect(food.id, 'id123');
       expect(food.name, 'Pasta');
@@ -26,20 +26,20 @@ void main() {
     });
 
     test('should create Food from map with Timestamp', () {
-      final timestamp = Timestamp.fromDate(now);
-      final mapWithTimestamp = Map<String, dynamic>.from(foodMap);
+      final Timestamp timestamp = Timestamp.fromDate(now);
+      final Map<String, dynamic> mapWithTimestamp = Map<String, dynamic>.from(foodMap);
       mapWithTimestamp['createdAt'] = timestamp;
 
-      final food = Food.fromMap('id123', mapWithTimestamp);
+      final Food food = Food.fromMap('id123', mapWithTimestamp);
 
       expect(food.createdAt, now);
     });
 
     test('should default createdAt to now if missing from map', () {
-      final mapWithoutDate = Map<String, dynamic>.from(foodMap);
+      final Map<String, dynamic> mapWithoutDate = Map<String, dynamic>.from(foodMap);
       mapWithoutDate.remove('createdAt');
 
-      final food = Food.fromMap('id123', mapWithoutDate);
+      final Food food = Food.fromMap('id123', mapWithoutDate);
 
       // Verify it's recent (within 1 second)
       expect(
@@ -49,7 +49,7 @@ void main() {
     });
 
     test('should convert Food to map correctly', () {
-      final food = Food(
+      final Food food = Food(
         id: 'id123',
         name: 'Pizza',
         description: 'Cheesy pizza',
@@ -58,7 +58,7 @@ void main() {
         createdAt: now,
       );
 
-      final map = food.toMap();
+      final Map<String, dynamic> map = food.toMap();
 
       expect(map['name'], 'Pizza');
       expect(map['description'], 'Cheesy pizza');
@@ -68,14 +68,14 @@ void main() {
     });
 
     test('should copyWith correctly', () {
-      final food = Food(
+      final Food food = Food(
         id: 'id123',
         name: 'Salad',
         description: 'Green salad',
         userId: 'user789',
       );
 
-      final updatedFood = food.copyWith(name: 'Caesar Salad', id: 'id456');
+      final Food updatedFood = food.copyWith(name: 'Caesar Salad', id: 'id456');
 
       expect(updatedFood.name, 'Caesar Salad');
       expect(updatedFood.id, 'id456');

@@ -1,33 +1,49 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../camera_screen.dart';
 import '../models/food.dart';
 import '../services/camera_service.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 
 class AddFoodScreen extends StatefulWidget {
+  AddFoodScreen({
+    super.key, 
+    CameraService? cameraService,
+    this.firestoreService,
+    this.authService,
+  }) : cameraService = cameraService ?? RealCameraService();
   final CameraService cameraService;
-
-  AddFoodScreen({super.key, CameraService? cameraService})
-    : cameraService = cameraService ?? RealCameraService();
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
 
   @override
   State<AddFoodScreen> createState() => _AddFoodScreenState();
 }
 
 class _AddFoodScreenState extends State<AddFoodScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _descriptionController = TextEditingController();
-  final _quantityController = TextEditingController(text: '1');
-  final _unitController = TextEditingController(text: 'items');
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _descriptionController = TextEditingController();
+  final TextEditingController _quantityController = TextEditingController(text: '1');
+  final TextEditingController _unitController = TextEditingController(text: 'items');
+  late final FirestoreService _firestoreService;
+  late final AuthService _authService;
 
   String? _photoPath;
   DateTime? _expirationDate;
   bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _firestoreService = widget.firestoreService ?? FirestoreService();
+    _authService = widget.authService ?? AuthService();
+  }
 
   @override
   void dispose() {
@@ -40,8 +56,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   Future<void> _takePhoto() async {
     try {
-      final photoPath = await widget.cameraService.takePhoto();
-      if (photoPath != null) {
+      final List<CameraDescription> cameras = await availableCameras();
+      if (!mounted) return;
+      final String? photoPath = await Navigator.of(context).push<String>(
+        MaterialPageRoute<String>(builder: (BuildContext context) => CameraScreen(cameras: cameras)),
+      );
+      if (photoPath != null && mounted) {
         setState(() {
           _photoPath = photoPath;
         });
@@ -56,7 +76,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   Future<void> _pickFromGallery() async {
     try {
-      final photoPath = await widget.cameraService.pickFromGallery();
+      final String? photoPath = await widget.cameraService.pickFromGallery();
       if (photoPath != null) {
         setState(() {
           _photoPath = photoPath;
@@ -71,7 +91,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   }
 
   Future<void> _selectExpirationDate() async {
-    final pickedDate = await showDatePicker(
+    final DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: DateTime.now().add(const Duration(days: 3)),
       firstDate: DateTime.now(),
@@ -87,7 +107,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   Future<void> _saveFood() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final userId = _authService.currentUser?.uid;
+    final String? userId = _authService.currentUser?.uid;
     if (userId == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -101,10 +121,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       _isSaving = true;
     });
 
-    final quantity = double.tryParse(_quantityController.text) ?? 1.0;
-    final unitText = _unitController.text.trim();
+    final double quantity = double.tryParse(_quantityController.text) ?? 1.0;
+    final String unitText = _unitController.text.trim();
 
-    final food = Food(
+    final Food food = Food(
       name: _nameController.text.trim(),
       description: _descriptionController.text.trim(),
       photoPath: _photoPath,
@@ -131,18 +151,18 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+            children: <Widget>[
               _buildPhotoSection(),
               const SizedBox(height: 24),
               TextFormField(
-                key: const ValueKey('food_name_field'),
+                key: const ValueKey<String>('food_name_field'),
                 controller: _nameController,
                 decoration: const InputDecoration(
                   labelText: 'Food Name',
                   hintText: 'Enter the name of the food',
                   prefixIcon: Icon(Icons.restaurant),
                 ),
-                validator: (value) {
+                validator: (String? value) {
                   if (value == null || value.trim().isEmpty) {
                     return 'Please enter a food name';
                   }
@@ -151,7 +171,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               ),
               const SizedBox(height: 16),
               Row(
-                children: [
+                children: <Widget>[
                   Expanded(
                     flex: 2,
                     child: TextFormField(
@@ -163,7 +183,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                         labelText: 'Quantity',
                         prefixIcon: Icon(Icons.numbers),
                       ),
-                      validator: (value) {
+                      validator: (String? value) {
                         if (value == null || double.tryParse(value) == null) {
                           return 'Invalid number';
                         }
@@ -205,7 +225,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               ),
               const SizedBox(height: 16),
               TextFormField(
-                key: const ValueKey('food_description_field'),
+                key: const ValueKey<String>('food_description_field'),
                 controller: _descriptionController,
                 decoration: const InputDecoration(
                   labelText: 'Description',
@@ -216,7 +236,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               ),
               const SizedBox(height: 32),
               ElevatedButton.icon(
-                key: const ValueKey('save_food_button'),
+                key: const ValueKey<String>('save_food_button'),
                 onPressed: _isSaving ? null : _saveFood,
                 icon: _isSaving
                     ? const SizedBox(
@@ -235,18 +255,18 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   }
 
   Widget _buildPhotoSection() {
-    final colorScheme = Theme.of(context).colorScheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+      children: <Widget>[
         const Text(
           'Photo',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         GestureDetector(
-          key: const ValueKey('photo_preview'),
+          key: const ValueKey<String>('photo_preview'),
           onTap: _photoPath != null ? _pickFromGallery : _takePhoto,
           child: Container(
             height: 200,
@@ -258,11 +278,16 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             child: _photoPath != null
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.file(File(_photoPath!), fit: BoxFit.cover),
+                    child: kIsWeb && _photoPath!.startsWith('data:')
+                        ? Image.memory(
+                            base64Decode(_photoPath!.split(',').last),
+                            fit: BoxFit.cover,
+                          )
+                        : Image.file(File(_photoPath!), fit: BoxFit.cover),
                   )
                 : const Column(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
+                    children: <Widget>[
                       Icon(Icons.camera_alt, size: 48, color: Colors.grey),
                       SizedBox(height: 8),
                       Text(
@@ -275,16 +300,16 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         ),
         const SizedBox(height: 8),
         Row(
-          children: [
+          children: <Widget>[
             ElevatedButton.icon(
-              key: const ValueKey('take_photo_button'),
+              key: const ValueKey<String>('take_photo_button'),
               onPressed: _takePhoto,
               icon: const Icon(Icons.camera_alt),
               label: const Text('Take Photo'),
             ),
             const SizedBox(width: 8),
             ElevatedButton.icon(
-              key: const ValueKey('gallery_button'),
+              key: const ValueKey<String>('gallery_button'),
               onPressed: _pickFromGallery,
               icon: const Icon(Icons.photo_library),
               label: const Text('Gallery'),

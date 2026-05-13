@@ -43,3 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# SonarQube
+.env.sonar
+flutter_analyze_report.txt
+scripts/flutter_analyze_report.txt

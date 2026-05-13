@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
+import '../utils/recipe_utils.dart';
 import 'recipe_detail_screen.dart';
 
 class IntelligentRecipeFinderScreen extends StatefulWidget {
-  const IntelligentRecipeFinderScreen({super.key});
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
+
+  const IntelligentRecipeFinderScreen({
+    super.key,
+    this.firestoreService,
+    this.authService,
+  });
 
   @override
   State<IntelligentRecipeFinderScreen> createState() =>
@@ -13,21 +21,23 @@ class IntelligentRecipeFinderScreen extends StatefulWidget {
 
 class _IntelligentRecipeFinderScreenState
     extends State<IntelligentRecipeFinderScreen> {
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
-  List<Map<String, dynamic>> _suggestions = [];
-  List<String> _expiringIngredients = [];
+  late final FirestoreService _firestoreService;
+  late final AuthService _authService;
+  List<Map<String, dynamic>> _suggestions = <Map<String, dynamic>>[];
+  List<String> _expiringIngredients = <String>[];
   bool _isLoading = true;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    _firestoreService = widget.firestoreService ?? FirestoreService();
+    _authService = widget.authService ?? AuthService();
     _loadSuggestions();
   }
 
   Future<void> _loadSuggestions() async {
-    final userId = _authService.currentUser?.uid;
+    final String? userId = _authService.currentUser?.uid;
     if (userId == null) {
       if (mounted) {
         setState(() {
@@ -39,8 +49,8 @@ class _IntelligentRecipeFinderScreenState
     }
 
     try {
-      final suggestions = await _firestoreService.getSuggestedRecipes(userId);
-      final expiringItems = await _firestoreService.getExpiringIngredients(
+      final List<Map<String, dynamic>> suggestions = await _firestoreService.getSuggestedRecipes(userId);
+      final List<String> expiringItems = await _firestoreService.getExpiringIngredients(
         userId,
       );
       if (mounted) {
@@ -76,119 +86,126 @@ class _IntelligentRecipeFinderScreenState
   }
 
   Widget _buildContent() {
-    final colorScheme = Theme.of(context).colorScheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Smart Cooking',
-                    style: TextStyle(color: Colors.grey.shade400, fontSize: 16),
-                  ),
-                  const Text(
-                    'Recipe Finder',
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                ],
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHighest,
-                  shape: BoxShape.circle,
-                ),
-                child: IconButton(
-                  icon: const Icon(Icons.search),
-                  onPressed: () {},
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-
-          // Search Bar
-          TextField(
-            decoration: const InputDecoration(
-              hintText: 'Search by ingredient or recipe...',
-              prefixIcon: Icon(Icons.search),
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          if (_expiringIngredients.isNotEmpty) ...[
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1E242B),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: colorScheme.primary.withValues(alpha: 0.3),
-                ),
-              ),
+    return RepaintBoundary(
+      child: CustomScrollView(
+        slivers: <Widget>[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
+                  // Header
                   Row(
-                    children: [
-                      Icon(
-                        Icons.psychology,
-                        color: colorScheme.primary,
-                        size: 20,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            'Smart Cooking',
+                            style: TextStyle(color: Colors.grey.shade400, fontSize: 16),
+                          ),
+                          const Text(
+                            'Recipe Finder',
+                            style: TextStyle(
+                              fontSize: 32,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'SMART INGREDIENT MATCH',
-                        style: TextStyle(
-                          color: colorScheme.primary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                          letterSpacing: 1.2,
+                      Container(
+                        decoration: BoxDecoration(
+                          color: colorScheme.surfaceContainerHighest,
+                          shape: BoxShape.circle,
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.search),
+                          onPressed: () {},
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 24),
+
+                  // Search Bar
+                  const TextField(
+                    decoration: InputDecoration(
+                      hintText: 'Search by ingredient or recipe...',
+                      prefixIcon: Icon(Icons.search),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  if (_expiringIngredients.isNotEmpty) ...<Widget>[
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E242B),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: colorScheme.primary.withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Row(
+                            children: <Widget>[
+                              Icon(
+                                Icons.psychology,
+                                color: colorScheme.primary,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'SMART INGREDIENT MATCH',
+                                style: TextStyle(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'We prioritized recipes using ingredients\nexpiring soon from your pantry.',
+                            style: TextStyle(fontSize: 15, height: 1.4),
+                          ),
+                          const SizedBox(height: 16),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: _expiringIngredients
+                                .map((String name) => _buildPill('$name (expires soon)', true))
+                                .toList(),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                  ],
+
+                  // Best Matches Section
                   const Text(
-                    'We prioritized recipes using ingredients\nexpiring soon from your pantry.',
-                    style: TextStyle(fontSize: 15, height: 1.4),
+                    'Best Matches',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: _expiringIngredients
-                        .map((name) => _buildPill('$name (expires soon)', true))
-                        .toList(),
-                  ),
                 ],
               ),
             ),
-            const SizedBox(height: 32),
-          ],
-
-          // Best Matches Section
-          const Text(
-            'Best Matches',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
-          const SizedBox(height: 16),
-
           if (_suggestions.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 32),
+            SliverFillRemaining(
+              hasScrollBody: false,
               child: Center(
                 child: Text(
                   'No recipes found matching your pantry.',
@@ -197,15 +214,32 @@ class _IntelligentRecipeFinderScreenState
               ),
             )
           else
-            ..._suggestions.map((recipe) => _buildRecipeCard(recipe)),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (BuildContext context, int index) {
+                    final Map<String, dynamic> recipe = _suggestions[index];
+                    return RecipeCard(
+                      recipe: recipe,
+                      expiringIngredients: _expiringIngredients,
+                      firestoreService: _firestoreService,
+                      authService: _authService,
+                    );
+                  },
+                  childCount: _suggestions.length,
+                ),
+              ),
+            ),
+          const SliverToBoxAdapter(child: SizedBox(height: 100)),
         ],
       ),
     );
   }
 
   Widget _buildPill(String text, bool isWarning) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final color = isWarning ? colorScheme.tertiary : colorScheme.primary;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final Color color = isWarning ? colorScheme.tertiary : colorScheme.primary;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -223,19 +257,36 @@ class _IntelligentRecipeFinderScreenState
       ),
     );
   }
+}
 
-  Widget _buildRecipeCard(Map<String, dynamic> recipe) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final ingredients = recipe['ingredients'] as List<dynamic>? ?? [];
+class RecipeCard extends StatelessWidget {
+
+  const RecipeCard({
+    super.key,
+    required this.recipe,
+    required this.expiringIngredients,
+    required this.firestoreService,
+    required this.authService,
+  });
+  final Map<String, dynamic> recipe;
+  final List<String> expiringIngredients;
+  final FirestoreService firestoreService;
+  final AuthService authService;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final List<dynamic> ingredients = recipe['ingredients'] as List<dynamic>? ?? <dynamic>[];
 
     // Determine if recipe uses any expiring ingredients
-    bool hasExpiring = ingredients.any(
-      (ing) => _expiringIngredients.any(
-        (exp) =>
+    final bool hasExpiring = ingredients.any(
+      (dynamic ing) => expiringIngredients.any(
+        (String exp) =>
             ing.toString().toLowerCase().contains(exp.toLowerCase()) ||
             exp.toLowerCase().contains(ing.toString().toLowerCase()),
       ),
     );
+
 
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
@@ -245,40 +296,49 @@ class _IntelligentRecipeFinderScreenState
         border: Border.all(
           color: hasExpiring
               ? colorScheme.tertiary.withAlpha(50)
-              : Colors.white.withAlpha(10),
+              : colorScheme.onSurface.withAlpha(10),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: <Widget>[
           // Premium Rounded Image
           Padding(
             padding: const EdgeInsets.all(12),
-            child: Container(
-              height: 200,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(40),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.network(
-                  recipe['imageUrl'] ??
-                      'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    color: Colors.grey.shade900,
-                    child: const Icon(
-                      Icons.restaurant,
-                      color: Colors.grey,
-                      size: 48,
+            child: RepaintBoundary(
+              child: Container(
+                height: 200,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.black.withAlpha(40),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Image.network(
+                    recipe['imageUrl'] ??
+                        'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                    fit: BoxFit.cover,
+                    loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Container(
+                        color: colorScheme.surfaceContainerHighest,
+                        child: const Center(child: Icon(Icons.image_outlined, color: Colors.grey)),
+                      );
+                    },
+                    errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) => Container(
+                      color: colorScheme.surfaceContainerHighest,
+                      child: const Icon(
+                        Icons.restaurant,
+                        color: Colors.grey,
+                        size: 48,
+                      ),
                     ),
                   ),
                 ),
@@ -290,10 +350,10 @@ class _IntelligentRecipeFinderScreenState
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: <Widget>[
                 // Priority Badge & Tags
                 Row(
-                  children: [
+                  children: <Widget>[
                     if (hasExpiring)
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -304,7 +364,7 @@ class _IntelligentRecipeFinderScreenState
                         decoration: BoxDecoration(
                           color: colorScheme.tertiary,
                           borderRadius: BorderRadius.circular(30),
-                          boxShadow: [
+                          boxShadow: <BoxShadow>[
                             BoxShadow(
                               color: colorScheme.tertiary.withAlpha(100),
                               blurRadius: 10,
@@ -349,6 +409,18 @@ class _IntelligentRecipeFinderScreenState
                         fontSize: 13,
                       ),
                     ),
+                    const SizedBox(width: 16),
+                    const Icon(Icons.star, color: Colors.amber, size: 14),
+                    const SizedBox(width: 4),
+                    Text(
+                      (recipe['averageRating'] ?? 0.0)
+                          .toDouble()
+                          .toStringAsFixed(1),
+                      style: TextStyle(
+                        color: Colors.grey.shade500,
+                        fontSize: 13,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -384,11 +456,15 @@ class _IntelligentRecipeFinderScreenState
                 // Action Button
                 InkWell(
                   onTap: () {
-                    Navigator.push(
+                    Navigator.push<void>(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            RecipeDetailScreen(recipe: recipe),
+                      MaterialPageRoute<void>(
+                        builder: (BuildContext context) =>
+                            RecipeDetailScreen(
+                              recipe: recipe,
+                              firestoreService: firestoreService,
+                              authService: authService,
+                            ),
                       ),
                     );
                   },
@@ -404,7 +480,7 @@ class _IntelligentRecipeFinderScreenState
                     child: Center(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
+                        children: <Widget>[
                           Text(
                             'View Details',
                             style: TextStyle(

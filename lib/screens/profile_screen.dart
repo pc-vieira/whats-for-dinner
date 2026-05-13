@@ -1,34 +1,39 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../services/auth_service.dart';
+import '../services/theme_provider.dart';
 import 'preferences_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+
+  const ProfileScreen({super.key, this.authService});
+  final AuthService? authService;
 
   @override
   Widget build(BuildContext context) {
-    final authService = AuthService();
-    final user = authService.currentUser;
-    final colorScheme = Theme.of(context).colorScheme;
+    final AuthService effectiveAuthService = authService ?? AuthService();
+    final User? user = effectiveAuthService.currentUser;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profile'),
-        actions: [
+        actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () => authService.signOut(),
+            onPressed: () => effectiveAuthService.signOut(),
           ),
         ],
       ),
       body: SingleChildScrollView(
         child: Column(
-          children: [
+          children: <Widget>[
             const SizedBox(height: 32),
             // User Avatar & Name
             Center(
               child: Column(
-                children: [
+                children: <Widget>[
                   Container(
                     width: 100,
                     height: 100,
@@ -76,7 +81,7 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 48),
 
             // Settings Sections
-            _buildSection(context, 'Account Settings', [
+            _buildSection(context, 'Account Settings', <Widget>[
               _buildListTile(context, Icons.person_outline, 'Edit Profile'),
               _buildListTile(
                 context,
@@ -85,7 +90,25 @@ class ProfileScreen extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 24),
-            _buildSection(context, 'Preferences', [
+            _buildSection(context, 'Preferences', <Widget>[
+              Consumer<ThemeProvider>(
+                builder: (BuildContext context, ThemeProvider themeProvider, Widget? child) {
+                  return SwitchListTile(
+                    key: const ValueKey<String>('light_mode_switch'),
+                    title: const Text('Light Mode'),
+                    secondary: Icon(
+                      themeProvider.isDarkMode
+                          ? Icons.dark_mode_outlined
+                          : Icons.light_mode_outlined,
+                      color: Colors.grey,
+                    ),
+                    value: !themeProvider.isDarkMode,
+                    onChanged: (bool value) {
+                      themeProvider.toggleTheme(!value);
+                    },
+                  );
+                },
+              ),
               _buildListTile(
                 context,
                 Icons.favorite_border,
@@ -94,8 +117,8 @@ class ProfileScreen extends StatelessWidget {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) => const PreferencesScreen(),
+                    MaterialPageRoute<void>(
+                      builder: (BuildContext context) => const PreferencesScreen(),
                     ),
                   );
                 },
@@ -104,7 +127,7 @@ class ProfileScreen extends StatelessWidget {
             ]),
             const SizedBox(height: 24),
             TextButton(
-              onPressed: () => authService.signOut(),
+              onPressed: () => effectiveAuthService.signOut(),
               child: const Text(
                 'Sign Out',
                 style: TextStyle(color: Colors.red),
@@ -124,7 +147,7 @@ class ProfileScreen extends StatelessWidget {
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+      children: <Widget>[
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
           child: Text(
@@ -140,8 +163,17 @@ class ProfileScreen extends StatelessWidget {
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 20),
           decoration: BoxDecoration(
-            color: const Color(0xFF1E1E1E),
+            color: Theme.of(context).cardTheme.color,
             borderRadius: BorderRadius.circular(16),
+            boxShadow: Theme.of(context).brightness == Brightness.light
+                ? <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.black.withAlpha(15),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    )
+                  ]
+                : null,
           ),
           child: Column(children: children),
         ),

@@ -1,0 +1,302 @@
+import 'dart:async';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:whats_for_dinner/main.dart';
+import 'package:whats_for_dinner/services/firestore_service.dart';
+import 'package:whats_for_dinner/services/auth_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class MockHttpOverrides extends HttpOverrides {
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    return MockHttpClient();
+  }
+}
+
+class MockHttpClient extends Mock implements HttpClient {
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) {
+    return Future<HttpClientRequest>.value(MockHttpClientRequest());
+  }
+}
+
+class MockHttpClientRequest extends Mock implements HttpClientRequest {
+  @override
+  Future<HttpClientResponse> close() {
+    return Future<HttpClientResponse>.value(MockHttpClientResponse());
+  }
+}
+
+class MockHttpClientResponse extends Mock implements HttpClientResponse {
+  @override
+  int get statusCode => 200;
+
+  @override
+  int get contentLength => 0;
+
+  @override
+  HttpClientResponseCompressionState get compressionState =>
+      HttpClientResponseCompressionState.notCompressed;
+
+  @override
+  StreamSubscription<List<int>> listen(
+    void Function(List<int> event)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) {
+    return Stream<List<int>>.fromIterable(<List<int>>[
+      <int>[
+        0x47,
+        0x49,
+        0x46,
+        0x38,
+        0x39,
+        0x61,
+        0x01,
+        0x00,
+        0x01,
+        0x00,
+        0x80,
+        0x00,
+        0x00,
+        0xff,
+        0xff,
+        0xff,
+        0x00,
+        0x00,
+        0x00,
+        0x21,
+        0xf9,
+        0x04,
+        0x01,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x2c,
+        0x00,
+        0x00,
+        0x00,
+        0x00,
+        0x01,
+        0x00,
+        0x01,
+        0x00,
+        0x00,
+        0x02,
+        0x02,
+        0x44,
+        0x01,
+        0x00,
+        0x3b,
+      ],
+    ]).listen(
+      onData,
+      onError: onError,
+      onDone: onDone,
+      cancelOnError: cancelOnError,
+    );
+  }
+}
+
+class MockFirestoreService extends Mock implements FirestoreService {}
+
+class MockAuthService extends Mock implements AuthService {}
+
+class MockUser extends Mock implements User {}
+
+class MockQuerySnapshot extends Mock
+    implements QuerySnapshot<Map<String, dynamic>> {}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  HttpOverrides.global = MockHttpOverrides();
+  registerFallbackValue(Uri());
+
+  late MockFirestoreService mockFirestoreService;
+  late MockAuthService mockAuthService;
+  late MockUser mockUser;
+  late StreamController<User?> authStateController;
+
+  setUp(() {
+    mockFirestoreService = MockFirestoreService();
+    mockAuthService = MockAuthService();
+    mockUser = MockUser();
+    authStateController = StreamController<User?>.broadcast();
+
+    final TestDefaultBinaryMessenger messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+    // Mock mobile_scanner platform channels to avoid MissingPluginException on Linux
+    const MethodChannel methodChannel = MethodChannel(
+      'dev.steenbakker.mobile_scanner/scanner/method',
+    );
+    messenger.setMockMethodCallHandler(methodChannel, (MethodCall methodCall) async {
+      if (methodCall.method == 'state') {
+        return 1;
+      }
+      if (methodCall.method == 'start') {
+        return <String, double>{'width': 640.0, 'height': 480.0};
+      }
+      if (methodCall.method == 'stop') {
+        return null;
+      }
+      return null;
+    });
+
+    // Mock event channels (listen/cancel)
+    const MethodChannel eventChannel = MethodChannel(
+      'dev.steenbakker.mobile_scanner/scanner/event',
+    );
+    messenger.setMockMethodCallHandler(
+      eventChannel,
+      (MethodCall methodCall) async => null,
+    );
+
+    const MethodChannel orientationChannel = MethodChannel(
+      'dev.steenbakker.mobile_scanner/scanner/deviceOrientation',
+    );
+    messenger.setMockMethodCallHandler(
+      orientationChannel,
+      (MethodCall methodCall) async => null,
+    );
+
+    const MethodChannel mlkitChannel = MethodChannel('google_mlkit_text_recognizer');
+    messenger.setMockMethodCallHandler(
+      mlkitChannel,
+      (MethodCall methodCall) async => null,
+    );
+
+    when(() => mockUser.uid).thenReturn('test-user-id');
+    when(() => mockUser.email).thenReturn('test@example.com');
+    when(() => mockAuthService.currentUser).thenReturn(null);
+    when(
+      () => mockAuthService.authStateChanges,
+    ).thenAnswer((_) => authStateController.stream);
+
+    when(
+      () => mockAuthService.signInWithEmailAndPassword(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+      ),
+    ).thenAnswer((_) async {
+      when(() => mockAuthService.currentUser).thenReturn(mockUser);
+      return FakeUserCredential(mockUser);
+    });
+
+    when(() => mockFirestoreService.getSuggestedRecipes(any())).thenAnswer(
+      (_) async => <Map<String, dynamic>>[
+        <String, dynamic>{
+          'title': 'Integration Pasta',
+          'ingredients': <Map<String, String>>[
+            <String, String>{'name': 'Pasta', 'quantity': '100', 'unit': 'g'},
+            <String, String>{'name': 'Sauce', 'quantity': '1', 'unit': 'cup'},
+          ],
+          'matchingIngredients': <Map<String, String>>[
+            <String, String>{'name': 'Pasta', 'quantity': '100', 'unit': 'g'},
+          ],
+          'missingIngredients': <Map<String, String>>[
+            <String, String>{'name': 'Sauce', 'quantity': '1', 'unit': 'cup'},
+          ],
+          'imageUrl': null,
+          'prepTime': 15,
+          'category': 'Dinner',
+        },
+      ],
+    );
+    when(
+      () => mockFirestoreService.getExpiringIngredients(any()),
+    ).thenAnswer((_) async => <String>[]);
+
+    final MockQuerySnapshot mockSnapshot = MockQuerySnapshot();
+    when(() => mockSnapshot.docs).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
+    when(
+      () => mockFirestoreService.foodsStream(any()),
+    ).thenAnswer((_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot));
+  });
+
+  tearDown(() {
+    authStateController.close();
+  });
+
+  testWidgets(
+    'Integration: Adjust guests and see updated quantities in detail screen',
+    (WidgetTester tester) async {
+      // 1. Launch App
+      await tester.pumpWidget(
+        MyApp(
+          authService: mockAuthService,
+          firestoreService: mockFirestoreService,
+        ),
+      );
+      authStateController.add(null);
+      await tester.pumpAndSettle();
+
+      // 2. Perform Login
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'test@example.com',
+      );
+      await tester.enterText(find.byType(TextFormField).at(1), 'password123');
+      await tester.tap(find.text('Sign In'));
+
+      // Simulate successful login event
+      authStateController.add(mockUser);
+      await tester.pumpAndSettle();
+
+      // 3. Wait for Finder Screen to load (handle the loading indicator)
+      // We use a loop because pumpAndSettle might not wait for async work that isn't an animation
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        if (find.text('Smart Cooking').evaluate().isNotEmpty) break;
+      }
+
+      // 4. Verify we are on Finder Screen
+      expect(find.text('Smart Cooking'), findsOneWidget);
+      expect(find.text('Integration Pasta'), findsOneWidget);
+
+      // 5. Navigate to Details
+      await tester.ensureVisible(find.text('View Details'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View Details'));
+      await tester.pumpAndSettle();
+
+      // 6. Verify we are on Detail Screen and guests start at 1
+      expect(find.text('Guests'), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
+
+      // 7. Adjust guests to 4 on Detail Screen
+      for (int i = 0; i < 3; i++) {
+        await tester.tap(find.byIcon(Icons.add).first);
+        await tester.pump();
+      }
+
+      // 8. Verify quantities are scaled (100 * 4 = 400, 1 * 4 = 4)
+      expect(find.text('400 g'), findsOneWidget);
+      expect(find.text('4 cup'), findsOneWidget);
+
+      // 9. Adjust guests to 2 on Detail Screen
+      for (int i = 0; i < 2; i++) {
+        await tester.tap(find.byIcon(Icons.remove).first);
+        await tester.pump();
+      }
+
+      // Verify scaled quantities for 2 guests (100 * 2 = 200, 1 * 2 = 2)
+      expect(find.text('200 g'), findsOneWidget);
+      expect(find.text('2 cup'), findsOneWidget);
+    },
+  );
+}
+
+class FakeUserCredential extends Mock implements UserCredential {
+  FakeUserCredential(this._user);
+  final User? _user;
+  @override
+  User? get user => _user;
+}
