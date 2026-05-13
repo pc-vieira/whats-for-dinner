@@ -46,6 +46,38 @@ void main() {
       );
     });
 
+    test('handles empty batch add gracefully', () async {
+      await firestoreService.addMultipleToShoppingList(userId, <Map<String, dynamic>>[]);
+      final QuerySnapshot<Map<String, dynamic>> snapshot = await fakeFirestore
+          .collection('users')
+          .doc(userId)
+          .collection('shopping_list')
+          .get();
+      expect(snapshot.docs.isEmpty, true);
+    });
+
+    test('clears only the specified user\'s shopping list', () async {
+      const String otherUser = 'other-user';
+      await firestoreService.addToShoppingList(userId, <String, dynamic>{'name': 'User Item'});
+      await firestoreService.addToShoppingList(otherUser, <String, dynamic>{'name': 'Other Item'});
+
+      await firestoreService.clearShoppingList(userId);
+
+      final QuerySnapshot<Map<String, dynamic>> userSnap = await fakeFirestore
+          .collection('users')
+          .doc(userId)
+          .collection('shopping_list')
+          .get();
+      final QuerySnapshot<Map<String, dynamic>> otherSnap = await fakeFirestore
+          .collection('users')
+          .doc(otherUser)
+          .collection('shopping_list')
+          .get();
+
+      expect(userSnap.docs.isEmpty, true);
+      expect(otherSnap.docs.length, 1);
+    });
+
     test(
       'adds item to shopping list when quantity drops below threshold and auto-refill is ON',
       () async {

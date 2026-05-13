@@ -16,6 +16,9 @@ class MockBarcodeLookupService extends Mock implements BarcodeLookupService {}
 
 class MockUser extends Mock implements User {}
 
+class MockDocumentReference extends Mock
+    implements DocumentReference<Map<String, dynamic>> {}
+
 class MockUserCredential extends Mock implements UserCredential {}
 
 class MockMobileScannerController extends Mock
