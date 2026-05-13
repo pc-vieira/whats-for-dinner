@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:whats_for_dinner/services/firestore_service.dart';
 
 void main() {
@@ -133,5 +134,100 @@ void main() {
         expect(snapshot.data()?['reviews'].length, 2);
       },
     );
+
+    test('getUserAllergiesStream returns allergies', () async {
+      await fakeFirestore.collection('users').doc(userId).set({
+        'allergies': ['Milk', 'Peanuts'],
+      });
+
+      final stream = firestoreService.getUserAllergiesStream(userId);
+      final allergies = await stream.first;
+
+      expect(allergies, contains('Milk'));
+      expect(allergies, contains('Peanuts'));
+    });
+
+    test('updateUserAllergies updates user document', () async {
+      await firestoreService.updateUserAllergies(userId, ['Egg']);
+
+      final snapshot = await fakeFirestore
+          .collection('users')
+          .doc(userId)
+          .get();
+      expect(List<String>.from(snapshot.data()?['allergies']), ['Egg']);
+    });
+
+    test('hasRecipes returns true if recipes exist', () async {
+      expect(await firestoreService.hasRecipes(), false);
+      await firestoreService.addRecipe({'title': 'Recipe'});
+      expect(await firestoreService.hasRecipes(), true);
+    });
+
+    test('addRecipes adds multiple recipes in batch', () async {
+      await firestoreService.addRecipes([
+        {'title': 'R1'},
+        {'title': 'R2'},
+      ]);
+
+      final snapshot = await fakeFirestore.collection('recipes').get();
+      expect(snapshot.docs.length, 2);
+    });
+
+    test('getSuggestedRecipes returns suggestions based on pantry', () async {
+      // Mock pantry
+      await firestoreService.addFood(userId, {
+        'name': 'Pasta',
+        'expirationDate': Timestamp.now(),
+      });
+
+      // Mock recipe
+      await firestoreService.addRecipe({
+        'title': 'Pasta Dish',
+        'ingredients': ['Pasta'],
+      });
+
+      final suggestions = await firestoreService.getSuggestedRecipes(userId);
+      expect(suggestions.isNotEmpty, true);
+      expect(suggestions.first['title'], 'Pasta Dish');
+    });
+
+    test(
+      'getExpiringIngredients returns ingredients close to expiration',
+      () async {
+        final now = DateTime.now();
+        await firestoreService.addFood(userId, {
+          'name': 'Old Milk',
+          'expirationDate': Timestamp.fromDate(
+            now.add(const Duration(days: 1)),
+          ),
+        });
+        await firestoreService.addFood(userId, {
+          'name': 'Fresh Bread',
+          'expirationDate': Timestamp.fromDate(
+            now.add(const Duration(days: 10)),
+          ),
+        });
+
+        final expiring = await firestoreService.getExpiringIngredients(userId);
+        expect(expiring, contains('Old Milk'));
+        expect(expiring, isNot(contains('Fresh Bread')));
+      },
+    );
+
+    test('clearAllReviews resets all recipe reviews', () async {
+      await firestoreService.addRecipe({
+        'title': 'R1',
+        'reviews': [
+          {'rating': 5},
+        ],
+        'averageRating': 5.0,
+      });
+
+      await firestoreService.clearAllReviews();
+
+      final snapshot = await fakeFirestore.collection('recipes').get();
+      expect(snapshot.docs.first.data()['reviews'], isEmpty);
+      expect(snapshot.docs.first.data()['averageRating'], 0.0);
+    });
   });
 }

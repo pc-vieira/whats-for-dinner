@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:whats_for_dinner/screens/add_food_screen.dart';
+import 'package:whats_for_dinner/services/firestore_service.dart';
+import 'package:whats_for_dinner/services/auth_service.dart';
+import 'package:whats_for_dinner/services/camera_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class MockFirestoreService extends Mock implements FirestoreService {}
+
+class MockAuthService extends Mock implements AuthService {}
+
+class MockCameraService extends Mock implements CameraService {}
+
+class MockUser extends Mock implements User {}
+
+void main() {
+  late MockFirestoreService mockFirestoreService;
+  late MockAuthService mockAuthService;
+  late MockCameraService mockCameraService;
+  late MockUser mockUser;
+
+  setUp(() {
+    mockFirestoreService = MockFirestoreService();
+    mockAuthService = MockAuthService();
+    mockCameraService = MockCameraService();
+    mockUser = MockUser();
+
+    when(() => mockAuthService.currentUser).thenReturn(mockUser);
+    when(() => mockUser.uid).thenReturn('test_user');
+  });
+
+  Widget createWidgetUnderTest() {
+    return MaterialApp(
+      home: AddFoodScreen(
+        firestoreService: mockFirestoreService,
+        authService: mockAuthService,
+        cameraService: mockCameraService,
+      ),
+    );
+  }
+
+  group('AddFoodScreen', () {
+    testWidgets('renders all fields', (tester) async {
+      await tester.pumpWidget(createWidgetUnderTest());
+      expect(find.text('Add New Food'), findsOneWidget);
+      expect(find.byKey(const ValueKey('food_name_field')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('food_description_field')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('save_food_button')), findsOneWidget);
+    });
+
+    testWidgets('shows validation error when name is empty', (tester) async {
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('save_food_button')),
+      );
+      await tester.tap(find.byKey(const ValueKey('save_food_button')));
+      await tester.pumpAndSettle();
+      expect(find.text('Please enter a food name'), findsOneWidget);
+    });
+
+    testWidgets('calls addFood when form is valid', (tester) async {
+      when(
+        () => mockFirestoreService.addFood(any(), any()),
+      ).thenAnswer((_) async => FakeDocumentReference());
+
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.enterText(
+        find.byKey(const ValueKey('food_name_field')),
+        'Banana',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('food_description_field')),
+        'Yellow fruit',
+      );
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('save_food_button')),
+      );
+      await tester.tap(find.byKey(const ValueKey('save_food_button')));
+      await tester.pumpAndSettle();
+
+      verify(() => mockFirestoreService.addFood('test_user', any())).called(1);
+    });
+
+    testWidgets('picks photo from gallery', (tester) async {
+      when(
+        () => mockCameraService.pickFromGallery(),
+      ).thenAnswer((_) async => 'fake/path/image.png');
+
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.tap(find.byKey(const ValueKey('gallery_button')));
+      await tester.pumpAndSettle();
+
+      verify(() => mockCameraService.pickFromGallery()).called(1);
+    });
+  });
+}
+
+// ignore: subtype_of_sealed_class
+class FakeDocumentReference extends Mock
+    implements DocumentReference<Map<String, dynamic>> {
+  @override
+  Future<DocumentSnapshot<Map<String, dynamic>>> get([
+    GetOptions? options,
+  ]) async {
+    return MockDocumentSnapshot();
+  }
+}
+
+// ignore: subtype_of_sealed_class
+class MockDocumentSnapshot extends Mock
+    implements DocumentSnapshot<Map<String, dynamic>> {}

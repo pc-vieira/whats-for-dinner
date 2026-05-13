@@ -7,6 +7,7 @@ import '../services/ingredient_scaler.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
 
+
   const RecipeDetailScreen({
     super.key,
     required this.recipe,
@@ -293,6 +294,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           ),
         ],
       ),
+
     );
   }
 
@@ -304,6 +306,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         Icons.restaurant,
         size: 80,
         color: Colors.grey.withAlpha(100),
+
       ),
     );
   }

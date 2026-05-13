@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'services/auth_service.dart';
 import 'services/firestore_service.dart';
+import 'logic/recipe_engine.dart';
 
 class DatabaseScreen extends StatelessWidget {
   const DatabaseScreen({super.key});
@@ -62,7 +63,7 @@ class DatabaseScreen extends StatelessWidget {
 
                 for (final String allergy in userAllergies) {
                   final List<String> keywords =
-                      FirestoreService.allergenKeywords[allergy] ?? <String>[];
+                      RecipeEngine.allergenKeywords[allergy] ?? <String>[];
                   for (final String keyword in keywords) {
                     if (ingredients.any(
                       (String ing) => ing.contains(keyword.toLowerCase()),

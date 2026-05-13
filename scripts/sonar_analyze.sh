@@ -29,3 +29,26 @@ docker run \
     -v "$(pwd)/scripts/dummy_flutter.sh:/usr/local/bin/flutter" \
     -v "$(pwd):/usr/src" \
     sonarsource/sonar-scanner-cli
+
+echo "📊 Checking coverage threshold..."
+if [ -f coverage/lcov.info ]; then
+    LF=$(grep "LF:" coverage/lcov.info | awk -F: '{sum+=$2} END {print sum}')
+    LH=$(grep "LH:" coverage/lcov.info | awk -F: '{sum+=$2} END {print sum}')
+    
+    if [ "$LF" -gt 0 ]; then
+        COVERAGE=$(echo "scale=2; $LH * 100 / $LF" | bc)
+        echo "Current coverage: $COVERAGE%"
+        
+        THRESHOLD=60.00
+        if (( $(echo "$COVERAGE < $THRESHOLD" | bc -l) )); then
+            echo "❌ Coverage ($COVERAGE%) is below the threshold of $THRESHOLD%"
+            # exit 1 # Uncomment to fail the build on low coverage
+        else
+            echo "✅ Coverage ($COVERAGE%) meets the threshold of $THRESHOLD%"
+        fi
+    else
+        echo "⚠️  No lines found in lcov.info"
+    fi
+else
+    echo "⚠️  coverage/lcov.info not found. Please run tests with --coverage first."
+fi

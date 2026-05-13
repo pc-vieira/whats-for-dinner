@@ -21,6 +21,7 @@ class AddFoodScreen extends StatefulWidget {
   final FirestoreService? firestoreService;
   final AuthService? authService;
 
+
   @override
   State<AddFoodScreen> createState() => _AddFoodScreenState();
 }

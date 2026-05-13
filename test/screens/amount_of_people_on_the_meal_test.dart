@@ -19,14 +19,14 @@ class MockHttpOverrides extends HttpOverrides {
 class MockHttpClient extends Mock implements HttpClient {
   @override
   Future<HttpClientRequest> getUrl(Uri url) {
-    return Future<HttpClientRequest>.value(MockHttpClientRequest());
+    return Future.value(MockHttpClientRequest());
   }
 }
 
 class MockHttpClientRequest extends Mock implements HttpClientRequest {
   @override
   Future<HttpClientResponse> close() {
-    return Future<HttpClientResponse>.value(MockHttpClientResponse());
+    return Future.value(MockHttpClientResponse());
   }
 }
 
@@ -48,8 +48,8 @@ class MockHttpClientResponse extends Mock implements HttpClientResponse {
     void Function()? onDone,
     bool? cancelOnError,
   }) {
-    return Stream<List<int>>.fromIterable(<List<int>>[
-      <int>[
+    return Stream<List<int>>.fromIterable([
+      [
         0x47,
         0x49,
         0x46,
@@ -146,18 +146,23 @@ void main() {
   testWidgets(
     'guest count can be adjusted on RecipeDetailScreen and adjusts quantities',
     (WidgetTester tester) async {
-      final List<Map<String, Object>> recipes = <Map<String, Object>>[
-        <String, Object>{
+      final recipes = [
+        {
           'title': 'Test Recipe',
-          'ingredients': <Map<String, String>>[
-            <String, String>{'name': 'Flour', 'quantity': '200', 'unit': 'g'},
-            <String, String>{'name': 'Eggs', 'quantity': '2', 'unit': ''},
+          'ingredients': [
+            {'name': 'Flour', 'quantity': '200', 'unit': 'g'},
+            {'name': 'Eggs', 'quantity': '2', 'unit': ''},
           ],
-          'matchingIngredients': <Map<String, String>>[
-            <String, String>{'name': 'Flour', 'quantity': '200', 'unit': 'g', 'availableQuantity': '1000'},
+          'matchingIngredients': [
+            {
+              'name': 'Flour',
+              'quantity': '200',
+              'unit': 'g',
+              'availableQuantity': '1000',
+            },
           ],
-          'missingIngredients': <Map<String, String>>[
-            <String, String>{'name': 'Eggs', 'quantity': '2', 'unit': ''},
+          'missingIngredients': [
+            {'name': 'Eggs', 'quantity': '2', 'unit': ''},
           ],
         },
       ];
@@ -167,7 +172,7 @@ void main() {
       ).thenAnswer((_) async => recipes);
       when(
         () => mockFirestoreService.getExpiringIngredients(any()),
-      ).thenAnswer((_) async => <String>[]);
+      ).thenAnswer((_) async => []);
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
@@ -184,8 +189,6 @@ void main() {
       expect(find.text('1'), findsOneWidget);
 
       // Verify initial quantities: 200 * 1 = 200, 2 * 1 = 2
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
-      await tester.pump();
       expect(find.text('200 g'), findsOneWidget);
       expect(find.text('2'), findsOneWidget);
 
@@ -199,8 +202,6 @@ void main() {
       expect(find.text('3'), findsOneWidget);
 
       // Verify adjusted quantities: 200 * 3 = 600, 2 * 3 = 6
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
-      await tester.pump();
       expect(find.text('600 g'), findsOneWidget);
       expect(find.text('6'), findsOneWidget);
     },
@@ -209,16 +210,21 @@ void main() {
   testWidgets('ingredient status updates when guest count changes', (
     WidgetTester tester,
   ) async {
-    final List<Map<String, Object>> recipes = <Map<String, Object>>[
-      <String, Object>{
+    final recipes = [
+      {
         'title': 'Test Recipe',
-        'ingredients': <Map<String, String>>[
-          <String, String>{'name': 'Milk', 'quantity': '200', 'unit': 'ml'},
+        'ingredients': [
+          {'name': 'Milk', 'quantity': '200', 'unit': 'ml'},
         ],
-        'matchingIngredients': <Map<String, String>>[
-          <String, String>{'name': 'Milk', 'quantity': '200', 'unit': 'ml', 'availableQuantity': '500'},
+        'matchingIngredients': [
+          {
+            'name': 'Milk',
+            'quantity': '200',
+            'unit': 'ml',
+            'availableQuantity': '500',
+          },
         ],
-        'missingIngredients': <dynamic>[],
+        'missingIngredients': [],
       },
     ];
 
@@ -227,7 +233,7 @@ void main() {
     ).thenAnswer((_) async => recipes);
     when(
       () => mockFirestoreService.getExpiringIngredients(any()),
-    ).thenAnswer((_) async => <String>[]);
+    ).thenAnswer((_) async => []);
 
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
@@ -237,8 +243,6 @@ void main() {
     await tester.pumpAndSettle();
 
     // Initial state: 200ml needed, 500ml available -> In Pantry
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
-    await tester.pump();
     expect(find.text('200 ml'), findsOneWidget);
     expect(find.text('In Pantry'), findsOneWidget);
 
@@ -249,8 +253,6 @@ void main() {
     await tester.pump();
 
     expect(find.text('3'), findsOneWidget);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
-    await tester.pump();
     expect(find.text('600 ml'), findsOneWidget);
     expect(find.text('Low Quantity'), findsOneWidget);
 
@@ -259,8 +261,6 @@ void main() {
     await tester.pump();
 
     expect(find.text('2'), findsOneWidget);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
-    await tester.pump();
     expect(find.text('400 ml'), findsOneWidget);
     expect(find.text('In Pantry'), findsOneWidget);
   });

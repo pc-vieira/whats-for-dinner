@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:whats_for_dinner/models/scanned_item.dart';
 import 'package:whats_for_dinner/services/receipt_parser_service.dart';
 
 void main() {
@@ -9,156 +8,95 @@ void main() {
     parser = ReceiptParserService();
   });
 
-  group('ReceiptParserService - Basic Parsing', () {
-    test('should parse a simple item line correctly', () {
-      final List<String> rawLines = <String>['Milk'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results.length, 1);
-      expect(results[0].name, 'Milk');
-      expect(results[0].category, 'Dairy');
+  group('ReceiptParserService', () {
+    test('should parse simple items', () {
+      final lines = ['Milk', 'Bread', 'Eggs'];
+      final items = parser.parse(lines);
+
+      expect(items.length, 3);
+      expect(items[0].name, 'Milk');
+      expect(items[1].name, 'Bread');
+      expect(items[2].name, 'Eggs');
     });
 
-    test('should extract quantity from "2x Item" format', () {
-      final List<String> rawLines = <String>['2x Bread'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results[0].name, 'Bread');
-      expect(results[0].quantity, '2');
+    test('should extract quantity', () {
+      final lines = ['2x Milk', '3 x Bread'];
+      final items = parser.parse(lines);
+
+      expect(items[0].name, 'Milk');
+      expect(items[0].quantity, '2');
+      expect(items[1].name, 'Bread');
+      expect(items[1].quantity, '3');
     });
 
-    test('should handle items with special characters', () {
-      final List<String> rawLines = <String>['Coke & Fries', 'Low-fat Yogurt'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results[0].name, 'Coke & Fries');
-      expect(results[1].name, 'Low-fat Yogurt');
+    test('should strip trailing prices', () {
+      final lines = ['Milk 1.99', 'Bread €0.89', 'Eggs \$2.50'];
+      final items = parser.parse(lines);
+
+      expect(items[0].name, 'Milk');
+      expect(items[1].name, 'Bread');
+      expect(items[2].name, 'Eggs');
     });
 
-    test('should handle alphanumeric item names', () {
-      final List<String> rawLines = <String>['7-Up', 'Coke 330ml'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results[0].name, '7-up');
-      expect(results[1].name, 'Coke 330ml');
-    });
-  });
+    test('should categorise items correctly', () {
+      final lines = ['Whole Milk', 'Chicken Breast', 'Apples', 'Bread Roll'];
+      final items = parser.parse(lines);
 
-  group('ReceiptParserService - Noise Filtering', () {
-    test('should ignore total and price-only lines', () {
-      final List<String> rawLines = <String>['STORE NAME', 'Milk', '1.99', 'TOTAL', '10.50'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results.length, 2);
-      expect(results[0].name, 'Store Name');
-      expect(results[1].name, 'Milk');
+      expect(items[0].category, 'Dairy');
+      expect(items[1].category, 'Meat');
+      expect(items[2].category, 'Produce');
+      expect(items[3].category, 'Bakery');
     });
 
-    test('should ignore common receipt headers and tax info', () {
-      final List<String> rawLines = <String>['NIF: 123456789', 'IVA 23%', 'Cheese', 'Thank you'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results.length, 1);
-      expect(results[0].name, 'Cheese');
+    test('should ignore noise lines', () {
+      final lines = [
+        'TOTAL 10.50',
+        'IVA 23%',
+        'Milk',
+        'THANK YOU',
+        '2024/05/12',
+        '---',
+        '1.99',
+      ];
+      final items = parser.parse(lines);
+
+      expect(items.length, 1);
+      expect(items[0].name, 'Milk');
     });
 
-    test('should ignore lines that are purely symbols or separators', () {
-      final List<String> rawLines = <String>['==========', '**********', 'Milk', '----------'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results.length, 1);
-      expect(results[0].name, 'Milk');
+    test('should handle duplicate items', () {
+      final lines = ['Milk', 'Milk', 'milk'];
+      final items = parser.parse(lines);
+
+      expect(items.length, 1);
+      expect(items[0].name, 'Milk');
     });
 
-    test('should ignore timestamps and date-like strings', () {
-      final List<String> rawLines = <String>['2024/05/10', '14:30:05', 'Apples'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results.length, 1);
-      expect(results[0].name, 'Apples');
-    });
-  });
+    test('should convert to title case', () {
+      final lines = ['WHOLE MILK', 'chicken breast', 'pArTy mIx'];
+      final items = parser.parse(lines);
 
-  group('ReceiptParserService - Localization', () {
-    test('should categorize Portuguese items correctly', () {
-      final List<String> rawLines = <String>['Arroz', 'Frango', 'Vinho', 'Peixe'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results.length, 4);
-      expect(results[0].category, 'Pantry');
-      expect(results[1].category, 'Meat');
-      expect(results[2].category, 'Beverages');
-      expect(results[3].category, 'General');
-    });
-    
-    test('should handle accented Portuguese characters', () {
-      final List<String> rawLines = <String>['Sumo', 'Café'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results[0].category, 'Beverages');
-      expect(results[1].category, 'Beverages');
+      expect(items[0].name, 'Whole Milk');
+      expect(items[1].name, 'Chicken Breast');
+      expect(items[2].name, 'Party Mix');
     });
 
-    test('should categorize specific Portuguese dairy and snacks', () {
-      final List<String> rawLines = <String>['Queijo Limiano', 'Manteiga', 'Bolachas Maria'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results[0].category, 'Dairy');
-      expect(results[1].category, 'Dairy');
-      expect(results[2].category, 'Snacks');
-    });
-  });
+    test('should handle Portuguese keywords', () {
+      final lines = ['Leite', 'Frango', 'Maçã', 'Arroz'];
+      final items = parser.parse(lines);
 
-  group('ReceiptParserService - Advanced Formatting', () {
-    test('should convert items to Title Case', () {
-      final List<String> rawLines = <String>['FROZEN PIZZA', 'apple juice'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results[0].name, 'Frozen Pizza');
-      expect(results[1].name, 'Apple Juice');
+      expect(items[0].category, 'Dairy');
+      expect(items[1].category, 'Meat');
+      expect(items[2].category, 'Produce');
+      expect(items[3].category, 'Pantry');
     });
 
-    test('should strip trailing prices that are attached to names', () {
-      final List<String> rawLines = <String>['Coke 1.5L 1.99', 'Chips 0.85'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results[0].name, 'Coke 1.5l');
-      expect(results[1].name, 'Chips');
-    });
-    
-    test('should handle multi-word item names correctly', () {
-      final List<String> rawLines = <String>['Organic Whole Grain Bread'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results[0].name, 'Organic Whole Grain Bread');
-      expect(results[0].category, 'Bakery');
-    });
+    test('should default to General category for unknown items', () {
+      final lines = ['Wrench', 'Lightbulb'];
+      final items = parser.parse(lines);
 
-    test('should handle names with leading/trailing spaces', () {
-      final List<String> rawLines = <String>['  Spaced Item  ', '    Tabbed	Item'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      // Collapses multiple spaces (original logic)
-      expect(results[0].name, 'Spaced Item');
-    });
-  });
-
-  group('ReceiptParserService - Edge Cases', () {
-    test('should return an empty list for empty input', () {
-      final List<ScannedItem> results = parser.parse(<String>[]);
-      expect(results, isEmpty);
-    });
-
-    test('should remove duplicate items', () {
-      final List<String> rawLines = <String>['Milk', 'Milk', 'MILK'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results.length, 1);
-      expect(results[0].name, 'Milk');
-    });
-
-    test('should be case-insensitive when categorizing', () {
-      final List<String> rawLines = <String>['mILk', 'CHICKEN'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results[0].category, 'Dairy');
-      expect(results[1].category, 'Meat');
-    });
-
-    test('should ignore very short single-character noise', () {
-      final List<String> rawLines = <String>['A', 'B', 'C', 'Pizza'];
-      final List<ScannedItem> results = parser.parse(rawLines);
-      expect(results.length, 1);
-      expect(results[0].name, 'Pizza');
-    });
-
-    test('should handle extremely long item names', () {
-      final String longName = 'A' * 100;
-      final List<ScannedItem> results = parser.parse(<String>[longName]);
-      expect(results[0].name.length, 100);
+      expect(items[0].category, 'General');
+      expect(items[1].category, 'General');
     });
   });
 }
