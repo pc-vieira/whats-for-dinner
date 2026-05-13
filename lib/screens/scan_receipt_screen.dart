@@ -22,12 +22,17 @@ enum _ScanMode { barcode, receipt }
 
 /// Dual-mode food scanning screen.
 class ScanReceiptScreen extends StatefulWidget {
+  final BarcodeLookupService? lookupService;
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
+  final MobileScannerController? controller;
 
   const ScanReceiptScreen({
     super.key,
     this.lookupService,
     this.firestoreService,
     this.authService,
+    this.controller,
   });
   final BarcodeLookupService? lookupService;
   final FirestoreService? firestoreService;

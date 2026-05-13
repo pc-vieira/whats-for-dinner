@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
+import '../utils/recipe_utils.dart';
 import 'recipe_detail_screen.dart';
 
 class IntelligentRecipeFinderScreen extends StatefulWidget {
@@ -285,6 +286,7 @@ class RecipeCard extends StatelessWidget {
             exp.toLowerCase().contains(ing.toString().toLowerCase()),
       ),
     );
+
 
     return Container(
       margin: const EdgeInsets.only(bottom: 24),
