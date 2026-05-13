@@ -13,10 +13,12 @@ import '../services/auth_service.dart';
 class AddFoodScreen extends StatefulWidget {
   AddFoodScreen({
     super.key,
+    this.foodToEdit,
     CameraService? cameraService,
     this.firestoreService,
     this.authService,
   }) : cameraService = cameraService ?? RealCameraService();
+  final Food? foodToEdit;
   final CameraService cameraService;
   final FirestoreService? firestoreService;
   final AuthService? authService;
@@ -47,6 +49,15 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     super.initState();
     _firestoreService = widget.firestoreService ?? FirestoreService();
     _authService = widget.authService ?? AuthService();
+
+    if (widget.foodToEdit != null) {
+      _nameController.text = widget.foodToEdit!.name;
+      _descriptionController.text = widget.foodToEdit!.description;
+      _quantityController.text = widget.foodToEdit!.quantity?.toString() ?? '1';
+      _unitController.text = widget.foodToEdit!.unit ?? 'items';
+      _photoPath = widget.foodToEdit!.photoPath;
+      _expirationDate = widget.foodToEdit!.expirationDate;
+    }
   }
 
   @override
@@ -131,6 +142,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     final String unitText = _unitController.text.trim();
 
     final Food food = Food(
+      id: widget.foodToEdit?.id,
       name: _nameController.text.trim(),
       description: _descriptionController.text.trim(),
       photoPath: _photoPath,
@@ -140,7 +152,15 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       unit: unitText.isEmpty ? 'items' : unitText,
     );
 
-    unawaited(_firestoreService.addFood(userId, food.toMap()));
+    if (widget.foodToEdit != null) {
+      await _firestoreService.updateFood(
+        userId,
+        widget.foodToEdit!.id!,
+        food.toMap(),
+      );
+    } else {
+      await _firestoreService.addFood(userId, food.toMap());
+    }
 
     if (mounted) {
       Navigator.of(context).pop(true);
@@ -150,7 +170,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Add New Food')),
+      appBar: AppBar(
+        title: Text(widget.foodToEdit != null ? 'Edit Food' : 'Add New Food'),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(

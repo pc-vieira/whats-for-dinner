@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -25,6 +26,9 @@ void main() {
 
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
     when(() => mockUser.uid).thenReturn('test_user');
+    when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
+      (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
+    );
   });
 
   Widget createWidgetUnderTest() {

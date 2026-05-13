@@ -32,11 +32,34 @@ class FirestoreService {
     return _db.collection('recipes');
   }
 
-  Future<DocumentReference<Map<String, dynamic>>> addFood(
-    String userId,
-    Map<String, dynamic> data,
-  ) {
-    return _userFoods(userId).add(data);
+  Future<void> addFood(String userId, Map<String, dynamic> data) async {
+    final String name = (data['name'] as String? ?? '').trim();
+    if (name.isEmpty) {
+      await _userFoods(userId).add(data);
+      return;
+    }
+
+    final QuerySnapshot<Map<String, dynamic>> existing = await _userFoods(
+      userId,
+    ).where('name', isEqualTo: name).limit(1).get();
+
+    if (existing.docs.isNotEmpty) {
+      final QueryDocumentSnapshot<Map<String, dynamic>> doc =
+          existing.docs.first;
+      final double existingQty =
+          (doc.data()['quantity'] as num?)?.toDouble() ?? 0.0;
+      final double newQty = (data['quantity'] as num?)?.toDouble() ?? 1.0;
+
+      await doc.reference.update(<String, dynamic>{
+        'quantity': existingQty + newQty,
+        // Update createdAt to the newest add? Or keep old?
+        // Keeping old might be better for expiration tracking if not provided,
+        // but the user might want it at the top of the list.
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    } else {
+      await _userFoods(userId).add(data);
+    }
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>> foodsStream(String userId) {
@@ -47,6 +70,14 @@ class FirestoreService {
 
   Future<void> deleteFood(String userId, String foodId) {
     return _userFoods(userId).doc(foodId).delete();
+  }
+
+  Future<void> updateFood(
+    String userId,
+    String foodId,
+    Map<String, dynamic> data,
+  ) {
+    return _userFoods(userId).doc(foodId).update(data);
   }
 
   Future<void> clearAllFoods(String userId) async {

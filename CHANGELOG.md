@@ -7,6 +7,30 @@ All notable changes to this project will be documented in this file.
 - Missing Ingredient Analysis tool (planned)
 - Push notifications for expiring food items (planned)
 
+## [v2.0.0] - 2026-05-13
+### Added
+- **Dynamic Theme System:** Support for Light and Dark modes with persistent user preferences and refined UI elements.
+- **Community Recipe Reviews:** Real-time rating (1-5 stars) and commenting system for recipes with half-star support.
+- **Guest-Count Scaling:** Dynamic ingredient availability tracking that adjusts status (Available/Low Quantity) based on the number of guests.
+- **OCR Receipt Scanning:** Automated pantry entry from physical receipts using Google ML Kit for product extraction.
+- **Advanced UI Components:** Added "Use First" badges for expiring ingredients and modernized the Intelligent Recipe Finder layout.
+- **Project Style Guide:** Comprehensive coding standards and strict linting enforcement (`always_specify_types`).
+
+### Fixed
+- **Code Standards:** Resolved over 90 static analysis issues and improved project-wide linting compliance.
+- **Camera Stability:** Fixed background camera bugs and improved scanner interface layout.
+- **UI Polish:** Refined navigation bar consistency and moved theme toggle to the user profile.
+- **Service Mocks:** Resolved type-safety issues and warnings in Firestore service mocks.
+
+### Changed
+- **Documentation Overhaul:** Restructured the project documentation into specialized files (Architecture, Requirements, Project Management) to improve maintainability.
+- **Recipe Engine Refactor:** Migrated Recipe Detail components to stateful widgets to support real-time data streams and user interactions.
+- **Infrastructure:** Optimized CI/CD workflows and enhanced SonarQube analysis pipelines for better quality tracking.
+
+### Quality
+- **Coverage Milestone:** Achieved the target 60% code coverage threshold across the entire application.
+- **Integration Testing:** Implemented comprehensive end-to-end tests for the OCR scanning flow and community review cycle.
+
 ## [v1.0.0] - 2026-04-22
 ### Added
 - **Smart Inventory Management:** Automated pantry updates via barcode scanning using the Open Food Facts API and `mobile_scanner`.
