@@ -1,10 +1,13 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 class CameraScreen extends StatefulWidget {
-  final List<CameraDescription> cameras;
 
   const CameraScreen({super.key, required this.cameras});
+  final List<CameraDescription> cameras;
 
   @override
   State<CameraScreen> createState() => _CameraScreenState();
@@ -39,14 +42,24 @@ class _CameraScreenState extends State<CameraScreen> {
     if (_initializeControllerFuture == null) return;
     try {
       await _initializeControllerFuture;
-      final image = await _controller.takePicture();
+      final XFile image = await _controller.takePicture();
 
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Picture saved to ${image.path}')));
+
+      if (kIsWeb) {
+        // On web, XFile.path is just a filename — convert to a data URL
+        final Uint8List bytes = await image.readAsBytes();
+        if (!mounted) return;
+        final String base64Str = base64Encode(bytes);
+        final String dataUrl = 'data:image/png;base64,$base64Str';
+        Navigator.of(context).pop(dataUrl);
+      } else {
+        // On native, the file path works directly
+        Navigator.of(context).pop(image.path);
+      }
     } catch (e) {
       debugPrint(e.toString());
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error taking picture: $e')));
@@ -57,7 +70,7 @@ class _CameraScreenState extends State<CameraScreen> {
     if (_initializeControllerFuture == null) return;
     try {
       if (_isRecording) {
-        final file = await _controller.stopVideoRecording();
+        final XFile file = await _controller.stopVideoRecording();
         setState(() {
           _isRecording = false;
         });
@@ -77,6 +90,7 @@ class _CameraScreenState extends State<CameraScreen> {
       }
     } catch (e) {
       debugPrint(e.toString());
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Error with video recording: $e')));
@@ -96,11 +110,11 @@ class _CameraScreenState extends State<CameraScreen> {
       appBar: AppBar(title: const Text('Camera')),
       body: FutureBuilder<void>(
         future: _initializeControllerFuture,
-        builder: (context, snapshot) {
+        builder: (BuildContext context, AsyncSnapshot<void> snapshot) {
           if (snapshot.connectionState == ConnectionState.done) {
             // If the Future is complete, display the preview.
             return Stack(
-              children: [
+              children: <Widget>[
                 Positioned.fill(child: CameraPreview(_controller)),
                 if (_isRecording)
                   Positioned(
@@ -126,16 +140,16 @@ class _CameraScreenState extends State<CameraScreen> {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
+        children: <Widget>[
           FloatingActionButton(
-            heroTag: "btn_photo",
+            heroTag: 'btn_photo',
             onPressed: _isRecording ? null : _takePicture,
             tooltip: 'Take Photo',
             backgroundColor: _isRecording ? Colors.grey : null,
             child: const Icon(Icons.camera_alt),
           ),
           FloatingActionButton(
-            heroTag: "btn_video",
+            heroTag: 'btn_video',
             onPressed: _toggleVideoRecording,
             tooltip: _isRecording ? 'Stop Recording' : 'Start Recording',
             backgroundColor: _isRecording ? Colors.red : null,

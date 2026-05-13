@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:whats_for_dinner/services/firestore_service.dart';
@@ -12,13 +13,13 @@ void main() {
   });
 
   group('FirestoreService', () {
-    const userId = 'test_user_123';
+    const String userId = 'test_user_123';
 
     test('addFood adds a document to user foods collection', () async {
-      final foodData = {'name': 'Apple', 'calories': 95};
+      final Map<String, Object> foodData = <String, Object>{'name': 'Apple', 'calories': 95};
 
-      final docRef = await firestoreService.addFood(userId, foodData);
-      final docSnapshot = await docRef.get();
+      final DocumentReference<Object?> docRef = await firestoreService.addFood(userId, foodData);
+      final DocumentSnapshot<Object?> docSnapshot = await docRef.get();
 
       expect(docSnapshot.exists, true);
       expect(docSnapshot.data(), foodData);
@@ -27,14 +28,14 @@ void main() {
     test(
       'foodsStream returns a stream of foods ordered by createdAt descending',
       () async {
-        final food1 = {'name': 'Apple', 'createdAt': 1};
-        final food2 = {'name': 'Banana', 'createdAt': 2};
+        final Map<String, Object> food1 = <String, Object>{'name': 'Apple', 'createdAt': 1};
+        final Map<String, Object> food2 = <String, Object>{'name': 'Banana', 'createdAt': 2};
 
         await firestoreService.addFood(userId, food1);
         await firestoreService.addFood(userId, food2);
 
-        final stream = firestoreService.foodsStream(userId);
-        final snapshot = await stream.first;
+        final Stream<QuerySnapshot<Object?>> stream = firestoreService.foodsStream(userId);
+        final QuerySnapshot<Object?> snapshot = await stream.first;
 
         expect(snapshot.docs.length, 2);
         expect(snapshot.docs.first.data(), food2);
@@ -43,21 +44,21 @@ void main() {
     );
 
     test('deleteFood deletes a specific food document', () async {
-      final docRef = await firestoreService.addFood(userId, {'name': 'Apple'});
+      final DocumentReference<Object?> docRef = await firestoreService.addFood(userId, <String, dynamic>{'name': 'Apple'});
 
       await firestoreService.deleteFood(userId, docRef.id);
 
-      final docSnapshot = await docRef.get();
+      final DocumentSnapshot<Object?> docSnapshot = await docRef.get();
       expect(docSnapshot.exists, false);
     });
 
     test('clearAllFoods deletes all foods for a user', () async {
-      await firestoreService.addFood(userId, {'name': 'Apple'});
-      await firestoreService.addFood(userId, {'name': 'Banana'});
+      await firestoreService.addFood(userId, <String, dynamic>{'name': 'Apple'});
+      await firestoreService.addFood(userId, <String, dynamic>{'name': 'Banana'});
 
       await firestoreService.clearAllFoods(userId);
 
-      final snapshot = await fakeFirestore
+      final QuerySnapshot<Map<String, dynamic>> snapshot = await fakeFirestore
           .collection('users')
           .doc(userId)
           .collection('foods')
@@ -66,14 +67,14 @@ void main() {
     });
 
     test('addRecipe adds a recipe document', () async {
-      final recipeData = {
+      final Map<String, Object> recipeData = <String, Object>{
         'title': 'Pasta',
-        'ingredients': ['pasta', 'tomato'],
+        'ingredients': <String>['pasta', 'tomato'],
       };
 
       await firestoreService.addRecipe(recipeData);
 
-      final snapshot = await fakeFirestore.collection('recipes').get();
+      final QuerySnapshot<Map<String, dynamic>> snapshot = await fakeFirestore.collection('recipes').get();
       expect(snapshot.docs.length, 1);
       expect(snapshot.docs.first.data(), recipeData);
     });
@@ -81,14 +82,14 @@ void main() {
     test(
       'recipesStream returns a stream of recipes ordered by title',
       () async {
-        final recipe1 = {'title': 'Banana Bread'};
-        final recipe2 = {'title': 'Apple Pie'};
+        final Map<String, String> recipe1 = <String, String>{'title': 'Banana Bread'};
+        final Map<String, String> recipe2 = <String, String>{'title': 'Apple Pie'};
 
         await firestoreService.addRecipe(recipe1);
         await firestoreService.addRecipe(recipe2);
 
-        final stream = firestoreService.recipesStream();
-        final snapshot = await stream.first;
+        final Stream<QuerySnapshot<Object?>> stream = firestoreService.recipesStream();
+        final QuerySnapshot<Object?> snapshot = await stream.first;
 
         expect(snapshot.docs.length, 2);
         expect(snapshot.docs.first.data(), recipe2);
@@ -96,22 +97,35 @@ void main() {
       },
     );
 
+    test('getRecipeStream returns a stream for a specific recipe', () async {
+      final Map<String, String> recipeData = <String, String>{'title': 'Stream Recipe'};
+      final DocumentReference<Map<String, dynamic>> recipeRef = await fakeFirestore
+          .collection('recipes')
+          .add(recipeData);
+
+      final Stream<DocumentSnapshot<Map<String, dynamic>>> stream = firestoreService.getRecipeStream(recipeRef.id);
+      final DocumentSnapshot<Map<String, dynamic>> snapshot = await stream.first;
+
+      expect(snapshot.exists, true);
+      expect(snapshot.data()?['title'], 'Stream Recipe');
+    });
+
     test(
       'addReview updates recipe with average rating and new review',
       () async {
-        final recipeRef = await fakeFirestore.collection('recipes').add({
+        final DocumentReference<Map<String, dynamic>> recipeRef = await fakeFirestore.collection('recipes').add(<String, dynamic>{
           'title': 'Test Recipe',
-          'reviews': [],
+          'reviews': <dynamic>[],
         });
 
-        final review1 = {'rating': 4.0, 'comment': 'Good!'};
+        final Map<String, Object> review1 = <String, Object>{'rating': 4.0, 'comment': 'Good!'};
         await firestoreService.addReview(recipeRef.id, review1);
 
-        var snapshot = await recipeRef.get();
+        DocumentSnapshot<Map<String, dynamic>> snapshot = await recipeRef.get();
         expect(snapshot.data()?['averageRating'], 4.0);
         expect(snapshot.data()?['reviews'].length, 1);
 
-        final review2 = {'rating': 5.0, 'comment': 'Excellent!'};
+        final Map<String, Object> review2 = <String, Object>{'rating': 5.0, 'comment': 'Excellent!'};
         await firestoreService.addReview(recipeRef.id, review2);
 
         snapshot = await recipeRef.get();

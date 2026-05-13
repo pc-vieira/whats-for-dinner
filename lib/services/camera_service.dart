@@ -6,9 +6,9 @@ abstract class CameraService {
 }
 
 class RealCameraService implements CameraService {
-  final ImagePicker _picker;
 
   RealCameraService({ImagePicker? picker}) : _picker = picker ?? ImagePicker();
+  final ImagePicker _picker;
 
   @override
   Future<String?> takePhoto() async {
