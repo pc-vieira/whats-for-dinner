@@ -695,6 +695,12 @@ We achieved a significant milestone by reaching **60% code coverage**. Our testi
 
 - **Test Coverage and Linting Fixes:** "Act as a Flutter developer and testing expert. Help me reach 60% code coverage. 1. Identify untested logic in `InventoryService` and `FoodDetailScreen`. 2. Generate widget tests for these screens using `mocktail` for dependency injection. 3. Help me resolve `subtype_of_sealed_class` linting warnings in Firestore mocks by adding appropriate `@proxy` or `// ignore` annotations. 4. Ensure all tests pass and coverage is correctly reported by `scripts/coverage.sh`."
 
+- **Guest Count Implementation:** "Act as a Flutter developer. I want to implement the 'Amount of people on the meal' feature. Please refactor the `IntelligentRecipeFinderScreen` to include a guest count selector (1-10 people). The logic should dynamically update the ingredient availability status: if the available quantity in the inventory is less than the required amount (original amount * guest count), mark it as 'Low Quantity' with an orange badge; otherwise, mark it as 'Available' with a green badge. Ensure the UI updates instantly when the guest count changes."
+
+- **Theme Implementation (Light/Dark Mode):** "Act as a Flutter developer. I want to implement a dynamic theme switching system (Light/Dark mode). 1. Create a `ThemeProvider` using `ChangeNotifier` to manage the theme state. 2. Define a modern `ThemeData` for both modes, using a primary deep teal color and consistent spacing. 3. Update the `main.dart` to use the `ThemeProvider`. 4. Add a theme toggle in the `PreferencesScreen`. 5. Ensure all custom widgets (like recipe cards and badges) adapt their colors and shadows based on the active theme."
+
+- **OCR Scanning Optimization:** "Act as a Flutter developer and Computer Vision expert. I want to optimize the receipt scanning flow in `ScanReceiptScreen`. 1. Refactor the scanner to use the `google_ml_kit` for text recognition. 2. Implement a filtering algorithm to extract only product names and prices from the raw OCR text, ignoring headers, dates, and tax information. 3. Optimize the camera viewfinder for better focus and contrast to improve accuracy in low-light conditions. 4. Ensure the results are correctly mapped to the `ScannedItem` model and displayed for user confirmation."
+
 ### Sprint 3
 
 ### Sprint 4
