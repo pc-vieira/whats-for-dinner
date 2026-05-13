@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../models/scanned_item.dart';
 
@@ -55,7 +54,6 @@ class OpenFoodFactsService implements BarcodeLookupService {
         barcode: barcode,
       );
     } catch (e) {
-      debugPrint('OpenFoodFacts lookup error: $e');
       return null;
     }
   }

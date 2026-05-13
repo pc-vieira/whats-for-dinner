@@ -1,6 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../camera_screen.dart';
 import '../models/food.dart';
 import '../services/camera_service.dart';
 import '../services/firestore_service.dart';
@@ -40,8 +44,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   Future<void> _takePhoto() async {
     try {
-      final photoPath = await widget.cameraService.takePhoto();
-      if (photoPath != null) {
+      final cameras = await availableCameras();
+      if (!mounted) return;
+      final photoPath = await Navigator.of(context).push<String>(
+        MaterialPageRoute(builder: (context) => CameraScreen(cameras: cameras)),
+      );
+      if (photoPath != null && mounted) {
         setState(() {
           _photoPath = photoPath;
         });
@@ -258,7 +266,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             child: _photoPath != null
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: Image.file(File(_photoPath!), fit: BoxFit.cover),
+                    child: kIsWeb && _photoPath!.startsWith('data:')
+                        ? Image.memory(
+                            base64Decode(_photoPath!.split(',').last),
+                            fit: BoxFit.cover,
+                          )
+                        : Image.file(File(_photoPath!), fit: BoxFit.cover),
                   )
                 : const Column(
                     mainAxisAlignment: MainAxisAlignment.center,

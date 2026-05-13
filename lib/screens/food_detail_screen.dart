@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../models/food.dart';
 import '../services/firestore_service.dart';
@@ -42,9 +44,22 @@ class FoodDetailScreen extends StatelessWidget {
               height: 200,
               width: double.infinity,
               color: colorScheme.surfaceContainerHighest,
-              child:
-                  food.photoPath != null && File(food.photoPath!).existsSync()
-                  ? Image.file(File(food.photoPath!), fit: BoxFit.cover)
+              child: food.photoPath != null
+                  ? (kIsWeb && food.photoPath!.startsWith('data:')
+                        ? Image.memory(
+                            base64Decode(food.photoPath!.split(',').last),
+                            fit: BoxFit.cover,
+                          )
+                        : (!kIsWeb && File(food.photoPath!).existsSync()
+                              ? Image.file(
+                                  File(food.photoPath!),
+                                  fit: BoxFit.cover,
+                                )
+                              : Icon(
+                                  Icons.restaurant,
+                                  size: 80,
+                                  color: Colors.grey.withAlpha(100),
+                                )))
                   : Icon(
                       Icons.restaurant,
                       size: 80,
@@ -80,7 +95,7 @@ class FoodDetailScreen extends StatelessWidget {
                         : food.description,
                     style: TextStyle(
                       fontSize: 16,
-                      color: Colors.grey.shade400,
+                      color: Colors.grey.shade600,
                       height: 1.5,
                     ),
                   ),
@@ -160,19 +175,21 @@ class FoodDetailScreen extends StatelessWidget {
     String value,
     IconData icon,
   ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E1E),
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withAlpha(10)),
+        border: Border.all(color: colorScheme.onSurface.withAlpha(10)),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.white.withAlpha(5),
+              color: colorScheme.onSurface.withAlpha(5),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, size: 24, color: Colors.grey),
@@ -183,7 +200,7 @@ class FoodDetailScreen extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
               ),
               const SizedBox(height: 4),
               Text(

@@ -17,10 +17,15 @@ It is organised by the following activities:
   * [User stories](#User-stories)
   * [Domain model](#Domain-model)
   * [User interfaces](#User-interfaces)
-* [Architecture and Design](#Architecture-And-Design)
+* [Architecture and Design](#Architecture-And-Design) 
   * [Logical architecture](#Logical-Architecture)
   * [Physical architecture](#Physical-Architecture)
   * [Functional prototype](#Functional-Prototype)
+* [Quality Assurance](#Quality-Assurance) 
+  * [Engineering Standards](#Engineering-Standards)
+  * [Automation and Development Tools](#Automation-and-Development-Tools)
+  * [CI/CD Pipeline](#CICD-Pipeline)
+  * [Static Analysis](#Static-Analysis)
 * [Project management](#Project-Management)
   * [Sprint 0](#Sprint-0)
   * [Sprint 1](#Sprint-1)
@@ -39,6 +44,8 @@ Thank you!
 * Rafael Correia (up202404127@edu.fe.up.pt)
 * Pedro Vieira (up202407613@edu.fe.up.pt)
 * Viacheslav-Illia Detsyk (up202412740@edu.fe.up.pt)
+
+[Happiness meters](https://docs.google.com/spreadsheets/d/1_KaVr3WbHCTAYZguzcg88yvtCbro02q5kd8nh8YQWoQ/edit?usp=sharing)
 
 ---
 ## Business Modelling
@@ -130,7 +137,12 @@ At the end, it is good to add a rough indication of the value of the user story 
     <img src="docs/mockup/smart_inventory.png" width="30%"/>
     </p>
 
-    ***Acceptance test:*** `Given` the user has the scan interface open and a legible grocery receipt; `When` the user aligns the receipt within the frame and clicks "Scan"; `Then` the system should identify the items and display a confirmation list with names and quantities for validation.
+    ***Acceptance test:***
+    - **Scenario: Successful Receipt Scan**
+      - **Given** the user has the scan interface open and a legible grocery receipt
+      - **When** the user aligns the receipt within the frame and clicks "Scan"
+      - **Then** the system should identify the items
+      - **And** display a confirmation list with names and quantities for validation.
 
   ***Value:*** Must have
   
@@ -150,26 +162,18 @@ At the end, it is good to add a rough indication of the value of the user story 
   </p>
 
   ***Acceptance test:***
-  1. Viewfinder Performance
-  ```
-  Given I am on the screen to manage my receipts,
-  When I tap the “Scan Receipt” button,
-  Then the camera viewfinder should open and be ready to use within 2 seconds.
-  ```
-
-  2. OCR Accuracy
-  ```
-  Given I have provided a high-contrast image of a receipt,
-  When the system processes the receipt for text recognition,
-  Then at least 90% of the individual items listed on the receipt should be correctly identified.
-  ```
-
-  3. Automatic Categorization
-  ```
-  Given the system has successfully identified items from a scanned receipt,
-  When the receipt data is populated in the app,
-  Then each item should be automatically assigned to its correct category (e.g., “Dairy” for milk or “Meat” for steak).
-  ```
+  - **Scenario: Viewfinder Performance**
+    - **Given** I am on the screen to manage my receipts
+    - **When** I tap the "Scan Receipt" button
+    - **Then** the camera viewfinder should open and be ready to use within 2 seconds.
+  - **Scenario: OCR Accuracy**
+    - **Given** I have provided a high-contrast image of a receipt
+    - **When** the system processes the receipt for text recognition
+    - **Then** at least 90% of the individual items listed on the receipt should be correctly identified.
+  - **Scenario: Automatic Categorization**
+    - **Given** the system has successfully identified items from a scanned receipt
+    - **When** the receipt data is populated in the app
+    - **Then** each item should be automatically assigned to its correct category (e.g., "Dairy" for milk or "Meat" for steak).
 
   ***Value:*** Should have
   
@@ -185,7 +189,11 @@ At the end, it is good to add a rough indication of the value of the user story 
     <img src="docs/mockup/expiration_date.png" width="30%"/>
   </p>
 
-  ***Acceptance test:*** `Given` the user has previously registered food items with their expiration dates in the application; `When` the system analyzes the pantry data; `Then` the system should suggest recipes using the ingredients that are closest to expiring.
+  ***Acceptance test:***
+  - **Scenario: Recipe Suggestion Based on Expiry**
+    - **Given** the user has previously registered food items with their expiration dates
+    - **When** the system analyzes the pantry data
+    - **Then** the system should suggest recipes using the ingredients that are closest to expiring.
 
   ***Value:*** Must have
   
@@ -201,7 +209,11 @@ At the end, it is good to add a rough indication of the value of the user story 
     <img src="docs/mockup/recipe_finder.png" width="30%"/>
   </p>
 
-  ***Acceptance test:*** `Given` the user has a list of ingredients stored in their pantry; `When` the user opens the Recipe Finder or searches for a recipe; `Then` the system should display recipes that match the available ingredients.
+  ***Acceptance test:***
+  - **Scenario: Recipe Matching Available Ingredients**
+    - **Given** the user has a list of ingredients stored in their pantry
+    - **When** the user opens the Recipe Finder or searches for a recipe
+    - **Then** the system should display recipes that match the available ingredients.
 
   ***Value:*** Must have
   
@@ -217,7 +229,12 @@ At the end, it is good to add a rough indication of the value of the user story 
     <img src="docs/mockup/missing_ingredients.png" width="30%"/>
   </p>
 
-  ***Acceptance test:*** `Given` the user has a list of ingredients stored in their pantry; `When` the user selects or views a recipe; `Then` the system should compare the recipe ingredients with the pantry and clearly indicate which items are available, low in quantity, or missing.
+  ***Acceptance test:***
+  - **Scenario: Comparison of Recipe and Inventory**
+    - **Given** the user has a list of ingredients stored in their pantry
+    - **When** the user selects or views a recipe
+    - **Then** the system should compare the recipe ingredients with the pantry
+    - **And** clearly indicate which items are available, low in quantity, or missing.
 
   ***Value:*** Should have
   
@@ -233,7 +250,13 @@ At the end, it is good to add a rough indication of the value of the user story 
     <img alt="Image" src="https://github.com/user-attachments/assets/e9d4ca61-1780-4763-b01d-6a36c0e0de72" width="30%"/>
   </p>
 
-  ***Acceptance test:*** `Given` I have "Milk" in my inventory with a minimum threshold of 2 `And` I currently have 3 units in stock, `When` I update the inventory to reflect the 1 unit was used, `Then` "Milk" should be automatically added to my "Shopping List" `And` I shoul receive a notification: "Milk is low on stock".
+  ***Acceptance test:***
+  - **Scenario: Automatic Item Addition to Shopping List**
+    - **Given** I have "Milk" in my inventory with a minimum threshold of 2
+    - **And** I currently have 3 units in stock
+    - **When** I update the inventory to reflect that 1 unit was used
+    - **Then** "Milk" should be automatically added to my "Shopping List"
+    - **And** I should receive a notification: "Milk is low on stock".
 
   ***Value:*** Could have
   
@@ -249,7 +272,12 @@ At the end, it is good to add a rough indication of the value of the user story 
     <img src="docs/mockup/mockup_calorie_tracker.png" width="50%"/>
   </p>
 
-  ***Acceptance test:*** `Given` that I have been recommended a recipe by the system, `When` I choose to cook that recipe, `Then` the system should disclose the ammount of calories the recipe contains `And` it should also store the ammount of calories that i consumed in that meal.
+  ***Acceptance test:***
+  - **Scenario: Disclosure of Caloric Information**
+    - **Given** that I have been recommended a recipe by the system
+    - **When** I choose to cook that recipe
+    - **Then** the system should disclose the amount of calories the recipe contains
+    - **And** store the amount of calories that I consumed in that meal.
 
   ***Value:*** Could have
   
@@ -264,7 +292,11 @@ At the end, it is good to add a rough indication of the value of the user story 
     <img src="docs/mockup/quantity_monitor.png" width="30%"/>
 </p>
 
-  ***Acceptance test:*** `Given` I currently have "1000g of Rice" logged in my digital pantry, `When` I manually log that I consumed "250g" for dinner, `Then` the Quantity Monitor should instantly update the remaining stock of Rice to "750g".
+  ***Acceptance test:***
+  - **Scenario: Manual Quantity Update**
+    - **Given** I currently have "1000g of Rice" logged in my digital pantry
+    - **When** I manually log that I consumed "250g" for dinner
+    - **Then** the Quantity Monitor should instantly update the remaining stock of Rice to "750g".
 
   ***Value:*** Should have
   
@@ -280,13 +312,18 @@ At the end, it is good to add a rough indication of the value of the user story 
     <img src="docs/mockup/mockup_community_recipe_reviews.png" width="30%"/>
   </p>
 
-  ***Acceptance test:*** `Given` I am browsing a new recipe for "Lasagna", `When` I scroll down to the "Community Reviews" section, `Then` I should see the aggregated star rating (e.g., 4.5/5 stars) and a list of user comments.
+  ***Acceptance test:***
+  - **Scenario: Browsing Recipe Reviews**
+    - **Given** I am browsing a new recipe for "Lasagna"
+    - **When** I scroll down to the "Community Reviews" section
+    - **Then** I should see the aggregated star rating (e.g., 4.5/5 stars)
+    - **And** a list of user comments.
 
   ***Value:*** Could have
   
   ***Effort:*** 5
 
-- #### Alergie Safe Recipe Finder
+- #### Allergy Safe Recipe Finder
 
   ***User Story:*** `As a` user with allergies, `I want` the system to store my allergens, `So that` the recipes that get recommended to me are safe for my consumption. 
   
@@ -297,7 +334,11 @@ At the end, it is good to add a rough indication of the value of the user story 
   </p>
 
 
-  ***Acceptance test:*** `Given` that the user has updated the alergies in the preferences section, `When` the user searches for recipes, `Then` the system should not recomend recipes that contain the selected allergens.
+  ***Acceptance test:***
+  - **Scenario: Allergy Filtering**
+    - **Given** that the user has updated the allergies in the preferences section
+    - **When** the user searches for recipes
+    - **Then** the system should not recommend recipes that contain the selected allergens.
 
   ***Value:*** Must have
   
@@ -313,7 +354,12 @@ At the end, it is good to add a rough indication of the value of the user story 
     <img src="docs/mockup/amount_of_people.png" width="30%"/>
   </p>
   
-  ***Acceptance test:*** `Given` the user has their pantry items updated in the application and selects a number of guests; `When` the system generates a meal suggestion; `Then` the system should provide a complete meal with automatically adjusted ingredient quantities.
+  ***Acceptance test:***
+  - **Scenario: Meal Suggestion for Multiple Guests**
+    - **Given** the user has their pantry items updated in the application
+    - **And** selects a number of guests
+    - **When** the system generates a meal suggestion
+    - **Then** the system should provide a complete meal with automatically adjusted ingredient quantities.
 
   ***Value:*** Could have
   
@@ -461,6 +507,8 @@ Finally, we connected these components in a dedicated **Recipes Screen** (`lib/d
   <p>The Recipes Screen Prototype</p>
 </div>
 
+---
+
 ## Project management
 <!--
 Software project management is the art and science of planning and leading software projects, in which they are planned, implemented, monitored and controlled.
@@ -475,7 +523,7 @@ You can find below information and references related with the project managemen
 * Release management: [v0](#), v1, v2, v3, ...;
 * Sprint planning and retrospectives: 
   * plans: screenshots of Github Projects board at begin and end of each Sprint;
-  * retrospectives: meeting notes in a document in the repository, addressing the following questions:
+  * retrospectives: meeting notes in a document in the retrospective, addressing the following questions:
     * Did well: things we did well and should continue;
     * Do differently: things we should do differently and how;
     * Puzzles: things we don’t know yet if they are right or wrong;
@@ -590,7 +638,18 @@ We prioritize quality through a combination of unit, widget, and integration tes
 1. **Navigation Bug:** Users are currently forced to return to the home menu to navigate between the Preferences and Intelligent Recipe Finder screens.
 2. **UI Clutter:** Displaying more than three expiration warnings at once causes slight UI overlapping on smaller device screens.
 
-#### Automation & Development Tools
+## Quality Assurance
+
+To maintain a consistent development environment and high code quality, we follow strict engineering standards and leverage automated infrastructure.
+
+### Engineering Standards
+- **Style Guide:** We follow the [Official Dart Style Guide](https://dart.dev/guides/language/effective-dart/style) and our own **[Team Style Guide](docs/STYLE_GUIDE.md)** for project-specific patterns.
+- **Enforcement:** Code standards are enforced via `analysis_options.yaml` and verified by `flutter analyze` in our CI pipeline.
+- **Architecture:** We follow a **Layered Architecture** (Presentation, Business Logic, Data Access) to ensure modularity and testability.
+- **Contribution:** All team members must follow the rules defined in [CONTRIBUTING.md](CONTRIBUTING.md), including pair programming and the Definition of Done.
+- **Setup:** Follow the "zero-to-code" guide in [SETUP.md](SETUP.md) for local environment initialization.
+
+### Automation & Development Tools
 
 To simplify development and maintain high code quality, we have implemented several automation scripts:
 
@@ -601,12 +660,32 @@ To simplify development and maintain high code quality, we have implemented seve
 - **Pre-commit Hooks:** Managed via `.pre-commit-config.yaml` and `scripts/setup-hooks.sh`
   - Automatically runs formatting, analysis, and tests before every commit to ensure no broken code is pushed.
 
-#### CI/CD (GitHub Actions)
+### CI/CD Pipeline (GitHub Actions)
 
-Our CI pipeline (`.github/workflows/main.yml`) automatically performs the following on every push or pull request:
-1. **Formatting & Linting:** Verifies code style and static analysis.
-2. **Automated Testing:** Executes the full suite of unit and widget tests.
-3. **Security & Quality Audit:** Runs `dart pub audit` and checks for outdated dependencies.
+We have split our CI/CD pipelines into specialized workflows for better clarity and performance:
+
+1. **CI Pipeline (`.github/workflows/ci.yml`):**
+   - Triggered on push to any branch and all Pull Requests.
+   - Performs formatting, linting, and automated unit/integration tests with coverage.
+   - Executes **SonarQube Scan** to ensure code quality standards.
+   - Runs **Security Audit** (`dep_audit`).
+
+2. **Build Pipeline (`.github/workflows/main.yml`):**
+   - Triggered on push to `main` and Pull Requests.
+   - Generates release APKs for distribution.
+
+3. **Release Pipeline (`.github/workflows/release.yml`):**
+   - Triggered on push to `main`.
+   - Automatically generates version tags and creates a GitHub Release with changelogs.
+
+### Static Analysis (SonarQube)
+
+To maintain the highest engineering and code quality standards, we use SonarQube for static analysis. This helps us identify code smells, vulnerabilities, and maintain a high level of technical debt control.
+
+- **Local Analysis:** Automated scripts are provided to start the infrastructure and run scans locally. Detailed instructions are available in [SETUP.md](SETUP.md).
+- **Automation:** The analysis is also part of our CI pipeline, ensuring every Pull Request meets our quality threshold before merging.
+
+*Tip: After starting the services, the local dashboard is available at http://localhost:9000.*
 
 ### Sprint 2
 
@@ -615,9 +694,12 @@ Our CI pipeline (`.github/workflows/main.yml`) automatically performs the follow
 
 - **Changing product_names in the recipe list:** "Act as a Flutter developer. I want to refactor the `IntelligentRecipeFinderScreen` to display the product names in the recipe list. Please refactor the code to implement the following changes: 1. Display the product names in the recipe list. 2. Maintain the existing functionality and data flow. 3. Provide the complete refactored code for the screen." 
 
+- **Community Recipe Reviews Implementation:** "Act as a Flutter developer. I want to implement the 'Community Recipe Reviews' feature. Please refactor the code to implement the following changes: 1. Refactor the `RecipeDetailScreen` to be a stateful widget. 2. Allow users to rate recipes (1-5 stars) and leave comments, making comments optional and supporting half-star ratings. 3. Use a StreamBuilder to load community reviews from Firestore in real-time. 4. Write unit, widget, and integration tests to ensure code quality. 5. Fix the `BottomNavigationBar` layout to properly dock the Scan button and prevent the camera from starting automatically in the background. 6. Provide the complete refactored code and run the tests."
+
+- **Community Recipe Reviews PR Corrections:** "Act as a Flutter developer. I need to address PR feedback on the 'Community Recipe Reviews' feature. Please implement the following corrections: 1. Update the Firestore service to enforce a single review per user, updating the existing review if they submit again. 2. Improve privacy by using the user's `displayName` or 'Anonymous Cook' instead of their email prefix. 3. Make the star-rating tap threshold dynamic based on the icon size instead of hard-coding 10px. 4. Improve performance on the `RecipeDetailScreen` by rendering the list of reviews using `ListView.builder` instead of an eager mapping. 5. Improve accessibility by wrapping the `GestureDetector` of the main scan button with `InkWell` and `Semantics`. 6. Display the average rating on the recipe cards inside the `IntelligentRecipeFinderScreen`."
+
 ### Sprint 3
 
 ### Sprint 4
 
 ### Final Release
-

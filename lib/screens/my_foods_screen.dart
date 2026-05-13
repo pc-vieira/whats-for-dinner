@@ -9,7 +9,7 @@ import 'food_detail_screen.dart';
 
 class MyFoodsScreen extends StatefulWidget {
   final FirestoreService? firestoreService;
-  final AuthServiceInterface? authService;
+  final AuthService? authService;
 
   const MyFoodsScreen({super.key, this.firestoreService, this.authService});
 
@@ -19,7 +19,7 @@ class MyFoodsScreen extends StatefulWidget {
 
 class _MyFoodsScreenState extends State<MyFoodsScreen> {
   late final FirestoreService _firestoreService;
-  late final AuthServiceInterface _authService;
+  late final AuthService _authService;
 
   @override
   void initState() {
@@ -127,7 +127,6 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                     );
                   }
 
-                  // Categorize
                   final now = DateTime.now();
                   final expired = <Food>[];
                   final expiringSoon = <Food>[];
@@ -139,9 +138,7 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                       noDate.add(food);
                       continue;
                     }
-                    final daysDiff = food.expirationDate!
-                        .difference(now)
-                        .inDays;
+                    final daysDiff = food.expirationDate!.difference(now).inDays;
                     if (daysDiff < 0) {
                       expired.add(food);
                     } else if (daysDiff <= 3) {
@@ -151,58 +148,66 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                     }
                   }
 
-                  return ListView(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    children: [
-                      if (expiringSoon.isNotEmpty) ...[
-                        _buildSectionHeader('Expiring Soon'),
-                        ...expiringSoon.map(
-                          (f) => _buildFoodPill(
-                            f,
-                            colorScheme.tertiary,
-                            Icons.warning_amber_rounded,
-                            '${f.expirationDate!.difference(now).inDays} days',
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                      ],
-                      if (fresh.isNotEmpty) ...[
-                        _buildSectionHeader('Fresh Items'),
-                        ...fresh.map(
-                          (f) => _buildFoodPill(
-                            f,
-                            colorScheme.secondary,
-                            Icons.check_circle_outline,
-                            '${f.expirationDate!.difference(now).inDays} days',
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                      ],
-                      if (noDate.isNotEmpty) ...[
-                        _buildSectionHeader('Added Recently'),
-                        ...noDate.map(
-                          (f) => _buildFoodPill(
-                            f,
-                            Colors.grey,
-                            Icons.help_outline,
-                            '--',
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                      ],
-                      if (expired.isNotEmpty) ...[
-                        _buildSectionHeader('Expired'),
-                        ...expired.map(
-                          (f) => _buildFoodPill(
-                            f,
-                            Colors.redAccent,
-                            Icons.cancel_outlined,
-                            'Expired',
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                      ],
-                    ],
+                  // Flatten categories for ListView.builder
+                  final items = <dynamic>[];
+                  if (expiringSoon.isNotEmpty) {
+                    items.add('Expiring Soon');
+                    items.addAll(expiringSoon);
+                  }
+                  if (fresh.isNotEmpty) {
+                    items.add('Fresh Items');
+                    items.addAll(fresh);
+                  }
+                  if (noDate.isNotEmpty) {
+                    items.add('Added Recently');
+                    items.addAll(noDate);
+                  }
+                  if (expired.isNotEmpty) {
+                    items.add('Expired');
+                    items.addAll(expired);
+                  }
+
+                  return RepaintBoundary(
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: items.length,
+                      itemBuilder: (context, index) {
+                        final item = items[index];
+                        if (item is String) {
+                          return _buildSectionHeader(item);
+                        }
+                        
+                        final f = item as Food;
+                        Color color;
+                        IconData icon;
+                        String status;
+                        
+                        if (expiringSoon.contains(f)) {
+                          color = colorScheme.tertiary;
+                          icon = Icons.warning_amber_rounded;
+                          status = '${f.expirationDate!.difference(now).inDays} days';
+                        } else if (fresh.contains(f)) {
+                          color = colorScheme.secondary;
+                          icon = Icons.check_circle_outline;
+                          status = '${f.expirationDate!.difference(now).inDays} days';
+                        } else if (expired.contains(f)) {
+                          color = Colors.redAccent;
+                          icon = Icons.cancel_outlined;
+                          status = 'Expired';
+                        } else {
+                          color = Colors.grey;
+                          icon = Icons.help_outline;
+                          status = '--';
+                        }
+                        
+                        return FoodPill(
+                          food: f,
+                          color: color,
+                          icon: icon,
+                          status: status,
+                        );
+                      },
+                    ),
                   );
                 },
               ),
@@ -227,7 +232,34 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
     );
   }
 
-  Widget _buildFoodPill(Food food, Color color, IconData icon, String status) {
+  Future<void> _navigateToAddFood(BuildContext context) async {
+    final result = await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => AddFoodScreen()));
+    if (result == true && context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Food saved successfully')));
+    }
+  }
+}
+
+class FoodPill extends StatelessWidget {
+  final Food food;
+  final Color color;
+  final IconData icon;
+  final String status;
+
+  const FoodPill({
+    super.key,
+    required this.food,
+    required this.color,
+    required this.icon,
+    required this.status,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
     return GestureDetector(
@@ -243,14 +275,14 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withAlpha(5)),
+          border: Border.all(color: colorScheme.onSurface.withAlpha(5)),
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: color.withAlpha(20),
+                color: colorScheme.onSurface.withAlpha(10),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, color: color, size: 24),
@@ -287,9 +319,9 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                Icon(
+                const Icon(
                   Icons.chevron_right,
-                  color: Colors.grey.shade600,
+                  color: Colors.grey,
                   size: 16,
                 ),
               ],
@@ -298,16 +330,5 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
         ),
       ),
     );
-  }
-
-  Future<void> _navigateToAddFood(BuildContext context) async {
-    final result = await Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => AddFoodScreen()));
-    if (result == true && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Food saved successfully')));
-    }
   }
 }
