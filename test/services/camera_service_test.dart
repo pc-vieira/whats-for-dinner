@@ -17,7 +17,7 @@ void main() {
   group('RealCameraService', () {
     test('takePhoto returns path when photo is taken', () async {
       // Arrange
-      const expectedPath = 'path/to/photo.jpg';
+      const String expectedPath = 'path/to/photo.jpg';
       when(
         () => mockImagePicker.pickImage(
           source: ImageSource.camera,
@@ -26,7 +26,7 @@ void main() {
       ).thenAnswer((_) async => XFile(expectedPath));
 
       // Act
-      final result = await cameraService.takePhoto();
+      final String? result = await cameraService.takePhoto();
 
       // Assert
       expect(result, expectedPath);
@@ -48,7 +48,7 @@ void main() {
       ).thenAnswer((_) async => null);
 
       // Act
-      final result = await cameraService.takePhoto();
+      final String? result = await cameraService.takePhoto();
 
       // Assert
       expect(result, isNull);
@@ -64,7 +64,7 @@ void main() {
       'pickFromGallery returns path when photo is picked from gallery',
       () async {
         // Arrange
-        const expectedPath = 'path/to/gallery/photo.jpg';
+        const String expectedPath = 'path/to/gallery/photo.jpg';
         when(
           () => mockImagePicker.pickImage(
             source: ImageSource.gallery,
@@ -73,7 +73,7 @@ void main() {
         ).thenAnswer((_) async => XFile(expectedPath));
 
         // Act
-        final result = await cameraService.pickFromGallery();
+        final String? result = await cameraService.pickFromGallery();
 
         // Assert
         expect(result, expectedPath);
@@ -96,7 +96,7 @@ void main() {
       ).thenAnswer((_) async => null);
 
       // Act
-      final result = await cameraService.pickFromGallery();
+      final String? result = await cameraService.pickFromGallery();
 
       // Assert
       expect(result, isNull);

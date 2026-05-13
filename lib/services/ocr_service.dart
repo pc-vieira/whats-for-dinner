@@ -12,28 +12,28 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 /// await service.close();
 /// ```
 class OcrService {
-  final TextRecognizer _recognizer;
 
   /// Creates an [OcrService]. You can optionally provide a [recognizer]
   /// for unit testing (mocking).
   OcrService({TextRecognizer? recognizer})
       : _recognizer = recognizer ??
             TextRecognizer(script: TextRecognitionScript.latin);
+  final TextRecognizer _recognizer;
 
   /// Processes the image at [imagePath] and returns every non-empty
   /// text line found, preserving reading order.
   Future<List<String>> extractLines(String imagePath) async {
     try {
       if (kIsWeb) {
-        return []; // ML Kit Text Recognition does not support Web yet
+        return <String>[]; // ML Kit Text Recognition does not support Web yet
       }
-      final inputImage = InputImage.fromFile(File(imagePath));
-      final recognizedText = await _recognizer.processImage(inputImage);
+      final InputImage inputImage = InputImage.fromFile(File(imagePath));
+      final RecognizedText recognizedText = await _recognizer.processImage(inputImage);
 
-      final lines = <String>[];
-      for (final block in recognizedText.blocks) {
-        for (final line in block.lines) {
-          final text = line.text.trim();
+      final List<String> lines = <String>[];
+      for (final TextBlock block in recognizedText.blocks) {
+        for (final TextLine line in block.lines) {
+          final String text = line.text.trim();
           if (text.isNotEmpty) {
             lines.add(text);
           }
@@ -42,7 +42,7 @@ class OcrService {
       return lines;
     } catch (e) {
       debugPrint('OcrService error: $e');
-      return [];
+      return <String>[];
     }
   }
 

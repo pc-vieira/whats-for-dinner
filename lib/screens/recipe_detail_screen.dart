@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/firestore_service.dart';
@@ -5,10 +6,6 @@ import '../services/auth_service.dart';
 import '../services/ingredient_scaler.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
-  final Map<String, dynamic> recipe;
-  final int numGuests;
-  final FirestoreService? firestoreService;
-  final AuthService? authService;
 
   const RecipeDetailScreen({
     super.key,
@@ -17,6 +14,10 @@ class RecipeDetailScreen extends StatefulWidget {
     this.firestoreService,
     this.authService,
   });
+  final Map<String, dynamic> recipe;
+  final int numGuests;
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
 
   @override
   State<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
@@ -54,9 +55,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       return;
     }
 
-    final comment = _commentController.text.trim();
+    final String comment = _commentController.text.trim();
 
-    final recipeId = widget.recipe['id'];
+    final dynamic recipeId = widget.recipe['id'];
     if (recipeId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Cannot review a recipe without an ID.')),
@@ -68,16 +69,16 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       _isSubmitting = true;
     });
 
-    final user = _authService.currentUser;
-    final userId = user?.uid;
-    final displayName =
+    final User? user = _authService.currentUser;
+    final String? userId = user?.uid;
+    final String? displayName =
         (user?.displayName != null && user!.displayName!.isNotEmpty)
         ? user.displayName
         : (user?.email != null && user!.email!.isNotEmpty)
         ? user.email!.split('@')[0]
         : 'Anonymous Cook';
 
-    final reviewData = {
+    final Map<String, Object?> reviewData = <String, Object?>{
       'userId': userId,
       'rating': _selectedRating,
       'comment': comment,
@@ -113,38 +114,38 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final recipe = widget.recipe;
-    final title = recipe['title'] ?? 'Recipe Detail';
-    final matchingIngredients = List<Map<String, dynamic>>.from(
-      (recipe['matchingIngredients'] as List? ?? []).map(
-        (e) => Map<String, dynamic>.from(e),
+    final Map<String, dynamic> recipe = widget.recipe;
+    final String title = recipe['title'] ?? 'Recipe Detail';
+    final List<Map<String, dynamic>> matchingIngredients = List<Map<String, dynamic>>.from(
+      (recipe['matchingIngredients'] as List<dynamic>? ?? <dynamic>[]).map<Map<String, dynamic>>(
+        (dynamic e) => Map<String, dynamic>.from(e),
       ),
     );
-    final missingIngredients = List<Map<String, dynamic>>.from(
-      (recipe['missingIngredients'] as List? ?? []).map(
-        (e) => Map<String, dynamic>.from(e),
+    final List<Map<String, dynamic>> missingIngredients = List<Map<String, dynamic>>.from(
+      (recipe['missingIngredients'] as List<dynamic>? ?? <dynamic>[]).map<Map<String, dynamic>>(
+        (dynamic e) => Map<String, dynamic>.from(e),
       ),
     );
-    final allIngredients = [...matchingIngredients, ...missingIngredients];
+    final List<Map<String, dynamic>> allIngredients = <Map<String, dynamic>>[...matchingIngredients, ...missingIngredients];
 
     return Scaffold(
       body: CustomScrollView(
-        slivers: [
+        slivers: <Widget>[
           SliverAppBar(
             expandedHeight: 250,
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
               background: Stack(
                 fit: StackFit.expand,
-                children: [
+                children: <Widget>[
                   RepaintBoundary(
                     child: Image.network(
                       (recipe['imageUrl'] != null && recipe['imageUrl'].toString().isNotEmpty)
                           ? recipe['imageUrl']
                           : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => _buildImagePlaceholder(),
-                      loadingBuilder: (context, child, loadingProgress) {
+                      errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) => _buildImagePlaceholder(),
+                      loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
                         if (loadingProgress == null) return child;
                         return Container(
                           color: Theme.of(context).colorScheme.surfaceContainerHighest,
@@ -164,12 +165,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [
+                        colors: <Color>[
                           Colors.transparent,
                           Colors.black26,
                           Colors.black54,
                         ],
-                        stops: [0.6, 0.8, 1.0],
+                        stops: <double>[0.6, 0.8, 1.0],
                       ),
                     ),
                   ),
@@ -182,7 +183,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           SliverPadding(
             padding: const EdgeInsets.all(16.0),
             sliver: SliverList(
-              delegate: SliverChildListDelegate([
+              delegate: SliverChildListDelegate(<Widget>[
                 // Title Section
                 Text(
                   title,
@@ -197,7 +198,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
                 // Time & Difficulty
                 Row(
-                  children: [
+                  children: <Widget>[
                     const Icon(Icons.access_time, color: Colors.grey, size: 16),
                     const SizedBox(width: 4),
                     Text(
@@ -242,20 +243,20 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverList(
               delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final ing = allIngredients[index];
-                  final name = ing['name'] ?? '';
-                  final originalQuantity = ing['quantity'] ?? '';
-                  final unit = ing['unit'] ?? '';
-                  final availableQuantityStr = ing['availableQuantity'];
+                (BuildContext context, int index) {
+                  final Map<String, dynamic> ing = allIngredients[index];
+                  final dynamic name = ing['name'] ?? '';
+                  final dynamic originalQuantity = ing['quantity'] ?? '';
+                  final dynamic unit = ing['unit'] ?? '';
+                  final dynamic availableQuantityStr = ing['availableQuantity'];
 
-                  final scaledQuantityStr = IngredientScaler.scaleQuantity(
+                  final String scaledQuantityStr = IngredientScaler.scaleQuantity(
                     originalQuantity,
                     _numGuests,
                   );
 
-                  final needed = double.tryParse(scaledQuantityStr) ?? 0.0;
-                  final available = double.tryParse(availableQuantityStr ?? '0') ?? 0.0;
+                  final double needed = double.tryParse(scaledQuantityStr) ?? 0.0;
+                  final double available = double.tryParse(availableQuantityStr ?? '0') ?? 0.0;
 
                   bool isLow = false;
                   if (availableQuantityStr == null) {
@@ -301,7 +302,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   }
 
   Widget _buildGuestSelector() {
-    final colorScheme = Theme.of(context).colorScheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -311,9 +312,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
+        children: <Widget>[
           Row(
-            children: [
+            children: <Widget>[
               Icon(Icons.people_outline, color: colorScheme.primary),
               const SizedBox(width: 12),
               const Text(
@@ -323,7 +324,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ],
           ),
           Row(
-            children: [
+            children: <Widget>[
               _buildRoundButton(
                 icon: Icons.remove,
                 onPressed: _numGuests > 1
@@ -352,7 +353,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   }
 
   Widget _buildRoundButton({required IconData icon, VoidCallback? onPressed}) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -386,11 +387,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     required String status,
     required bool isMissing,
   }) {
-    final color = isMissing
+    final Color color = isMissing
         ? Theme.of(context).colorScheme.tertiary
         : Theme.of(context).colorScheme.secondary;
 
-    final displayQuantity = IngredientScaler.scaleQuantity(
+    final String displayQuantity = IngredientScaler.scaleQuantity(
       quantity,
       _numGuests,
     );
@@ -403,7 +404,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
-        children: [
+        children: <Widget>[
           Icon(
             isMissing
                 ? Icons.warning_amber_rounded
@@ -415,7 +416,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: <Widget>[
                 Text(
                   name,
                   style: const TextStyle(fontSize: 16),
@@ -450,7 +451,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   }
 
   Widget _buildCommunityReviewsSection() {
-    final recipeId = widget.recipe['id'];
+    final dynamic recipeId = widget.recipe['id'];
 
     if (recipeId == null) {
       return const SizedBox.shrink(); // Hide if no real ID is available
@@ -458,21 +459,21 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       stream: _firestoreService.getRecipeStream(recipeId),
-      builder: (context, snapshot) {
+      builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<Map<String, dynamic>>> snapshot) {
         if (snapshot.hasError) {
           return const Center(child: Text('Error loading reviews'));
         }
 
-        final data = snapshot.data?.data();
+        final Map<String, dynamic>? data = snapshot.data?.data();
 
         // If data is null, fallback to the initial recipe data just in case
-        final reviewsRaw = data?['reviews'] ?? widget.recipe['reviews'] ?? [];
-        final reviews = List<Map<String, dynamic>>.from(reviewsRaw);
+        final dynamic reviewsRaw = data?['reviews'] ?? widget.recipe['reviews'] ?? <dynamic>[];
+        final List<Map<String, dynamic>> reviews = List<Map<String, dynamic>>.from(reviewsRaw);
 
         // Sort reviews newest first
-        reviews.sort((a, b) {
-          final tA = a['createdAt'] as Timestamp?;
-          final tB = b['createdAt'] as Timestamp?;
+        reviews.sort((Map<String, dynamic> a, Map<String, dynamic> b) {
+          final Timestamp? tA = a['createdAt'] as Timestamp?;
+          final Timestamp? tB = b['createdAt'] as Timestamp?;
           if (tA != null && tB != null) {
             return tB.compareTo(tA);
           }
@@ -485,10 +486,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         final int reviewCount = reviews.length;
 
         // Check if current user has already reviewed
-        final currentUserId = _authService.currentUser?.uid;
-        final existingReview = reviews.firstWhere(
-          (r) => r['userId'] == currentUserId,
-          orElse: () => {},
+        final String? currentUserId = _authService.currentUser?.uid;
+        final Map<String, dynamic> existingReview = reviews.firstWhere(
+          (Map<String, dynamic> r) => r['userId'] == currentUserId,
+          orElse: () => <String, dynamic>{},
         );
         final bool hasExistingReview = existingReview.isNotEmpty;
 
@@ -507,7 +508,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: <Widget>[
             Text(
               'Community Reviews',
               style: TextStyle(
@@ -522,7 +523,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             if (reviewCount > 0)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
+                children: <Widget>[
                   Text(
                     averageRating.toStringAsFixed(1),
                     style: TextStyle(
@@ -535,7 +536,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   const SizedBox(width: 16),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    children: <Widget>[
                       _buildStarRating(averageRating, size: 20),
                       const SizedBox(height: 4),
                       Text(
@@ -566,10 +567,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
+                    children: <Widget>[
                       Text(
                         hasExistingReview
                             ? 'Edit your review'
@@ -581,11 +582,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                         ),
                       ),
                       Row(
-                        children: List.generate(5, (index) {
+                        children: List<Widget>.generate(5, (int index) {
                           const double starSize = 20.0;
                           return GestureDetector(
-                            onTapDown: (details) {
-                              final tapX = details.localPosition.dx;
+                            onTapDown: (TapDownDetails details) {
+                              final double tapX = details.localPosition.dx;
                               setState(() {
                                 if (tapX < starSize / 2) {
                                   _selectedRating = index + 0.5;
@@ -687,7 +688,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: reviews.length,
-              itemBuilder: (context, index) {
+              itemBuilder: (BuildContext context, int index) {
                 return _buildReviewItem(reviews[index]);
               },
             ),
@@ -700,7 +701,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   Widget _buildStarRating(double rating, {double size = 16}) {
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: List.generate(5, (index) {
+      children: List<Widget>.generate(5, (int index) {
         if (index < rating.floor()) {
           return Icon(Icons.star, color: Colors.amber, size: size);
         } else if (index == rating.floor() && rating % 1 != 0) {
@@ -717,15 +718,15 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   }
 
   Widget _buildReviewItem(Map<String, dynamic> review) {
-    final rating = (review['rating'] ?? 0).toDouble();
-    final comment = review['comment'] ?? '';
-    final authorName = review['authorName'] ?? 'Anonymous';
+    final double rating = (review['rating'] ?? 0).toDouble();
+    final String comment = review['comment'] ?? '';
+    final String authorName = review['authorName'] ?? 'Anonymous';
 
     // Format timestamp to "X days ago" string
     String timeAgoStr = 'Just now';
     if (review['createdAt'] is Timestamp) {
-      final date = (review['createdAt'] as Timestamp).toDate();
-      final diff = DateTime.now().difference(date);
+      final DateTime date = (review['createdAt'] as Timestamp).toDate();
+      final Duration diff = DateTime.now().difference(date);
       if (diff.inDays > 0) {
         timeAgoStr = '${diff.inDays} day${diff.inDays == 1 ? '' : 's'} ago';
       } else if (diff.inHours > 0) {
@@ -736,7 +737,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       }
     }
 
-    final avatarText = authorName.isNotEmpty
+    final String avatarText = authorName.isNotEmpty
         ? authorName.substring(0, 1).toUpperCase()
         : 'A';
 
@@ -747,13 +748,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: <Widget>[
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
+            children: <Widget>[
               Expanded(
                 child: Row(
-                  children: [
+                  children: <Widget>[
                     CircleAvatar(
                       radius: 16,
                       backgroundColor: Theme.of(context).colorScheme.primary,
@@ -770,7 +771,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                        children: <Widget>[
                           Text(
                             authorName,
                             style: TextStyle(
@@ -797,7 +798,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               _buildStarRating(rating, size: 14),
             ],
           ),
-          if (comment.isNotEmpty) ...[
+          if (comment.isNotEmpty) ...<Widget>[
             const SizedBox(height: 12),
             Text(
               comment,

@@ -19,14 +19,14 @@ class MockHttpOverrides extends HttpOverrides {
 class MockHttpClient extends Mock implements HttpClient {
   @override
   Future<HttpClientRequest> getUrl(Uri url) {
-    return Future.value(MockHttpClientRequest());
+    return Future<HttpClientRequest>.value(MockHttpClientRequest());
   }
 }
 
 class MockHttpClientRequest extends Mock implements HttpClientRequest {
   @override
   Future<HttpClientResponse> close() {
-    return Future.value(MockHttpClientResponse());
+    return Future<HttpClientResponse>.value(MockHttpClientResponse());
   }
 }
 
@@ -48,8 +48,8 @@ class MockHttpClientResponse extends Mock implements HttpClientResponse {
     void Function()? onDone,
     bool? cancelOnError,
   }) {
-    return Stream<List<int>>.fromIterable([
-      [
+    return Stream<List<int>>.fromIterable(<List<int>>[
+      <int>[
         0x47,
         0x49,
         0x46,
@@ -146,18 +146,18 @@ void main() {
   testWidgets(
     'guest count can be adjusted on RecipeDetailScreen and adjusts quantities',
     (WidgetTester tester) async {
-      final recipes = [
-        {
+      final List<Map<String, Object>> recipes = <Map<String, Object>>[
+        <String, Object>{
           'title': 'Test Recipe',
-          'ingredients': [
-            {'name': 'Flour', 'quantity': '200', 'unit': 'g'},
-            {'name': 'Eggs', 'quantity': '2', 'unit': ''},
+          'ingredients': <Map<String, String>>[
+            <String, String>{'name': 'Flour', 'quantity': '200', 'unit': 'g'},
+            <String, String>{'name': 'Eggs', 'quantity': '2', 'unit': ''},
           ],
-          'matchingIngredients': [
-            {'name': 'Flour', 'quantity': '200', 'unit': 'g', 'availableQuantity': '1000'},
+          'matchingIngredients': <Map<String, String>>[
+            <String, String>{'name': 'Flour', 'quantity': '200', 'unit': 'g', 'availableQuantity': '1000'},
           ],
-          'missingIngredients': [
-            {'name': 'Eggs', 'quantity': '2', 'unit': ''},
+          'missingIngredients': <Map<String, String>>[
+            <String, String>{'name': 'Eggs', 'quantity': '2', 'unit': ''},
           ],
         },
       ];
@@ -167,7 +167,7 @@ void main() {
       ).thenAnswer((_) async => recipes);
       when(
         () => mockFirestoreService.getExpiringIngredients(any()),
-      ).thenAnswer((_) async => []);
+      ).thenAnswer((_) async => <String>[]);
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
@@ -209,16 +209,16 @@ void main() {
   testWidgets('ingredient status updates when guest count changes', (
     WidgetTester tester,
   ) async {
-    final recipes = [
-      {
+    final List<Map<String, Object>> recipes = <Map<String, Object>>[
+      <String, Object>{
         'title': 'Test Recipe',
-        'ingredients': [
-          {'name': 'Milk', 'quantity': '200', 'unit': 'ml'},
+        'ingredients': <Map<String, String>>[
+          <String, String>{'name': 'Milk', 'quantity': '200', 'unit': 'ml'},
         ],
-        'matchingIngredients': [
-          {'name': 'Milk', 'quantity': '200', 'unit': 'ml', 'availableQuantity': '500'},
+        'matchingIngredients': <Map<String, String>>[
+          <String, String>{'name': 'Milk', 'quantity': '200', 'unit': 'ml', 'availableQuantity': '500'},
         ],
-        'missingIngredients': [],
+        'missingIngredients': <dynamic>[],
       },
     ];
 
@@ -227,7 +227,7 @@ void main() {
     ).thenAnswer((_) async => recipes);
     when(
       () => mockFirestoreService.getExpiringIngredients(any()),
-    ).thenAnswer((_) async => []);
+    ).thenAnswer((_) async => <String>[]);
 
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();

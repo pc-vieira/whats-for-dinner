@@ -6,7 +6,7 @@ void main() {
     // ── Construction & Defaults ───────────────────────────────────────────
 
     test('assigns all fields correctly when every argument is provided', () {
-      final item = ScannedItem(
+      final ScannedItem item = ScannedItem(
         name: 'Test Product',
         quantity: '5',
         barcode: '1234567890123',
@@ -24,7 +24,7 @@ void main() {
     });
 
     test('applies default values when optional fields are omitted', () {
-      final item = ScannedItem(name: 'Default Product');
+      final ScannedItem item = ScannedItem(name: 'Default Product');
 
       expect(item.quantity, '1');
       expect(item.barcode, isNull);
@@ -34,7 +34,7 @@ void main() {
     });
 
     test('correctly handles OCR source and category', () {
-      final item = ScannedItem(
+      final ScannedItem item = ScannedItem(
         name: 'Milk',
         source: 'ocr',
         category: 'Dairy',
@@ -47,7 +47,7 @@ void main() {
     // ── Nullability & Optional Fields ──────────────────────────────────────
 
     test('barcode and category can be explicitly set to null', () {
-      final item = ScannedItem(
+      final ScannedItem item = ScannedItem(
         name: 'No Extra Info',
         barcode: null,
         category: null,
@@ -60,7 +60,7 @@ void main() {
     // ── Mutability ────────────────────────────────────────────────────────
 
     test('mutable fields can be updated after construction', () {
-      final item = ScannedItem(name: 'Original', quantity: '1', selected: true);
+      final ScannedItem item = ScannedItem(name: 'Original', quantity: '1', selected: true);
 
       item.name = 'Updated';
       item.quantity = '3';
@@ -74,7 +74,7 @@ void main() {
     });
 
     test('updating one field does not affect others', () {
-      final item = ScannedItem(
+      final ScannedItem item = ScannedItem(
         name: 'Stable Product',
         quantity: '2',
         barcode: 'ABC',
@@ -91,50 +91,50 @@ void main() {
     // ── Edge Cases & Boundary Values ──────────────────────────────────────
 
     test('handles empty string for name', () {
-      final item = ScannedItem(name: '');
+      final ScannedItem item = ScannedItem(name: '');
       expect(item.name, '');
     });
 
     test('handles special characters in product name', () {
-      final item = ScannedItem(name: 'Coke & Fries @ \$2.00');
+      final ScannedItem item = ScannedItem(name: 'Coke & Fries @ \$2.00');
       expect(item.name, 'Coke & Fries @ \$2.00');
     });
 
     test('handles numeric strings as names', () {
-      final item = ScannedItem(name: '12345');
+      final ScannedItem item = ScannedItem(name: '12345');
       expect(item.name, '12345');
     });
 
     test('handles emoji characters in name', () {
-      final item = ScannedItem(name: '🍎 Apple 🍏');
+      final ScannedItem item = ScannedItem(name: '🍎 Apple 🍏');
       expect(item.name, '🍎 Apple 🍏');
     });
 
     test('handles extremely long product names', () {
-      final longName = 'A' * 1000;
-      final item = ScannedItem(name: longName);
+      final String longName = 'A' * 1000;
+      final ScannedItem item = ScannedItem(name: longName);
       expect(item.name.length, 1000);
     });
 
     test('handles non-integer quantity strings', () {
       // Since quantity is a string, it should accept units or fractions
-      final item = ScannedItem(name: 'Flour', quantity: '0.5kg');
+      final ScannedItem item = ScannedItem(name: 'Flour', quantity: '0.5kg');
       expect(item.quantity, '0.5kg');
     });
 
     test('handles negative-lookalike quantity strings', () {
       // Logic-wise we don't block this at model level
-      final item = ScannedItem(name: 'Debt', quantity: '-5');
+      final ScannedItem item = ScannedItem(name: 'Debt', quantity: '-5');
       expect(item.quantity, '-5');
     });
 
     test('handles very large quantity strings', () {
-      final item = ScannedItem(name: 'Grains', quantity: '999999999');
+      final ScannedItem item = ScannedItem(name: 'Grains', quantity: '999999999');
       expect(item.quantity, '999999999');
     });
 
     test('handles category names with spaces', () {
-      final item = ScannedItem(name: 'Tuna', category: 'Fish & Seafood');
+      final ScannedItem item = ScannedItem(name: 'Tuna', category: 'Fish & Seafood');
       expect(item.category, 'Fish & Seafood');
     });
   });
