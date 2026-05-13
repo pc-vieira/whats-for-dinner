@@ -35,6 +35,18 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   final TextEditingController _unitController = TextEditingController(
     text: 'items',
   );
+  final TextEditingController _thresholdController = TextEditingController(
+    text: '0',
+  );
+  String _selectedCategory = 'Other';
+  final List<String> _categories = <String>[
+    'Dairy',
+    'Grains',
+    'Vegetables',
+    'Meat',
+    'Fruits',
+    'Other',
+  ];
   late final FirestoreService _firestoreService;
   late final AuthService _authService;
 
@@ -55,6 +67,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     _descriptionController.dispose();
     _quantityController.dispose();
     _unitController.dispose();
+    _thresholdController.dispose();
     super.dispose();
   }
 
@@ -138,6 +151,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       expirationDate: _expirationDate,
       quantity: quantity,
       unit: unitText.isEmpty ? 'items' : unitText,
+      minThreshold: double.tryParse(_thresholdController.text) ?? 0.0,
+      category: _selectedCategory,
     );
 
     unawaited(_firestoreService.addFood(userId, food.toMap()));
@@ -205,6 +220,47 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Unit (e.g. g, items)',
                       ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextFormField(
+                      controller: _thresholdController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Min Threshold',
+                        prefixIcon: Icon(Icons.notifications_active_outlined),
+                        hintText: 'Auto-refill limit',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _selectedCategory,
+                      decoration: const InputDecoration(
+                        labelText: 'Category',
+                        prefixIcon: Icon(Icons.category_outlined),
+                      ),
+                      items: _categories.map((String cat) {
+                        return DropdownMenuItem<String>(
+                          value: cat,
+                          child: Text(cat),
+                        );
+                      }).toList(),
+                      onChanged: (String? value) {
+                        if (value != null) {
+                          setState(() {
+                            _selectedCategory = value;
+                          });
+                        }
+                      },
                     ),
                   ),
                 ],

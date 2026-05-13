@@ -199,6 +199,73 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     }
   }
 
+  Future<void> _addIngredientToShoppingList(Map<String, dynamic> ing) async {
+    final String? userId = _authService.currentUser?.uid;
+    if (userId == null) return;
+
+    final String name = ing['name'] ?? 'Unknown';
+    final dynamic qty = ing['quantity'] ?? 1.0;
+    final String unit = ing['unit'] ?? '';
+
+    try {
+      await _firestoreService.addToShoppingList(userId, <String, dynamic>{
+        'name': name,
+        'quantity': qty,
+        'unit': unit,
+        'category': 'Other',
+        'status': 'From Recipe',
+        'addedAt': FieldValue.serverTimestamp(),
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Added $name to shopping list')));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to add item: $e')));
+      }
+    }
+  }
+
+  Future<void> _addAllMissingToShoppingList(
+    List<Map<String, dynamic>> missing,
+  ) async {
+    final String? userId = _authService.currentUser?.uid;
+    if (userId == null) return;
+
+    final List<Map<String, dynamic>> toAdd = missing.map((
+      Map<String, dynamic> ing,
+    ) {
+      return <String, dynamic>{
+        'name': ing['name'],
+        'quantity': ing['quantity'],
+        'unit': ing['unit'],
+        'category': 'Other',
+        'status': 'Missing Ingredient',
+      };
+    }).toList();
+
+    try {
+      await _firestoreService.addMultipleToShoppingList(userId, toAdd);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Added ${toAdd.length} items to shopping list'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to add items: $e')));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final Map<String, dynamic> recipe = widget.recipe;
@@ -358,13 +425,41 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 const SizedBox(height: 32),
 
                 // Ingredient Breakdown Text
-                Text(
-                  'Ingredient Breakdown',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Text(
+                      'Ingredient Breakdown',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                    if (!_isAnalyzing &&
+                        _analyzedRecipe != null &&
+                        (_analyzedRecipe!['missingIngredients'].isNotEmpty ||
+                            _analyzedRecipe!['lowQuantityIngredients']
+                                .isNotEmpty))
+                      TextButton.icon(
+                        onPressed: () =>
+                            _addAllMissingToShoppingList(<Map<String, dynamic>>[
+                              ...List<Map<String, dynamic>>.from(
+                                _analyzedRecipe!['missingIngredients'],
+                              ),
+                              ...List<Map<String, dynamic>>.from(
+                                _analyzedRecipe!['lowQuantityIngredients'],
+                              ),
+                            ]),
+                        icon: const Icon(Icons.add_shopping_cart, size: 18),
+                        label: const Text('Add All Missing'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.primary,
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 16),
               ]),
@@ -411,6 +506,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
                 return _buildIngredientTile(
                   context: context,
+                  ing: ing,
                   name: name.toString(),
                   quantity: originalQuantity.toString(),
                   unit: unit.toString(),
@@ -522,6 +618,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
   Widget _buildIngredientTile({
     required BuildContext context,
+    required Map<String, dynamic> ing,
     required String name,
     required String quantity,
     required String unit,
@@ -626,6 +723,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               ),
             ),
           ),
+          if (isMissing || status == 'Low Quantity')
+            IconButton(
+              onPressed: () => _addIngredientToShoppingList(ing),
+              icon: const Icon(Icons.add_shopping_cart_outlined),
+              color: color,
+              tooltip: 'Add to shopping list',
+            ),
         ],
       ),
     );

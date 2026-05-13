@@ -58,6 +58,12 @@ void main() {
     when(
       () => mockRecipesSnapshot.docs,
     ).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
+    when(
+      () => mockFirestoreService.autoRefillStream(any()),
+    ).thenAnswer((_) => Stream<bool>.value(false));
+    when(() => mockFirestoreService.shoppingListStream(any())).thenAnswer(
+      (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
+    );
   });
 
   group('MainNavigationWrapper', () {

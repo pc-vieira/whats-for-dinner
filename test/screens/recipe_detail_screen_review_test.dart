@@ -30,6 +30,12 @@ void main() {
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
     when(() => mockUser.uid).thenReturn('test_user');
     when(() => mockUser.displayName).thenReturn('Test Chef');
+    when(() => mockFirestoreService.foodsStream(any())).thenAnswer(
+      (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
+    );
+    when(
+      () => mockFirestoreService.getUserAllergiesStream(any()),
+    ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
   });
 
   Widget createWidgetUnderTest(Map<String, dynamic> recipe) {

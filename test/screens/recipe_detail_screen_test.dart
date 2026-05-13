@@ -110,6 +110,12 @@ class MockUser extends Mock implements User {}
 class MockDocumentSnapshot extends Mock
     implements DocumentSnapshot<Map<String, dynamic>> {}
 
+class MockQuerySnapshot extends Mock
+    implements QuerySnapshot<Map<String, dynamic>> {}
+
+class MockQueryDocumentSnapshot extends Mock
+    implements QueryDocumentSnapshot<Map<String, dynamic>> {}
+
 void main() {
   setUpAll(() {
     HttpOverrides.global = MockHttpOverrides();
@@ -128,6 +134,12 @@ void main() {
     when(() => mockUser.uid).thenReturn('test-uid');
     when(() => mockUser.email).thenReturn('tester@example.com');
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
+    when(() => mockFirestoreService.foodsStream(any())).thenAnswer(
+      (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
+    );
+    when(
+      () => mockFirestoreService.getUserAllergiesStream(any()),
+    ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
   });
 
   Widget createWidgetUnderTest(Map<String, dynamic> recipe) {
@@ -225,5 +237,39 @@ void main() {
 
     verify(() => mockFirestoreService.addReview('recipe1', any())).called(1);
     expect(find.text('Review saved successfully!'), findsOneWidget);
+  });
+
+  testWidgets('shows "Add All Missing" button when missing ingredients exist', (
+    WidgetTester tester,
+  ) async {
+    final Map<String, dynamic> recipe = <String, dynamic>{
+      'id': 'recipe1',
+      'title': 'Test Recipe',
+      'ingredients': <String>['Milk', 'Eggs'],
+    };
+
+    final MockDocumentSnapshot mockDoc = MockDocumentSnapshot();
+    when(() => mockDoc.data()).thenReturn(<String, dynamic>{});
+    when(() => mockFirestoreService.getRecipeStream('recipe1')).thenAnswer(
+      (_) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDoc),
+    );
+
+    // Mock foodsStream to return empty list (so ingredients are missing)
+    final MockQuerySnapshot mockFoodsSnapshot = MockQuerySnapshot();
+    when(
+      () => mockFoodsSnapshot.docs,
+    ).thenReturn(<MockQueryDocumentSnapshot>[]);
+    when(() => mockFirestoreService.foodsStream(any())).thenAnswer(
+      (Invocation _) =>
+          Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockFoodsSnapshot),
+    );
+    when(
+      () => mockFirestoreService.getUserAllergiesStream(any()),
+    ).thenAnswer((Invocation _) => Stream<List<String>>.value(<String>[]));
+
+    await tester.pumpWidget(createWidgetUnderTest(recipe));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add All Missing'), findsOneWidget);
   });
 }
