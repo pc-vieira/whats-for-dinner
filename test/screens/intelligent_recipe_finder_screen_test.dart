@@ -1,3 +1,4 @@
+// ignore_for_file: subtype_of_sealed_class
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,12 +7,22 @@ import 'package:whats_for_dinner/screens/intelligent_recipe_finder_screen.dart';
 import 'package:whats_for_dinner/screens/recipe_detail_screen.dart';
 import 'package:whats_for_dinner/services/auth_service.dart';
 import 'package:whats_for_dinner/services/firestore_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class MockFirestoreService extends Mock implements FirestoreService {}
 
 class MockAuthService extends Mock implements AuthService {}
 
 class MockUser extends Mock implements User {}
+
+class MockCollectionReference extends Mock
+    implements CollectionReference<Map<String, dynamic>> {}
+
+class MockQuerySnapshot extends Mock
+    implements QuerySnapshot<Map<String, dynamic>> {}
+
+class MockQueryDocumentSnapshot extends Mock
+    implements QueryDocumentSnapshot<Map<String, dynamic>> {}
 
 void main() {
   late MockFirestoreService mockFirestoreService;
@@ -25,6 +36,17 @@ void main() {
 
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
     when(() => mockUser.uid).thenReturn('test_user');
+
+    final MockCollectionReference mockRecipesCollection =
+        MockCollectionReference();
+    final MockQuerySnapshot mockRecipesSnapshot = MockQuerySnapshot();
+    when(() => mockFirestoreService.recipes).thenReturn(mockRecipesCollection);
+    when(
+      () => mockRecipesCollection.get(),
+    ).thenAnswer((_) async => mockRecipesSnapshot);
+    when(
+      () => mockRecipesSnapshot.docs,
+    ).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
   });
 
   Widget createWidgetUnderTest() {

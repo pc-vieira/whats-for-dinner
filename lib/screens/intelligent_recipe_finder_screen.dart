@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
@@ -24,9 +25,13 @@ class _IntelligentRecipeFinderScreenState
   late final FirestoreService _firestoreService;
   late final AuthService _authService;
   List<Map<String, dynamic>> _suggestions = <Map<String, dynamic>>[];
+  List<Map<String, dynamic>> _filteredSuggestions = <Map<String, dynamic>>[];
+  List<Map<String, dynamic>> _otherRecipes = <Map<String, dynamic>>[];
+  List<Map<String, dynamic>> _filteredOtherRecipes = <Map<String, dynamic>>[];
   List<String> _expiringIngredients = <String>[];
   bool _isLoading = true;
   String? _error;
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -53,9 +58,29 @@ class _IntelligentRecipeFinderScreenState
           .getSuggestedRecipes(userId);
       final List<String> expiringItems = await _firestoreService
           .getExpiringIngredients(userId);
+      final QuerySnapshot<Map<String, dynamic>> recipesSnapshot =
+          await _firestoreService.recipes.get();
+      final List<Map<String, dynamic>> allRecipes = recipesSnapshot.docs.map((
+        QueryDocumentSnapshot<Map<String, dynamic>> doc,
+      ) {
+        final Map<String, dynamic> data = doc.data();
+        data['id'] = doc.id;
+        return data;
+      }).toList();
+
+      final Set<String?> suggestionIds = suggestions
+          .map((Map<String, dynamic> r) => r['id'] as String?)
+          .toSet();
+      final List<Map<String, dynamic>> otherRecipes = allRecipes
+          .where((Map<String, dynamic> r) => !suggestionIds.contains(r['id']))
+          .toList();
+
       if (mounted) {
         setState(() {
           _suggestions = suggestions;
+          _filteredSuggestions = suggestions;
+          _otherRecipes = otherRecipes;
+          _filteredOtherRecipes = otherRecipes;
           _expiringIngredients = expiringItems;
           _isLoading = false;
         });
@@ -68,6 +93,42 @@ class _IntelligentRecipeFinderScreenState
         });
       }
     }
+  }
+
+  void _filterRecipes(String query) {
+    if (query.isEmpty) {
+      setState(() {
+        _filteredSuggestions = _suggestions;
+        _filteredOtherRecipes = _otherRecipes;
+      });
+      return;
+    }
+
+    bool matches(Map<String, dynamic> recipe, String q) {
+      final String title = (recipe['title'] ?? '').toLowerCase();
+      final List<dynamic> ingredients =
+          recipe['ingredients'] as List<dynamic>? ?? <dynamic>[];
+      final bool matchesTitle = title.contains(q.toLowerCase());
+      final bool matchesIngredients = ingredients.any(
+        (dynamic ing) => ing.toString().toLowerCase().contains(q.toLowerCase()),
+      );
+      return matchesTitle || matchesIngredients;
+    }
+
+    setState(() {
+      _filteredSuggestions = _suggestions
+          .where((Map<String, dynamic> r) => matches(r, query))
+          .toList();
+      _filteredOtherRecipes = _otherRecipes
+          .where((Map<String, dynamic> r) => matches(r, query))
+          .toList();
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -137,10 +198,21 @@ class _IntelligentRecipeFinderScreenState
                   const SizedBox(height: 24),
 
                   // Search Bar
-                  const TextField(
+                  TextField(
+                    controller: _searchController,
+                    onChanged: _filterRecipes,
                     decoration: InputDecoration(
                       hintText: 'Search by ingredient or recipe...',
-                      prefixIcon: Icon(Icons.search),
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _searchController.clear();
+                                _filterRecipes('');
+                              },
+                            )
+                          : null,
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -198,7 +270,6 @@ class _IntelligentRecipeFinderScreenState
                     ),
                     const SizedBox(height: 32),
                   ],
-
                   // Best Matches Section
                   const Text(
                     'Best Matches',
@@ -209,34 +280,71 @@ class _IntelligentRecipeFinderScreenState
               ),
             ),
           ),
-          if (_suggestions.isEmpty)
+          if (_filteredSuggestions.isEmpty && _filteredOtherRecipes.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
                 child: Text(
-                  'No recipes found matching your pantry.',
+                  'No recipes found matching your search.',
                   style: TextStyle(color: Colors.grey.shade500, fontSize: 16),
                 ),
               ),
             )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              sliver: SliverList(
-                delegate: SliverChildBuilderDelegate((
-                  BuildContext context,
-                  int index,
-                ) {
-                  final Map<String, dynamic> recipe = _suggestions[index];
-                  return RecipeCard(
-                    recipe: recipe,
-                    expiringIngredients: _expiringIngredients,
-                    firestoreService: _firestoreService,
-                    authService: _authService,
-                  );
-                }, childCount: _suggestions.length),
+          else ...<Widget>[
+            if (_filteredSuggestions.isNotEmpty)
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate((
+                    BuildContext context,
+                    int index,
+                  ) {
+                    final Map<String, dynamic> recipe =
+                        _filteredSuggestions[index];
+                    return RecipeCard(
+                      recipe: recipe,
+                      expiringIngredients: _expiringIngredients,
+                      firestoreService: _firestoreService,
+                      authService: _authService,
+                    );
+                  }, childCount: _filteredSuggestions.length),
+                ),
               ),
-            ),
+            if (_searchController.text.isNotEmpty &&
+                _filteredOtherRecipes.isNotEmpty) ...<Widget>[
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 32, 20, 16),
+                  child: Text(
+                    'Other Recipes',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.grey.shade400,
+                    ),
+                  ),
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate((
+                    BuildContext context,
+                    int index,
+                  ) {
+                    final Map<String, dynamic> recipe =
+                        _filteredOtherRecipes[index];
+                    return RecipeCard(
+                      recipe: recipe,
+                      expiringIngredients: _expiringIngredients,
+                      firestoreService: _firestoreService,
+                      authService: _authService,
+                    );
+                  }, childCount: _filteredOtherRecipes.length),
+                ),
+              ),
+            ],
+          ],
           const SliverToBoxAdapter(child: SizedBox(height: 100)),
         ],
       ),

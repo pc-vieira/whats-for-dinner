@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 import '../services/ingredient_scaler.dart';
+import '../logic/recipe_engine.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   const RecipeDetailScreen({
@@ -31,6 +32,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   double _selectedRating = 0.0;
   bool _isSubmitting = false;
   bool _hasInitializedReviewForm = false;
+  Map<String, dynamic>? _analyzedRecipe;
+  bool _isAnalyzing = false;
 
   @override
   void initState() {
@@ -38,6 +41,91 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     _numGuests = widget.numGuests;
     _firestoreService = widget.firestoreService ?? FirestoreService();
     _authService = widget.authService ?? AuthService();
+
+    if (widget.recipe.containsKey('matchingIngredients')) {
+      _analyzedRecipe = widget.recipe;
+    } else {
+      _performAnalysis();
+    }
+  }
+
+  Future<void> _performAnalysis() async {
+    final String? userId = _authService.currentUser?.uid;
+    if (userId == null) return;
+
+    setState(() {
+      _isAnalyzing = true;
+    });
+
+    try {
+      final List<Map<String, dynamic>> pantryItems = await _firestoreService
+          .foodsStream(userId)
+          .first
+          .then(
+            (QuerySnapshot<Map<String, dynamic>> snap) => snap.docs.map((
+              QueryDocumentSnapshot<Map<String, dynamic>> doc,
+            ) {
+              final Map<String, dynamic> data = doc.data();
+              data['id'] = doc.id;
+              return data;
+            }).toList(),
+          );
+
+      final List<String> userAllergies = await _firestoreService
+          .getUserAllergiesStream(userId)
+          .first;
+
+      final Map<String, double> pantryQuantities = <String, double>{};
+      final Set<String> expiringPantryNames = <String>{};
+      final DateTime now = DateTime.now();
+
+      for (final Map<String, dynamic> data in pantryItems) {
+        final Map<String, String> parsed = RecipeEngine.parseIngredient(data);
+        final String name = (parsed['name'] ?? '').toLowerCase().trim();
+        if (name.isNotEmpty) {
+          final double qty = double.tryParse(parsed['quantity'] ?? '0') ?? 1.0;
+          pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qty;
+
+          final dynamic expRaw = data['expirationDate'];
+          DateTime? expirationDate;
+          if (expRaw is Timestamp) {
+            expirationDate = expRaw.toDate();
+          } else if (expRaw is DateTime) {
+            expirationDate = expRaw;
+          } else if (expRaw is String) {
+            expirationDate = DateTime.tryParse(expRaw);
+          }
+
+          if (expirationDate != null) {
+            final int days = expirationDate.difference(now).inDays;
+            if (days >= 0 && days <= 3) {
+              expiringPantryNames.add(name);
+            }
+          }
+        }
+      }
+
+      final Map<String, dynamic> analyzed = RecipeEngine.analyzeRecipe(
+        recipe: widget.recipe,
+        pantryQuantities: pantryQuantities,
+        expiringPantryNames: expiringPantryNames,
+        userAllergies: userAllergies,
+      );
+
+      if (mounted) {
+        setState(() {
+          _analyzedRecipe = analyzed;
+          _isAnalyzing = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('Analysis error: $e');
+      if (mounted) {
+        setState(() {
+          _isAnalyzing = false;
+        });
+      }
+    }
   }
 
   @override
@@ -115,32 +203,28 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   Widget build(BuildContext context) {
     final Map<String, dynamic> recipe = widget.recipe;
     final String title = recipe['title'] ?? 'Recipe Detail';
-    final List<Map<String, dynamic>> matchingIngredients =
-        List<Map<String, dynamic>>.from(
-          (recipe['matchingIngredients'] as List<dynamic>? ?? <dynamic>[])
-              .map<Map<String, dynamic>>(
-                (dynamic e) => Map<String, dynamic>.from(e),
-              ),
-        );
-    final List<Map<String, dynamic>> missingIngredients =
-        List<Map<String, dynamic>>.from(
-          (recipe['missingIngredients'] as List<dynamic>? ?? <dynamic>[])
-              .map<Map<String, dynamic>>(
-                (dynamic e) => Map<String, dynamic>.from(e),
-              ),
-        );
-    final List<Map<String, dynamic>> lowQuantityIngredients =
-        List<Map<String, dynamic>>.from(
-          (recipe['lowQuantityIngredients'] as List<dynamic>? ?? <dynamic>[])
-              .map<Map<String, dynamic>>(
-                (dynamic e) => Map<String, dynamic>.from(e),
-              ),
-        );
-    final List<Map<String, dynamic>> allIngredients = <Map<String, dynamic>>[
-      ...matchingIngredients,
-      ...lowQuantityIngredients,
-      ...missingIngredients,
-    ];
+    final Map<String, dynamic> recipeData = _analyzedRecipe ?? widget.recipe;
+    final List<Map<String, dynamic>> allIngredients;
+    if (recipeData.containsKey('matchingIngredients')) {
+      final List<Map<String, dynamic>> matching =
+          List<Map<String, dynamic>>.from(recipeData['matchingIngredients']);
+      final List<Map<String, dynamic>> low = List<Map<String, dynamic>>.from(
+        recipeData['lowQuantityIngredients'],
+      );
+      final List<Map<String, dynamic>> missing =
+          List<Map<String, dynamic>>.from(recipeData['missingIngredients']);
+      allIngredients = <Map<String, dynamic>>[...matching, ...low, ...missing];
+    } else {
+      final dynamic rawIngredients = recipeData['ingredients'];
+      allIngredients = <Map<String, dynamic>>[];
+      if (rawIngredients is List) {
+        for (final dynamic item in rawIngredients) {
+          allIngredients.add(
+            Map<String, dynamic>.from(RecipeEngine.parseIngredient(item)),
+          );
+        }
+      }
+    }
 
     return Scaffold(
       body: CustomScrollView(
@@ -247,9 +331,25 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  'Inventory comparison completed.',
-                  style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: <Widget>[
+                    Text(
+                      _isAnalyzing
+                          ? 'Analyzing pantry...'
+                          : 'Inventory comparison completed.',
+                      style: TextStyle(
+                        color: Colors.grey.shade600,
+                        fontSize: 14,
+                      ),
+                    ),
+                    if (_isAnalyzing)
+                      const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 24),
 
@@ -295,12 +395,18 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                     0.0;
 
                 bool isMissing = false;
-                bool isLow = false;
-                if (availableQuantityStr == null ||
-                    availableQuantityStr.toString() == '0') {
-                  isMissing = true;
-                } else if (needed > 0 && needed > available) {
-                  isLow = true;
+                String status = 'In Pantry';
+
+                if (_isAnalyzing) {
+                  status = 'Analyzing...';
+                } else {
+                  if (availableQuantityStr == null ||
+                      availableQuantityStr.toString() == '0') {
+                    isMissing = true;
+                    status = 'Missing';
+                  } else if (needed > 0 && needed > available) {
+                    status = 'Low Quantity';
+                  }
                 }
 
                 return _buildIngredientTile(
@@ -308,9 +414,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   name: name.toString(),
                   quantity: originalQuantity.toString(),
                   unit: unit.toString(),
-                  status: isMissing
-                      ? 'Missing'
-                      : (isLow ? 'Low Quantity' : 'In Pantry'),
+                  status: status,
                   isMissing: isMissing,
                   availableQuantity: availableQuantityStr?.toString(),
                 );
@@ -426,12 +530,25 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     String? availableQuantity,
   }) {
     final Color color;
+    final IconData icon;
+    final Color backgroundColor;
+
     if (isMissing) {
       color = Theme.of(context).colorScheme.error;
+      icon = Icons.cancel_outlined;
+      backgroundColor = color.withAlpha(20);
     } else if (status == 'Low Quantity') {
       color = Theme.of(context).colorScheme.tertiary;
+      icon = Icons.warning_amber_rounded;
+      backgroundColor = color.withAlpha(20);
+    } else if (status == 'Analyzing...') {
+      color = Colors.grey;
+      icon = Icons.sync;
+      backgroundColor = color.withAlpha(20);
     } else {
       color = Theme.of(context).colorScheme.secondary;
+      icon = Icons.check_circle_outline;
+      backgroundColor = color.withAlpha(20);
     }
 
     final String displayQuantity = IngredientScaler.scaleQuantity(
@@ -439,23 +556,29 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       _numGuests,
     );
 
+    final double available =
+        double.tryParse(availableQuantity?.toString() ?? '0') ?? 0.0;
+    final String displayAvailable = available == available.toInt()
+        ? available.toInt().toString()
+        : available.toString();
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withAlpha(30), width: 1),
       ),
       child: Row(
         children: <Widget>[
-          Icon(
-            isMissing
-                ? Icons.cancel_outlined
-                : (status == 'Low Quantity'
-                      ? Icons.warning_amber_rounded
-                      : Icons.check_circle_outline),
-            color: color,
-            size: 24,
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: backgroundColor,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: color, size: 20),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -464,39 +587,43 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               children: <Widget>[
                 Text(
                   name,
-                  style: const TextStyle(fontSize: 16),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (quantity.isNotEmpty ||
-                    unit.isNotEmpty ||
-                    availableQuantity != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4.0),
-                    child: Text(
-                      availableQuantity != null && quantity.isNotEmpty
-                          ? '$availableQuantity / $displayQuantity${unit.isNotEmpty ? ' ' : ''}$unit'
-                          : (availableQuantity != null
-                                ? '$availableQuantity${unit.isNotEmpty ? ' ' : ''}$unit'
-                                : '$displayQuantity${unit.isNotEmpty ? ' ' : ''}$unit'),
-                      style: TextStyle(
-                        color: Colors.grey.shade400,
-                        fontSize: 14,
-                        fontWeight: availableQuantity != null
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                      ),
-                    ),
+                const SizedBox(height: 4),
+                Text(
+                  '$displayAvailable / $displayQuantity ${unit.isNotEmpty ? unit : ''}',
+                  style: TextStyle(
+                    color: isMissing
+                        ? Theme.of(context).colorScheme.error
+                        : (status == 'Low Quantity'
+                              ? Theme.of(context).colorScheme.tertiary
+                              : Theme.of(context).colorScheme.secondary),
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
                   ),
+                ),
               ],
             ),
           ),
-          Text(
-            status,
-            style: TextStyle(
-              color: color,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: backgroundColor,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              status,
+              style: TextStyle(
+                color: color,
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.2,
+              ),
             ),
           ),
         ],

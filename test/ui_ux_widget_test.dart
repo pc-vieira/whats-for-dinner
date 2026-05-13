@@ -48,6 +48,16 @@ void main() {
     when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
       (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
     );
+    final MockCollectionReference mockRecipesCollection =
+        MockCollectionReference();
+    final MockQuerySnapshot mockRecipesSnapshot = MockQuerySnapshot();
+    when(() => mockFirestoreService.recipes).thenReturn(mockRecipesCollection);
+    when(
+      () => mockRecipesCollection.get(),
+    ).thenAnswer((_) async => mockRecipesSnapshot);
+    when(
+      () => mockRecipesSnapshot.docs,
+    ).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
   });
 
   group('MainNavigationWrapper', () {
