@@ -236,7 +236,10 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
   Future<void> _navigateToAddFood(BuildContext context) async {
     final dynamic result = await Navigator.of(
       context,
-    ).push<dynamic>(MaterialPageRoute<dynamic>(builder: (BuildContext context) => AddFoodScreen()));
+    ).push<dynamic>(MaterialPageRoute<dynamic>(builder: (BuildContext context) => AddFoodScreen(
+      firestoreService: _firestoreService,
+      authService: _authService,
+    )));
     if (result == true && context.mounted) {
       ScaffoldMessenger.of(
         context,
@@ -333,19 +336,5 @@ class FoodPill extends StatelessWidget {
     );
   }
 
-  Future<void> _navigateToAddFood(BuildContext context) async {
-    final result = await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => AddFoodScreen(
-          firestoreService: _firestoreService,
-          authService: _authService,
-        ),
-      ),
-    );
-    if (result == true && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Food saved successfully')));
-    }
-  }
+
 }

@@ -11,10 +11,15 @@ import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 
 class AddFoodScreen extends StatefulWidget {
-
-  AddFoodScreen({super.key, CameraService? cameraService})
-    : cameraService = cameraService ?? RealCameraService();
+  AddFoodScreen({
+    super.key, 
+    CameraService? cameraService,
+    this.firestoreService,
+    this.authService,
+  }) : cameraService = cameraService ?? RealCameraService();
   final CameraService cameraService;
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
 
   @override
   State<AddFoodScreen> createState() => _AddFoodScreenState();
@@ -26,8 +31,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _quantityController = TextEditingController(text: '1');
   final TextEditingController _unitController = TextEditingController(text: 'items');
-  final FirestoreService _firestoreService = FirestoreService();
-  final AuthService _authService = AuthService();
+  late final FirestoreService _firestoreService;
+  late final AuthService _authService;
 
   String? _photoPath;
   DateTime? _expirationDate;

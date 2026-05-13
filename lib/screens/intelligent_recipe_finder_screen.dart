@@ -36,11 +36,6 @@ class _IntelligentRecipeFinderScreenState
     _loadSuggestions();
   }
 
-  List<Map<String, dynamic>> _suggestions = [];
-  List<String> _expiringIngredients = [];
-  bool _isLoading = true;
-  String? _error;
-
   Future<void> _loadSuggestions() async {
     final String? userId = _authService.currentUser?.uid;
     if (userId == null) {

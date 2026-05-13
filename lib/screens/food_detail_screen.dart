@@ -7,14 +7,20 @@ import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 
 class FoodDetailScreen extends StatelessWidget {
-
-  FoodDetailScreen({super.key, required this.food});
+  const FoodDetailScreen({
+    super.key, 
+    required this.food,
+    this.firestoreService,
+    this.authService,
+  });
   final Food food;
-  final FirestoreService _firestoreService = FirestoreService();
-  final AuthService _authService = AuthService();
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
 
   @override
   Widget build(BuildContext context) {
+    final FirestoreService firestoreService = this.firestoreService ?? FirestoreService();
+    final AuthService authService = this.authService ?? AuthService();
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final DateTime now = DateTime.now();
     final int? daysToExpire = food.expirationDate?.difference(now).inDays;
@@ -237,7 +243,7 @@ class FoodDetailScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () async {
-              final String? userId = _authService.currentUser?.uid;
+              final String? userId = authService.currentUser?.uid;
               if (userId != null && food.id != null) {
                 await firestoreService.deleteFood(userId, food.id!);
                 if (context.mounted) {

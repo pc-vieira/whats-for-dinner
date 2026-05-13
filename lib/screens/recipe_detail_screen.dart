@@ -126,7 +126,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         (dynamic e) => Map<String, dynamic>.from(e),
       ),
     );
-    final List<Map<String, dynamic>> allIngredients = <Map<String, dynamic>>[...matchingIngredients, ...missingIngredients];
+    final List<Map<String, dynamic>> lowQuantityIngredients = List<Map<String, dynamic>>.from(
+      (recipe['lowQuantityIngredients'] as List<dynamic>? ?? <dynamic>[]).map<Map<String, dynamic>>(
+        (dynamic e) => Map<String, dynamic>.from(e),
+      ),
+    );
+    final List<Map<String, dynamic>> allIngredients = <Map<String, dynamic>>[...matchingIngredients, ...lowQuantityIngredients, ...missingIngredients];
 
     return Scaffold(
       body: CustomScrollView(
@@ -248,7 +253,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   final dynamic name = ing['name'] ?? '';
                   final dynamic originalQuantity = ing['quantity'] ?? '';
                   final dynamic unit = ing['unit'] ?? '';
-                  final dynamic availableQuantityStr = ing['availableQuantity'];
+                  final dynamic availableQuantityStr = ing['availableQty'] ?? ing['availableQuantity'];
 
                   final String scaledQuantityStr = IngredientScaler.scaleQuantity(
                     originalQuantity,
@@ -256,22 +261,24 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   );
 
                   final double needed = double.tryParse(scaledQuantityStr) ?? 0.0;
-                  final double available = double.tryParse(availableQuantityStr ?? '0') ?? 0.0;
+                  final double available = double.tryParse(availableQuantityStr?.toString() ?? '0') ?? 0.0;
 
+                  bool isMissing = false;
                   bool isLow = false;
-                  if (availableQuantityStr == null) {
-                    isLow = true;
+                  if (availableQuantityStr == null || availableQuantityStr.toString() == "0") {
+                    isMissing = true;
                   } else if (needed > 0 && needed > available) {
                     isLow = true;
                   }
 
                   return _buildIngredientTile(
                     context: context,
-                    name: name,
-                    quantity: originalQuantity,
-                    unit: unit,
-                    status: isLow ? 'Low Quantity' : 'In Pantry',
-                    isMissing: isLow,
+                    name: name.toString(),
+                    quantity: originalQuantity.toString(),
+                    unit: unit.toString(),
+                    status: isMissing ? 'Missing' : (isLow ? 'Low Quantity' : 'In Pantry'),
+                    isMissing: isMissing,
+                    availableQuantity: availableQuantityStr?.toString(),
                   );
                 },
                 childCount: allIngredients.length,
@@ -386,10 +393,16 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     required String unit,
     required String status,
     required bool isMissing,
+    String? availableQuantity,
   }) {
-    final Color color = isMissing
-        ? Theme.of(context).colorScheme.tertiary
-        : Theme.of(context).colorScheme.secondary;
+    final Color color;
+    if (isMissing) {
+      color = Theme.of(context).colorScheme.error;
+    } else if (status == 'Low Quantity') {
+      color = Theme.of(context).colorScheme.tertiary;
+    } else {
+      color = Theme.of(context).colorScheme.secondary;
+    }
 
     final String displayQuantity = IngredientScaler.scaleQuantity(
       quantity,
@@ -407,8 +420,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         children: <Widget>[
           Icon(
             isMissing
-                ? Icons.warning_amber_rounded
-                : Icons.check_circle_outline,
+                ? Icons.cancel_outlined
+                : (status == 'Low Quantity'
+                      ? Icons.warning_amber_rounded
+                      : Icons.check_circle_outline),
             color: color,
             size: 24,
           ),
@@ -423,14 +438,23 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (quantity.isNotEmpty || unit.isNotEmpty)
+                if (quantity.isNotEmpty ||
+                    unit.isNotEmpty ||
+                    availableQuantity != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4.0),
                     child: Text(
-                      '$displayQuantity${displayQuantity.isNotEmpty && unit.isNotEmpty ? ' ' : ''}$unit',
+                      availableQuantity != null && quantity.isNotEmpty
+                          ? '$availableQuantity / $displayQuantity${unit.isNotEmpty ? ' ' : ''}$unit'
+                          : (availableQuantity != null
+                                ? '$availableQuantity${unit.isNotEmpty ? ' ' : ''}$unit'
+                                : '$displayQuantity${unit.isNotEmpty ? ' ' : ''}$unit'),
                       style: TextStyle(
                         color: Colors.grey.shade400,
                         fontSize: 14,
+                        fontWeight: availableQuantity != null
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                       ),
                     ),
                   ),

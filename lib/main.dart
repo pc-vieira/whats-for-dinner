@@ -18,6 +18,7 @@ import 'services/recipe_data.dart';
 import 'services/theme_provider.dart';
 import 'screens/intelligent_recipe_finder_screen.dart';
 import 'screens/expiration_tracker_screen.dart';
+import 'screens/profile_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey _authWrapperKey = GlobalKey();
@@ -500,7 +501,6 @@ class PlaceholderScreen extends StatelessWidget {
   }
 }
 
->>>>>>> main
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
