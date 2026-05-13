@@ -6,7 +6,6 @@ import '../services/auth_service.dart';
 import '../services/ingredient_scaler.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
-
   const RecipeDetailScreen({
     super.key,
     required this.recipe,
@@ -116,17 +115,24 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   Widget build(BuildContext context) {
     final Map<String, dynamic> recipe = widget.recipe;
     final dynamic title = recipe['title'] ?? 'Recipe Detail';
-    final List<Map<String, dynamic>> matchingIngredients = List<Map<String, dynamic>>.from(
-      (recipe['matchingIngredients'] as List<dynamic>? ?? <dynamic>[]).map(
-        (dynamic e) => Map<String, dynamic>.from(e as Map<dynamic, dynamic>),
-      ),
-    );
-    final List<Map<String, dynamic>> missingIngredients = List<Map<String, dynamic>>.from(
-      (recipe['missingIngredients'] as List<dynamic>? ?? <dynamic>[]).map(
-        (dynamic e) => Map<String, dynamic>.from(e as Map<dynamic, dynamic>),
-      ),
-    );
-    final List<Map<String, dynamic>> allIngredients = <Map<String, dynamic>>[...matchingIngredients, ...missingIngredients];
+    final List<Map<String, dynamic>> matchingIngredients =
+        List<Map<String, dynamic>>.from(
+          (recipe['matchingIngredients'] as List<dynamic>? ?? <dynamic>[]).map(
+            (dynamic e) =>
+                Map<String, dynamic>.from(e as Map<dynamic, dynamic>),
+          ),
+        );
+    final List<Map<String, dynamic>> missingIngredients =
+        List<Map<String, dynamic>>.from(
+          (recipe['missingIngredients'] as List<dynamic>? ?? <dynamic>[]).map(
+            (dynamic e) =>
+                Map<String, dynamic>.from(e as Map<dynamic, dynamic>),
+          ),
+        );
+    final List<Map<String, dynamic>> allIngredients = <Map<String, dynamic>>[
+      ...matchingIngredients,
+      ...missingIngredients,
+    ];
 
     return Scaffold(
       body: CustomScrollView(
@@ -145,25 +151,34 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                           ? recipe['imageUrl']
                           : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
                       fit: BoxFit.cover,
-                      errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) =>
-                          _buildImagePlaceholder(),
-                      loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
-                        if (loadingProgress == null) return child;
-                        return Container(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.surfaceContainerHighest,
-                          child: Center(
-                            child: Icon(
-                              Icons.image_outlined,
+                      errorBuilder:
+                          (
+                            BuildContext context,
+                            Object error,
+                            StackTrace? stackTrace,
+                          ) => _buildImagePlaceholder(),
+                      loadingBuilder:
+                          (
+                            BuildContext context,
+                            Widget child,
+                            ImageChunkEvent? loadingProgress,
+                          ) {
+                            if (loadingProgress == null) return child;
+                            return Container(
                               color: Theme.of(
                                 context,
-                              ).colorScheme.onSurface.withAlpha(50),
-                              size: 48,
-                            ),
-                          ),
-                        );
-                      },
+                              ).colorScheme.surfaceContainerHighest,
+                              child: Center(
+                                child: Icon(
+                                  Icons.image_outlined,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface.withAlpha(50),
+                                  size: 48,
+                                ),
+                              ),
+                            );
+                          },
                     ),
                   ),
                   const DecoratedBox(
@@ -250,7 +265,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverList(
-              delegate: SliverChildBuilderDelegate((BuildContext context, int index) {
+              delegate: SliverChildBuilderDelegate((
+                BuildContext context,
+                int index,
+              ) {
                 final Map<String, dynamic> ing = allIngredients[index];
                 final dynamic name = ing['name'] ?? '';
                 final dynamic originalQuantity = ing['quantity'] ?? '';
@@ -463,247 +481,262 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       stream: _firestoreService.getRecipeStream(recipeId),
-      builder: (BuildContext context, AsyncSnapshot<DocumentSnapshot<Map<String, dynamic>>> snapshot) {
-        if (snapshot.hasError) {
-          return const Center(child: Text('Error loading reviews'));
-        }
+      builder:
+          (
+            BuildContext context,
+            AsyncSnapshot<DocumentSnapshot<Map<String, dynamic>>> snapshot,
+          ) {
+            if (snapshot.hasError) {
+              return const Center(child: Text('Error loading reviews'));
+            }
 
-        final Map<String, dynamic>? data = snapshot.data?.data();
+            final Map<String, dynamic>? data = snapshot.data?.data();
 
-        // If data is null, fallback to the initial recipe data just in case
-        final dynamic reviewsRaw = data?['reviews'] ?? widget.recipe['reviews'] ?? <dynamic>[];
-        final List<Map<String, dynamic>> reviews = List<Map<String, dynamic>>.from(reviewsRaw as Iterable<dynamic>);
+            // If data is null, fallback to the initial recipe data just in case
+            final dynamic reviewsRaw =
+                data?['reviews'] ?? widget.recipe['reviews'] ?? <dynamic>[];
+            final List<Map<String, dynamic>> reviews =
+                List<Map<String, dynamic>>.from(
+                  reviewsRaw as Iterable<dynamic>,
+                );
 
-        // Sort reviews newest first
-        reviews.sort((Map<String, dynamic> a, Map<String, dynamic> b) {
-          final Timestamp? tA = a['createdAt'] as Timestamp?;
-          final Timestamp? tB = b['createdAt'] as Timestamp?;
-          if (tA != null && tB != null) {
-            return tB.compareTo(tA);
-          }
-          return 0;
-        });
+            // Sort reviews newest first
+            reviews.sort((Map<String, dynamic> a, Map<String, dynamic> b) {
+              final Timestamp? tA = a['createdAt'] as Timestamp?;
+              final Timestamp? tB = b['createdAt'] as Timestamp?;
+              if (tA != null && tB != null) {
+                return tB.compareTo(tA);
+              }
+              return 0;
+            });
 
-        final double averageRating =
-            (data?['averageRating'] ?? widget.recipe['averageRating'] ?? 0.0)
-                .toDouble();
-        final int reviewCount = reviews.length;
+            final double averageRating =
+                (data?['averageRating'] ??
+                        widget.recipe['averageRating'] ??
+                        0.0)
+                    .toDouble();
+            final int reviewCount = reviews.length;
 
-        // Check if current user has already reviewed
-        final String? currentUserId = _authService.currentUser?.uid;
-        final Map<String, dynamic> existingReview = reviews.firstWhere(
-          (Map<String, dynamic> r) => r['userId'] == currentUserId,
-          orElse: () => <String, dynamic>{},
-        );
-        final bool hasExistingReview = existingReview.isNotEmpty;
+            // Check if current user has already reviewed
+            final String? currentUserId = _authService.currentUser?.uid;
+            final Map<String, dynamic> existingReview = reviews.firstWhere(
+              (Map<String, dynamic> r) => r['userId'] == currentUserId,
+              orElse: () => <String, dynamic>{},
+            );
+            final bool hasExistingReview = existingReview.isNotEmpty;
 
-        // Pre-fill the form once if an existing review is found
-        if (hasExistingReview && !_hasInitializedReviewForm) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              setState(() {
-                _selectedRating = (existingReview['rating'] ?? 0.0).toDouble();
-                _commentController.text = existingReview['comment'] ?? '';
-                _hasInitializedReviewForm = true;
+            // Pre-fill the form once if an existing review is found
+            if (hasExistingReview && !_hasInitializedReviewForm) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) {
+                  setState(() {
+                    _selectedRating = (existingReview['rating'] ?? 0.0)
+                        .toDouble();
+                    _commentController.text = existingReview['comment'] ?? '';
+                    _hasInitializedReviewForm = true;
+                  });
+                }
               });
             }
-          });
-        }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              'Community Reviews',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Rating Overview
-            if (reviewCount > 0)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    averageRating.toStringAsFixed(1),
-                    style: TextStyle(
-                      fontSize: 48,
-                      fontWeight: FontWeight.w800,
-                      color: Theme.of(context).colorScheme.onSurface,
-                      height: 1.0,
-                    ),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Community Reviews',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
-                  const SizedBox(width: 16),
-                  Column(
+                ),
+                const SizedBox(height: 16),
+
+                // Rating Overview
+                if (reviewCount > 0)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        averageRating.toStringAsFixed(1),
+                        style: TextStyle(
+                          fontSize: 48,
+                          fontWeight: FontWeight.w800,
+                          color: Theme.of(context).colorScheme.onSurface,
+                          height: 1.0,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          _buildStarRating(averageRating, size: 20),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Based on $reviewCount review${reviewCount == 1 ? '' : 's'}',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Colors.grey.shade400,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  )
+                else
+                  const Text(
+                    'No reviews yet. Be the first to review!',
+                    style: TextStyle(color: Colors.grey),
+                  ),
+
+                const SizedBox(height: 24),
+
+                // Write Review Card
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      _buildStarRating(averageRating, size: 20),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Based on $reviewCount review${reviewCount == 1 ? '' : 's'}',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.grey.shade400,
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Text(
+                            hasExistingReview
+                                ? 'Edit your review'
+                                : 'Rate this recipe',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
+                          ),
+                          Row(
+                            children: List<Widget>.generate(5, (int index) {
+                              const double starSize = 20.0;
+                              return GestureDetector(
+                                onTapDown: (TapDownDetails details) {
+                                  final double tapX = details.localPosition.dx;
+                                  setState(() {
+                                    if (tapX < starSize / 2) {
+                                      _selectedRating = index + 0.5;
+                                    } else {
+                                      _selectedRating = index + 1.0;
+                                    }
+                                  });
+                                },
+                                child: Icon(
+                                  _selectedRating > index &&
+                                          _selectedRating < index + 1
+                                      ? Icons.star_half
+                                      : (_selectedRating >= index + 1
+                                            ? Icons.star
+                                            : Icons.star_border),
+                                  color: _selectedRating > index
+                                      ? Colors.amber
+                                      : Colors.grey,
+                                  size: starSize,
+                                ),
+                              );
+                            }),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ],
-              )
-            else
-              const Text(
-                'No reviews yet. Be the first to review!',
-                style: TextStyle(color: Colors.grey),
-              ),
-
-            const SizedBox(height: 24),
-
-            // Write Review Card
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Text(
-                        hasExistingReview
-                            ? 'Edit your review'
-                            : 'Rate this recipe',
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _commentController,
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w600,
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
-                      ),
-                      Row(
-                        children: List<Widget>.generate(5, (int index) {
-                          const double starSize = 20.0;
-                          return GestureDetector(
-                            onTapDown: (TapDownDetails details) {
-                              final double tapX = details.localPosition.dx;
-                              setState(() {
-                                if (tapX < starSize / 2) {
-                                  _selectedRating = index + 0.5;
-                                } else {
-                                  _selectedRating = index + 1.0;
-                                }
-                              });
-                            },
-                            child: Icon(
-                              _selectedRating > index &&
-                                      _selectedRating < index + 1
-                                  ? Icons.star_half
-                                  : (_selectedRating >= index + 1
-                                        ? Icons.star
-                                        : Icons.star_border),
-                              color: _selectedRating > index
-                                  ? Colors.amber
-                                  : Colors.grey,
-                              size: starSize,
+                        decoration: InputDecoration(
+                          hintText:
+                              'Leave a comment about substitutions, taste, or difficulty...',
+                          hintStyle: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey.shade500,
+                          ),
+                          filled: true,
+                          fillColor: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withAlpha(5),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: BorderSide(color: Colors.grey.shade800),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: BorderSide(color: Colors.grey.shade800),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: BorderSide(
+                              color: Theme.of(context).colorScheme.primary,
                             ),
-                          );
-                        }),
+                          ),
+                          contentPadding: const EdgeInsets.all(12),
+                        ),
+                        maxLines: 3,
+                        minLines: 1,
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: _isSubmitting ? null : _submitReview,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Theme.of(
+                              context,
+                            ).colorScheme.primary,
+                            foregroundColor: Colors.black,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: _isSubmitting
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.black,
+                                  ),
+                                )
+                              : Text(
+                                  hasExistingReview
+                                      ? 'Update Review'
+                                      : 'Submit Review',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _commentController,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                    decoration: InputDecoration(
-                      hintText:
-                          'Leave a comment about substitutions, taste, or difficulty...',
-                      hintStyle: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey.shade500,
-                      ),
-                      filled: true,
-                      fillColor: Theme.of(
-                        context,
-                      ).colorScheme.onSurface.withAlpha(5),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide(color: Colors.grey.shade800),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide(color: Colors.grey.shade800),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide(
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                      ),
-                      contentPadding: const EdgeInsets.all(12),
-                    ),
-                    maxLines: 3,
-                    minLines: 1,
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _isSubmitting ? null : _submitReview,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.primary,
-                        foregroundColor: Colors.black,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        elevation: 0,
-                      ),
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.black,
-                              ),
-                            )
-                          : Text(
-                              hasExistingReview
-                                  ? 'Update Review'
-                                  : 'Submit Review',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                ),
 
-            const SizedBox(height: 24),
+                const SizedBox(height: 24),
 
-            // Review List
-            ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: reviews.length,
-              itemBuilder: (BuildContext context, int index) {
-                return _buildReviewItem(reviews[index]);
-              },
-            ),
-          ],
-        );
-      },
+                // Review List
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: reviews.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    return _buildReviewItem(reviews[index]);
+                  },
+                ),
+              ],
+            );
+          },
     );
   }
 

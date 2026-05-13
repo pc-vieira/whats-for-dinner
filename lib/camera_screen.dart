@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 class CameraScreen extends StatefulWidget {
-
   const CameraScreen({super.key, required this.cameras});
   final List<CameraDescription> cameras;
 

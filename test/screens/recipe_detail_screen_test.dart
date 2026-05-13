@@ -141,7 +141,10 @@ void main() {
   }
 
   testWidgets('renders Community Reviews section', (WidgetTester tester) async {
-    final Map<String, String> recipe = <String, String>{'id': 'recipe1', 'title': 'Test Recipe'};
+    final Map<String, String> recipe = <String, String>{
+      'id': 'recipe1',
+      'title': 'Test Recipe',
+    };
 
     final MockDocumentSnapshot mockDoc = MockDocumentSnapshot();
     when(() => mockDoc.data()).thenReturn(<String, dynamic>{
@@ -156,9 +159,9 @@ void main() {
       ],
     });
 
-    when(
-      () => mockFirestoreService.getRecipeStream('recipe1'),
-    ).thenAnswer((_) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDoc));
+    when(() => mockFirestoreService.getRecipeStream('recipe1')).thenAnswer(
+      (_) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDoc),
+    );
 
     await tester.pumpWidget(createWidgetUnderTest(recipe));
     await tester.pumpAndSettle();
@@ -170,14 +173,17 @@ void main() {
   });
 
   testWidgets('adds a review on submit', (WidgetTester tester) async {
-    final Map<String, String> recipe = <String, String>{'id': 'recipe1', 'title': 'Test Recipe'};
+    final Map<String, String> recipe = <String, String>{
+      'id': 'recipe1',
+      'title': 'Test Recipe',
+    };
 
     final MockDocumentSnapshot mockDoc = MockDocumentSnapshot();
     when(() => mockDoc.data()).thenReturn(<String, dynamic>{});
 
-    when(
-      () => mockFirestoreService.getRecipeStream('recipe1'),
-    ).thenAnswer((_) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDoc));
+    when(() => mockFirestoreService.getRecipeStream('recipe1')).thenAnswer(
+      (_) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDoc),
+    );
 
     when(
       () => mockFirestoreService.addReview('recipe1', any()),

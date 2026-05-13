@@ -27,7 +27,9 @@ void main() {
 
     test('should create Food from map with Timestamp', () {
       final Timestamp timestamp = Timestamp.fromDate(now);
-      final Map<String, dynamic> mapWithTimestamp = Map<String, dynamic>.from(foodMap);
+      final Map<String, dynamic> mapWithTimestamp = Map<String, dynamic>.from(
+        foodMap,
+      );
       mapWithTimestamp['createdAt'] = timestamp;
 
       final Food food = Food.fromMap('id123', mapWithTimestamp);
@@ -36,7 +38,9 @@ void main() {
     });
 
     test('should default createdAt to now if missing from map', () {
-      final Map<String, dynamic> mapWithoutDate = Map<String, dynamic>.from(foodMap);
+      final Map<String, dynamic> mapWithoutDate = Map<String, dynamic>.from(
+        foodMap,
+      );
       mapWithoutDate.remove('createdAt');
 
       final Food food = Food.fromMap('id123', mapWithoutDate);

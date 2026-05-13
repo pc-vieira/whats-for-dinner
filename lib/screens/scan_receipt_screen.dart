@@ -22,7 +22,6 @@ enum _ScanMode { barcode, receipt }
 
 /// Dual-mode food scanning screen.
 class ScanReceiptScreen extends StatefulWidget {
-
   const ScanReceiptScreen({
     super.key,
     this.lookupService,
@@ -173,8 +172,12 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   // ─────────────────────────────────────────── Item actions ──────
   Future<void> _editItem(int index) async {
     final ScannedItem item = _scannedItems[index];
-    final TextEditingController nameCtrl = TextEditingController(text: item.name);
-    final TextEditingController qtyCtrl = TextEditingController(text: item.quantity);
+    final TextEditingController nameCtrl = TextEditingController(
+      text: item.name,
+    );
+    final TextEditingController qtyCtrl = TextEditingController(
+      text: item.quantity,
+    );
 
     final bool? saved = await showDialog<bool>(
       context: context,
@@ -256,7 +259,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       return;
     }
 
-    final List<ScannedItem> selected = _scannedItems.where((ScannedItem i) => i.selected).toList();
+    final List<ScannedItem> selected = _scannedItems
+        .where((ScannedItem i) => i.selected)
+        .toList();
     if (selected.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -269,10 +274,11 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     setState(() => _isSaving = true);
 
     try {
-      final CollectionReference<Map<String, dynamic>> foodsRef = FirebaseFirestore.instance
-          .collection('users')
-          .doc(userId)
-          .collection('foods');
+      final CollectionReference<Map<String, dynamic>> foodsRef =
+          FirebaseFirestore.instance
+              .collection('users')
+              .doc(userId)
+              .collection('foods');
 
       for (final ScannedItem item in selected) {
         final int newQty = int.tryParse(item.quantity) ?? 1;
@@ -282,9 +288,12 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
             .get();
 
         if (existing.docs.isNotEmpty) {
-          final QueryDocumentSnapshot<Map<String, dynamic>> doc = existing.docs.first;
+          final QueryDocumentSnapshot<Map<String, dynamic>> doc =
+              existing.docs.first;
           final String desc = doc.data()['description'] as String? ?? '';
-          final RegExpMatch? match = RegExp(r'Quantity:\s*(\d+)').firstMatch(desc);
+          final RegExpMatch? match = RegExp(
+            r'Quantity:\s*(\d+)',
+          ).firstMatch(desc);
           final int oldQty = match != null
               ? (int.tryParse(match.group(1)!) ?? 0)
               : 0;
@@ -476,7 +485,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
           color: Colors.white.withAlpha(220),
           fontSize: 15,
           fontWeight: FontWeight.w500,
-          shadows: <Shadow>[Shadow(blurRadius: 8, color: Colors.black.withAlpha(150))],
+          shadows: <Shadow>[
+            Shadow(blurRadius: 8, color: Colors.black.withAlpha(150)),
+          ],
         ),
       ),
     );

@@ -24,7 +24,10 @@ http.Response _makeResponse({
   final Map<String, dynamic> body = <String, dynamic>{'status': offStatus};
 
   if (!omitProduct) {
-    body['product'] = <String, String>{'product_name': ?productName, 'brands': ?brand};
+    body['product'] = <String, String>{
+      'product_name': ?productName,
+      'brands': ?brand,
+    };
   }
 
   return http.Response(json.encode(body), httpCode);
@@ -100,7 +103,9 @@ void main() {
       'falls back to "Unknown product" when name fields are absent',
       () async {
         // Neither product_name nor brands key is present in the product map
-        final OpenFoodFactsService service = _serviceWith((_) async => _makeResponse());
+        final OpenFoodFactsService service = _serviceWith(
+          (_) async => _makeResponse(),
+        );
 
         final ScannedItem? result = await service.lookupBarcode(barcode);
 
@@ -136,7 +141,9 @@ void main() {
     // ── API failure cases ─────────────────────────────────────────────────
 
     test('returns null when HTTP status is not 200', () async {
-      final OpenFoodFactsService service = _serviceWith((_) async => _makeResponse(httpCode: 404));
+      final OpenFoodFactsService service = _serviceWith(
+        (_) async => _makeResponse(httpCode: 404),
+      );
 
       final ScannedItem? result = await service.lookupBarcode(barcode);
 
@@ -146,7 +153,9 @@ void main() {
     test(
       'returns null when OFF status field is 0 (product not in database)',
       () async {
-        final OpenFoodFactsService service = _serviceWith((_) async => _makeResponse(offStatus: 0));
+        final OpenFoodFactsService service = _serviceWith(
+          (_) async => _makeResponse(offStatus: 0),
+        );
 
         final ScannedItem? result = await service.lookupBarcode(barcode);
 

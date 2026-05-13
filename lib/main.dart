@@ -39,12 +39,13 @@ Future<void> main() async {
   }
   runApp(
     ChangeNotifierProvider<ThemeProvider>(
-        create: (BuildContext _) => themeProvider, child: const MyApp()),
+      create: (BuildContext _) => themeProvider,
+      child: const MyApp(),
+    ),
   );
 }
 
 class MyApp extends StatelessWidget {
-
   const MyApp({super.key, this.authService, this.firestoreService});
   final AuthService? authService;
   final FirestoreService? firestoreService;
@@ -57,156 +58,156 @@ class MyApp extends StatelessWidget {
         authService: authService,
         firestoreService: firestoreService,
       ),
-      builder: (BuildContext context, ThemeProvider themeProvider, Widget? child) {
-        return MaterialApp(
-          navigatorKey: navigatorKey,
-          title: "What's For Dinner",
-          debugShowCheckedModeBanner: false,
-          themeMode: themeProvider.themeMode,
-          theme: ThemeData(
-            useMaterial3: true,
-            brightness: Brightness.light,
-            colorScheme: const ColorScheme.light(
-              primary: Color(0xFF005bb5), // Darker Blue for contrast
-              onPrimary: Colors.white,
-              surface: Color(0xFFF5F5F7), // Light gray background
-              onSurface: Colors.black87,
-              surfaceContainerHighest: Colors.white,
-              secondary: Color(0xFF28a745), // Accessible green
-              tertiary: Color(0xFFe67e22), // Accessible orange
-            ),
-            scaffoldBackgroundColor: const Color(0xFFF5F5F7),
-            appBarTheme: const AppBarTheme(
-              backgroundColor: Color(0xFFF5F5F7),
-              surfaceTintColor: Colors.transparent,
-              elevation: 0,
-              titleTextStyle: TextStyle(
-                color: Colors.black87,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-              iconTheme: IconThemeData(color: Colors.black87),
-            ),
-            elevatedButtonTheme: ElevatedButtonThemeData(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF005bb5),
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+      builder:
+          (BuildContext context, ThemeProvider themeProvider, Widget? child) {
+            return MaterialApp(
+              navigatorKey: navigatorKey,
+              title: "What's For Dinner",
+              debugShowCheckedModeBanner: false,
+              themeMode: themeProvider.themeMode,
+              theme: ThemeData(
+                useMaterial3: true,
+                brightness: Brightness.light,
+                colorScheme: const ColorScheme.light(
+                  primary: Color(0xFF005bb5), // Darker Blue for contrast
+                  onPrimary: Colors.white,
+                  surface: Color(0xFFF5F5F7), // Light gray background
+                  onSurface: Colors.black87,
+                  surfaceContainerHighest: Colors.white,
+                  secondary: Color(0xFF28a745), // Accessible green
+                  tertiary: Color(0xFFe67e22), // Accessible orange
                 ),
-                padding: const EdgeInsets.symmetric(
-                  vertical: 16,
-                  horizontal: 24,
+                scaffoldBackgroundColor: const Color(0xFFF5F5F7),
+                appBarTheme: const AppBarTheme(
+                  backgroundColor: Color(0xFFF5F5F7),
+                  surfaceTintColor: Colors.transparent,
+                  elevation: 0,
+                  titleTextStyle: TextStyle(
+                    color: Colors.black87,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  iconTheme: IconThemeData(color: Colors.black87),
                 ),
-              ),
-            ),
-            cardTheme: CardThemeData(
-              color: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              elevation: 2,
-              shadowColor: Colors.black12,
-            ),
-            inputDecorationTheme: InputDecorationTheme(
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.grey.shade300),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: Colors.grey.shade300),
-              ),
-              hintStyle: TextStyle(color: Colors.grey.shade500),
-              prefixIconColor: Colors.grey.shade600,
-            ),
-            bottomAppBarTheme: const BottomAppBarThemeData(
-              color: Colors.white,
-              elevation: 8,
-              surfaceTintColor: Colors.transparent,
-            ),
-          ),
-          darkTheme: ThemeData(
-            useMaterial3: true,
-            brightness: Brightness.dark,
-            colorScheme: const ColorScheme.dark(
-              primary: Color(0xFF007AFF), // Bright Blue
-              onPrimary: Colors.white,
-              surface: Color(0xFF121212),
-              onSurface: Colors.white,
-              surfaceContainerHighest: Color(0xFF1E1E1E),
-              secondary: Color(0xFF34C759), // Green for available
-              tertiary: Color(0xFFFF9500), // Orange for expiring
-            ),
-            scaffoldBackgroundColor: const Color(0xFF121212),
-            appBarTheme: const AppBarTheme(
-              backgroundColor: Color(0xFF121212),
-              surfaceTintColor: Colors.transparent,
-              elevation: 0,
-              titleTextStyle: TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-              iconTheme: IconThemeData(color: Colors.white),
-            ),
-            elevatedButtonTheme: ElevatedButtonThemeData(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF007AFF),
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                elevatedButtonTheme: ElevatedButtonThemeData(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF005bb5),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: 24,
+                    ),
+                  ),
                 ),
-                padding: const EdgeInsets.symmetric(
-                  vertical: 16,
-                  horizontal: 24,
+                cardTheme: CardThemeData(
+                  color: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  elevation: 2,
+                  shadowColor: Colors.black12,
+                ),
+                inputDecorationTheme: InputDecorationTheme(
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.grey.shade300),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: Colors.grey.shade300),
+                  ),
+                  hintStyle: TextStyle(color: Colors.grey.shade500),
+                  prefixIconColor: Colors.grey.shade600,
+                ),
+                bottomAppBarTheme: const BottomAppBarThemeData(
+                  color: Colors.white,
+                  elevation: 8,
+                  surfaceTintColor: Colors.transparent,
                 ),
               ),
-            ),
-            cardTheme: CardThemeData(
-              color: const Color(0xFF1E1E1E),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+              darkTheme: ThemeData(
+                useMaterial3: true,
+                brightness: Brightness.dark,
+                colorScheme: const ColorScheme.dark(
+                  primary: Color(0xFF007AFF), // Bright Blue
+                  onPrimary: Colors.white,
+                  surface: Color(0xFF121212),
+                  onSurface: Colors.white,
+                  surfaceContainerHighest: Color(0xFF1E1E1E),
+                  secondary: Color(0xFF34C759), // Green for available
+                  tertiary: Color(0xFFFF9500), // Orange for expiring
+                ),
+                scaffoldBackgroundColor: const Color(0xFF121212),
+                appBarTheme: const AppBarTheme(
+                  backgroundColor: Color(0xFF121212),
+                  surfaceTintColor: Colors.transparent,
+                  elevation: 0,
+                  titleTextStyle: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  iconTheme: IconThemeData(color: Colors.white),
+                ),
+                elevatedButtonTheme: ElevatedButtonThemeData(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF007AFF),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: 24,
+                    ),
+                  ),
+                ),
+                cardTheme: CardThemeData(
+                  color: const Color(0xFF1E1E1E),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  elevation: 0,
+                ),
+                inputDecorationTheme: InputDecorationTheme(
+                  filled: true,
+                  fillColor: const Color(0xFF262626),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                  hintStyle: TextStyle(color: Colors.grey.shade600),
+                  prefixIconColor: Colors.grey.shade500,
+                ),
+                bottomAppBarTheme: const BottomAppBarThemeData(
+                  color: Color(0xFF1A1A1A),
+                  elevation: 0,
+                  surfaceTintColor: Colors.transparent,
+                ),
               ),
-              elevation: 0,
-            ),
-            inputDecorationTheme: InputDecorationTheme(
-              filled: true,
-              fillColor: const Color(0xFF262626),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
-              ),
-              hintStyle: TextStyle(color: Colors.grey.shade600),
-              prefixIconColor: Colors.grey.shade500,
-            ),
-            bottomAppBarTheme: const BottomAppBarThemeData(
-              color: Color(0xFF1A1A1A),
-              elevation: 0,
-              surfaceTintColor: Colors.transparent,
-            ),
-          ),
-          home: child,
-          builder: (BuildContext context, Widget? child) {
-            return AnimatedTheme(
-              data: Theme.of(context),
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeInOut,
-              child: child!,
+              home: child,
+              builder: (BuildContext context, Widget? child) {
+                return AnimatedTheme(
+                  data: Theme.of(context),
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeInOut,
+                  child: child!,
+                );
+              },
             );
           },
-        );
-      },
     );
   }
 }
 
 class AuthWrapper extends StatefulWidget {
-
   const AuthWrapper({super.key, this.authService, this.firestoreService});
   final AuthService? authService;
   final FirestoreService? firestoreService;
@@ -284,7 +285,6 @@ class _AuthWrapperState extends State<AuthWrapper> {
 }
 
 class MainNavigationWrapper extends StatefulWidget {
-
   const MainNavigationWrapper({
     super.key,
     required this.authService,
@@ -480,7 +480,6 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
 }
 
 class PlaceholderScreen extends StatelessWidget {
-
   const PlaceholderScreen({super.key, required this.title, required this.icon});
   final String title;
   final IconData icon;
@@ -549,7 +548,8 @@ class HomeScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (BuildContext context) => const DatabaseScreen(),
+                        builder: (BuildContext context) =>
+                            const DatabaseScreen(),
                       ),
                     );
                   },
@@ -562,7 +562,8 @@ class HomeScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (BuildContext context) => const MyFoodsScreen(),
+                        builder: (BuildContext context) =>
+                            const MyFoodsScreen(),
                       ),
                     );
                   },
@@ -576,7 +577,8 @@ class HomeScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (BuildContext context) => const ScanReceiptScreen(),
+                        builder: (BuildContext context) =>
+                            const ScanReceiptScreen(),
                       ),
                     );
                   },
@@ -595,7 +597,8 @@ class HomeScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (BuildContext context) => const ExpirationTrackerScreen(),
+                        builder: (BuildContext context) =>
+                            const ExpirationTrackerScreen(),
                       ),
                     );
                   },
@@ -628,7 +631,8 @@ class HomeScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (BuildContext context) => const PreferencesScreen(),
+                        builder: (BuildContext context) =>
+                            const PreferencesScreen(),
                       ),
                     );
                   },
@@ -658,7 +662,8 @@ class HomeScreen extends StatelessWidget {
                     }
 
                     try {
-                      final List<Map<String, dynamic>> recipes = RecipeData.getRecipes();
+                      final List<Map<String, dynamic>> recipes =
+                          RecipeData.getRecipes();
                       await firestore.addRecipes(recipes);
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(

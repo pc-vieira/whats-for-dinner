@@ -5,7 +5,6 @@ import 'package:image_picker/image_picker.dart'; // exports XFile
 
 /// Data structure for cropping parameters passed to the isolate.
 class CropParams {
-
   CropParams({
     required this.path,
     required this.relX,

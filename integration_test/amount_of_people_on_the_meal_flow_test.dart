@@ -137,7 +137,9 @@ void main() {
     const MethodChannel methodChannel = MethodChannel(
       'dev.steenbakker.mobile_scanner/scanner/method',
     );
-    messenger.setMockMethodCallHandler(methodChannel, (MethodCall methodCall) async {
+    messenger.setMockMethodCallHandler(methodChannel, (
+      MethodCall methodCall,
+    ) async {
       if (methodCall.method == 'state') {
         return 1;
       }
@@ -167,7 +169,9 @@ void main() {
       (MethodCall methodCall) async => null,
     );
 
-    const MethodChannel mlkitChannel = MethodChannel('google_mlkit_text_recognizer');
+    const MethodChannel mlkitChannel = MethodChannel(
+      'google_mlkit_text_recognizer',
+    );
     messenger.setMockMethodCallHandler(
       mlkitChannel,
       (MethodCall methodCall) async => null,
@@ -215,10 +219,12 @@ void main() {
     ).thenAnswer((_) async => <String>[]);
 
     final MockQuerySnapshot mockSnapshot = MockQuerySnapshot();
-    when(() => mockSnapshot.docs).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
     when(
-      () => mockFirestoreService.foodsStream(any()),
-    ).thenAnswer((_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot));
+      () => mockSnapshot.docs,
+    ).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
+    when(() => mockFirestoreService.foodsStream(any())).thenAnswer(
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
+    );
   });
 
   tearDown(() {

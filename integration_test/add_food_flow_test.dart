@@ -98,8 +98,14 @@ void main() {
       await loginAsUser(tester);
 
       expect(find.text("What's For Dinner"), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('my_foods_button')), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('view_recipes_button')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('my_foods_button')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('view_recipes_button')),
+        findsOneWidget,
+      );
       expect(find.byIcon(Icons.logout), findsOneWidget);
     });
 
@@ -137,7 +143,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Add New Food'), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('food_name_field')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('food_name_field')),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const ValueKey<String>('food_description_field')),
         findsOneWidget,
@@ -185,7 +194,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byKey(const ValueKey<String>('save_food_button')));
+        await tester.tap(
+          find.byKey(const ValueKey<String>('save_food_button')),
+        );
         await tester.pumpAndSettle();
 
         expect(find.text('Please enter a food name'), findsOneWidget);

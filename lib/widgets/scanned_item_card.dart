@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../models/scanned_item.dart';
 
 class ScannedItemCard extends StatelessWidget {
-
   const ScannedItemCard({
     super.key,
     required this.index,

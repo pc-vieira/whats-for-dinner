@@ -51,133 +51,160 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
       ),
       body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: _firestoreService.foodsStream(userId),
-        builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>> snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return Center(
-              child: Text(
-                'Error: ${snapshot.error}',
-                style: const TextStyle(color: Colors.red),
-              ),
-            );
-          }
-
-          final List<QueryDocumentSnapshot<Map<String, dynamic>>> docs = snapshot.data?.docs ?? <QueryDocumentSnapshot<Map<String, dynamic>>>[];
-          final List<Food> foods = docs
-              .map((QueryDocumentSnapshot<Map<String, dynamic>> d) => Food.fromMap(d.id, d.data()))
-              .toList();
-          final DateTime now = DateTime.now();
-
-          // Categorize
-          final List<Food> expired = <Food>[];
-          final List<Food> expiringSoon = <Food>[];
-          final List<Food> fresh = <Food>[];
-          final List<Food> noDate = <Food>[];
-
-          for (final Food food in foods) {
-            if (food.expirationDate == null) {
-              noDate.add(food);
-              continue;
-            }
-            final int daysDiff = food.expirationDate!.difference(now).inDays;
-            if (daysDiff < 0) {
-              expired.add(food);
-            } else if (daysDiff <= 3) {
-              expiringSoon.add(food);
-            } else {
-              fresh.add(food);
-            }
-          }
-
-          // Sort by closest to expiring
-          expiringSoon.sort(
-            (Food a, Food b) => a.expirationDate!.compareTo(b.expirationDate!),
-          );
-          fresh.sort((Food a, Food b) => a.expirationDate!.compareTo(b.expirationDate!));
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                if (expiringSoon.isNotEmpty) ...<Widget>[
-                  _buildExpiringBanner(expiringSoon, now),
-                  const SizedBox(height: 24),
-                ],
-
-                if (expiringSoon.isNotEmpty) ...<Widget>[
-                  const Text(
-                    'Expiring Soon',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        builder:
+            (
+              BuildContext context,
+              AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>> snapshot,
+            ) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Center(
+                  child: Text(
+                    'Error: ${snapshot.error}',
+                    style: const TextStyle(color: Colors.red),
                   ),
-                  const SizedBox(height: 12),
-                  ...expiringSoon.map(
-                    (Food f) => _buildFoodPill(
-                      f,
-                      colorScheme.tertiary,
-                      Icons.warning_amber_rounded,
-                      '${f.expirationDate!.difference(now).inDays} days',
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                ],
+                );
+              }
 
-                if (fresh.isNotEmpty) ...<Widget>[
-                  const Text(
-                    'Fresh Items',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  ...fresh.map(
-                    (Food f) => _buildFoodPill(
-                      f,
-                      colorScheme.secondary,
-                      Icons.check_circle_outline,
-                      '${f.expirationDate!.difference(now).inDays} days',
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                ],
+              final List<QueryDocumentSnapshot<Map<String, dynamic>>> docs =
+                  snapshot.data?.docs ??
+                  <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+              final List<Food> foods = docs
+                  .map(
+                    (QueryDocumentSnapshot<Map<String, dynamic>> d) =>
+                        Food.fromMap(d.id, d.data()),
+                  )
+                  .toList();
+              final DateTime now = DateTime.now();
 
-                if (expired.isNotEmpty) ...<Widget>[
-                  const Text(
-                    'Expired',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  ...expired.map(
-                    (Food f) => _buildFoodPill(
-                      f,
-                      Colors.redAccent,
-                      Icons.cancel_outlined,
-                      'Expired',
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                ],
+              // Categorize
+              final List<Food> expired = <Food>[];
+              final List<Food> expiringSoon = <Food>[];
+              final List<Food> fresh = <Food>[];
+              final List<Food> noDate = <Food>[];
 
-                if (noDate.isNotEmpty) ...<Widget>[
-                  const Text(
-                    'No Expiration Date',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  ...noDate.map(
-                    (Food f) => _buildFoodPill(
-                      f,
-                      Colors.grey,
-                      Icons.help_outline,
-                      '--',
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                ],
-              ],
-            ),
-          );
-        },
+              for (final Food food in foods) {
+                if (food.expirationDate == null) {
+                  noDate.add(food);
+                  continue;
+                }
+                final int daysDiff = food.expirationDate!
+                    .difference(now)
+                    .inDays;
+                if (daysDiff < 0) {
+                  expired.add(food);
+                } else if (daysDiff <= 3) {
+                  expiringSoon.add(food);
+                } else {
+                  fresh.add(food);
+                }
+              }
+
+              // Sort by closest to expiring
+              expiringSoon.sort(
+                (Food a, Food b) =>
+                    a.expirationDate!.compareTo(b.expirationDate!),
+              );
+              fresh.sort(
+                (Food a, Food b) =>
+                    a.expirationDate!.compareTo(b.expirationDate!),
+              );
+
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    if (expiringSoon.isNotEmpty) ...<Widget>[
+                      _buildExpiringBanner(expiringSoon, now),
+                      const SizedBox(height: 24),
+                    ],
+
+                    if (expiringSoon.isNotEmpty) ...<Widget>[
+                      const Text(
+                        'Expiring Soon',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ...expiringSoon.map(
+                        (Food f) => _buildFoodPill(
+                          f,
+                          colorScheme.tertiary,
+                          Icons.warning_amber_rounded,
+                          '${f.expirationDate!.difference(now).inDays} days',
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+
+                    if (fresh.isNotEmpty) ...<Widget>[
+                      const Text(
+                        'Fresh Items',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ...fresh.map(
+                        (Food f) => _buildFoodPill(
+                          f,
+                          colorScheme.secondary,
+                          Icons.check_circle_outline,
+                          '${f.expirationDate!.difference(now).inDays} days',
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+
+                    if (expired.isNotEmpty) ...<Widget>[
+                      const Text(
+                        'Expired',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ...expired.map(
+                        (Food f) => _buildFoodPill(
+                          f,
+                          Colors.redAccent,
+                          Icons.cancel_outlined,
+                          'Expired',
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+
+                    if (noDate.isNotEmpty) ...<Widget>[
+                      const Text(
+                        'No Expiration Date',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ...noDate.map(
+                        (Food f) => _buildFoodPill(
+                          f,
+                          Colors.grey,
+                          Icons.help_outline,
+                          '--',
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                  ],
+                ),
+              );
+            },
       ),
     );
   }
@@ -257,7 +284,8 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                 Navigator.pushReplacement<void, void>(
                   context,
                   MaterialPageRoute<void>(
-                    builder: (BuildContext _) => const IntelligentRecipeFinderScreen(),
+                    builder: (BuildContext _) =>
+                        const IntelligentRecipeFinderScreen(),
                   ),
                 );
               },

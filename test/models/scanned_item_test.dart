@@ -38,7 +38,11 @@ void main() {
     // ── Mutability ────────────────────────────────────────────────────────
 
     test('mutable fields can be updated after construction', () {
-      final ScannedItem item = ScannedItem(name: 'Original', quantity: '1', selected: true);
+      final ScannedItem item = ScannedItem(
+        name: 'Original',
+        quantity: '1',
+        selected: true,
+      );
 
       item.name = 'Updated';
       item.quantity = '3';

@@ -11,7 +11,6 @@ import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 
 class AddFoodScreen extends StatefulWidget {
-
   AddFoodScreen({super.key, CameraService? cameraService})
     : cameraService = cameraService ?? RealCameraService();
   final CameraService cameraService;
@@ -24,8 +23,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  final TextEditingController _quantityController = TextEditingController(text: '1');
-  final TextEditingController _unitController = TextEditingController(text: 'items');
+  final TextEditingController _quantityController = TextEditingController(
+    text: '1',
+  );
+  final TextEditingController _unitController = TextEditingController(
+    text: 'items',
+  );
   final FirestoreService _firestoreService = FirestoreService();
   final AuthService _authService = AuthService();
 
@@ -47,7 +50,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       final List<CameraDescription> cameras = await availableCameras();
       if (!mounted) return;
       final String? photoPath = await Navigator.of(context).push<String>(
-        MaterialPageRoute<String>(builder: (BuildContext context) => CameraScreen(cameras: cameras)),
+        MaterialPageRoute<String>(
+          builder: (BuildContext context) => CameraScreen(cameras: cameras),
+        ),
       );
       if (photoPath != null && mounted) {
         setState(() {

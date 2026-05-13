@@ -80,13 +80,19 @@ void main() {
     expect(find.text('Preferences'), findsOneWidget);
 
     // 5. Select Soy and Eggs allergies
-    await tester.tap(find.byKey(const ValueKey<String>('allergy_checkbox_Soy')));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('allergy_checkbox_Soy')),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('allergy_checkbox_Eggs')));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('allergy_checkbox_Eggs')),
+    );
     await tester.pumpAndSettle();
 
     // 6. Save Preferences
-    await tester.tap(find.byKey(const ValueKey<String>('save_preferences_button')));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('save_preferences_button')),
+    );
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
     // Should be back on Profile screen

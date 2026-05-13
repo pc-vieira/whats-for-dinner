@@ -45,7 +45,9 @@ void main() {
       await loginAsUser(tester);
 
       // 2. Navigate to intelligent recipe finder
-      await tester.tap(find.byKey(const ValueKey<String>('view_recipes_button')));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('view_recipes_button')),
+      );
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
       // 3. Find the first 'View Details' button and tap it

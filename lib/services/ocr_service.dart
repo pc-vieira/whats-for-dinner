@@ -24,7 +24,9 @@ class OcrService {
         return <String>[]; // ML Kit Text Recognition does not support Web yet
       }
       final InputImage inputImage = InputImage.fromFile(File(imagePath));
-      final RecognizedText recognizedText = await _recognizer.processImage(inputImage);
+      final RecognizedText recognizedText = await _recognizer.processImage(
+        inputImage,
+      );
 
       final List<String> lines = <String>[];
       for (final TextBlock block in recognizedText.blocks) {

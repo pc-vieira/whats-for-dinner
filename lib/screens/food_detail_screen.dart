@@ -7,7 +7,6 @@ import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 
 class FoodDetailScreen extends StatelessWidget {
-
   FoodDetailScreen({super.key, required this.food});
   final Food food;
   final FirestoreService _firestoreService = FirestoreService();
