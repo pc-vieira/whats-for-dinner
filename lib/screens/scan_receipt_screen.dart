@@ -34,6 +34,9 @@ class ScanReceiptScreen extends StatefulWidget {
     this.authService,
     this.controller,
   });
+  final BarcodeLookupService? lookupService;
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
 
   @override
   State<ScanReceiptScreen> createState() => _ScanReceiptScreenState();
@@ -42,9 +45,9 @@ class ScanReceiptScreen extends StatefulWidget {
 class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   // ── Services ───────────────────────────────────────────────────
   late final BarcodeLookupService _lookupService;
-  final _ocrService = OcrService();
-  final _parserService = ReceiptParserService();
-  final _imageProcessor = ImageProcessor();
+  final OcrService _ocrService = OcrService();
+  final ReceiptParserService _parserService = ReceiptParserService();
+  final ImageProcessor _imageProcessor = ImageProcessor();
 
   // ── Scan mode ──────────────────────────────────────────────────
   _ScanMode _scanMode = _ScanMode.barcode;
@@ -61,11 +64,11 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   bool _isFlashOn = false;
   double _receiptViewfinderWScale = 1.0;
   double _receiptViewfinderHScale = 1.0;
-  final _picker = ImagePicker();
+  final ImagePicker _picker = ImagePicker();
 
   // ── State ──────────────────────────────────────────────────────
-  final List<ScannedItem> _scannedItems = [];
-  final Set<String> _lockedBarcodes = {};
+  final List<ScannedItem> _scannedItems = <ScannedItem>[];
+  final Set<String> _lockedBarcodes = <String>{};
   bool _showConfirmation = false;
   bool _isSaving = false;
   String? _lastLookupStatus;
@@ -86,9 +89,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   Future<void> _initCamera() async {
     if (_isCameraReady) return;
     try {
-      final cameras = await availableCameras();
+      final List<CameraDescription> cameras = await availableCameras();
       if (cameras.isEmpty || !mounted) return;
-      final controller = CameraController(
+      final CameraController controller = CameraController(
         cameras.first,
         ResolutionPreset.high,
         enableAudio: false,
@@ -117,17 +120,17 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   void _onBarcodeDetected(BarcodeCapture capture) async {
     if (_showConfirmation || _scanMode != _ScanMode.barcode) return;
 
-    for (final barcode in capture.barcodes) {
-      final value = barcode.rawValue;
+    for (final Barcode barcode in capture.barcodes) {
+      final String? value = barcode.rawValue;
       if (value == null || value.isEmpty) continue;
       if (_lockedBarcodes.contains(value)) continue;
       _lockedBarcodes.add(value);
 
       try {
-        if (_scannedItems.any((i) => i.barcode == value)) break;
+        if (_scannedItems.any((ScannedItem i) => i.barcode == value)) break;
 
         _updateLookupStatus('Looking up $value…');
-        final item = await _lookupService.lookupBarcode(value);
+        final ScannedItem? item = await _lookupService.lookupBarcode(value);
         if (!mounted) break;
 
         if (item != null) {
@@ -174,16 +177,16 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
 
   // ─────────────────────────────────────────── Item actions ──────
   Future<void> _editItem(int index) async {
-    final item = _scannedItems[index];
-    final nameCtrl = TextEditingController(text: item.name);
-    final qtyCtrl = TextEditingController(text: item.quantity);
+    final ScannedItem item = _scannedItems[index];
+    final TextEditingController nameCtrl = TextEditingController(text: item.name);
+    final TextEditingController qtyCtrl = TextEditingController(text: item.quantity);
 
-    final saved = await showDialog<bool>(
+    final bool? saved = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (BuildContext ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Row(
-          children: [
+          children: <Widget>[
             Icon(Icons.edit_note, color: Colors.green),
             SizedBox(width: 8),
             Text('Change Manually'),
@@ -191,9 +194,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
-          children: [
+          children: <Widget>[
             TextField(
-              key: const ValueKey('edit_item_name_field'),
+              key: const ValueKey<String>('edit_item_name_field'),
               controller: nameCtrl,
               decoration: const InputDecoration(
                 labelText: 'Item Name',
@@ -203,7 +206,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
             ),
             const SizedBox(height: 16),
             TextField(
-              key: const ValueKey('edit_item_quantity_field'),
+              key: const ValueKey<String>('edit_item_quantity_field'),
               controller: qtyCtrl,
               decoration: const InputDecoration(
                 labelText: 'Quantity',
@@ -213,7 +216,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
             ),
           ],
         ),
-        actions: [
+        actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Cancel'),
@@ -235,7 +238,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   }
 
   void _addItemManually() {
-    final idx = _scannedItems.length;
+    final int idx = _scannedItems.length;
     setState(() {
       _scannedItems.add(ScannedItem(name: '', quantity: '1'));
       if (!_showConfirmation) _showConfirmation = true;
@@ -248,7 +251,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   }
 
   Future<void> _addToPantry() async {
-    final userId = _authService.currentUser?.uid;
+    final String? userId = _authService.currentUser?.uid;
     if (userId == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -258,7 +261,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       return;
     }
 
-    final selected = _scannedItems.where((i) => i.selected).toList();
+    final List<ScannedItem> selected = _scannedItems.where((ScannedItem i) => i.selected).toList();
     if (selected.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(
@@ -271,31 +274,31 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     setState(() => _isSaving = true);
 
     try {
-      final foodsRef = FirebaseFirestore.instance
+      final CollectionReference<Map<String, dynamic>> foodsRef = FirebaseFirestore.instance
           .collection('users')
           .doc(userId)
           .collection('foods');
 
-      for (final item in selected) {
-        final newQty = int.tryParse(item.quantity) ?? 1;
-        final existing = await foodsRef
+      for (final ScannedItem item in selected) {
+        final int newQty = int.tryParse(item.quantity) ?? 1;
+        final QuerySnapshot<Map<String, dynamic>> existing = await foodsRef
             .where('name', isEqualTo: item.name)
             .limit(1)
             .get();
 
         if (existing.docs.isNotEmpty) {
-          final doc = existing.docs.first;
-          final desc = doc.data()['description'] as String? ?? '';
-          final match = RegExp(r'Quantity:\s*(\d+)').firstMatch(desc);
-          final oldQty = match != null
+          final QueryDocumentSnapshot<Map<String, dynamic>> doc = existing.docs.first;
+          final String desc = doc.data()['description'] as String? ?? '';
+          final RegExpMatch? match = RegExp(r'Quantity:\s*(\d+)').firstMatch(desc);
+          final int oldQty = match != null
               ? (int.tryParse(match.group(1)!) ?? 0)
               : 0;
-          final totalQty = oldQty + newQty;
-          await doc.reference.update({
+          final int totalQty = oldQty + newQty;
+          await doc.reference.update(<Object, Object?>{
             'description': 'Quantity: $totalQty — added via scanner',
           });
         } else {
-          final food = Food(
+          final Food food = Food(
             name: item.name,
             description: 'Quantity: $newQty — added via scanner',
             userId: userId,
@@ -335,7 +338,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
         onAddItemManually: _addItemManually,
         onEditItem: _editItem,
         onRemoveItem: _removeItem,
-        onToggleSelect: (idx, val) =>
+        onToggleSelect: (int idx, bool val) =>
             setState(() => _scannedItems[idx].selected = val),
         onAddToPantry: _addToPantry,
       );
@@ -344,12 +347,12 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   }
 
   Widget _buildScannerView() {
-    final primary = Theme.of(context).colorScheme.primary;
+    final Color primary = Theme.of(context).colorScheme.primary;
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
         child: Stack(
-          children: [
+          children: <Widget>[
             if (_scanMode == _ScanMode.barcode)
               MobileScanner(
                 controller: _scannerController!,
@@ -399,11 +402,11 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Colors.black.withAlpha(180), Colors.transparent],
+            colors: <Color>[Colors.black.withAlpha(180), Colors.transparent],
           ),
         ),
         child: Row(
-          children: [
+          children: <Widget>[
             const SizedBox(width: 8),
             const Text(
               'Scan Ingredients',
@@ -441,9 +444,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            children: [
+            children: <Widget>[
               _modeTab(
-                key: const ValueKey('barcode_mode_tab'),
+                key: const ValueKey<String>('barcode_mode_tab'),
                 icon: Icons.qr_code_scanner,
                 label: 'Barcode',
                 mode: _ScanMode.barcode,
@@ -451,7 +454,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
               ),
               const SizedBox(width: 4),
               _modeTab(
-                key: const ValueKey('receipt_mode_tab'),
+                key: const ValueKey<String>('receipt_mode_tab'),
                 icon: Icons.receipt_long,
                 label: 'Receipt',
                 mode: _ScanMode.receipt,
@@ -478,7 +481,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
           color: Colors.white.withAlpha(220),
           fontSize: 15,
           fontWeight: FontWeight.w500,
-          shadows: [Shadow(blurRadius: 8, color: Colors.black.withAlpha(150))],
+          shadows: <Shadow>[Shadow(blurRadius: 8, color: Colors.black.withAlpha(150))],
         ),
       ),
     );
@@ -497,7 +500,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+          children: <Widget>[
             if (_lastLookupStatus!.startsWith('Looking up'))
               Padding(
                 padding: const EdgeInsets.only(right: 12),
@@ -528,14 +531,14 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     return Positioned.fill(
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
-        onPanUpdate: (details) {
-          final size = MediaQuery.of(context).size;
-          final center = Offset(size.width / 2, size.height / 2);
-          final touch = details.localPosition;
-          final dx = (touch.dx - center.dx).abs();
-          final dy = (touch.dy - center.dy).abs();
-          final baseHalfW = size.width * 0.75 / 2;
-          final baseHalfH = size.height * 0.65 / 2;
+        onPanUpdate: (DragUpdateDetails details) {
+          final Size size = MediaQuery.of(context).size;
+          final Offset center = Offset(size.width / 2, size.height / 2);
+          final Offset touch = details.localPosition;
+          final double dx = (touch.dx - center.dx).abs();
+          final double dy = (touch.dy - center.dy).abs();
+          final double baseHalfW = size.width * 0.75 / 2;
+          final double baseHalfH = size.height * 0.65 / 2;
           setState(() {
             _receiptViewfinderWScale = (dx / baseHalfW).clamp(0.05, 1.3);
             _receiptViewfinderHScale = (dy / baseHalfH).clamp(0.08, 1.4);
@@ -552,7 +555,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       right: 0,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+        children: <Widget>[
           IconButton.filledTonal(
             iconSize: 28,
             padding: const EdgeInsets.all(16),
@@ -565,7 +568,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
           ),
           const SizedBox(width: 32),
           GestureDetector(
-            key: const ValueKey('capture_receipt_button'),
+            key: const ValueKey<String>('capture_receipt_button'),
             onTap: _onCapture,
             child: Container(
               width: 72,
@@ -610,7 +613,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30),
-          boxShadow: [
+          boxShadow: <BoxShadow>[
             BoxShadow(
               color: primary.withAlpha(80),
               blurRadius: 15,
@@ -619,7 +622,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
           ],
         ),
         child: FilledButton.icon(
-          key: const ValueKey('review_items_button'),
+          key: const ValueKey<String>('review_items_button'),
           onPressed: () => setState(() => _showConfirmation = true),
           icon: const Icon(Icons.checklist_rounded),
           label: Text('Review Scanned Items (${_scannedItems.length})'),
@@ -648,7 +651,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     required _ScanMode mode,
     required Color primary,
   }) {
-    final isSelected = _scanMode == mode;
+    final bool isSelected = _scanMode == mode;
     return GestureDetector(
       key: key,
       onTap: () async {
@@ -667,7 +670,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
             _isCameraReady = false;
             _isFlashOn = false;
             if (mounted) setState(() => _scanMode = mode);
-            await Future.delayed(const Duration(milliseconds: 150));
+            await Future<void>.delayed(const Duration(milliseconds: 150));
             await _scannerController?.start();
           }
         } catch (e) {
@@ -683,7 +686,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          children: [
+          children: <Widget>[
             Icon(icon, size: 18, color: Colors.white),
             const SizedBox(width: 6),
             Text(
@@ -710,7 +713,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
         return;
       }
       try {
-        final newMode = _isFlashOn ? FlashMode.off : FlashMode.torch;
+        final FlashMode newMode = _isFlashOn ? FlashMode.off : FlashMode.torch;
         await _cameraController!.setFlashMode(newMode);
         setState(() => _isFlashOn = !_isFlashOn);
       } catch (e) {
@@ -737,14 +740,14 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       return;
     }
     try {
-      final file = await _cameraController!.takePicture();
+      final XFile file = await _cameraController!.takePicture();
       final double relW = 0.75 * _receiptViewfinderWScale;
       final double relH = 0.65 * _receiptViewfinderHScale;
       final double relX = (1.0 - relW) / 2;
       final double relY = (1.0 - relH) / 2;
 
       setState(() => _isProcessingOcr = true);
-      final croppedPath = await _imageProcessor.cropImage(
+      final String croppedPath = await _imageProcessor.cropImage(
         file.path,
         relX,
         relY,
@@ -774,8 +777,8 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   }) async {
     setState(() => _isProcessingOcr = true);
     try {
-      final rawLines = await _ocrService.extractLines(path);
-      final items = _parserService.parse(rawLines);
+      final List<String> rawLines = await _ocrService.extractLines(path);
+      final List<ScannedItem> items = _parserService.parse(rawLines);
       if (isTemporary) {
         try {
           if (!kIsWeb) {
@@ -813,7 +816,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+          children: <Widget>[
             Container(
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
@@ -846,13 +849,13 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   }
 
   Widget _buildSavingView() {
-    final colorScheme = Theme.of(context).colorScheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       backgroundColor: Colors.black,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+          children: <Widget>[
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(

@@ -3,23 +3,23 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
-  final VoidCallback onNavigateToRegister;
-  final AuthServiceInterface authService;
 
   LoginScreen({
     super.key,
     required this.onNavigateToRegister,
     AuthServiceInterface? authService,
   }) : authService = authService ?? AuthService();
+  final VoidCallback onNavigateToRegister;
+  final AuthServiceInterface authService;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -73,7 +73,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+                children: <Widget>[
                   Icon(
                     Icons.restaurant_menu,
                     size: 80,
@@ -117,7 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       prefixIcon: Icon(Icons.email),
                       border: OutlineInputBorder(),
                     ),
-                    validator: (value) {
+                    validator: (String? value) {
                       if (value == null || value.trim().isEmpty) {
                         return 'Please enter your email';
                       }
@@ -136,7 +136,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       prefixIcon: Icon(Icons.lock),
                       border: OutlineInputBorder(),
                     ),
-                    validator: (value) {
+                    validator: (String? value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your password';
                       }

@@ -8,10 +8,10 @@ import 'add_food_screen.dart';
 import 'food_detail_screen.dart';
 
 class MyFoodsScreen extends StatefulWidget {
-  final FirestoreService? firestoreService;
-  final AuthService? authService;
 
   const MyFoodsScreen({super.key, this.firestoreService, this.authService});
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
 
   @override
   State<MyFoodsScreen> createState() => _MyFoodsScreenState();
@@ -30,8 +30,8 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final userId = _authService.currentUser?.uid;
-    final colorScheme = Theme.of(context).colorScheme;
+    final String? userId = _authService.currentUser?.uid;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     if (userId == null) {
       return const Scaffold(
@@ -43,7 +43,7 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: <Widget>[
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: 20.0,
@@ -51,10 +51,10 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
+                children: <Widget>[
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    children: <Widget>[
                       Text(
                         'Pantry Inventory',
                         style: TextStyle(
@@ -90,9 +90,9 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
               ),
             ),
             Expanded(
-              child: StreamBuilder<QuerySnapshot>(
+              child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                 stream: _firestoreService.foodsStream(userId),
-                builder: (context, snapshot) {
+                builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<Object?>> snapshot) {
                   if (snapshot.hasError) {
                     return Center(child: Text('Error: ${snapshot.error}'));
                   }
@@ -101,10 +101,10 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                     return const Center(child: CircularProgressIndicator());
                   }
 
-                  final docs = snapshot.data?.docs ?? [];
-                  final foods = docs
+                  final List<QueryDocumentSnapshot<Object?>> docs = snapshot.data?.docs ?? <QueryDocumentSnapshot<Object?>>[];
+                  final List<Food> foods = docs
                       .map(
-                        (doc) => Food.fromMap(
+                        (QueryDocumentSnapshot<Object?> doc) => Food.fromMap(
                           doc.id,
                           doc.data() as Map<String, dynamic>,
                         ),
@@ -115,7 +115,7 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                     return const Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
+                        children: <Widget>[
                           Icon(Icons.no_food, size: 64, color: Colors.grey),
                           SizedBox(height: 16),
                           Text(
@@ -127,18 +127,18 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                     );
                   }
 
-                  final now = DateTime.now();
-                  final expired = <Food>[];
-                  final expiringSoon = <Food>[];
-                  final fresh = <Food>[];
-                  final noDate = <Food>[];
+                  final DateTime now = DateTime.now();
+                  final List<Food> expired = <Food>[];
+                  final List<Food> expiringSoon = <Food>[];
+                  final List<Food> fresh = <Food>[];
+                  final List<Food> noDate = <Food>[];
 
-                  for (final food in foods) {
+                  for (final Food food in foods) {
                     if (food.expirationDate == null) {
                       noDate.add(food);
                       continue;
                     }
-                    final daysDiff = food.expirationDate!.difference(now).inDays;
+                    final int daysDiff = food.expirationDate!.difference(now).inDays;
                     if (daysDiff < 0) {
                       expired.add(food);
                     } else if (daysDiff <= 3) {
@@ -149,7 +149,7 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                   }
 
                   // Flatten categories for ListView.builder
-                  final items = <dynamic>[];
+                  final List<dynamic> items = <dynamic>[];
                   if (expiringSoon.isNotEmpty) {
                     items.add('Expiring Soon');
                     items.addAll(expiringSoon);
@@ -171,13 +171,13 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                     child: ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       itemCount: items.length,
-                      itemBuilder: (context, index) {
-                        final item = items[index];
+                      itemBuilder: (BuildContext context, int index) {
+                        final dynamic item = items[index];
                         if (item is String) {
                           return _buildSectionHeader(item);
                         }
                         
-                        final f = item as Food;
+                        final Food f = item as Food;
                         Color color;
                         IconData icon;
                         String status;
@@ -233,9 +233,9 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
   }
 
   Future<void> _navigateToAddFood(BuildContext context) async {
-    final result = await Navigator.of(
+    final dynamic result = await Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (context) => AddFoodScreen()));
+    ).push<dynamic>(MaterialPageRoute<dynamic>(builder: (BuildContext context) => AddFoodScreen()));
     if (result == true && context.mounted) {
       ScaffoldMessenger.of(
         context,
@@ -245,10 +245,6 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
 }
 
 class FoodPill extends StatelessWidget {
-  final Food food;
-  final Color color;
-  final IconData icon;
-  final String status;
 
   const FoodPill({
     super.key,
@@ -257,16 +253,20 @@ class FoodPill extends StatelessWidget {
     required this.icon,
     required this.status,
   });
+  final Food food;
+  final Color color;
+  final IconData icon;
+  final String status;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return GestureDetector(
       onTap: () {
-        Navigator.push(
+        Navigator.push<void>(
           context,
-          MaterialPageRoute(builder: (context) => FoodDetailScreen(food: food)),
+          MaterialPageRoute<void>(builder: (BuildContext context) => FoodDetailScreen(food: food)),
         );
       },
       child: Container(
@@ -278,7 +278,7 @@ class FoodPill extends StatelessWidget {
           border: Border.all(color: colorScheme.onSurface.withAlpha(5)),
         ),
         child: Row(
-          children: [
+          children: <Widget>[
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
@@ -291,7 +291,7 @@ class FoodPill extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   Text(
                     food.name,
                     style: const TextStyle(
@@ -310,7 +310,7 @@ class FoodPill extends StatelessWidget {
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
+              children: <Widget>[
                 Text(
                   status,
                   style: TextStyle(

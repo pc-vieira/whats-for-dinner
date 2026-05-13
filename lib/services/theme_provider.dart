@@ -2,20 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ThemeProvider with ChangeNotifier {
-  static const String _themePrefKey = 'theme_mode';
-  late ThemeMode _themeMode;
-  final SharedPreferences _prefs;
-
-  ThemeMode get themeMode => _themeMode;
 
   ThemeProvider(this._prefs) {
-    final savedTheme = _prefs.getString(_themePrefKey);
+    final String? savedTheme = _prefs.getString(_themePrefKey);
     if (savedTheme == 'light') {
       _themeMode = ThemeMode.light;
     } else {
       _themeMode = ThemeMode.dark; // Default
     }
   }
+  static const String _themePrefKey = 'theme_mode';
+  late ThemeMode _themeMode;
+  final SharedPreferences _prefs;
+
+  ThemeMode get themeMode => _themeMode;
 
   bool get isDarkMode => _themeMode == ThemeMode.dark;
 

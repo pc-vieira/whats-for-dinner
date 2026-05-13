@@ -5,14 +5,14 @@ import '../utils/recipe_utils.dart';
 import 'recipe_detail_screen.dart';
 
 class IntelligentRecipeFinderScreen extends StatefulWidget {
-  final FirestoreService? firestoreService;
-  final AuthService? authService;
 
   const IntelligentRecipeFinderScreen({
     super.key,
     this.firestoreService,
     this.authService,
   });
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
 
   @override
   State<IntelligentRecipeFinderScreen> createState() =>
@@ -23,8 +23,8 @@ class _IntelligentRecipeFinderScreenState
     extends State<IntelligentRecipeFinderScreen> {
   late final FirestoreService _firestoreService;
   late final AuthService _authService;
-  List<Map<String, dynamic>> _suggestions = [];
-  List<String> _expiringIngredients = [];
+  List<Map<String, dynamic>> _suggestions = <Map<String, dynamic>>[];
+  List<String> _expiringIngredients = <String>[];
   bool _isLoading = true;
   String? _error;
 
@@ -37,7 +37,7 @@ class _IntelligentRecipeFinderScreenState
   }
 
   Future<void> _loadSuggestions() async {
-    final userId = _authService.currentUser?.uid;
+    final String? userId = _authService.currentUser?.uid;
     if (userId == null) {
       if (mounted) {
         setState(() {
@@ -49,8 +49,8 @@ class _IntelligentRecipeFinderScreenState
     }
 
     try {
-      final suggestions = await _firestoreService.getSuggestedRecipes(userId);
-      final expiringItems = await _firestoreService.getExpiringIngredients(
+      final List<Map<String, dynamic>> suggestions = await _firestoreService.getSuggestedRecipes(userId);
+      final List<String> expiringItems = await _firestoreService.getExpiringIngredients(
         userId,
       );
       if (mounted) {
@@ -86,25 +86,25 @@ class _IntelligentRecipeFinderScreenState
   }
 
   Widget _buildContent() {
-    final colorScheme = Theme.of(context).colorScheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return RepaintBoundary(
       child: CustomScrollView(
-        slivers: [
+        slivers: <Widget>[
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   // Header
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    children: <Widget>[
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                        children: <Widget>[
                           Text(
                             'Smart Cooking',
                             style: TextStyle(color: Colors.grey.shade400, fontSize: 16),
@@ -142,7 +142,7 @@ class _IntelligentRecipeFinderScreenState
                   ),
                   const SizedBox(height: 24),
 
-                  if (_expiringIngredients.isNotEmpty) ...[
+                  if (_expiringIngredients.isNotEmpty) ...<Widget>[
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
@@ -154,9 +154,9 @@ class _IntelligentRecipeFinderScreenState
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                        children: <Widget>[
                           Row(
-                            children: [
+                            children: <Widget>[
                               Icon(
                                 Icons.psychology,
                                 color: colorScheme.primary,
@@ -184,7 +184,7 @@ class _IntelligentRecipeFinderScreenState
                             spacing: 8,
                             runSpacing: 8,
                             children: _expiringIngredients
-                                .map((name) => _buildPill('$name (expires soon)', true))
+                                .map((String name) => _buildPill('$name (expires soon)', true))
                                 .toList(),
                           ),
                         ],
@@ -218,8 +218,8 @@ class _IntelligentRecipeFinderScreenState
               padding: const EdgeInsets.symmetric(horizontal: 20),
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final recipe = _suggestions[index];
+                  (BuildContext context, int index) {
+                    final Map<String, dynamic> recipe = _suggestions[index];
                     return RecipeCard(
                       recipe: recipe,
                       expiringIngredients: _expiringIngredients,
@@ -238,8 +238,8 @@ class _IntelligentRecipeFinderScreenState
   }
 
   Widget _buildPill(String text, bool isWarning) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final color = isWarning ? colorScheme.tertiary : colorScheme.primary;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final Color color = isWarning ? colorScheme.tertiary : colorScheme.primary;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -260,10 +260,6 @@ class _IntelligentRecipeFinderScreenState
 }
 
 class RecipeCard extends StatelessWidget {
-  final Map<String, dynamic> recipe;
-  final List<String> expiringIngredients;
-  final FirestoreService firestoreService;
-  final AuthService authService;
 
   const RecipeCard({
     super.key,
@@ -272,16 +268,20 @@ class RecipeCard extends StatelessWidget {
     required this.firestoreService,
     required this.authService,
   });
+  final Map<String, dynamic> recipe;
+  final List<String> expiringIngredients;
+  final FirestoreService firestoreService;
+  final AuthService authService;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final ingredients = recipe['ingredients'] as List<dynamic>? ?? [];
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final List<dynamic> ingredients = recipe['ingredients'] as List<dynamic>? ?? <dynamic>[];
 
     // Determine if recipe uses any expiring ingredients
-    bool hasExpiring = ingredients.any(
-      (ing) => expiringIngredients.any(
-        (exp) =>
+    final bool hasExpiring = ingredients.any(
+      (dynamic ing) => expiringIngredients.any(
+        (String exp) =>
             ing.toString().toLowerCase().contains(exp.toLowerCase()) ||
             exp.toLowerCase().contains(ing.toString().toLowerCase()),
       ),
@@ -301,7 +301,7 @@ class RecipeCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children: <Widget>[
           // Premium Rounded Image
           Padding(
             padding: const EdgeInsets.all(12),
@@ -311,7 +311,7 @@ class RecipeCard extends StatelessWidget {
                 width: double.infinity,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
+                  boxShadow: <BoxShadow>[
                     BoxShadow(
                       color: Colors.black.withAlpha(40),
                       blurRadius: 10,
@@ -325,14 +325,14 @@ class RecipeCard extends StatelessWidget {
                     recipe['imageUrl'] ??
                         'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
                     fit: BoxFit.cover,
-                    loadingBuilder: (context, child, loadingProgress) {
+                    loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
                       if (loadingProgress == null) return child;
                       return Container(
                         color: colorScheme.surfaceContainerHighest,
                         child: const Center(child: Icon(Icons.image_outlined, color: Colors.grey)),
                       );
                     },
-                    errorBuilder: (context, error, stackTrace) => Container(
+                    errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) => Container(
                       color: colorScheme.surfaceContainerHighest,
                       child: const Icon(
                         Icons.restaurant,
@@ -350,10 +350,10 @@ class RecipeCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              children: <Widget>[
                 // Priority Badge & Tags
                 Row(
-                  children: [
+                  children: <Widget>[
                     if (hasExpiring)
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -364,7 +364,7 @@ class RecipeCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: colorScheme.tertiary,
                           borderRadius: BorderRadius.circular(30),
-                          boxShadow: [
+                          boxShadow: <BoxShadow>[
                             BoxShadow(
                               color: colorScheme.tertiary.withAlpha(100),
                               blurRadius: 10,
@@ -456,10 +456,10 @@ class RecipeCard extends StatelessWidget {
                 // Action Button
                 InkWell(
                   onTap: () {
-                    Navigator.push(
+                    Navigator.push<void>(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) =>
+                      MaterialPageRoute<void>(
+                        builder: (BuildContext context) =>
                             RecipeDetailScreen(
                               recipe: recipe,
                               firestoreService: firestoreService,
@@ -480,7 +480,7 @@ class RecipeCard extends StatelessWidget {
                     child: Center(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
+                        children: <Widget>[
                           Text(
                             'View Details',
                             style: TextStyle(

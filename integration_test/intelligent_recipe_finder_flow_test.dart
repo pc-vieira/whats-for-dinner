@@ -33,19 +33,19 @@ void main() {
     mockUser = MockUser();
     authStateController = StreamController<User?>.broadcast();
 
-    final messenger =
+    final TestDefaultBinaryMessenger messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 
     // Mock mobile_scanner platform channels to avoid MissingPluginException on Linux
-    const methodChannel = MethodChannel(
+    const MethodChannel methodChannel = MethodChannel(
       'dev.steenbakker.mobile_scanner/scanner/method',
     );
-    messenger.setMockMethodCallHandler(methodChannel, (methodCall) async {
+    messenger.setMockMethodCallHandler(methodChannel, (MethodCall methodCall) async {
       if (methodCall.method == 'state') {
         return 1;
       }
       if (methodCall.method == 'start') {
-        return {'width': 640.0, 'height': 480.0};
+        return <String, double>{'width': 640.0, 'height': 480.0};
       }
       if (methodCall.method == 'stop') {
         return null;
@@ -54,20 +54,20 @@ void main() {
     });
 
     // Mock event channels (listen/cancel)
-    const eventChannel = MethodChannel(
+    const MethodChannel eventChannel = MethodChannel(
       'dev.steenbakker.mobile_scanner/scanner/event',
     );
     messenger.setMockMethodCallHandler(
       eventChannel,
-      (methodCall) async => null,
+      (MethodCall methodCall) async => null,
     );
 
-    const orientationChannel = MethodChannel(
+    const MethodChannel orientationChannel = MethodChannel(
       'dev.steenbakker.mobile_scanner/scanner/deviceOrientation',
     );
     messenger.setMockMethodCallHandler(
       orientationChannel,
-      (methodCall) async => null,
+      (MethodCall methodCall) async => null,
     );
 
     when(() => mockUser.uid).thenReturn('test-user-id');
@@ -92,10 +92,10 @@ void main() {
 
     // Mock firestore calls
     when(() => mockFirestoreService.getSuggestedRecipes(any())).thenAnswer(
-      (_) async => [
-        {
+      (_) async => <Map<String, dynamic>>[
+        <String, dynamic>{
           'title': 'Integration Chicken',
-          'ingredients': ['Chicken'],
+          'ingredients': <String>['Chicken'],
           'imageUrl': null,
           'prepTime': 20,
           'category': 'Test',
@@ -104,13 +104,13 @@ void main() {
     );
     when(
       () => mockFirestoreService.getExpiringIngredients(any()),
-    ).thenAnswer((_) async => ['Chicken']);
+    ).thenAnswer((_) async => <String>['Chicken']);
 
-    final mockSnapshot = MockQuerySnapshot();
-    when(() => mockSnapshot.docs).thenReturn([]);
+    final MockQuerySnapshot mockSnapshot = MockQuerySnapshot();
+    when(() => mockSnapshot.docs).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
     when(
       () => mockFirestoreService.foodsStream(any()),
-    ).thenAnswer((_) => Stream.value(mockSnapshot));
+    ).thenAnswer((_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot));
   });
 
   tearDown(() {
@@ -167,8 +167,8 @@ void main() {
 }
 
 class FakeUserCredential extends Mock implements UserCredential {
-  final User? _user;
   FakeUserCredential(this._user);
+  final User? _user;
   @override
   User? get user => _user;
 }

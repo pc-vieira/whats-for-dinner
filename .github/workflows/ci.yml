@@ -28,7 +28,7 @@ jobs:
         run: dart format --output=none --set-exit-if-changed .
 
       - name: Analyze Project
-        run: flutter analyze > flutter_analyze_report.txt || true
+        run: flutter analyze > flutter_analyze_report.txt
 
       - name: Run Tests with Coverage
         run: flutter test --coverage
@@ -40,7 +40,7 @@ jobs:
           dep_audit
 
       - name: Check for Outdated Dependencies
-        run: flutter pub outdated || true
+        run: flutter pub outdated
 
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@v2

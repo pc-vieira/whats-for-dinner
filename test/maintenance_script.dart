@@ -16,7 +16,7 @@ void main() {
       await Firebase.initializeApp();
 
       print('Starting review cleanup...');
-      final service = FirestoreService();
+      final FirestoreService service = FirestoreService();
       await service.clearAllReviews();
       print('✅ All reviews have been cleared.');
     } catch (e) {

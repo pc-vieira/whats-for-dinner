@@ -9,8 +9,8 @@ class ReceiptParserService {
   // ── Category keyword map ──────────────────────────────────────────
   // Each category maps to a list of lowercase keywords. The first
   // matching category wins.
-  static const Map<String, List<String>> _categoryKeywords = {
-    'Dairy': [
+  static const Map<String, List<String>> _categoryKeywords = <String, List<String>>{
+    'Dairy': <String>[
       'milk',
       'cheese',
       'butter',
@@ -26,7 +26,7 @@ class ReceiptParserService {
       'manteiga',
       'nata',
     ],
-    'Meat': [
+    'Meat': <String>[
       'chicken',
       'beef',
       'pork',
@@ -44,7 +44,7 @@ class ReceiptParserService {
       'linguiça',
       'salsicha',
     ],
-    'Fish & Seafood': [
+    'Fish & Seafood': <String>[
       'salmon',
       'tuna',
       'cod',
@@ -59,7 +59,7 @@ class ReceiptParserService {
       'salmão',
       'camarão',
     ],
-    'Produce': [
+    'Produce': <String>[
       'apple',
       'banana',
       'orange',
@@ -87,7 +87,7 @@ class ReceiptParserService {
       'legume',
       'verdura',
     ],
-    'Bakery': [
+    'Bakery': <String>[
       'bread',
       'roll',
       'bun',
@@ -100,7 +100,7 @@ class ReceiptParserService {
       'bolo',
       'torrada',
     ],
-    'Beverages': [
+    'Beverages': <String>[
       'juice',
       'water',
       'soda',
@@ -118,8 +118,8 @@ class ReceiptParserService {
       'chá',
       'refrigerante',
     ],
-    'Frozen': ['frozen', 'ice cream', 'pizza', 'gelado', 'congelado'],
-    'Snacks': [
+    'Frozen': <String>['frozen', 'ice cream', 'pizza', 'gelado', 'congelado'],
+    'Snacks': <String>[
       'chips',
       'crisp',
       'biscuit',
@@ -131,7 +131,7 @@ class ReceiptParserService {
       'popcorn',
       'bolachas',
     ],
-    'Pantry': [
+    'Pantry': <String>[
       'rice',
       'pasta',
       'flour',
@@ -158,7 +158,7 @@ class ReceiptParserService {
   // ── Noise patterns to discard ─────────────────────────────────────
   // Lines matching any of these patterns are skipped — they are
   // store metadata, totals, VAT lines, etc.
-  static final List<RegExp> _noisePatterns = [
+  static final List<RegExp> _noisePatterns = <RegExp>[
     // Pure price lines: "3.49", "€1.99", "$ 2.00"
     RegExp(r'^[\$€£]?\s*\d+[.,]\d{2}\s*[\$€£]?$'),
     // Lines that are mostly digits/symbols (e.g. barcodes, dates)
@@ -183,16 +183,16 @@ class ReceiptParserService {
   /// list of [ScannedItem] objects with name, quantity, category, and
   /// source set to `'ocr'`.
   List<ScannedItem> parse(List<String> rawLines) {
-    final items = <ScannedItem>[];
-    final seen = <String>{};
+    final List<ScannedItem> items = <ScannedItem>[];
+    final Set<String> seen = <String>{};
 
-    for (final line in rawLines) {
-      final cleaned = _cleanLine(line);
+    for (final String line in rawLines) {
+      final String cleaned = _cleanLine(line);
       if (cleaned.isEmpty) continue;
       if (_isNoise(cleaned)) continue;
 
       // Extract quantity prefix like "2x " or "3 x "
-      final qtyMatch = RegExp(r'^(\d+)\s*[xX]\s+').firstMatch(cleaned);
+      final RegExpMatch? qtyMatch = RegExp(r'^(\d+)\s*[xX]\s+').firstMatch(cleaned);
       String qty = '1';
       String name = cleaned;
 
@@ -211,11 +211,11 @@ class ReceiptParserService {
       name = _toTitleCase(name);
 
       // De-duplicate
-      final key = name.toLowerCase();
+      final String key = name.toLowerCase();
       if (seen.contains(key)) continue;
       seen.add(key);
 
-      final category = _categorise(name);
+      final String category = _categorise(name);
 
       items.add(
         ScannedItem(
@@ -238,7 +238,7 @@ class ReceiptParserService {
   }
 
   bool _isNoise(String line) {
-    for (final pattern in _noisePatterns) {
+    for (final RegExp pattern in _noisePatterns) {
       if (pattern.hasMatch(line)) return true;
     }
     return false;
@@ -256,7 +256,7 @@ class ReceiptParserService {
   String _toTitleCase(String text) {
     return text
         .split(' ')
-        .map((word) {
+        .map((String word) {
           if (word.isEmpty) return word;
           return word[0].toUpperCase() + word.substring(1).toLowerCase();
         })
@@ -265,9 +265,9 @@ class ReceiptParserService {
 
   /// Returns the first matching category for [name], or `'General'`.
   String _categorise(String name) {
-    final lower = name.toLowerCase();
-    for (final entry in _categoryKeywords.entries) {
-      for (final keyword in entry.value) {
+    final String lower = name.toLowerCase();
+    for (final MapEntry<String, List<String>> entry in _categoryKeywords.entries) {
+      for (final String keyword in entry.value) {
         if (lower.contains(keyword)) {
           return entry.key;
         }
