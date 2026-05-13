@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
+
 class PreferencesScreen extends StatefulWidget {
   const PreferencesScreen({
     super.key,

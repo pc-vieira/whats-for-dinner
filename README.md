@@ -638,6 +638,69 @@ We prioritize quality through a combination of unit, widget, and integration tes
 1. **Navigation Bug:** Users are currently forced to return to the home menu to navigate between the Preferences and Intelligent Recipe Finder screens.
 2. **UI Clutter:** Displaying more than three expiration warnings at once causes slight UI overlapping on smaller device screens.
 
+
+### Sprint 2
+
+**Dates:** 22/04/2026 to 13/05/2026
+**Release Target:** [v2](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v2)
+
+#### Sprint Planning & Progress
+* **Beginning of Sprint:** ![Sprint 2 Start Board](<docs/board/sprint2begin.png>)
+
+* **End of Sprint:** ![Sprint 2 End Board](<docs/board/sprint2end.png>)
+
+#### Sprint Retrospective
+
+* **Did well:**
+  * **Coverage Milestone:** Achieved the target **60% code coverage** across the entire Flutter test suite.
+  * **Community Interaction:** Fully implemented the **Community Recipe Reviews** feature, allowing real-time ratings and comments via Firestore.
+  * **UX Refinement:** Refactored the **Intelligent Recipe Finder** and **Recipe Detail** screens with a more modern design, including "Use First" badges for expiring ingredients.
+  * **Architecture Quality:** Refactored the **Scan Receipt Screen** to eliminate code duplication and improve state management, making the OCR flow more robust.
+  * **Dynamic Scaling:** Implemented the **Guest Count** logic, which dynamically updates ingredient availability statuses based on the number of people.
+
+* **Do differently:**
+  * **Linting Management:** We addressed linting warnings late in the sprint; integrating `flutter analyze` earlier in the local workflow would have prevented the final rush.
+  * **Mock Complexity:** Some widget tests became overly complex due to heavy Firestore mocking. We should explore more streamlined testing patterns for data-heavy widgets.
+
+* **Improvements for next Sprint:** 
+  1. Finalize the **Missing Ingredient Analysis** tool's UI.
+  2. Implement **Push Notifications** for expiring items.
+  3. Explore advanced OCR enhancements for low-light receipt scanning.
+
+#### Testing
+
+We achieved a significant milestone by reaching **60% code coverage**. Our testing strategy focused on both stability and feature completeness.
+
+##### Unit & Widget Testing
+* **Service Layer Hardening:** Updated tests for `FirestoreService` and `InventoryService` to handle complex data types and edge cases in receipt scanning.
+* **UI Stability:** Implemented widget tests for `IntelligentRecipeFinderScreen`, `RecipeDetailScreen`, and `FoodDetailScreen`, ensuring that dynamic UI elements (like guest count adjustments) behave correctly.
+* **Mocktail & Fakes:** Leveraged `mocktail` and `FakeFirebaseFirestore` to achieve high coverage without requiring a live backend, ensuring fast and reliable CI runs.
+
+##### Integration Testing
+* **End-to-End Review Flow:** Verified the full cycle of submitting a recipe review and seeing it appear in real-time for other users.
+* **Inventory Update Cycle:** Validated that receipt scanning correctly triggers inventory updates and subsequently affects recipe suggestions.
+
+##### Known Bugs & Issues
+1. **Mock Type Inconsistency:** Occasional `subtype_of_sealed_class` warnings in generated Firestore mocks require manual suppression.
+2. **Flaky Widget Finders:** Some widget tests occasionally fail in headless environments due to specific timing in animation transitions.
+
+#### AI Prompts
+- **UI/UX Improvements:** "Act as a Flutter UI/UX expert. I want to refactor the `IntelligentRecipeFinderScreen` and `RecipeDetailScreen` to use a modern, visually appealing design system. The app uses a dark theme with a primary accent color. Please refactor the code to implement the following changes: 1. Use rounded image cards for recipes with better aspect ratio handling. 2. Add a "USE FIRST" badge to recipes that use expiring ingredients. 3. Improve the overall visual hierarchy and spacing. 4. Maintain the existing functionality and data flow. 5. Provide the complete refactored code for both screens." 
+
+- **Changing product_names in the recipe list:** "Act as a Flutter developer. I want to refactor the `IntelligentRecipeFinderScreen` to display the product names in the recipe list. Please refactor the code to implement the following changes: 1. Display the product names in the recipe list. 2. Maintain the existing functionality and data flow. 3. Provide the complete refactored code for the screen." 
+
+- **Community Recipe Reviews Implementation:** "Act as a Flutter developer. I want to implement the 'Community Recipe Reviews' feature. Please refactor the code to implement the following changes: 1. Refactor the `RecipeDetailScreen` to be a stateful widget. 2. Allow users to rate recipes (1-5 stars) and leave comments, making comments optional and supporting half-star ratings. 3. Use a StreamBuilder to load community reviews from Firestore in real-time. 4. Write unit, widget, and integration tests to ensure code quality. 5. Fix the `BottomNavigationBar` layout to properly dock the Scan button and prevent the camera from starting automatically in the background. 6. Provide the complete refactored code and run the tests."
+
+- **Community Recipe Reviews PR Corrections:** "Act as a Flutter developer. I need to address PR feedback on the 'Community Recipe Reviews' feature. Please implement the following corrections: 1. Update the Firestore service to enforce a single review per user, updating the existing review if they submit again. 2. Improve privacy by using the user's `displayName` or 'Anonymous Cook' instead of their email prefix. 3. Make the star-rating tap threshold dynamic based on the icon size instead of hard-coding 10px. 4. Improve performance on the `RecipeDetailScreen` by rendering the list of reviews using `ListView.builder` instead of an eager mapping. 5. Improve accessibility by wrapping the `GestureDetector` of the main scan button with `InkWell` and `Semantics`. 6. Display the average rating on the recipe cards inside the `IntelligentRecipeFinderScreen`."
+
+- **Test Coverage and Linting Fixes:** "Act as a Flutter developer and testing expert. Help me reach 60% code coverage. 1. Identify untested logic in `InventoryService` and `FoodDetailScreen`. 2. Generate widget tests for these screens using `mocktail` for dependency injection. 3. Help me resolve `subtype_of_sealed_class` linting warnings in Firestore mocks by adding appropriate `@proxy` or `// ignore` annotations. 4. Ensure all tests pass and coverage is correctly reported by `scripts/coverage.sh`."
+
+### Sprint 3
+
+### Sprint 4
+
+### Final Release
+
 ## Quality Assurance
 
 To maintain a consistent development environment and high code quality, we follow strict engineering standards and leverage automated infrastructure.
@@ -686,20 +749,3 @@ To maintain the highest engineering and code quality standards, we use SonarQube
 - **Automation:** The analysis is also part of our CI pipeline, ensuring every Pull Request meets our quality threshold before merging.
 
 *Tip: After starting the services, the local dashboard is available at http://localhost:9000.*
-
-### Sprint 2
-
-#### AI Prompts
-- **UI/UX Improvements:** "Act as a Flutter UI/UX expert. I want to refactor the `IntelligentRecipeFinderScreen` and `RecipeDetailScreen` to use a modern, visually appealing design system. The app uses a dark theme with a primary accent color. Please refactor the code to implement the following changes: 1. Use rounded image cards for recipes with better aspect ratio handling. 2. Add a "USE FIRST" badge to recipes that use expiring ingredients. 3. Improve the overall visual hierarchy and spacing. 4. Maintain the existing functionality and data flow. 5. Provide the complete refactored code for both screens." 
-
-- **Changing product_names in the recipe list:** "Act as a Flutter developer. I want to refactor the `IntelligentRecipeFinderScreen` to display the product names in the recipe list. Please refactor the code to implement the following changes: 1. Display the product names in the recipe list. 2. Maintain the existing functionality and data flow. 3. Provide the complete refactored code for the screen." 
-
-- **Community Recipe Reviews Implementation:** "Act as a Flutter developer. I want to implement the 'Community Recipe Reviews' feature. Please refactor the code to implement the following changes: 1. Refactor the `RecipeDetailScreen` to be a stateful widget. 2. Allow users to rate recipes (1-5 stars) and leave comments, making comments optional and supporting half-star ratings. 3. Use a StreamBuilder to load community reviews from Firestore in real-time. 4. Write unit, widget, and integration tests to ensure code quality. 5. Fix the `BottomNavigationBar` layout to properly dock the Scan button and prevent the camera from starting automatically in the background. 6. Provide the complete refactored code and run the tests."
-
-- **Community Recipe Reviews PR Corrections:** "Act as a Flutter developer. I need to address PR feedback on the 'Community Recipe Reviews' feature. Please implement the following corrections: 1. Update the Firestore service to enforce a single review per user, updating the existing review if they submit again. 2. Improve privacy by using the user's `displayName` or 'Anonymous Cook' instead of their email prefix. 3. Make the star-rating tap threshold dynamic based on the icon size instead of hard-coding 10px. 4. Improve performance on the `RecipeDetailScreen` by rendering the list of reviews using `ListView.builder` instead of an eager mapping. 5. Improve accessibility by wrapping the `GestureDetector` of the main scan button with `InkWell` and `Semantics`. 6. Display the average rating on the recipe cards inside the `IntelligentRecipeFinderScreen`."
-
-### Sprint 3
-
-### Sprint 4
-
-### Final Release

@@ -107,7 +107,10 @@ class _IntelligentRecipeFinderScreenState
                         children: <Widget>[
                           Text(
                             'Smart Cooking',
-                            style: TextStyle(color: Colors.grey.shade400, fontSize: 16),
+                            style: TextStyle(
+                              color: Colors.grey.shade400,
+                              fontSize: 16,
+                            ),
                           ),
                           const Text(
                             'Recipe Finder',
@@ -329,7 +332,9 @@ class RecipeCard extends StatelessWidget {
                       if (loadingProgress == null) return child;
                       return Container(
                         color: colorScheme.surfaceContainerHighest,
-                        child: const Center(child: Icon(Icons.image_outlined, color: Colors.grey)),
+                        child: const Center(
+                          child: Icon(Icons.image_outlined, color: Colors.grey),
+                        ),
                       );
                     },
                     errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) => Container(

@@ -146,7 +146,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 children: <Widget>[
                   RepaintBoundary(
                     child: Image.network(
-                      (recipe['imageUrl'] != null && recipe['imageUrl'].toString().isNotEmpty)
+                      (recipe['imageUrl'] != null &&
+                              recipe['imageUrl'].toString().isNotEmpty)
                           ? recipe['imageUrl']
                           : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
                       fit: BoxFit.cover,
@@ -154,11 +155,15 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                       loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
                         if (loadingProgress == null) return child;
                         return Container(
-                          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHighest,
                           child: Center(
                             child: Icon(
                               Icons.image_outlined,
-                              color: Theme.of(context).colorScheme.onSurface.withAlpha(50),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withAlpha(50),
                               size: 48,
                             ),
                           ),
@@ -184,7 +189,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               ),
             ),
             backgroundColor: Theme.of(context).colorScheme.surface,
-            iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
+            iconTheme: IconThemeData(
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
           ),
           SliverPadding(
             padding: const EdgeInsets.all(16.0),
@@ -288,9 +295,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           ),
           SliverPadding(
             padding: const EdgeInsets.all(16),
-            sliver: SliverToBoxAdapter(
-              child: _buildCommunityReviewsSection(),
-            ),
+            sliver: SliverToBoxAdapter(child: _buildCommunityReviewsSection()),
           ),
         ],
       ),
@@ -642,7 +647,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _commentController,
-                    style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface),
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
                     decoration: InputDecoration(
                       hintText:
                           'Leave a comment about substitutions, taste, or difficulty...',
@@ -651,7 +659,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                         color: Colors.grey.shade500,
                       ),
                       filled: true,
-                      fillColor: Theme.of(context).colorScheme.onSurface.withAlpha(5),
+                      fillColor: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withAlpha(5),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(color: Colors.grey.shade800),
