@@ -2,12 +2,6 @@ import 'package:flutter/material.dart';
 import '../models/scanned_item.dart';
 
 class ScannedItemCard extends StatelessWidget {
-  final int index;
-  final ScannedItem item;
-  final VoidCallback onTap;
-  final ValueChanged<bool?> onCheckboxChanged;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
 
   const ScannedItemCard({
     super.key,
@@ -18,11 +12,17 @@ class ScannedItemCard extends StatelessWidget {
     required this.onEdit,
     required this.onDelete,
   });
+  final int index;
+  final ScannedItem item;
+  final VoidCallback onTap;
+  final ValueChanged<bool?> onCheckboxChanged;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final primaryColor = colorScheme.primary;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final Color primaryColor = colorScheme.primary;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -41,7 +41,7 @@ class ScannedItemCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
-            children: [
+            children: <Widget>[
               Container(
                 decoration: BoxDecoration(
                   color: item.selected
@@ -50,7 +50,7 @@ class ScannedItemCard extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: Checkbox(
-                  key: ValueKey('item_checkbox_$index'),
+                  key: ValueKey<String>('item_checkbox_$index'),
                   value: item.selected,
                   activeColor: primaryColor,
                   checkColor: Colors.white,
@@ -63,7 +63,7 @@ class ScannedItemCard extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children: <Widget>[
                     Text(
                       item.name.isEmpty ? '(unnamed item)' : item.name,
                       style: TextStyle(
@@ -77,7 +77,7 @@ class ScannedItemCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Row(
-                      children: [
+                      children: <Widget>[
                         Text(
                           'Qty: ${item.quantity}',
                           style: TextStyle(
@@ -85,7 +85,7 @@ class ScannedItemCard extends StatelessWidget {
                             color: colorScheme.onSurfaceVariant,
                           ),
                         ),
-                        if (item.category != null) ...[
+                        if (item.category != null) ...<Widget>[
                           const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
@@ -125,9 +125,9 @@ class ScannedItemCard extends StatelessWidget {
                 ),
               ),
               Row(
-                children: [
+                children: <Widget>[
                   IconButton(
-                    key: ValueKey('edit_item_$index'),
+                    key: ValueKey<String>('edit_item_$index'),
                     onPressed: onEdit,
                     icon: Icon(
                       Icons.edit_outlined,
@@ -137,7 +137,7 @@ class ScannedItemCard extends StatelessWidget {
                     tooltip: 'Edit item',
                   ),
                   IconButton(
-                    key: ValueKey('delete_item_$index'),
+                    key: ValueKey<String>('delete_item_$index'),
                     icon: Icon(Icons.close, size: 20, color: colorScheme.error),
                     onPressed: onDelete,
                     tooltip: 'Remove',

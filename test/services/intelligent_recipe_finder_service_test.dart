@@ -13,32 +13,32 @@ void main() {
   });
 
   group('FirestoreService - Intelligent Recipe Finder Logic', () {
-    const userId = 'test_user_intelligent';
+    const String userId = 'test_user_intelligent';
 
     test('getExpiringIngredients returns items expiring within 3 days', () async {
-      final now = DateTime.now();
+      final DateTime now = DateTime.now();
 
       // Expiring in 1 day
-      await firestoreService.addFood(userId, {
+      await firestoreService.addFood(userId, <String, dynamic>{
         'name': 'Milk',
         'expirationDate': Timestamp.fromDate(now.add(const Duration(days: 1))),
       });
 
       // Expiring in 5 days (not soon)
-      await firestoreService.addFood(userId, {
+      await firestoreService.addFood(userId, <String, dynamic>{
         'name': 'Eggs',
         'expirationDate': Timestamp.fromDate(now.add(const Duration(days: 5))),
       });
 
       // Expired (should probably be included as "soon" or handled separately, but code says 0 <= days <= 3)
-      await firestoreService.addFood(userId, {
+      await firestoreService.addFood(userId, <String, dynamic>{
         'name': 'Old Bread',
         'expirationDate': Timestamp.fromDate(
           now.subtract(const Duration(days: 1)),
         ),
       });
 
-      final expiring = await firestoreService.getExpiringIngredients(userId);
+      final List<String> expiring = await firestoreService.getExpiringIngredients(userId);
 
       expect(expiring, contains('Milk'));
       expect(expiring, isNot(contains('Eggs')));
@@ -47,35 +47,35 @@ void main() {
     });
 
     test('getSuggestedRecipes prioritizes expiring ingredients', () async {
-      final now = DateTime.now();
+      final DateTime now = DateTime.now();
 
       // 1. Setup Pantry
       // Expiring item
-      await firestoreService.addFood(userId, {
+      await firestoreService.addFood(userId, <String, dynamic>{
         'name': 'Chicken',
         'expirationDate': Timestamp.fromDate(now.add(const Duration(days: 1))),
       });
       // Normal item
-      await firestoreService.addFood(userId, {'name': 'Rice'});
+      await firestoreService.addFood(userId, <String, dynamic>{'name': 'Rice'});
 
       // 2. Setup Recipes
       // Recipe with normal item
-      await firestoreService.addRecipe({
+      await firestoreService.addRecipe(<String, dynamic>{
         'title': 'Simple Rice',
-        'ingredients': ['Rice'],
+        'ingredients': <String>['Rice'],
       });
       // Recipe with expiring item
-      await firestoreService.addRecipe({
+      await firestoreService.addRecipe(<String, dynamic>{
         'title': 'Chicken Delight',
-        'ingredients': ['Chicken'],
+        'ingredients': <String>['Chicken'],
       });
       // Recipe with both
-      await firestoreService.addRecipe({
+      await firestoreService.addRecipe(<String, dynamic>{
         'title': 'Chicken and Rice',
-        'ingredients': ['Chicken', 'Rice'],
+        'ingredients': <String>['Chicken', 'Rice'],
       });
 
-      final suggestions = await firestoreService.getSuggestedRecipes(userId);
+      final List<Map<String, dynamic>> suggestions = await firestoreService.getSuggestedRecipes(userId);
 
       expect(suggestions.length, 3);
 
@@ -91,22 +91,22 @@ void main() {
 
     test('getSuggestedRecipes filters out allergens', () async {
       // 1. Setup User Allergies
-      await firestoreService.updateUserAllergies(userId, ['Peanuts']);
+      await firestoreService.updateUserAllergies(userId, <String>['Peanuts']);
 
       // 2. Setup Pantry
-      await firestoreService.addFood(userId, {'name': 'Chicken'});
+      await firestoreService.addFood(userId, <String, dynamic>{'name': 'Chicken'});
 
       // 3. Setup Recipes
-      await firestoreService.addRecipe({
+      await firestoreService.addRecipe(<String, dynamic>{
         'title': 'Safe Chicken',
-        'ingredients': ['Chicken'],
+        'ingredients': <String>['Chicken'],
       });
-      await firestoreService.addRecipe({
+      await firestoreService.addRecipe(<String, dynamic>{
         'title': 'Peanut Chicken',
-        'ingredients': ['Chicken', 'Peanuts'],
+        'ingredients': <String>['Chicken', 'Peanuts'],
       });
 
-      final suggestions = await firestoreService.getSuggestedRecipes(userId);
+      final List<Map<String, dynamic>> suggestions = await firestoreService.getSuggestedRecipes(userId);
 
       expect(suggestions.length, 1);
       expect(suggestions.first['title'], 'Safe Chicken');
@@ -115,13 +115,13 @@ void main() {
     test(
       'getSuggestedRecipes returns empty when no pantry items match',
       () async {
-        await firestoreService.addFood(userId, {'name': 'Salt'});
-        await firestoreService.addRecipe({
+        await firestoreService.addFood(userId, <String, dynamic>{'name': 'Salt'});
+        await firestoreService.addRecipe(<String, dynamic>{
           'title': 'Steak',
-          'ingredients': ['Beef'],
+          'ingredients': <String>['Beef'],
         });
 
-        final suggestions = await firestoreService.getSuggestedRecipes(userId);
+        final List<Map<String, dynamic>> suggestions = await firestoreService.getSuggestedRecipes(userId);
         expect(suggestions, isEmpty);
       },
     );
@@ -130,17 +130,17 @@ void main() {
       'getSuggestedRecipes handles complex ingredient strings/maps',
       () async {
         // Pantry has "Tomato"
-        await firestoreService.addFood(userId, {'name': 'Tomato'});
+        await firestoreService.addFood(userId, <String, dynamic>{'name': 'Tomato'});
 
         // Recipe has complex ingredient
-        await firestoreService.addRecipe({
+        await firestoreService.addRecipe(<String, dynamic>{
           'title': 'Tomato Soup',
-          'ingredients': [
-            {'name': '2 Large Tomatoes', 'category': 'Vegetable'},
+          'ingredients': <Map<String, String>>[
+            <String, String>{'name': '2 Large Tomatoes', 'category': 'Vegetable'},
           ],
         });
 
-        final suggestions = await firestoreService.getSuggestedRecipes(userId);
+        final List<Map<String, dynamic>> suggestions = await firestoreService.getSuggestedRecipes(userId);
 
         expect(suggestions.length, 1);
         expect(suggestions.first['title'], 'Tomato Soup');
@@ -148,128 +148,128 @@ void main() {
     );
 
     test('getExpiringIngredients handles String ISO dates', () async {
-      final now = DateTime.now();
-      final expiringDate = now.add(const Duration(days: 1)).toIso8601String();
+      final DateTime now = DateTime.now();
+      final String expiringDate = now.add(const Duration(days: 1)).toIso8601String();
 
-      await firestoreService.addFood(userId, {
+      await firestoreService.addFood(userId, <String, dynamic>{
         'name': 'Milk',
         'expirationDate': expiringDate,
       });
 
-      final expiring = await firestoreService.getExpiringIngredients(userId);
+      final List<String> expiring = await firestoreService.getExpiringIngredients(userId);
       expect(expiring, contains('Milk'));
     });
 
     test('getExpiringIngredients handles Timestamp dates', () async {
-      final now = DateTime.now();
-      final expiringDate = Timestamp.fromDate(now.add(const Duration(days: 1)));
+      final DateTime now = DateTime.now();
+      final Timestamp expiringDate = Timestamp.fromDate(now.add(const Duration(days: 1)));
 
-      await firestoreService.addFood(userId, {
+      await firestoreService.addFood(userId, <String, dynamic>{
         'name': 'Milk',
         'expirationDate': expiringDate,
       });
 
-      final expiring = await firestoreService.getExpiringIngredients(userId);
+      final List<String> expiring = await firestoreService.getExpiringIngredients(userId);
       expect(expiring, contains('Milk'));
     });
 
     test('getExpiringIngredients boundary check (3 days)', () async {
-      final now = DateTime.now();
+      final DateTime now = DateTime.now();
 
       // Exactly 3 days from now
-      await firestoreService.addFood(userId, {
+      await firestoreService.addFood(userId, <String, dynamic>{
         'name': 'Limit',
         'expirationDate': Timestamp.fromDate(now.add(const Duration(days: 3))),
       });
 
-      final expiring = await firestoreService.getExpiringIngredients(userId);
+      final List<String> expiring = await firestoreService.getExpiringIngredients(userId);
       expect(expiring, contains('Limit'));
     });
 
     test(
       'getSuggestedRecipes matches ingredients case-insensitively',
       () async {
-        await firestoreService.addFood(userId, {'name': 'CHICKEN'});
-        await firestoreService.addRecipe({
+        await firestoreService.addFood(userId, <String, dynamic>{'name': 'CHICKEN'});
+        await firestoreService.addRecipe(<String, dynamic>{
           'title': 'Chicken Curry',
-          'ingredients': ['chicken'],
+          'ingredients': <String>['chicken'],
         });
 
-        final suggestions = await firestoreService.getSuggestedRecipes(userId);
+        final List<Map<String, dynamic>> suggestions = await firestoreService.getSuggestedRecipes(userId);
         expect(suggestions.length, 1);
         expect(suggestions.first['title'], 'Chicken Curry');
       },
     );
 
     test('getSuggestedRecipes matches partial ingredient names', () async {
-      await firestoreService.addFood(userId, {'name': 'Tomato'});
-      await firestoreService.addRecipe({
+      await firestoreService.addFood(userId, <String, dynamic>{'name': 'Tomato'});
+      await firestoreService.addRecipe(<String, dynamic>{
         'title': 'Tomato & Basil',
-        'ingredients': ['Cherry Tomato'],
+        'ingredients': <String>['Cherry Tomato'],
       });
 
-      final suggestions = await firestoreService.getSuggestedRecipes(userId);
+      final List<Map<String, dynamic>> suggestions = await firestoreService.getSuggestedRecipes(userId);
       expect(suggestions.length, 1);
     });
 
     test('getSuggestedRecipes filters multiple allergens', () async {
-      await firestoreService.updateUserAllergies(userId, ['Dairy', 'Peanuts']);
-      await firestoreService.addFood(userId, {'name': 'Chicken'});
+      await firestoreService.updateUserAllergies(userId, <String>['Dairy', 'Peanuts']);
+      await firestoreService.addFood(userId, <String, dynamic>{'name': 'Chicken'});
 
-      await firestoreService.addRecipe({
+      await firestoreService.addRecipe(<String, dynamic>{
         'title': 'Peanut Chicken',
-        'ingredients': ['Chicken', 'Peanut Butter'],
+        'ingredients': <String>['Chicken', 'Peanut Butter'],
       });
-      await firestoreService.addRecipe({
+      await firestoreService.addRecipe(<String, dynamic>{
         'title': 'Cheesy Chicken',
-        'ingredients': ['Chicken', 'Cheese'],
+        'ingredients': <String>['Chicken', 'Cheese'],
       });
-      await firestoreService.addRecipe({
+      await firestoreService.addRecipe(<String, dynamic>{
         'title': 'Plain Chicken',
-        'ingredients': ['Chicken'],
+        'ingredients': <String>['Chicken'],
       });
 
-      final suggestions = await firestoreService.getSuggestedRecipes(userId);
+      final List<Map<String, dynamic>> suggestions = await firestoreService.getSuggestedRecipes(userId);
       expect(suggestions.length, 1);
       expect(suggestions.first['title'], 'Plain Chicken');
     });
 
     test('getSuggestedRecipes handles empty ingredient lists', () async {
-      await firestoreService.addFood(userId, {'name': 'Chicken'});
-      await firestoreService.addRecipe({
+      await firestoreService.addFood(userId, <String, dynamic>{'name': 'Chicken'});
+      await firestoreService.addRecipe(<String, dynamic>{
         'title': 'Ghost Recipe',
-        'ingredients': [],
+        'ingredients': <dynamic>[],
       });
 
-      final suggestions = await firestoreService.getSuggestedRecipes(userId);
+      final List<Map<String, dynamic>> suggestions = await firestoreService.getSuggestedRecipes(userId);
       expect(suggestions, isEmpty);
     });
 
     test(
       'getSuggestedRecipes sorting - more expiring matches come first',
       () async {
-        final now = DateTime.now();
-        final exp = Timestamp.fromDate(now.add(const Duration(days: 1)));
+        final DateTime now = DateTime.now();
+        final Timestamp exp = Timestamp.fromDate(now.add(const Duration(days: 1)));
 
-        await firestoreService.addFood(userId, {
+        await firestoreService.addFood(userId, <String, dynamic>{
           'name': 'Onion',
           'expirationDate': exp,
         });
-        await firestoreService.addFood(userId, {
+        await firestoreService.addFood(userId, <String, dynamic>{
           'name': 'Garlic',
           'expirationDate': exp,
         });
 
-        await firestoreService.addRecipe({
+        await firestoreService.addRecipe(<String, dynamic>{
           'title': 'One Expiring',
-          'ingredients': ['Onion'],
+          'ingredients': <String>['Onion'],
         });
-        await firestoreService.addRecipe({
+        await firestoreService.addRecipe(<String, dynamic>{
           'title': 'Two Expiring',
-          'ingredients': ['Onion', 'Garlic'],
+          'ingredients': <String>['Onion', 'Garlic'],
         });
 
-        final suggestions = await firestoreService.getSuggestedRecipes(userId);
+        final List<Map<String, dynamic>> suggestions = await firestoreService.getSuggestedRecipes(userId);
         expect(suggestions[0]['title'], 'Two Expiring');
         expect(suggestions[1]['title'], 'One Expiring');
       },
@@ -278,47 +278,47 @@ void main() {
     test(
       'getSuggestedRecipes sorting - total matching count is tie-breaker',
       () async {
-        await firestoreService.addFood(userId, {'name': 'Chicken'});
-        await firestoreService.addFood(userId, {'name': 'Salt'});
-        await firestoreService.addFood(userId, {'name': 'Pepper'});
+        await firestoreService.addFood(userId, <String, dynamic>{'name': 'Chicken'});
+        await firestoreService.addFood(userId, <String, dynamic>{'name': 'Salt'});
+        await firestoreService.addFood(userId, <String, dynamic>{'name': 'Pepper'});
 
-        await firestoreService.addRecipe({
+        await firestoreService.addRecipe(<String, dynamic>{
           'title': 'Two Matches',
-          'ingredients': ['Chicken', 'Salt'],
+          'ingredients': <String>['Chicken', 'Salt'],
         });
-        await firestoreService.addRecipe({
+        await firestoreService.addRecipe(<String, dynamic>{
           'title': 'Three Matches',
-          'ingredients': ['Chicken', 'Salt', 'Pepper'],
+          'ingredients': <String>['Chicken', 'Salt', 'Pepper'],
         });
 
-        final suggestions = await firestoreService.getSuggestedRecipes(userId);
+        final List<Map<String, dynamic>> suggestions = await firestoreService.getSuggestedRecipes(userId);
         expect(suggestions[0]['title'], 'Three Matches');
         expect(suggestions[1]['title'], 'Two Matches');
       },
     );
 
     test('getSuggestedRecipes parses ingredients from JSON strings', () async {
-      await firestoreService.addFood(userId, {'name': 'Beef'});
-      await firestoreService.addRecipe({
+      await firestoreService.addFood(userId, <String, dynamic>{'name': 'Beef'});
+      await firestoreService.addRecipe(<String, dynamic>{
         'title': 'JSON Steak',
-        'ingredients': ['{"name": "Beef", "quantity": "200g"}'],
+        'ingredients': <String>['{"name": "Beef", "quantity": "200g"}'],
       });
 
-      final suggestions = await firestoreService.getSuggestedRecipes(userId);
+      final List<Map<String, dynamic>> suggestions = await firestoreService.getSuggestedRecipes(userId);
       expect(suggestions.length, 1);
       expect(suggestions.first['title'], 'JSON Steak');
     });
 
     test('getSuggestedRecipes parses ingredients from nested Maps', () async {
-      await firestoreService.addFood(userId, {'name': 'Pasta'});
-      await firestoreService.addRecipe({
+      await firestoreService.addFood(userId, <String, dynamic>{'name': 'Pasta'});
+      await firestoreService.addRecipe(<String, dynamic>{
         'title': 'Map Pasta',
-        'ingredients': [
-          {'item': 'Pasta', 'amount': 500},
+        'ingredients': <Map<String, Object>>[
+          <String, Object>{'item': 'Pasta', 'amount': 500},
         ],
       });
 
-      final suggestions = await firestoreService.getSuggestedRecipes(userId);
+      final List<Map<String, dynamic>> suggestions = await firestoreService.getSuggestedRecipes(userId);
       expect(suggestions.length, 1);
       expect(suggestions.first['title'], 'Map Pasta');
     });
@@ -326,16 +326,16 @@ void main() {
     test(
       'getSuggestedRecipes handles null ingredient names gracefully',
       () async {
-        await firestoreService.addFood(userId, {'name': 'Rice'});
-        await firestoreService.addRecipe({
+        await firestoreService.addFood(userId, <String, dynamic>{'name': 'Rice'});
+        await firestoreService.addRecipe(<String, dynamic>{
           'title': 'Broken Recipe',
-          'ingredients': [
+          'ingredients': <Map<String, String>?>[
             null,
-            {'name': 'Rice'},
+            <String, String>{'name': 'Rice'},
           ],
         });
 
-        final suggestions = await firestoreService.getSuggestedRecipes(userId);
+        final List<Map<String, dynamic>> suggestions = await firestoreService.getSuggestedRecipes(userId);
         expect(suggestions.length, 1);
         expect(suggestions.first['title'], 'Broken Recipe');
       },
