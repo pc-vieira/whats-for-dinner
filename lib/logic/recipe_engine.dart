@@ -1,7 +1,7 @@
 class RecipeEngine {
-  static const Map<String, List<String>> allergenKeywords = {
-    'Peanuts': ['peanut', 'peanuts'],
-    'Dairy': [
+  static const Map<String, List<String>> allergenKeywords = <String, List<String>>{
+    'Peanuts': <String>['peanut', 'peanuts'],
+    'Dairy': <String>[
       'milk',
       'cheese',
       'butter',
@@ -12,10 +12,10 @@ class RecipeEngine {
       'whey',
       'dairy',
     ],
-    'Eggs': ['egg', 'eggs', 'mayo', 'mayonnaise'],
-    'Gluten': ['gluten', 'wheat', 'barley', 'rye', 'oats'],
-    'Fish': ['fish', 'salmon', 'tuna', 'cod', 'tilapia', 'halibut', 'trout'],
-    'Shellfish': [
+    'Eggs': <String>['egg', 'eggs', 'mayo', 'mayonnaise'],
+    'Gluten': <String>['gluten', 'wheat', 'barley', 'rye', 'oats'],
+    'Fish': <String>['fish', 'salmon', 'tuna', 'cod', 'tilapia', 'halibut', 'trout'],
+    'Shellfish': <String>[
       'shrimp',
       'crab',
       'lobster',
@@ -24,8 +24,8 @@ class RecipeEngine {
       'mussel',
       'scallop',
     ],
-    'Soy': ['soy', 'tofu', 'soybean', 'edamame', 'miso', 'tempeh'],
-    'Tree Nuts': [
+    'Soy': <String>['soy', 'tofu', 'soybean', 'edamame', 'miso', 'tempeh'],
+    'Tree Nuts': <String>[
       'almond',
       'walnut',
       'pecan',
@@ -35,13 +35,13 @@ class RecipeEngine {
       'hazelnut',
       'nut',
     ],
-    'Sesame': ['sesame', 'tahini'],
-    'Wheat': ['wheat', 'flour', 'bread', 'pasta', 'couscous'],
+    'Sesame': <String>['sesame', 'tahini'],
+    'Wheat': <String>['wheat', 'flour', 'bread', 'pasta', 'couscous'],
   };
 
   /// Parses an ingredient from various formats (String, Map, JSON-like String)
   static Map<String, String> parseIngredient(dynamic value) {
-    final result = {
+    final Map<String, String> result = <String, String>{
       'name': '',
       'category': 'General',
       'quantity': '',
@@ -52,17 +52,17 @@ class RecipeEngine {
     if (value == null) return result;
 
     String extractMapVal(String str, List<String> keys) {
-      for (final key in keys) {
-        final match = RegExp(key + r':\s*([^,}]+)').firstMatch(str);
+      for (final String key in keys) {
+        final RegExpMatch? match = RegExp(key + r':\s*([^,}]+)').firstMatch(str);
         if (match != null) {
-          final val = match.group(1)?.trim() ?? '';
+          final String val = match.group(1)?.trim() ?? '';
           if (val != 'null' && val.isNotEmpty) return val;
         }
-        final matchJson = RegExp(
+        final RegExpMatch? matchJson = RegExp(
           '"$key"\\s*:\\s*("([^"]+)"|([0-9.]+))',
         ).firstMatch(str);
         if (matchJson != null) {
-          final val = (matchJson.group(2) ?? matchJson.group(3))?.trim() ?? '';
+          final String val = (matchJson.group(2) ?? matchJson.group(3))?.trim() ?? '';
           if (val != 'null' && val.isNotEmpty) return val;
         }
       }
@@ -70,9 +70,9 @@ class RecipeEngine {
     }
 
     if (value is String) {
-      final strVal = value.trim();
+      final String strVal = value.trim();
       if (strVal.startsWith('{') && strVal.endsWith('}')) {
-        final name = extractMapVal(strVal, [
+        final String name = extractMapVal(strVal, <String>[
           'name',
           'food',
           'text',
@@ -83,16 +83,16 @@ class RecipeEngine {
         ]);
         if (name.isNotEmpty) {
           result['name'] = name;
-          final cat = extractMapVal(strVal, ['category', 'type']);
+          final String cat = extractMapVal(strVal, <String>['category', 'type']);
           result['category'] = cat.isEmpty ? 'General' : cat;
-          result['quantity'] = extractMapVal(strVal, [
+          result['quantity'] = extractMapVal(strVal, <String>[
             'quantity',
             'amount',
             'qty',
             'count',
           ]);
-          result['unit'] = extractMapVal(strVal, ['unit', 'measure']);
-          result['args'] = extractMapVal(strVal, [
+          result['unit'] = extractMapVal(strVal, <String>['unit', 'measure']);
+          result['args'] = extractMapVal(strVal, <String>[
             'args',
             'notes',
             'arguments',
@@ -106,7 +106,7 @@ class RecipeEngine {
     }
 
     if (value is Map) {
-      final nameStr =
+      final String nameStr =
           (value['name'] ??
                   value['food'] ??
                   value['text'] ??
@@ -139,7 +139,7 @@ class RecipeEngine {
                   '')
               .toString();
 
-      for (final key in result.keys) {
+      for (final String key in result.keys) {
         if (result[key] == 'null') result[key] = '';
       }
     } else {
@@ -155,21 +155,21 @@ class RecipeEngine {
     required List<Map<String, dynamic>> pantryItems,
     required List<String> userAllergies,
   }) {
-    final pantryQuantities = <String, double>{};
-    final expiringPantryNames = <String>{};
-    final now = DateTime.now();
+    final Map<String, double> pantryQuantities = <String, double>{};
+    final Set<String> expiringPantryNames = <String>{};
+    final DateTime now = DateTime.now();
 
     // 1. Process Pantry
-    for (final data in pantryItems) {
-      final parsed = parseIngredient(data['name']);
-      final name = (parsed['name'] ?? '').toLowerCase().trim();
+    for (final Map<String, dynamic> data in pantryItems) {
+      final Map<String, String> parsed = parseIngredient(data);
+      final String name = (parsed['name'] ?? '').toLowerCase().trim();
 
       if (name.isNotEmpty) {
-        final qty = double.tryParse(parsed['quantity'] ?? '0') ?? 1.0;
+        final double qty = double.tryParse(parsed['quantity'] ?? '0') ?? 1.0;
         pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qty;
 
         // Check expiration
-        final expRaw = data['expirationDate'];
+        final dynamic expRaw = data['expirationDate'];
         DateTime? expirationDate;
         if (expRaw is DateTime) {
           expirationDate = expRaw;
@@ -178,7 +178,7 @@ class RecipeEngine {
         }
 
         if (expirationDate != null) {
-          final days = expirationDate.difference(now).inDays;
+          final int days = expirationDate.difference(now).inDays;
           if (days >= 0 && days <= 3) {
             expiringPantryNames.add(name);
           }
@@ -186,19 +186,19 @@ class RecipeEngine {
       }
     }
 
-    if (pantryQuantities.isEmpty) return [];
+    if (pantryQuantities.isEmpty) return <Map<String, dynamic>>[];
 
-    final results = <Map<String, dynamic>>[];
+    final List<Map<String, dynamic>> results = <Map<String, dynamic>>[];
 
     // 2. Filter and Match Recipes
-    for (final recipe in recipes) {
-      final data = Map<String, dynamic>.from(recipe);
-      final rawIngredients = data['ingredients'];
-      final List<Map<String, String>> ingredients = [];
+    for (final Map<String, dynamic> recipe in recipes) {
+      final Map<String, dynamic> data = Map<String, dynamic>.from(recipe);
+      final dynamic rawIngredients = data['ingredients'];
+      final List<Map<String, String>> ingredients = <Map<String, String>>[];
 
       if (rawIngredients is List) {
-        for (final item in rawIngredients) {
-          final parsed = parseIngredient(item);
+        for (final dynamic item in rawIngredients) {
+          final Map<String, String> parsed = parseIngredient(item);
           if ((parsed['name'] ?? '').isNotEmpty) {
             ingredients.add(parsed);
           }
@@ -208,16 +208,16 @@ class RecipeEngine {
       if (ingredients.isEmpty) continue;
 
       // --- Allergy Filtering ---
-      final ingredientsLower = ingredients
-          .map((ing) => (ing['name'] ?? '').toLowerCase())
+      final List<String> ingredientsLower = ingredients
+          .map((Map<String, String> ing) => (ing['name'] ?? '').toLowerCase())
           .toList();
 
       bool isUnsafe = false;
-      for (final allergy in userAllergies) {
-        final keywords = allergenKeywords[allergy] ?? [];
-        for (final keyword in keywords) {
+      for (final String allergy in userAllergies) {
+        final List<String> keywords = allergenKeywords[allergy] ?? <String>[];
+        for (final String keyword in keywords) {
           if (ingredientsLower.any(
-            (ing) => ing.contains(keyword.toLowerCase()),
+            (String ing) => ing.contains(keyword.toLowerCase()),
           )) {
             isUnsafe = true;
             break;
@@ -229,21 +229,22 @@ class RecipeEngine {
       if (isUnsafe) continue;
 
       // --- Ingredient Matching ---
-      final matchingIngredients = <Map<String, String>>[];
-      final lowQuantityIngredients = <Map<String, String>>[];
-      final missingIngredients = <Map<String, String>>[];
+      final List<Map<String, String>> matchingIngredients = <Map<String, String>>[];
+      final List<Map<String, String>> lowQuantityIngredients = <Map<String, String>>[];
+      final List<Map<String, String>> missingIngredients = <Map<String, String>>[];
       int expiringMatchCount = 0;
 
-      for (final ingredient in ingredients) {
-        final name = ingredient['name'] ?? '';
-        final nameLower = name.toLowerCase().trim();
-        final requiredQty = double.tryParse(ingredient['quantity'] ?? '') ?? 0.0;
-        
+      for (final Map<String, String> ingredient in ingredients) {
+        final String name = ingredient['name'] ?? '';
+        final String nameLower = name.toLowerCase().trim();
+        final double requiredQty =
+            double.tryParse(ingredient['quantity'] ?? '') ?? 0.0;
+
         bool found = false;
         double availableQty = 0.0;
 
-        for (final entry in pantryQuantities.entries) {
-          final pantryName = entry.key;
+        for (final MapEntry<String, double> entry in pantryQuantities.entries) {
+          final String pantryName = entry.key;
           if (nameLower.contains(pantryName) ||
               pantryName.contains(nameLower)) {
             found = true;
@@ -255,7 +256,7 @@ class RecipeEngine {
         }
 
         if (found) {
-          final displayAvailable = availableQty == availableQty.toInt()
+          final String displayAvailable = availableQty == availableQty.toInt()
               ? availableQty.toInt().toString()
               : availableQty.toString();
           ingredient['availableQty'] = displayAvailable;
@@ -266,7 +267,7 @@ class RecipeEngine {
             matchingIngredients.add(ingredient);
           }
         } else {
-          ingredient['availableQty'] = "0";
+          ingredient['availableQty'] = '0';
           missingIngredients.add(ingredient);
         }
       }
@@ -284,9 +285,9 @@ class RecipeEngine {
     }
 
     // 3. Sort by priority: expiring items first, then total matching count
-    results.sort((a, b) {
-      final expA = a['expiringMatchCount'] as int;
-      final expB = b['expiringMatchCount'] as int;
+    results.sort((Map<String, dynamic> a, Map<String, dynamic> b) {
+      final int expA = a['expiringMatchCount'] as int;
+      final int expB = b['expiringMatchCount'] as int;
       if (expA != expB) {
         return expB.compareTo(expA);
       }

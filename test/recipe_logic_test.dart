@@ -6,8 +6,8 @@ void main() {
     test(
       'returns true if a recipe ingredient exactly matches an expiring ingredient',
       () {
-        final recipeIngredients = ['Milk', 'Eggs'];
-        final expiringIngredients = ['Milk'];
+        final List<String> recipeIngredients = <String>['Milk', 'Eggs'];
+        final List<String> expiringIngredients = <String>['Milk'];
         expect(
           RecipeUtils.hasExpiringIngredients(
             recipeIngredients,
@@ -21,8 +21,8 @@ void main() {
     test(
       'returns true if a recipe ingredient contains an expiring ingredient name',
       () {
-        final recipeIngredients = ['Skimmed Milk', 'Eggs'];
-        final expiringIngredients = ['Milk'];
+        final List<String> recipeIngredients = <String>['Skimmed Milk', 'Eggs'];
+        final List<String> expiringIngredients = <String>['Milk'];
         expect(
           RecipeUtils.hasExpiringIngredients(
             recipeIngredients,
@@ -36,8 +36,8 @@ void main() {
     test(
       'returns true if an expiring ingredient contains a recipe ingredient name',
       () {
-        final recipeIngredients = ['Milk'];
-        final expiringIngredients = ['Fresh Milk'];
+        final List<String> recipeIngredients = <String>['Milk'];
+        final List<String> expiringIngredients = <String>['Fresh Milk'];
         expect(
           RecipeUtils.hasExpiringIngredients(
             recipeIngredients,
@@ -49,8 +49,8 @@ void main() {
     );
 
     test('is case insensitive', () {
-      final recipeIngredients = ['MILK'];
-      final expiringIngredients = ['milk'];
+      final List<String> recipeIngredients = <String>['MILK'];
+      final List<String> expiringIngredients = <String>['milk'];
       expect(
         RecipeUtils.hasExpiringIngredients(
           recipeIngredients,
@@ -61,8 +61,8 @@ void main() {
     });
 
     test('returns false if no ingredients match', () {
-      final recipeIngredients = ['Tomato', 'Onion'];
-      final expiringIngredients = ['Milk'];
+      final List<String> recipeIngredients = <String>['Tomato', 'Onion'];
+      final List<String> expiringIngredients = <String>['Milk'];
       expect(
         RecipeUtils.hasExpiringIngredients(
           recipeIngredients,
@@ -73,8 +73,8 @@ void main() {
     });
 
     test('returns false for empty lists', () {
-      expect(RecipeUtils.hasExpiringIngredients([], ['Milk']), isFalse);
-      expect(RecipeUtils.hasExpiringIngredients(['Milk'], []), isFalse);
+      expect(RecipeUtils.hasExpiringIngredients(<String>[], <String>['Milk']), isFalse);
+      expect(RecipeUtils.hasExpiringIngredients(<String>['Milk'], <String>[]), isFalse);
     });
   });
 }

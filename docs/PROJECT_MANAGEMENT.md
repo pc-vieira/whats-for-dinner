@@ -146,6 +146,7 @@ We prioritize quality through a combination of unit, widget, and integration tes
   1. Finalize the **Missing Ingredient Analysis** tool's UI.
   2. Implement **Push Notifications** for expiring items.
   3. Explore advanced OCR enhancements for low-light receipt scanning.
+  4. Increas **Code coverage** to 80%+.
 
 ### Testing
 

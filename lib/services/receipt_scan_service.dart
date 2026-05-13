@@ -13,7 +13,6 @@ abstract class BarcodeLookupService {
 /// Accepts an optional [http.Client] so that tests can inject a fake client
 /// instead of making real network calls.
 class OpenFoodFactsService implements BarcodeLookupService {
-
   OpenFoodFactsService({http.Client? client})
     : _client = client ?? http.Client();
   final http.Client _client;
@@ -27,16 +26,20 @@ class OpenFoodFactsService implements BarcodeLookupService {
     try {
       final http.Response response = await _client.get(
         url,
-        headers: <String, String>{'User-Agent': 'WhatsForDinner - Flutter - Version 1.0'},
+        headers: <String, String>{
+          'User-Agent': 'WhatsForDinner - Flutter - Version 1.0',
+        },
       );
 
       if (response.statusCode != 200) return null;
 
-      final Map<String, dynamic> data = json.decode(response.body) as Map<String, dynamic>;
+      final Map<String, dynamic> data =
+          json.decode(response.body) as Map<String, dynamic>;
       final int? status = data['status'] as int?;
       if (status != 1) return null;
 
-      final Map<String, dynamic>? product = data['product'] as Map<String, dynamic>?;
+      final Map<String, dynamic>? product =
+          data['product'] as Map<String, dynamic>?;
       if (product == null) return null;
 
       final String name = product['product_name'] as String? ?? '';

@@ -3,7 +3,6 @@ import '../models/scanned_item.dart';
 import 'scanned_item_card.dart';
 
 class ConfirmationView extends StatelessWidget {
-
   const ConfirmationView({
     super.key,
     required this.scannedItems,
@@ -24,7 +23,9 @@ class ConfirmationView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int selectedCount = scannedItems.where((ScannedItem i) => i.selected).length;
+    final int selectedCount = scannedItems
+        .where((ScannedItem i) => i.selected)
+        .length;
 
     return Scaffold(
       appBar: AppBar(
@@ -128,7 +129,9 @@ class ConfirmationView extends StatelessWidget {
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           child: TextButton.icon(
-                            key: const ValueKey<String>('add_item_manually_button'),
+                            key: const ValueKey<String>(
+                              'add_item_manually_button',
+                            ),
                             onPressed: onAddItemManually,
                             icon: const Icon(Icons.add_circle_outline),
                             label: const Text('Add item manually'),

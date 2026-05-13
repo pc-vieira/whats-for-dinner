@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Food {
-
   Food({
     this.id,
     required this.name,

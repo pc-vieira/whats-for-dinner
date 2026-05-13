@@ -1,11 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:whats_for_dinner/screens/my_foods_screen.dart';
-import 'package:whats_for_dinner/services/firestore_service.dart';
 import 'package:whats_for_dinner/services/auth_service.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:whats_for_dinner/services/firestore_service.dart';
 
 class MockFirestoreService extends Mock implements FirestoreService {}
 
@@ -46,31 +46,31 @@ void main() {
   }
 
   group('MyFoodsScreen', () {
-    testWidgets('displays "Please sign in" if userId is null', (tester) async {
+    testWidgets('displays "Please sign in" if userId is null', (WidgetTester tester) async {
       when(() => mockAuthService.currentUser).thenReturn(null);
       await tester.pumpWidget(createWidgetUnderTest());
       expect(find.text('Please sign in to view your foods'), findsOneWidget);
     });
 
     testWidgets('displays loading indicator while waiting for data', (
-      tester,
+      WidgetTester tester,
     ) async {
       when(
-        () => mockFirestoreService.foodsStream(any()),
-      ).thenAnswer((_) => const Stream.empty());
+        () => mockFirestoreService.foodsStream(any<String>()),
+      ).thenAnswer((_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty());
 
       await tester.pumpWidget(createWidgetUnderTest());
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
     testWidgets('displays "No foods saved yet" if list is empty', (
-      tester,
+      WidgetTester tester,
     ) async {
-      final mockSnapshot = MockQuerySnapshot();
-      when(() => mockSnapshot.docs).thenReturn([]);
+      final MockQuerySnapshot mockSnapshot = MockQuerySnapshot();
+      when(() => mockSnapshot.docs).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
       when(
-        () => mockFirestoreService.foodsStream(any()),
-      ).thenAnswer((_) => Stream.value(mockSnapshot));
+        () => mockFirestoreService.foodsStream(any<String>()),
+      ).thenAnswer((_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot));
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
@@ -78,13 +78,13 @@ void main() {
       expect(find.text('No foods saved yet'), findsOneWidget);
     });
 
-    testWidgets('categorizes and displays foods correctly', (tester) async {
-      final mockSnapshot = MockQuerySnapshot();
-      final now = DateTime.now();
+    testWidgets('categorizes and displays foods correctly', (WidgetTester tester) async {
+      final MockQuerySnapshot mockSnapshot = MockQuerySnapshot();
+      final DateTime now = DateTime.now();
 
-      final mockDoc1 = MockQueryDocumentSnapshot();
+      final MockQueryDocumentSnapshot mockDoc1 = MockQueryDocumentSnapshot();
       when(() => mockDoc1.id).thenReturn('id1');
-      when(() => mockDoc1.data()).thenReturn({
+      when(() => mockDoc1.data()).thenReturn(<String, dynamic>{
         'name': 'Expired Milk',
         'expirationDate': Timestamp.fromDate(
           now.subtract(const Duration(days: 1)),
@@ -93,36 +93,36 @@ void main() {
         'unit': 'bottle',
       });
 
-      final mockDoc2 = MockQueryDocumentSnapshot();
+      final MockQueryDocumentSnapshot mockDoc2 = MockQueryDocumentSnapshot();
       when(() => mockDoc2.id).thenReturn('id2');
-      when(() => mockDoc2.data()).thenReturn({
+      when(() => mockDoc2.data()).thenReturn(<String, dynamic>{
         'name': 'Expiring Soon Eggs',
         'expirationDate': Timestamp.fromDate(now.add(const Duration(days: 2))),
         'quantity': 6,
         'unit': 'pcs',
       });
 
-      final mockDoc3 = MockQueryDocumentSnapshot();
+      final MockQueryDocumentSnapshot mockDoc3 = MockQueryDocumentSnapshot();
       when(() => mockDoc3.id).thenReturn('id3');
-      when(() => mockDoc3.data()).thenReturn({
+      when(() => mockDoc3.data()).thenReturn(<String, dynamic>{
         'name': 'Fresh Apples',
         'expirationDate': Timestamp.fromDate(now.add(const Duration(days: 10))),
         'quantity': 5,
         'unit': 'kg',
       });
 
-      final mockDoc4 = MockQueryDocumentSnapshot();
+      final MockQueryDocumentSnapshot mockDoc4 = MockQueryDocumentSnapshot();
       when(() => mockDoc4.id).thenReturn('id4');
       when(
         () => mockDoc4.data(),
-      ).thenReturn({'name': 'No Date Bread', 'quantity': 1, 'unit': 'loaf'});
+      ).thenReturn(<String, dynamic>{'name': 'No Date Bread', 'quantity': 1, 'unit': 'loaf'});
 
       when(
         () => mockSnapshot.docs,
-      ).thenReturn([mockDoc1, mockDoc2, mockDoc3, mockDoc4]);
+      ).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[mockDoc1, mockDoc2, mockDoc3, mockDoc4]);
       when(
-        () => mockFirestoreService.foodsStream(any()),
-      ).thenAnswer((_) => Stream.value(mockSnapshot));
+        () => mockFirestoreService.foodsStream(any<String>()),
+      ).thenAnswer((_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot));
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
@@ -138,13 +138,13 @@ void main() {
     });
 
     testWidgets('navigates to AddFoodScreen when add button is pressed', (
-      tester,
+      WidgetTester tester,
     ) async {
-      final mockSnapshot = MockQuerySnapshot();
-      when(() => mockSnapshot.docs).thenReturn([]);
+      final MockQuerySnapshot mockSnapshot = MockQuerySnapshot();
+      when(() => mockSnapshot.docs).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
       when(
-        () => mockFirestoreService.foodsStream(any()),
-      ).thenAnswer((_) => Stream.value(mockSnapshot));
+        () => mockFirestoreService.foodsStream(any<String>()),
+      ).thenAnswer((_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot));
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();

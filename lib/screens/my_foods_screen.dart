@@ -8,7 +8,6 @@ import 'add_food_screen.dart';
 import 'food_detail_screen.dart';
 
 class MyFoodsScreen extends StatefulWidget {
-
   const MyFoodsScreen({super.key, this.firestoreService, this.authService});
   final FirestoreService? firestoreService;
   final AuthService? authService;
@@ -93,125 +92,137 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
             Expanded(
               child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                 stream: _firestoreService.foodsStream(userId),
-                builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<Object?>> snapshot) {
-                  if (snapshot.hasError) {
-                    return Center(child: Text('Error: ${snapshot.error}'));
-                  }
+                builder:
+                    (
+                      BuildContext context,
+                      AsyncSnapshot<QuerySnapshot<Object?>> snapshot,
+                    ) {
+                      if (snapshot.hasError) {
+                        return Center(child: Text('Error: ${snapshot.error}'));
+                      }
 
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
 
-                  final List<QueryDocumentSnapshot<Object?>> docs = snapshot.data?.docs ?? <QueryDocumentSnapshot<Object?>>[];
-                  final List<Food> foods = docs
-                      .map(
-                        (QueryDocumentSnapshot<Object?> doc) => Food.fromMap(
-                          doc.id,
-                          doc.data() as Map<String, dynamic>,
-                        ),
-                      )
-                      .toList();
+                      final List<QueryDocumentSnapshot<Object?>> docs =
+                          snapshot.data?.docs ??
+                          <QueryDocumentSnapshot<Object?>>[];
+                      final List<Food> foods = docs
+                          .map(
+                            (QueryDocumentSnapshot<Object?> doc) =>
+                                Food.fromMap(
+                                  doc.id,
+                                  doc.data() as Map<String, dynamic>,
+                                ),
+                          )
+                          .toList();
 
-                  if (foods.isEmpty) {
-                    return const Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          Icon(Icons.no_food, size: 64, color: Colors.grey),
-                          SizedBox(height: 16),
-                          Text(
-                            'No foods saved yet',
-                            style: TextStyle(fontSize: 18, color: Colors.grey),
+                      if (foods.isEmpty) {
+                        return const Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              Icon(Icons.no_food, size: 64, color: Colors.grey),
+                              SizedBox(height: 16),
+                              Text(
+                                'No foods saved yet',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    );
-                  }
-
-                  final DateTime now = DateTime.now();
-                  final List<Food> expired = <Food>[];
-                  final List<Food> expiringSoon = <Food>[];
-                  final List<Food> fresh = <Food>[];
-                  final List<Food> noDate = <Food>[];
-
-                  for (final Food food in foods) {
-                    if (food.expirationDate == null) {
-                      noDate.add(food);
-                      continue;
-                    }
-                    final int daysDiff = food.expirationDate!.difference(now).inDays;
-                    if (daysDiff < 0) {
-                      expired.add(food);
-                    } else if (daysDiff <= 3) {
-                      expiringSoon.add(food);
-                    } else {
-                      fresh.add(food);
-                    }
-                  }
-
-                  // Flatten categories for ListView.builder
-                  final List<dynamic> items = <dynamic>[];
-                  if (expiringSoon.isNotEmpty) {
-                    items.add('Expiring Soon');
-                    items.addAll(expiringSoon);
-                  }
-                  if (fresh.isNotEmpty) {
-                    items.add('Fresh Items');
-                    items.addAll(fresh);
-                  }
-                  if (noDate.isNotEmpty) {
-                    items.add('Added Recently');
-                    items.addAll(noDate);
-                  }
-                  if (expired.isNotEmpty) {
-                    items.add('Expired');
-                    items.addAll(expired);
-                  }
-
-                  return RepaintBoundary(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      itemCount: items.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        final dynamic item = items[index];
-                        if (item is String) {
-                          return _buildSectionHeader(item);
-                        }
-                        final Food f = item as Food;
-                        Color color;
-                        IconData icon;
-                        String status;
-
-                        if (expiringSoon.contains(f)) {
-                          color = colorScheme.tertiary;
-                          icon = Icons.warning_amber_rounded;
-                          status =
-                              '${f.expirationDate!.difference(now).inDays} days';
-                        } else if (fresh.contains(f)) {
-                          color = colorScheme.secondary;
-                          icon = Icons.check_circle_outline;
-                          status =
-                              '${f.expirationDate!.difference(now).inDays} days';
-                        } else if (expired.contains(f)) {
-                          color = Colors.redAccent;
-                          icon = Icons.cancel_outlined;
-                          status = 'Expired';
-                        } else {
-                          color = Colors.grey;
-                          icon = Icons.help_outline;
-                          status = '--';
-                        }
-
-                        return FoodPill(
-                          food: f,
-                          color: color,
-                          icon: icon,
-                          status: status,
                         );
-                      },
-                    ),
-                  );
-                },
+                      }
+
+                      final DateTime now = DateTime.now();
+                      final List<Food> expired = <Food>[];
+                      final List<Food> expiringSoon = <Food>[];
+                      final List<Food> fresh = <Food>[];
+                      final List<Food> noDate = <Food>[];
+
+                      for (final Food food in foods) {
+                        if (food.expirationDate == null) {
+                          noDate.add(food);
+                          continue;
+                        }
+                        final int daysDiff = food.expirationDate!
+                            .difference(now)
+                            .inDays;
+                        if (daysDiff < 0) {
+                          expired.add(food);
+                        } else if (daysDiff <= 3) {
+                          expiringSoon.add(food);
+                        } else {
+                          fresh.add(food);
+                        }
+                      }
+
+                      // Flatten categories for ListView.builder
+                      final List<dynamic> items = <dynamic>[];
+                      if (expiringSoon.isNotEmpty) {
+                        items.add('Expiring Soon');
+                        items.addAll(expiringSoon);
+                      }
+                      if (fresh.isNotEmpty) {
+                        items.add('Fresh Items');
+                        items.addAll(fresh);
+                      }
+                      if (noDate.isNotEmpty) {
+                        items.add('Added Recently');
+                        items.addAll(noDate);
+                      }
+                      if (expired.isNotEmpty) {
+                        items.add('Expired');
+                        items.addAll(expired);
+                      }
+
+                      return RepaintBoundary(
+                        child: ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          itemCount: items.length,
+                          itemBuilder: (BuildContext context, int index) {
+                            final dynamic item = items[index];
+                            if (item is String) {
+                              return _buildSectionHeader(item);
+                            }
+                            final Food f = item as Food;
+                            Color color;
+                            IconData icon;
+                            String status;
+
+                            if (expiringSoon.contains(f)) {
+                              color = colorScheme.tertiary;
+                              icon = Icons.warning_amber_rounded;
+                              status =
+                                  '${f.expirationDate!.difference(now).inDays} days';
+                            } else if (fresh.contains(f)) {
+                              color = colorScheme.secondary;
+                              icon = Icons.check_circle_outline;
+                              status =
+                                  '${f.expirationDate!.difference(now).inDays} days';
+                            } else if (expired.contains(f)) {
+                              color = Colors.redAccent;
+                              icon = Icons.cancel_outlined;
+                              status = 'Expired';
+                            } else {
+                              color = Colors.grey;
+                              icon = Icons.help_outline;
+                              status = '--';
+                            }
+
+                            return FoodPill(
+                              food: f,
+                              color: color,
+                              icon: icon,
+                              status: status,
+                            );
+                          },
+                        ),
+                      );
+                    },
               ),
             ),
           ],
@@ -235,12 +246,14 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
   }
 
   Future<void> _navigateToAddFood(BuildContext context) async {
-    final dynamic result = await Navigator.of(
-      context,
-    ).push<dynamic>(MaterialPageRoute<dynamic>(builder: (BuildContext context) => AddFoodScreen(
-      firestoreService: _firestoreService,
-      authService: _authService,
-    )));
+    final dynamic result = await Navigator.of(context).push<dynamic>(
+      MaterialPageRoute<dynamic>(
+        builder: (BuildContext context) => AddFoodScreen(
+          firestoreService: _firestoreService,
+          authService: _authService,
+        ),
+      ),
+    );
     if (result == true && context.mounted) {
       ScaffoldMessenger.of(
         context,
@@ -250,7 +263,6 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
 }
 
 class FoodPill extends StatelessWidget {
-
   const FoodPill({
     super.key,
     required this.food,
@@ -271,7 +283,9 @@ class FoodPill extends StatelessWidget {
       onTap: () {
         Navigator.push<void>(
           context,
-          MaterialPageRoute<void>(builder: (BuildContext context) => FoodDetailScreen(food: food)),
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) => FoodDetailScreen(food: food),
+          ),
         );
       },
       child: Container(
@@ -332,6 +346,4 @@ class FoodPill extends StatelessWidget {
       ),
     );
   }
-
-
 }

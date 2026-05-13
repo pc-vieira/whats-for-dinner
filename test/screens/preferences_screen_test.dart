@@ -36,23 +36,23 @@ void main() {
   }
 
   group('PreferencesScreen', () {
-    testWidgets('loads and displays user allergies', (tester) async {
+    testWidgets('loads and displays user allergies', (WidgetTester tester) async {
       when(
         () => mockFirestoreService.getUserAllergiesStream('test_user'),
-      ).thenAnswer((_) => Stream.value(['Peanuts', 'Dairy']));
+      ).thenAnswer((_) => Stream<List<String>>.value(<String>['Peanuts', 'Dairy']));
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pump(); // Start stream
       await tester.pump(); // Update state
 
-      final peanutCheckbox = tester.widget<CheckboxListTile>(
-        find.byKey(const ValueKey('allergy_checkbox_Peanuts')),
+      final CheckboxListTile peanutCheckbox = tester.widget<CheckboxListTile>(
+        find.byKey(const ValueKey<String>('allergy_checkbox_Peanuts')),
       );
-      final dairyCheckbox = tester.widget<CheckboxListTile>(
-        find.byKey(const ValueKey('allergy_checkbox_Dairy')),
+      final CheckboxListTile dairyCheckbox = tester.widget<CheckboxListTile>(
+        find.byKey(const ValueKey<String>('allergy_checkbox_Dairy')),
       );
-      final eggsCheckbox = tester.widget<CheckboxListTile>(
-        find.byKey(const ValueKey('allergy_checkbox_Eggs')),
+      final CheckboxListTile eggsCheckbox = tester.widget<CheckboxListTile>(
+        find.byKey(const ValueKey<String>('allergy_checkbox_Eggs')),
       );
 
       expect(peanutCheckbox.value, isTrue);
@@ -60,10 +60,10 @@ void main() {
       expect(eggsCheckbox.value, isFalse);
     });
 
-    testWidgets('saves allergies when save button is pressed', (tester) async {
+    testWidgets('saves allergies when save button is pressed', (WidgetTester tester) async {
       when(
         () => mockFirestoreService.getUserAllergiesStream('test_user'),
-      ).thenAnswer((_) => Stream.value([]));
+      ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
       when(
         () => mockFirestoreService.updateUserAllergies(any(), any()),
       ).thenAnswer((_) async {});
@@ -84,10 +84,10 @@ void main() {
         findsOneWidget,
       );
 
-      await tester.tap(find.byKey(const ValueKey('allergy_checkbox_Peanuts')));
+      await tester.tap(find.byKey(const ValueKey<String>('allergy_checkbox_Peanuts')));
       await tester.pump();
 
-      final saveButtonFinder = find.byIcon(Icons.save);
+      final Finder saveButtonFinder = find.byIcon(Icons.save);
       await tester.tap(saveButtonFinder);
       await tester.pump(); // Start save process
       await tester.pump(); // Process save completion
@@ -97,7 +97,7 @@ void main() {
 
       verify(
         () =>
-            mockFirestoreService.updateUserAllergies('test_user', ['Peanuts']),
+            mockFirestoreService.updateUserAllergies('test_user', <String>['Peanuts']),
       ).called(1);
     });
   });

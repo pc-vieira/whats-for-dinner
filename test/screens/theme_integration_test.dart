@@ -29,8 +29,9 @@ void main() {
 
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
     when(() => mockUser.uid).thenReturn('test_user');
-    when(() => mockFirestoreService.getUserAllergiesStream(any()))
-        .thenAnswer((_) => Stream<List<String>>.value(<String>[]));
+    when(
+      () => mockFirestoreService.getUserAllergiesStream(any()),
+    ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
   });
 
   Widget createProfileScreen(ThemeProvider themeProvider) {
@@ -46,7 +47,9 @@ void main() {
   }
 
   testWidgets('Profile screen toggles light mode', (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{'theme_mode': 'dark'});
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'theme_mode': 'dark',
+    });
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final ThemeProvider themeProvider = ThemeProvider(prefs);
 
@@ -56,7 +59,9 @@ void main() {
     // Initially in dark mode (as set in preferences)
     // Note: The SwitchListTile value is !themeProvider.isDarkMode
     // So if isDarkMode is true, value is false.
-    final Finder switchFinder = find.byKey(const ValueKey<String>('light_mode_switch'));
+    final Finder switchFinder = find.byKey(
+      const ValueKey<String>('light_mode_switch'),
+    );
     expect(switchFinder, findsOneWidget);
 
     Switch lightSwitch = tester.widget<Switch>(
@@ -81,7 +86,9 @@ void main() {
     WidgetTester tester,
   ) async {
     // 1. Set light mode in preferences
-    SharedPreferences.setMockInitialValues(<String, Object>{'theme_mode': 'light'});
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'theme_mode': 'light',
+    });
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final ThemeProvider themeProvider = ThemeProvider(prefs);
 
@@ -117,8 +124,12 @@ void main() {
     // But since I used a simple MaterialApp for the test home, I'll just check brightness.
   });
 
-  testWidgets('App-wide theme changes when toggle is called', (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{'theme_mode': 'dark'});
+  testWidgets('App-wide theme changes when toggle is called', (
+    WidgetTester tester,
+  ) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'theme_mode': 'dark',
+    });
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final ThemeProvider themeProvider = ThemeProvider(prefs);
 
@@ -126,16 +137,20 @@ void main() {
       ChangeNotifierProvider<ThemeProvider>.value(
         value: themeProvider,
         child: Consumer<ThemeProvider>(
-          builder: (BuildContext context, ThemeProvider provider, Widget? child) {
-            return MaterialApp(
-              themeMode: provider.themeMode,
-              theme: ThemeData(brightness: Brightness.light),
-              darkTheme: ThemeData(brightness: Brightness.dark),
-              home: Scaffold(
-                body: Builder(builder: (BuildContext context) => Text('Brightness: ${Theme.of(context).brightness}')),
-              ),
-            );
-          },
+          builder:
+              (BuildContext context, ThemeProvider provider, Widget? child) {
+                return MaterialApp(
+                  themeMode: provider.themeMode,
+                  theme: ThemeData(brightness: Brightness.light),
+                  darkTheme: ThemeData(brightness: Brightness.dark),
+                  home: Scaffold(
+                    body: Builder(
+                      builder: (BuildContext context) =>
+                          Text('Brightness: ${Theme.of(context).brightness}'),
+                    ),
+                  ),
+                );
+              },
         ),
       ),
     );

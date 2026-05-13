@@ -106,7 +106,6 @@ class ViewfinderPainter extends CustomPainter {
 }
 
 class ReceiptViewfinderPainter extends CustomPainter {
-
   const ReceiptViewfinderPainter({
     this.wScale = 1.0,
     this.hScale = 1.0,

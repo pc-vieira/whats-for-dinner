@@ -12,12 +12,11 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 /// await service.close();
 /// ```
 class OcrService {
-
   /// Creates an [OcrService]. You can optionally provide a [recognizer]
   /// for unit testing (mocking).
   OcrService({TextRecognizer? recognizer})
-      : _recognizer = recognizer ??
-            TextRecognizer(script: TextRecognitionScript.latin);
+    : _recognizer =
+          recognizer ?? TextRecognizer(script: TextRecognitionScript.latin);
   final TextRecognizer _recognizer;
 
   /// Processes the image at [imagePath] and returns every non-empty
@@ -28,7 +27,9 @@ class OcrService {
         return <String>[]; // ML Kit Text Recognition does not support Web yet
       }
       final InputImage inputImage = InputImage.fromFile(File(imagePath));
-      final RecognizedText recognizedText = await _recognizer.processImage(inputImage);
+      final RecognizedText recognizedText = await _recognizer.processImage(
+        inputImage,
+      );
 
       final List<String> lines = <String>[];
       for (final TextBlock block in recognizedText.blocks) {

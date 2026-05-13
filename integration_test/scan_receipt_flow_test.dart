@@ -51,7 +51,9 @@ void main() {
     const MethodChannel methodChannel = MethodChannel(
       'dev.steenbakker.mobile_scanner/scanner/method',
     );
-    messenger.setMockMethodCallHandler(methodChannel, (MethodCall methodCall) async {
+    messenger.setMockMethodCallHandler(methodChannel, (
+      MethodCall methodCall,
+    ) async {
       if (methodCall.method == 'state') return 1;
       if (methodCall.method == 'start') {
         return <String, double>{'width': 640.0, 'height': 480.0};
@@ -99,10 +101,12 @@ void main() {
 
     // Mock firestore
     final MockQuerySnapshot mockSnapshot = MockQuerySnapshot();
-    when(() => mockSnapshot.docs).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
     when(
-      () => mockFirestoreService.foodsStream(any()),
-    ).thenAnswer((_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot));
+      () => mockSnapshot.docs,
+    ).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
+    when(() => mockFirestoreService.foodsStream(any())).thenAnswer(
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
+    );
     when(
       () => mockFirestoreService.getSuggestedRecipes(any()),
     ).thenAnswer((_) async => <Map<String, dynamic>>[]);
@@ -185,49 +189,55 @@ void main() {
   });
 
   group('OCR Scan - Entry Point', () {
-    testWidgets(
-      'should show a Scan entry point after login',
-      (WidgetTester tester) async {
-        await launchAndLogin(tester);
+    testWidgets('should show a Scan entry point after login', (
+      WidgetTester tester,
+    ) async {
+      await launchAndLogin(tester);
 
-        // The scan entry point is either a nav key or a HomeScreen button
-        final bool hasScanNavKey =
-            find.byKey(const ValueKey<String>('scan_receipt_button')).evaluate().isNotEmpty;
-        final bool hasScanFab =
-            find.byIcon(Icons.qr_code_scanner).evaluate().isNotEmpty;
+      // The scan entry point is either a nav key or a HomeScreen button
+      final bool hasScanNavKey = find
+          .byKey(const ValueKey<String>('scan_receipt_button'))
+          .evaluate()
+          .isNotEmpty;
+      final bool hasScanFab = find
+          .byIcon(Icons.qr_code_scanner)
+          .evaluate()
+          .isNotEmpty;
 
-        expect(hasScanNavKey || hasScanFab, isTrue,
-            reason: 'A scan entry point must be visible after login');
-      },
-    );
+      expect(
+        hasScanNavKey || hasScanFab,
+        isTrue,
+        reason: 'A scan entry point must be visible after login',
+      );
+    });
 
-    testWidgets(
-      'should show Scan label or icon after login',
-      (WidgetTester tester) async {
-        await launchAndLogin(tester);
+    testWidgets('should show Scan label or icon after login', (
+      WidgetTester tester,
+    ) async {
+      await launchAndLogin(tester);
 
-        // Check for either "Scan Food" button text or the scanner icon
-        final bool hasScanText = find.text('Scan Food').evaluate().isNotEmpty;
-        final bool hasScanIcon =
-            find.byIcon(Icons.qr_code_scanner).evaluate().isNotEmpty;
+      // Check for either "Scan Food" button text or the scanner icon
+      final bool hasScanText = find.text('Scan Food').evaluate().isNotEmpty;
+      final bool hasScanIcon = find
+          .byIcon(Icons.qr_code_scanner)
+          .evaluate()
+          .isNotEmpty;
 
-        expect(hasScanText || hasScanIcon, isTrue);
-      },
-    );
+      expect(hasScanText || hasScanIcon, isTrue);
+    });
 
-    testWidgets(
-      'should show Scan Food button with correct ValueKey',
-      (WidgetTester tester) async {
-        await launchAndLogin(tester);
+    testWidgets('should show Scan Food button with correct ValueKey', (
+      WidgetTester tester,
+    ) async {
+      await launchAndLogin(tester);
 
-        // If the HomeScreen is shown, 'scan_receipt_button' must exist
-        if (find.text('Scan Food').evaluate().isNotEmpty) {
-          expect(
-            find.byKey(const ValueKey<String>('scan_receipt_button')),
-            findsOneWidget,
-          );
-        }
-      },
-    );
+      // If the HomeScreen is shown, 'scan_receipt_button' must exist
+      if (find.text('Scan Food').evaluate().isNotEmpty) {
+        expect(
+          find.byKey(const ValueKey<String>('scan_receipt_button')),
+          findsOneWidget,
+        );
+      }
+    });
   });
 }

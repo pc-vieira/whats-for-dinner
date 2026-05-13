@@ -310,9 +310,18 @@ void main() {
       expect(find.text("What's For Dinner"), findsOneWidget);
       expect(find.byIcon(Icons.restaurant_menu), findsOneWidget);
       expect(find.text('Manage your food and recipes'), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('view_recipes_button')), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('my_foods_button')), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('open_camera_button')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('view_recipes_button')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('my_foods_button')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('open_camera_button')),
+        findsOneWidget,
+      );
       expect(find.byIcon(Icons.logout), findsOneWidget);
     });
   });

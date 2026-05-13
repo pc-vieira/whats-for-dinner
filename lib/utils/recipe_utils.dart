@@ -5,8 +5,8 @@ class RecipeUtils {
     List<String> expiringIngredients,
   ) {
     return recipeIngredients.any(
-      (ing) => expiringIngredients.any(
-        (exp) =>
+      (dynamic ing) => expiringIngredients.any(
+        (String exp) =>
             ing.toString().toLowerCase().contains(exp.toLowerCase()) ||
             exp.toLowerCase().contains(ing.toString().toLowerCase()),
       ),

@@ -6,7 +6,6 @@ import '../services/theme_provider.dart';
 import 'preferences_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
-
   const ProfileScreen({super.key, this.authService});
   final AuthService? authService;
 
@@ -92,22 +91,27 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 24),
             _buildSection(context, 'Preferences', <Widget>[
               Consumer<ThemeProvider>(
-                builder: (BuildContext context, ThemeProvider themeProvider, Widget? child) {
-                  return SwitchListTile(
-                    key: const ValueKey<String>('light_mode_switch'),
-                    title: const Text('Light Mode'),
-                    secondary: Icon(
-                      themeProvider.isDarkMode
-                          ? Icons.dark_mode_outlined
-                          : Icons.light_mode_outlined,
-                      color: Colors.grey,
-                    ),
-                    value: !themeProvider.isDarkMode,
-                    onChanged: (bool value) {
-                      themeProvider.toggleTheme(!value);
+                builder:
+                    (
+                      BuildContext context,
+                      ThemeProvider themeProvider,
+                      Widget? child,
+                    ) {
+                      return SwitchListTile(
+                        key: const ValueKey<String>('light_mode_switch'),
+                        title: const Text('Light Mode'),
+                        secondary: Icon(
+                          themeProvider.isDarkMode
+                              ? Icons.dark_mode_outlined
+                              : Icons.light_mode_outlined,
+                          color: Colors.grey,
+                        ),
+                        value: !themeProvider.isDarkMode,
+                        onChanged: (bool value) {
+                          themeProvider.toggleTheme(!value);
+                        },
+                      );
                     },
-                  );
-                },
               ),
               _buildListTile(
                 context,
@@ -118,7 +122,8 @@ class ProfileScreen extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute<void>(
-                      builder: (BuildContext context) => const PreferencesScreen(),
+                      builder: (BuildContext context) =>
+                          const PreferencesScreen(),
                     ),
                   );
                 },

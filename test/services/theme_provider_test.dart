@@ -17,7 +17,9 @@ void main() {
     });
 
     test('Initial theme is light when light preference is saved', () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{'theme_mode': 'light'});
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'theme_mode': 'light',
+      });
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final ThemeProvider themeProvider = ThemeProvider(prefs);
 

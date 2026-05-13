@@ -1,7 +1,8 @@
 import 'dart:math';
 
 class RecipeData {
-  static final List<Map<String, dynamic>> sampleRecipes = <Map<String, dynamic>>[
+  static final List<Map<String, dynamic>>
+  sampleRecipes = <Map<String, dynamic>>[
     <String, dynamic>{
       'title': 'Beef Pho',
       'category': 'Beef',

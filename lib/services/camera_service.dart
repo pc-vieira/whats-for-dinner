@@ -6,7 +6,6 @@ abstract class CameraService {
 }
 
 class RealCameraService implements CameraService {
-
   RealCameraService({ImagePicker? picker}) : _picker = picker ?? ImagePicker();
   final ImagePicker _picker;
 

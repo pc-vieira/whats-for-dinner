@@ -44,20 +44,20 @@ void main() {
   }
 
   group('RecipeDetailScreen - Reviews', () {
-    final recipe = {
+    final Map<String, dynamic> recipe = <String, dynamic>{
       'id': 'r1',
       'title': 'Test Recipe',
-      'ingredients': [],
-      'reviews': [],
+      'ingredients': <dynamic>[],
+      'reviews': <dynamic>[],
       'averageRating': 0.0,
     };
 
     testWidgets('should display "No reviews yet" when reviews list is empty', (
-      tester,
+      WidgetTester tester,
     ) async {
       when(
         () => mockFirestoreService.getRecipeStream(any()),
-      ).thenAnswer((_) => Stream.value(MockDocumentSnapshot()));
+      ).thenAnswer((Invocation _) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(MockDocumentSnapshot()));
 
       await tester.pumpWidget(createWidgetUnderTest(recipe));
       await tester.pumpAndSettle();
@@ -68,11 +68,11 @@ void main() {
       );
     });
 
-    testWidgets('should display existing reviews', (tester) async {
-      final mockDoc = MockDocumentSnapshot();
-      when(() => mockDoc.data()).thenReturn({
-        'reviews': [
-          {
+    testWidgets('should display existing reviews', (WidgetTester tester) async {
+      final MockDocumentSnapshot mockDoc = MockDocumentSnapshot();
+      when(() => mockDoc.data()).thenReturn(<String, dynamic>{
+        'reviews': <Map<String, dynamic>>[
+          <String, dynamic>{
             'userId': 'other_user',
             'rating': 5.0,
             'comment': 'Amazing!',
@@ -85,7 +85,7 @@ void main() {
 
       when(
         () => mockFirestoreService.getRecipeStream(any()),
-      ).thenAnswer((_) => Stream.value(mockDoc));
+      ).thenAnswer((Invocation _) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDoc));
 
       await tester.pumpWidget(createWidgetUnderTest(recipe));
       await tester.pumpAndSettle();
@@ -94,17 +94,17 @@ void main() {
       expect(find.text('Amazing!'), findsOneWidget);
     });
 
-    testWidgets('should allow submitting a review', (tester) async {
+    testWidgets('should allow submitting a review', (WidgetTester tester) async {
       await tester.binding.setSurfaceSize(const Size(800, 1200));
 
-      final mockDoc = MockDocumentSnapshot();
+      final MockDocumentSnapshot mockDoc = MockDocumentSnapshot();
       when(
         () => mockDoc.data(),
-      ).thenReturn({'reviews': [], 'averageRating': 0.0});
+      ).thenReturn(<String, dynamic>{'reviews': <dynamic>[], 'averageRating': 0.0});
 
       when(
         () => mockFirestoreService.getRecipeStream(any()),
-      ).thenAnswer((_) => Stream.value(mockDoc));
+      ).thenAnswer((Invocation _) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDoc));
       when(
         () => mockFirestoreService.addReview(any(), any()),
       ).thenAnswer((_) async {});
@@ -117,13 +117,13 @@ void main() {
       await tester.pump();
 
       // Ensure the stars are visible (scroll if necessary)
-      final starsFinder = find.byIcon(Icons.star_border).at(3);
+      final Finder starsFinder = find.byIcon(Icons.star_border).at(3);
       await tester.ensureVisible(starsFinder);
       await tester.tap(starsFinder);
       await tester.pump();
 
       // Ensure submit button is visible
-      final submitFinder = find.text('Submit Review');
+      final Finder submitFinder = find.text('Submit Review');
       await tester.ensureVisible(submitFinder);
       await tester.tap(submitFinder);
       await tester.pumpAndSettle();

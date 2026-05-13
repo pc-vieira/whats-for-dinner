@@ -8,7 +8,7 @@ import '../services/auth_service.dart';
 
 class FoodDetailScreen extends StatelessWidget {
   const FoodDetailScreen({
-    super.key, 
+    super.key,
     required this.food,
     this.firestoreService,
     this.authService,
@@ -19,7 +19,8 @@ class FoodDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final FirestoreService firestoreService = this.firestoreService ?? FirestoreService();
+    final FirestoreService firestoreService =
+        this.firestoreService ?? FirestoreService();
     final AuthService authService = this.authService ?? AuthService();
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final DateTime now = DateTime.now();
@@ -183,7 +184,7 @@ class FoodDetailScreen extends StatelessWidget {
     IconData icon,
   ) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
-    
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(

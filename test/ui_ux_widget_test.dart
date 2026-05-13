@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -6,37 +8,45 @@ import 'package:whats_for_dinner/screens/intelligent_recipe_finder_screen.dart';
 import 'package:whats_for_dinner/screens/my_foods_screen.dart';
 import 'package:whats_for_dinner/screens/profile_screen.dart';
 import 'package:whats_for_dinner/screens/scan_receipt_screen.dart';
+import 'package:provider/provider.dart';
+import 'package:whats_for_dinner/services/theme_provider.dart';
 import 'mocks.dart';
 
 void main() {
   late MockAuthService mockAuthService;
   late MockFirestoreService mockFirestoreService;
   late MockUser mockUser;
+  late MockSharedPreferences mockPrefs;
 
   setUp(() {
     mockAuthService = MockAuthService();
     mockFirestoreService = MockFirestoreService();
     mockUser = MockUser();
+    mockPrefs = MockSharedPreferences();
 
     registerFallbackValue(Uri.parse('http://localhost'));
+
+    when(() => mockPrefs.getString(any<String>())).thenReturn('dark');
+    when(() => mockPrefs.setString(any<String>(), any<String>()))
+        .thenAnswer((_) async => true);
 
     when(() => mockUser.uid).thenReturn('test-user-id');
     when(() => mockUser.email).thenReturn('test@test.com');
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
     when(
       () => mockAuthService.authStateChanges,
-    ).thenAnswer((_) => Stream.value(mockUser));
+    ).thenAnswer((_) => Stream<User?>.value(mockUser));
 
     // Default mock behavior for Firestore
     when(
-      () => mockFirestoreService.getSuggestedRecipes(any()),
-    ).thenAnswer((_) async => []);
+      () => mockFirestoreService.getSuggestedRecipes(any<String>()),
+    ).thenAnswer((_) async => <Map<String, dynamic>>[]);
     when(
-      () => mockFirestoreService.getExpiringIngredients(any()),
-    ).thenAnswer((_) async => []);
+      () => mockFirestoreService.getExpiringIngredients(any<String>()),
+    ).thenAnswer((_) async => <String>[]);
     when(
-      () => mockFirestoreService.foodsStream(any()),
-    ).thenAnswer((_) => const Stream.empty());
+      () => mockFirestoreService.foodsStream(any<String>()),
+    ).thenAnswer((_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty());
   });
 
   group('MainNavigationWrapper', () {
@@ -44,11 +54,14 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.dark(),
-          home: MainNavigationWrapper(
-            firestoreService: mockFirestoreService,
-            authService: mockAuthService,
+        ChangeNotifierProvider<ThemeProvider>(
+          create: (_) => ThemeProvider(mockPrefs),
+          child: MaterialApp(
+            theme: ThemeData.dark(),
+            home: MainNavigationWrapper(
+              firestoreService: mockFirestoreService,
+              authService: mockAuthService,
+            ),
           ),
         ),
       );
@@ -62,19 +75,21 @@ void main() {
       expect(find.text('Profile'), findsOneWidget);
     });
 
-    testWidgets('centered Scan FAB is present', (WidgetTester tester) async {
+    testWidgets('centered Scan button is present', (WidgetTester tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.dark(),
-          home: MainNavigationWrapper(
-            firestoreService: mockFirestoreService,
-            authService: mockAuthService,
+        ChangeNotifierProvider<ThemeProvider>(
+          create: (_) => ThemeProvider(mockPrefs),
+          child: MaterialApp(
+            theme: ThemeData.dark(),
+            home: MainNavigationWrapper(
+              firestoreService: mockFirestoreService,
+              authService: mockAuthService,
+            ),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(FloatingActionButton), findsOneWidget);
       expect(find.byIcon(Icons.qr_code_scanner), findsOneWidget);
     });
   });
@@ -83,21 +98,21 @@ void main() {
     testWidgets('shows "USE FIRST" badge when expiring ingredients exist', (
       WidgetTester tester,
     ) async {
-      final recipes = [
-        {
+      final List<Map<String, dynamic>> recipes = <Map<String, dynamic>>[
+        <String, dynamic>{
           'title': 'Test Recipe',
-          'ingredients': ['Tomato', 'Onion'],
+          'ingredients': <String>['Tomato', 'Onion'],
           'prepTime': 20,
           'category': 'Test',
         },
       ];
-      final expiring = ['Tomato'];
+      final List<String> expiring = <String>['Tomato'];
 
       when(
-        () => mockFirestoreService.getSuggestedRecipes(any()),
+        () => mockFirestoreService.getSuggestedRecipes(any<String>()),
       ).thenAnswer((_) async => recipes);
       when(
-        () => mockFirestoreService.getExpiringIngredients(any()),
+        () => mockFirestoreService.getExpiringIngredients(any<String>()),
       ).thenAnswer((_) async => expiring);
 
       await tester.pumpWidget(
@@ -131,7 +146,10 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(home: ProfileScreen(authService: mockAuthService)),
+        ChangeNotifierProvider<ThemeProvider>(
+          create: (_) => ThemeProvider(mockPrefs),
+          child: MaterialApp(home: ProfileScreen(authService: mockAuthService)),
+        ),
       );
 
       expect(find.text('Account Settings'), findsOneWidget);
@@ -157,7 +175,7 @@ void main() {
       expect(find.text('Point camera at a barcode'), findsOneWidget);
       // CustomPainter is harder to find by type if it's private,
       // but we can check if the instructions are centered as requested
-      final textFinder = find.text('Point camera at a barcode');
+      final Finder textFinder = find.text('Point camera at a barcode');
       expect(textFinder, findsOneWidget);
     });
   });

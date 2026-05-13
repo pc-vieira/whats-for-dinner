@@ -7,8 +7,8 @@ import 'package:whats_for_dinner/main.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  const testEmail = 'email@gmail.com';
-  const testPassword = 'asdasdasd';
+  const String testEmail = 'email@gmail.com';
+  const String testPassword = 'asdasdasd';
 
   setUpAll(() async {
     await Firebase.initializeApp();

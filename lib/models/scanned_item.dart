@@ -1,6 +1,5 @@
 /// Represents a food item detected from a barcode or OCR receipt scan.
 class ScannedItem {
-
   ScannedItem({
     required this.name,
     this.quantity = '1',

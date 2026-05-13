@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../logic/recipe_engine.dart';
 
 class FirestoreService {
-
   FirestoreService({FirebaseFirestore? db})
     : _db = db ?? FirebaseFirestore.instance;
   final FirebaseFirestore _db;
@@ -11,9 +10,10 @@ class FirestoreService {
     return _db.collection('users').doc(userId).collection('foods');
   }
 
-
   Stream<List<String>> getUserAllergiesStream(String userId) {
-    return _db.collection('users').doc(userId).snapshots().map((DocumentSnapshot<Map<String, dynamic>> snapshot) {
+    return _db.collection('users').doc(userId).snapshots().map((
+      DocumentSnapshot<Map<String, dynamic>> snapshot,
+    ) {
       if (snapshot.exists && snapshot.data() != null) {
         final Map<String, dynamic> data = snapshot.data()!;
         return List<String>.from(data['allergies'] ?? <dynamic>[]);
@@ -32,7 +32,10 @@ class FirestoreService {
     return _db.collection('recipes');
   }
 
-  Future<DocumentReference<Map<String, dynamic>>> addFood(String userId, Map<String, dynamic> data) {
+  Future<DocumentReference<Map<String, dynamic>>> addFood(
+    String userId,
+    Map<String, dynamic> data,
+  ) {
     return _userFoods(userId).add(data);
   }
 
@@ -47,9 +50,12 @@ class FirestoreService {
   }
 
   Future<void> clearAllFoods(String userId) async {
-    final QuerySnapshot<Map<String, dynamic>> snapshot = await _userFoods(userId).get();
+    final QuerySnapshot<Map<String, dynamic>> snapshot = await _userFoods(
+      userId,
+    ).get();
     final WriteBatch batch = _db.batch();
-    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in snapshot.docs) {
+    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+        in snapshot.docs) {
       batch.delete(doc.reference);
     }
     await batch.commit();
@@ -66,7 +72,9 @@ class FirestoreService {
   }
 
   Future<bool> hasRecipes() async {
-    final QuerySnapshot<Map<String, dynamic>> snapshot = await recipes.limit(1).get();
+    final QuerySnapshot<Map<String, dynamic>> snapshot = await recipes
+        .limit(1)
+        .get();
     return snapshot.docs.isNotEmpty;
   }
 
@@ -82,7 +90,6 @@ class FirestoreService {
     }
     await batch.commit();
   }
-
 
   Future<List<Map<String, dynamic>>> getSuggestedRecipes(String userId) async {
     // 1. Fetch user's pantry items
@@ -104,14 +111,20 @@ class FirestoreService {
     if (pantryItems.isEmpty) return <Map<String, dynamic>>[];
 
     // 2. Fetch user's allergies for filtering
-    final DocumentSnapshot<Map<String, dynamic>> userSnapshot = await _db.collection('users').doc(userId).get();
+    final DocumentSnapshot<Map<String, dynamic>> userSnapshot = await _db
+        .collection('users')
+        .doc(userId)
+        .get();
     final List<String> userAllergies = List<String>.from(
       userSnapshot.data()?['allergies'] ?? <dynamic>[],
     );
 
     // 3. Fetch all recipes
-    final QuerySnapshot<Map<String, dynamic>> recipesSnapshot = await recipes.get();
-    final List<Map<String, dynamic>> allRecipes = recipesSnapshot.docs.map((QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+    final QuerySnapshot<Map<String, dynamic>> recipesSnapshot = await recipes
+        .get();
+    final List<Map<String, dynamic>> allRecipes = recipesSnapshot.docs.map((
+      QueryDocumentSnapshot<Map<String, dynamic>> doc,
+    ) {
       final Map<String, dynamic> data = doc.data();
       data['id'] = doc.id;
       return data;
@@ -131,9 +144,12 @@ class FirestoreService {
     final Set<String> expiringNames = <String>{};
     final DateTime now = DateTime.now();
 
-    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in userFoodsSnapshot.docs) {
+    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+        in userFoodsSnapshot.docs) {
       final Map<String, dynamic> data = doc.data();
-      final Map<String, String> parsed = RecipeEngine.parseIngredient(data['name']);
+      final Map<String, String> parsed = RecipeEngine.parseIngredient(
+        data['name'],
+      );
       final String name = (parsed['name'] ?? '').trim();
 
       // Check expiration
@@ -159,17 +175,24 @@ class FirestoreService {
   }
 
   Future<void> addReview(String recipeId, Map<String, dynamic> review) async {
-    final DocumentReference<Map<String, dynamic>> docRef = recipes.doc(recipeId);
+    final DocumentReference<Map<String, dynamic>> docRef = recipes.doc(
+      recipeId,
+    );
     await _db.runTransaction((Transaction transaction) async {
-      final DocumentSnapshot<Map<String, dynamic>> doc = await transaction.get(docRef);
+      final DocumentSnapshot<Map<String, dynamic>> doc = await transaction.get(
+        docRef,
+      );
       if (!doc.exists) return;
 
       final Map<String, dynamic> data = doc.data()!;
-      final List<Map<String, dynamic>> reviews = List<Map<String, dynamic>>.from(data['reviews'] ?? <dynamic>[]);
+      final List<Map<String, dynamic>> reviews =
+          List<Map<String, dynamic>>.from(data['reviews'] ?? <dynamic>[]);
 
       final dynamic userId = review['userId'];
       if (userId != null && userId.toString().isNotEmpty) {
-        final int existingIndex = reviews.indexWhere((Map<String, dynamic> r) => r['userId'] == userId);
+        final int existingIndex = reviews.indexWhere(
+          (Map<String, dynamic> r) => r['userId'] == userId,
+        );
         if (existingIndex != -1) {
           reviews[existingIndex] = review;
         } else {
@@ -182,9 +205,12 @@ class FirestoreService {
       final int totalReviews = reviews.length;
       final double ratingSum = reviews.fold<double>(
         0.0,
-        (double acc, Map<String, dynamic> rev) => acc + (rev['rating'] as num).toDouble(),
+        (double acc, Map<String, dynamic> rev) =>
+            acc + (rev['rating'] as num).toDouble(),
       );
-      final double averageRating = totalReviews > 0 ? ratingSum / totalReviews : 0.0;
+      final double averageRating = totalReviews > 0
+          ? ratingSum / totalReviews
+          : 0.0;
 
       transaction.update(docRef, <Object, Object?>{
         'reviews': reviews,
@@ -196,8 +222,12 @@ class FirestoreService {
   Future<void> clearAllReviews() async {
     final QuerySnapshot<Map<String, dynamic>> snapshot = await recipes.get();
     final WriteBatch batch = _db.batch();
-    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in snapshot.docs) {
-      batch.update(doc.reference, <Object, Object?>{'reviews': <dynamic>[], 'averageRating': 0.0});
+    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+        in snapshot.docs) {
+      batch.update(doc.reference, <Object, Object?>{
+        'reviews': <dynamic>[],
+        'averageRating': 0.0,
+      });
     }
     await batch.commit();
   }

@@ -60,7 +60,11 @@ void main() {
     // ── Mutability ────────────────────────────────────────────────────────
 
     test('mutable fields can be updated after construction', () {
-      final ScannedItem item = ScannedItem(name: 'Original', quantity: '1', selected: true);
+      final ScannedItem item = ScannedItem(
+        name: 'Original',
+        quantity: '1',
+        selected: true,
+      );
 
       item.name = 'Updated';
       item.quantity = '3';
@@ -129,12 +133,18 @@ void main() {
     });
 
     test('handles very large quantity strings', () {
-      final ScannedItem item = ScannedItem(name: 'Grains', quantity: '999999999');
+      final ScannedItem item = ScannedItem(
+        name: 'Grains',
+        quantity: '999999999',
+      );
       expect(item.quantity, '999999999');
     });
 
     test('handles category names with spaces', () {
-      final ScannedItem item = ScannedItem(name: 'Tuna', category: 'Fish & Seafood');
+      final ScannedItem item = ScannedItem(
+        name: 'Tuna',
+        category: 'Fish & Seafood',
+      );
       expect(item.category, 'Fish & Seafood');
     });
   });

@@ -1,15 +1,14 @@
-import 'firestore_service.dart';
-import '../logic/recipe_engine.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../logic/recipe_engine.dart';
+import 'firestore_service.dart';
 
 class InventoryService {
-  final FirestoreService _firestoreService;
-
   InventoryService({FirestoreService? firestoreService})
     : _firestoreService = firestoreService ?? FirestoreService();
+  final FirestoreService _firestoreService;
 
   /// Gets the stream of foods for a user
-  Stream<QuerySnapshot> getFoodsStream(String userId) {
+  Stream<QuerySnapshot<Map<String, dynamic>>> getFoodsStream(String userId) {
     return _firestoreService.foodsStream(userId);
   }
 
@@ -30,13 +29,13 @@ class InventoryService {
   /// Checks for low quantity items and returns them
   /// This can be expanded to trigger shopping list additions
   Future<List<Map<String, dynamic>>> getLowStockItems(String userId) async {
-    final snapshot = await _firestoreService.foodsStream(userId).first;
-    final lowStockItems = <Map<String, dynamic>>[];
+    final QuerySnapshot<Map<String, dynamic>> snapshot = await _firestoreService.foodsStream(userId).first;
+    final List<Map<String, dynamic>> lowStockItems = <Map<String, dynamic>>[];
 
-    for (final doc in snapshot.docs) {
-      final data = doc.data() as Map<String, dynamic>;
-      final parsed = RecipeEngine.parseIngredient(data['name']);
-      final quantityField = data['quantity'];
+    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in snapshot.docs) {
+      final Map<String, dynamic> data = doc.data();
+      final Map<String, String> parsed = RecipeEngine.parseIngredient(data['name']);
+      final dynamic quantityField = data['quantity'];
       double qty = 0;
       if (quantityField != null) {
         qty = double.tryParse(quantityField.toString()) ?? 0;
@@ -44,7 +43,7 @@ class InventoryService {
         qty = double.tryParse(parsed['quantity'] ?? '0') ?? 0;
       }
 
-      final threshold =
+      final double threshold =
           double.tryParse(data['threshold']?.toString() ?? '1.0') ?? 1.0;
       if (qty < threshold) {
         data['id'] = doc.id;

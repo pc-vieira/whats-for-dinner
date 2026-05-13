@@ -55,10 +55,8 @@ void main() {
           ),
         ).thenAnswer((_) async => mockCredential);
 
-        final UserCredential credential = await authService.signInWithEmailAndPassword(
-          email: email,
-          password: password,
-        );
+        final UserCredential credential = await authService
+            .signInWithEmailAndPassword(email: email, password: password);
 
         expect(credential, mockCredential);
         verify(
@@ -81,10 +79,8 @@ void main() {
           ),
         ).thenAnswer((_) async => mockCredential);
 
-        final UserCredential credential = await authService.registerWithEmailAndPassword(
-          email: email,
-          password: password,
-        );
+        final UserCredential credential = await authService
+            .registerWithEmailAndPassword(email: email, password: password);
 
         expect(credential, mockCredential);
         verify(

@@ -16,7 +16,6 @@ abstract class AuthServiceInterface {
 }
 
 class AuthService implements AuthServiceInterface {
-
   AuthService({FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
   final FirebaseAuth _auth;
 

@@ -1,11 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:whats_for_dinner/screens/food_detail_screen.dart';
 import 'package:whats_for_dinner/models/food.dart';
-import 'package:whats_for_dinner/services/firestore_service.dart';
+import 'package:whats_for_dinner/screens/food_detail_screen.dart';
 import 'package:whats_for_dinner/services/auth_service.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:whats_for_dinner/services/firestore_service.dart';
 
 class MockFirestoreService extends Mock implements FirestoreService {}
 
@@ -38,8 +38,8 @@ void main() {
   }
 
   group('FoodDetailScreen', () {
-    testWidgets('renders food details correctly', (tester) async {
-      final food = Food(
+    testWidgets('renders food details correctly', (WidgetTester tester) async {
+      final Food food = Food(
         id: '1',
         name: 'Banana',
         description: 'A yellow fruit',
@@ -57,8 +57,8 @@ void main() {
       expect(find.text('Fresh'), findsOneWidget);
     });
 
-    testWidgets('renders "Expiring Soon" pill', (tester) async {
-      final food = Food(
+    testWidgets('renders "Expiring Soon" pill', (WidgetTester tester) async {
+      final Food food = Food(
         name: 'Eggs',
         description: '',
         userId: 'test_user',
@@ -69,8 +69,8 @@ void main() {
       expect(find.text('Expiring Soon'), findsOneWidget);
     });
 
-    testWidgets('renders "Expired" pill', (tester) async {
-      final food = Food(
+    testWidgets('renders "Expired" pill', (WidgetTester tester) async {
+      final Food food = Food(
         name: 'Old Milk',
         description: '',
         userId: 'test_user',
@@ -81,8 +81,8 @@ void main() {
       expect(find.text('Expired'), findsOneWidget);
     });
 
-    testWidgets('deletes food when confirmed', (tester) async {
-      final food = Food(
+    testWidgets('deletes food when confirmed', (WidgetTester tester) async {
+      final Food food = Food(
         id: '1',
         name: 'Milk',
         description: '',
@@ -90,7 +90,7 @@ void main() {
       );
 
       when(
-        () => mockFirestoreService.deleteFood(any(), any()),
+        () => mockFirestoreService.deleteFood(any<String>(), any<String>()),
       ).thenAnswer((_) async {});
 
       await tester.pumpWidget(createWidgetUnderTest(food));

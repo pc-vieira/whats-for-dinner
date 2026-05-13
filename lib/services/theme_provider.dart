@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ThemeProvider with ChangeNotifier {
-
   ThemeProvider(this._prefs) {
     final String? savedTheme = _prefs.getString(_themePrefKey);
     if (savedTheme == 'light') {

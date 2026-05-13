@@ -1,6 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:whats_for_dinner/services/firestore_service.dart';
 import 'package:whats_for_dinner/services/inventory_service.dart';
 
@@ -24,23 +24,23 @@ void main() {
   });
 
   group('InventoryService', () {
-    const userId = 'test_user';
+    const String userId = 'test_user';
 
     test('addFood should call FirestoreService.addFood', () async {
-      final Map<String, dynamic> foodData = {'name': 'Apple'};
+      final Map<String, dynamic> foodData = <String, dynamic>{'name': 'Apple'};
       when(
-        () => mockFirestoreService.addFood(any(), any()),
+        () => mockFirestoreService.addFood(any<String>(), any<Map<String, dynamic>>()),
       ).thenAnswer((_) async => FakeDocumentReference());
 
       await inventoryService.addFood(userId, foodData);
 
-      verify(() => mockFirestoreService.addFood(userId, any())).called(1);
+      verify(() => mockFirestoreService.addFood(userId, any<Map<String, dynamic>>())).called(1);
     });
 
     test('deleteFood should call FirestoreService.deleteFood', () async {
-      const foodId = 'food_123';
+      const String foodId = 'food_123';
       when(
-        () => mockFirestoreService.deleteFood(any(), any()),
+        () => mockFirestoreService.deleteFood(any<String>(), any<String>()),
       ).thenAnswer((_) async {});
 
       await inventoryService.deleteFood(userId, foodId);
@@ -49,26 +49,26 @@ void main() {
     });
 
     test('getLowStockItems should return items below threshold', () async {
-      final mockSnapshot = MockQuerySnapshot();
-      final mockDoc1 = MockQueryDocumentSnapshot();
-      final mockDoc2 = MockQueryDocumentSnapshot();
+      final MockQuerySnapshot mockSnapshot = MockQuerySnapshot();
+      final MockQueryDocumentSnapshot mockDoc1 = MockQueryDocumentSnapshot();
+      final MockQueryDocumentSnapshot mockDoc2 = MockQueryDocumentSnapshot();
 
       when(() => mockDoc1.id).thenReturn('id1');
       when(
         () => mockDoc1.data(),
-      ).thenReturn({'name': 'Milk', 'quantity': '0.5', 'threshold': 1.0});
+      ).thenReturn(<String, dynamic>{'name': 'Milk', 'quantity': '0.5', 'threshold': 1.0});
 
       when(() => mockDoc2.id).thenReturn('id2');
       when(
         () => mockDoc2.data(),
-      ).thenReturn({'name': 'Eggs', 'quantity': '12', 'threshold': 6.0});
+      ).thenReturn(<String, dynamic>{'name': 'Eggs', 'quantity': '12', 'threshold': 6.0});
 
-      when(() => mockSnapshot.docs).thenReturn([mockDoc1, mockDoc2]);
+      when(() => mockSnapshot.docs).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[mockDoc1, mockDoc2]);
       when(
         () => mockFirestoreService.foodsStream(userId),
-      ).thenAnswer((_) => Stream.value(mockSnapshot));
+      ).thenAnswer((_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot));
 
-      final results = await inventoryService.getLowStockItems(userId);
+      final List<Map<String, dynamic>> results = await inventoryService.getLowStockItems(userId);
 
       expect(results.length, 1);
       expect(results.first['name'], 'Milk');
@@ -77,12 +77,12 @@ void main() {
     test(
       'getExpiringIngredients should call FirestoreService.getExpiringIngredients',
       () async {
-        final expected = ['Milk', 'Eggs'];
+        final List<String> expected = <String>['Milk', 'Eggs'];
         when(
-          () => mockFirestoreService.getExpiringIngredients(any()),
+          () => mockFirestoreService.getExpiringIngredients(any<String>()),
         ).thenAnswer((_) async => expected);
 
-        final results = await inventoryService.getExpiringIngredients(userId);
+        final List<String> results = await inventoryService.getExpiringIngredients(userId);
 
         expect(results, expected);
         verify(

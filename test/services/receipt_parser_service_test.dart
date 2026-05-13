@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:whats_for_dinner/services/receipt_parser_service.dart';
+import 'package:whats_for_dinner/models/scanned_item.dart';
 
 void main() {
   late ReceiptParserService parser;
@@ -10,8 +11,8 @@ void main() {
 
   group('ReceiptParserService', () {
     test('should parse simple items', () {
-      final lines = ['Milk', 'Bread', 'Eggs'];
-      final items = parser.parse(lines);
+      final List<String> lines = <String>['Milk', 'Bread', 'Eggs'];
+      final List<ScannedItem> items = parser.parse(lines);
 
       expect(items.length, 3);
       expect(items[0].name, 'Milk');
@@ -20,8 +21,8 @@ void main() {
     });
 
     test('should extract quantity', () {
-      final lines = ['2x Milk', '3 x Bread'];
-      final items = parser.parse(lines);
+      final List<String> lines = <String>['2x Milk', '3 x Bread'];
+      final List<ScannedItem> items = parser.parse(lines);
 
       expect(items[0].name, 'Milk');
       expect(items[0].quantity, '2');
@@ -30,8 +31,8 @@ void main() {
     });
 
     test('should strip trailing prices', () {
-      final lines = ['Milk 1.99', 'Bread €0.89', 'Eggs \$2.50'];
-      final items = parser.parse(lines);
+      final List<String> lines = <String>['Milk 1.99', 'Bread €0.89', 'Eggs \$2.50'];
+      final List<ScannedItem> items = parser.parse(lines);
 
       expect(items[0].name, 'Milk');
       expect(items[1].name, 'Bread');
@@ -39,8 +40,8 @@ void main() {
     });
 
     test('should categorise items correctly', () {
-      final lines = ['Whole Milk', 'Chicken Breast', 'Apples', 'Bread Roll'];
-      final items = parser.parse(lines);
+      final List<String> lines = <String>['Whole Milk', 'Chicken Breast', 'Apples', 'Bread Roll'];
+      final List<ScannedItem> items = parser.parse(lines);
 
       expect(items[0].category, 'Dairy');
       expect(items[1].category, 'Meat');
@@ -49,7 +50,7 @@ void main() {
     });
 
     test('should ignore noise lines', () {
-      final lines = [
+      final List<String> lines = <String>[
         'TOTAL 10.50',
         'IVA 23%',
         'Milk',
@@ -58,23 +59,23 @@ void main() {
         '---',
         '1.99',
       ];
-      final items = parser.parse(lines);
+      final List<ScannedItem> items = parser.parse(lines);
 
       expect(items.length, 1);
       expect(items[0].name, 'Milk');
     });
 
     test('should handle duplicate items', () {
-      final lines = ['Milk', 'Milk', 'milk'];
-      final items = parser.parse(lines);
+      final List<String> lines = <String>['Milk', 'Milk', 'milk'];
+      final List<ScannedItem> items = parser.parse(lines);
 
       expect(items.length, 1);
       expect(items[0].name, 'Milk');
     });
 
     test('should convert to title case', () {
-      final lines = ['WHOLE MILK', 'chicken breast', 'pArTy mIx'];
-      final items = parser.parse(lines);
+      final List<String> lines = <String>['WHOLE MILK', 'chicken breast', 'pArTy mIx'];
+      final List<ScannedItem> items = parser.parse(lines);
 
       expect(items[0].name, 'Whole Milk');
       expect(items[1].name, 'Chicken Breast');
@@ -82,8 +83,8 @@ void main() {
     });
 
     test('should handle Portuguese keywords', () {
-      final lines = ['Leite', 'Frango', 'Maçã', 'Arroz'];
-      final items = parser.parse(lines);
+      final List<String> lines = <String>['Leite', 'Frango', 'Maçã', 'Arroz'];
+      final List<ScannedItem> items = parser.parse(lines);
 
       expect(items[0].category, 'Dairy');
       expect(items[1].category, 'Meat');
@@ -92,8 +93,8 @@ void main() {
     });
 
     test('should default to General category for unknown items', () {
-      final lines = ['Wrench', 'Lightbulb'];
-      final items = parser.parse(lines);
+      final List<String> lines = <String>['Wrench', 'Lightbulb'];
+      final List<ScannedItem> items = parser.parse(lines);
 
       expect(items[0].category, 'General');
       expect(items[1].category, 'General');

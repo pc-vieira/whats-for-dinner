@@ -1,37 +1,46 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:provider/provider.dart';
 import 'package:whats_for_dinner/screens/profile_screen.dart';
-import 'package:whats_for_dinner/services/auth_service.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
-class MockAuthService extends Mock implements AuthService {}
+import 'package:whats_for_dinner/services/theme_provider.dart';
 
-class MockUser extends Mock implements User {}
+import '../mocks.dart';
 
 void main() {
   late MockAuthService mockAuthService;
   late MockUser mockUser;
+  late MockSharedPreferences mockPrefs;
 
   setUp(() {
     mockAuthService = MockAuthService();
     mockUser = MockUser();
+    mockPrefs = MockSharedPreferences();
+
+    when(() => mockPrefs.getString(any<String>())).thenReturn('dark');
+    when(() => mockPrefs.setString(any<String>(), any<String>()))
+        .thenAnswer((_) async => true);
 
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
     when(() => mockUser.email).thenReturn('test@example.com');
   });
 
   Widget createWidgetUnderTest() {
-    return MaterialApp(home: ProfileScreen(authService: mockAuthService));
+    return ChangeNotifierProvider<ThemeProvider>(
+      create: (_) => ThemeProvider(mockPrefs),
+      child: MaterialApp(home: ProfileScreen(authService: mockAuthService)),
+    );
   }
 
   group('ProfileScreen', () {
-    testWidgets('renders user email', (tester) async {
+    testWidgets('renders user email', (WidgetTester tester) async {
       await tester.pumpWidget(createWidgetUnderTest());
       expect(find.text('test@example.com'), findsOneWidget);
     });
 
-    testWidgets('calls signOut when logout button is pressed', (tester) async {
+    testWidgets('calls signOut when logout button is pressed', (WidgetTester tester) async {
       when(() => mockAuthService.signOut()).thenAnswer((_) async {});
 
       await tester.pumpWidget(createWidgetUnderTest());
@@ -41,7 +50,7 @@ void main() {
     });
 
     testWidgets('calls signOut when "Sign Out" text button is pressed', (
-      tester,
+      WidgetTester tester,
     ) async {
       when(() => mockAuthService.signOut()).thenAnswer((_) async {});
 

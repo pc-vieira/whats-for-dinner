@@ -1,12 +1,12 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:whats_for_dinner/screens/add_food_screen.dart';
-import 'package:whats_for_dinner/services/firestore_service.dart';
 import 'package:whats_for_dinner/services/auth_service.dart';
 import 'package:whats_for_dinner/services/camera_service.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:whats_for_dinner/services/firestore_service.dart';
 
 class MockFirestoreService extends Mock implements FirestoreService {}
 
@@ -43,58 +43,58 @@ void main() {
   }
 
   group('AddFoodScreen', () {
-    testWidgets('renders all fields', (tester) async {
+    testWidgets('renders all fields', (WidgetTester tester) async {
       await tester.pumpWidget(createWidgetUnderTest());
       expect(find.text('Add New Food'), findsOneWidget);
-      expect(find.byKey(const ValueKey('food_name_field')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('food_name_field')), findsOneWidget);
       expect(
-        find.byKey(const ValueKey('food_description_field')),
+        find.byKey(const ValueKey<String>('food_description_field')),
         findsOneWidget,
       );
-      expect(find.byKey(const ValueKey('save_food_button')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('save_food_button')), findsOneWidget);
     });
 
-    testWidgets('shows validation error when name is empty', (tester) async {
+    testWidgets('shows validation error when name is empty', (WidgetTester tester) async {
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.ensureVisible(
-        find.byKey(const ValueKey('save_food_button')),
+        find.byKey(const ValueKey<String>('save_food_button')),
       );
-      await tester.tap(find.byKey(const ValueKey('save_food_button')));
+      await tester.tap(find.byKey(const ValueKey<String>('save_food_button')));
       await tester.pumpAndSettle();
       expect(find.text('Please enter a food name'), findsOneWidget);
     });
 
-    testWidgets('calls addFood when form is valid', (tester) async {
+    testWidgets('calls addFood when form is valid', (WidgetTester tester) async {
       when(
-        () => mockFirestoreService.addFood(any(), any()),
+        () => mockFirestoreService.addFood(any<String>(), any<Map<String, dynamic>>()),
       ).thenAnswer((_) async => FakeDocumentReference());
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.enterText(
-        find.byKey(const ValueKey('food_name_field')),
+        find.byKey(const ValueKey<String>('food_name_field')),
         'Banana',
       );
       await tester.enterText(
-        find.byKey(const ValueKey('food_description_field')),
+        find.byKey(const ValueKey<String>('food_description_field')),
         'Yellow fruit',
       );
 
       await tester.ensureVisible(
-        find.byKey(const ValueKey('save_food_button')),
+        find.byKey(const ValueKey<String>('save_food_button')),
       );
-      await tester.tap(find.byKey(const ValueKey('save_food_button')));
+      await tester.tap(find.byKey(const ValueKey<String>('save_food_button')));
       await tester.pumpAndSettle();
 
-      verify(() => mockFirestoreService.addFood('test_user', any())).called(1);
+      verify(() => mockFirestoreService.addFood('test_user', any<Map<String, dynamic>>())).called(1);
     });
 
-    testWidgets('picks photo from gallery', (tester) async {
+    testWidgets('picks photo from gallery', (WidgetTester tester) async {
       when(
         () => mockCameraService.pickFromGallery(),
       ).thenAnswer((_) async => 'fake/path/image.png');
 
       await tester.pumpWidget(createWidgetUnderTest());
-      await tester.tap(find.byKey(const ValueKey('gallery_button')));
+      await tester.tap(find.byKey(const ValueKey<String>('gallery_button')));
       await tester.pumpAndSettle();
 
       verify(() => mockCameraService.pickFromGallery()).called(1);

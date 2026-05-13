@@ -3,11 +3,7 @@ import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 
 class PreferencesScreen extends StatefulWidget {
-  const PreferencesScreen({
-    super.key,
-    this.firestoreService,
-    this.authService,
-  });
+  const PreferencesScreen({super.key, this.firestoreService, this.authService});
   final FirestoreService? firestoreService;
   final AuthService? authService;
 
@@ -45,7 +41,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   Future<void> _loadAllergies() async {
     final String? userId = _authService.currentUser?.uid;
     if (userId != null) {
-      final Stream<List<String>> allergiesStream = _firestoreService.getUserAllergiesStream(userId);
+      final Stream<List<String>> allergiesStream = _firestoreService
+          .getUserAllergiesStream(userId);
       allergiesStream.first.then((List<String> allergies) {
         if (mounted) {
           setState(() {
