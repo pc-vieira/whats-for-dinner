@@ -127,9 +127,9 @@ void main() {
 
     when(() => mockUser.uid).thenReturn('test-user-id');
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
-    when(
-      () => mockFirestoreService.foodsStream(any<String>()),
-    ).thenAnswer((_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty());
+    when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
+      (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
+    );
   });
 
   Widget createWidgetUnderTest() {
