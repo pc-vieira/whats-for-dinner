@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 
@@ -27,6 +29,7 @@ class _IntelligentRecipeFinderScreenState
   List<String> _expiringIngredients = <String>[];
   bool _isLoading = true;
   String? _error;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _foodsSubscription;
 
   @override
   void initState() {
@@ -34,6 +37,19 @@ class _IntelligentRecipeFinderScreenState
     _firestoreService = widget.firestoreService ?? FirestoreService();
     _authService = widget.authService ?? AuthService();
     _loadSuggestions();
+
+    final String? userId = _authService.currentUser?.uid;
+    if (userId != null) {
+      _foodsSubscription = _firestoreService.foodsStream(userId).listen((_) {
+        _loadSuggestions();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _foodsSubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadSuggestions() async {

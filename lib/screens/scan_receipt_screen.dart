@@ -4,7 +4,6 @@ import 'package:camera/camera.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../models/scanned_item.dart';
 import '../models/food.dart';
@@ -277,41 +276,16 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     setState(() => _isSaving = true);
 
     try {
-      final CollectionReference<Map<String, dynamic>> foodsRef =
-          FirebaseFirestore.instance
-              .collection('users')
-              .doc(userId)
-              .collection('foods');
-
       for (final ScannedItem item in selected) {
-        final int newQty = int.tryParse(item.quantity) ?? 1;
-        final QuerySnapshot<Map<String, dynamic>> existing = await foodsRef
-            .where('name', isEqualTo: item.name)
-            .limit(1)
-            .get();
-
-        if (existing.docs.isNotEmpty) {
-          final QueryDocumentSnapshot<Map<String, dynamic>> doc =
-              existing.docs.first;
-          final String desc = doc.data()['description'] as String? ?? '';
-          final RegExpMatch? match = RegExp(
-            r'Quantity:\s*(\d+)',
-          ).firstMatch(desc);
-          final int oldQty = match != null
-              ? (int.tryParse(match.group(1)!) ?? 0)
-              : 0;
-          final int totalQty = oldQty + newQty;
-          await doc.reference.update(<Object, Object?>{
-            'description': 'Quantity: $totalQty — added via scanner',
-          });
-        } else {
-          final Food food = Food(
-            name: item.name,
-            description: 'Quantity: $newQty — added via scanner',
-            userId: userId,
-          );
-          await _firestoreService.addFood(userId, food.toMap());
-        }
+        final double qty = double.tryParse(item.quantity) ?? 1.0;
+        final Food food = Food(
+          name: item.name,
+          description: 'Added via scanner',
+          userId: userId,
+          quantity: qty,
+          unit: 'items',
+        );
+        await _firestoreService.addFood(userId, food.toMap());
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

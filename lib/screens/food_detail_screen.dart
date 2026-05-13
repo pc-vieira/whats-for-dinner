@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/food.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
+import 'add_food_screen.dart';
 
 class FoodDetailScreen extends StatelessWidget {
   const FoodDetailScreen({
@@ -33,7 +34,20 @@ class FoodDetailScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             onPressed: () {
-              // TODO: Implement Edit
+              Navigator.push<bool>(
+                context,
+                MaterialPageRoute<bool>(
+                  builder: (BuildContext context) => AddFoodScreen(
+                    foodToEdit: food,
+                    firestoreService: firestoreService,
+                    authService: authService,
+                  ),
+                ),
+              ).then((bool? result) {
+                if (result == true && context.mounted) {
+                  Navigator.pop(context); // Go back after editing
+                }
+              });
             },
           ),
           IconButton(
