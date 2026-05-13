@@ -9,15 +9,15 @@ class DatabaseScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userId = AuthService().currentUser?.uid;
+    final String? userId = AuthService().currentUser?.uid;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Recipes')),
       body: StreamBuilder<List<String>>(
         stream: userId != null
             ? FirestoreService().getUserAllergiesStream(userId)
-            : Stream.value([]),
-        builder: (context, allergiesSnapshot) {
+            : Stream<List<String>>.value(<String>[]),
+        builder: (BuildContext context, AsyncSnapshot<List<String>> allergiesSnapshot) {
           if (allergiesSnapshot.hasError) {
             return Center(
               child: Text(
@@ -31,14 +31,14 @@ class DatabaseScreen extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
 
-          final userAllergies = allergiesSnapshot.data ?? [];
+          final List<String> userAllergies = allergiesSnapshot.data ?? <String>[];
 
-          return StreamBuilder<QuerySnapshot>(
+          return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
             stream: FirebaseFirestore.instance
                 .collection('recipes')
                 .orderBy('title')
                 .snapshots(),
-            builder: (context, snapshot) {
+            builder: (BuildContext context, AsyncSnapshot<QuerySnapshot<Object?>> snapshot) {
               if (snapshot.hasError) {
                 return Center(child: Text('Error: ${snapshot.error}'));
               }
@@ -47,25 +47,26 @@ class DatabaseScreen extends StatelessWidget {
                 return const Center(child: CircularProgressIndicator());
               }
 
-              final allRecipes = snapshot.data?.docs ?? [];
+              final List<QueryDocumentSnapshot<Object?>> allRecipes = snapshot.data?.docs ?? <QueryDocumentSnapshot<Object?>>[];
 
               // Filter out recipes based on user allergies
-              final safeRecipes = allRecipes.where((doc) {
-                final recipe = doc.data() as Map<String, dynamic>;
-                final ingredientsList =
-                    recipe['ingredients'] as List<dynamic>? ?? [];
+              final List<QueryDocumentSnapshot<Object?>> safeRecipes = allRecipes.where((QueryDocumentSnapshot<Object?> doc) {
+                final Map<String, dynamic> recipe = doc.data() as Map<String, dynamic>;
+                final List<dynamic> ingredientsList =
+                    recipe['ingredients'] as List<dynamic>? ?? <dynamic>[];
 
                 // Extract ingredient strings and convert to lowercase for searching
-                final ingredients = ingredientsList
-                    .map((e) => e is Map ? e.values.join(' ') : e.toString())
-                    .map((s) => s.toLowerCase())
+                final List<String> ingredients = ingredientsList
+                    .map((dynamic e) => e is Map ? e.values.join(' ') : e.toString())
+                    .map((String s) => s.toLowerCase())
                     .toList();
 
-                for (final allergy in userAllergies) {
-                  final keywords = RecipeEngine.allergenKeywords[allergy] ?? [];
-                  for (final keyword in keywords) {
+                for (final String allergy in userAllergies) {
+                  final List<String> keywords =
+                      RecipeEngine.allergenKeywords[allergy] ?? <String>[];
+                  for (final String keyword in keywords) {
                     if (ingredients.any(
-                      (ing) => ing.contains(keyword.toLowerCase()),
+                      (String ing) => ing.contains(keyword.toLowerCase()),
                     )) {
                       return false; // Found an allergen
                     }
@@ -82,23 +83,23 @@ class DatabaseScreen extends StatelessWidget {
 
               return ListView.builder(
                 itemCount: safeRecipes.length,
-                itemBuilder: (context, index) {
-                  final doc = safeRecipes[index];
-                  final recipe = doc.data() as Map<String, dynamic>;
-                  final category = recipe['category'] != null
+                itemBuilder: (BuildContext context, int index) {
+                  final QueryDocumentSnapshot<Object?> doc = safeRecipes[index];
+                  final Map<String, dynamic> recipe = doc.data() as Map<String, dynamic>;
+                  final dynamic category = recipe['category'] != null
                       ? recipe['category']['name'] ?? recipe['category']
                       : 'Uncategorized';
-                  final author = recipe['author'] != null
+                  final dynamic author = recipe['author'] != null
                       ? recipe['author']['name'] ?? recipe['author']
                       : 'Unknown User';
-                  final prepTime = recipe['prepTime'] != null
+                  final String prepTime = recipe['prepTime'] != null
                       ? '${recipe['prepTime']} mins'
                       : 'N/A';
 
-                  final reviews = recipe['reviews'] as List<dynamic>? ?? [];
-                  final avg = recipe['averageRating'] as num? ?? 0.0;
+                  final List<dynamic> reviews = recipe['reviews'] as List<dynamic>? ?? <dynamic>[];
+                  final num avg = recipe['averageRating'] as num? ?? 0.0;
 
-                  String ratingText = reviews.isNotEmpty
+                  final String ratingText = reviews.isNotEmpty
                       ? '${avg.toDouble().toStringAsFixed(1)} ★ (${reviews.length})'
                       : 'No ratings';
 

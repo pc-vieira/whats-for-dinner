@@ -1,15 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Food {
-  final String? id;
-  final String name;
-  final String description;
-  final String? photoPath;
-  final String? userId;
-  final DateTime createdAt;
-  final DateTime? expirationDate;
-  final double? quantity;
-  final String? unit;
 
   Food({
     this.id,
@@ -23,22 +14,9 @@ class Food {
     this.unit,
   }) : createdAt = createdAt ?? DateTime.now();
 
-  Map<String, dynamic> toMap() {
-    return {
-      'name': name,
-      'description': description,
-      'photoPath': photoPath,
-      'userId': userId,
-      'createdAt': createdAt.toIso8601String(),
-      'expirationDate': expirationDate?.toIso8601String(),
-      'quantity': quantity,
-      'unit': unit,
-    };
-  }
-
   factory Food.fromMap(String docId, Map<String, dynamic> map) {
     DateTime createdAt;
-    final rawDate = map['createdAt'];
+    final dynamic rawDate = map['createdAt'];
     if (rawDate is Timestamp) {
       createdAt = rawDate.toDate();
     } else if (rawDate is String) {
@@ -48,7 +26,7 @@ class Food {
     }
 
     DateTime? expirationDate;
-    final expRaw = map['expirationDate'];
+    final dynamic expRaw = map['expirationDate'];
     if (expRaw != null) {
       if (expRaw is Timestamp) {
         expirationDate = expRaw.toDate();
@@ -68,6 +46,28 @@ class Food {
       quantity: (map['quantity'] as num?)?.toDouble(),
       unit: map['unit'] as String?,
     );
+  }
+  final String? id;
+  final String name;
+  final String description;
+  final String? photoPath;
+  final String? userId;
+  final DateTime createdAt;
+  final DateTime? expirationDate;
+  final double? quantity;
+  final String? unit;
+
+  Map<String, dynamic> toMap() {
+    return <String, dynamic>{
+      'name': name,
+      'description': description,
+      'photoPath': photoPath,
+      'userId': userId,
+      'createdAt': createdAt.toIso8601String(),
+      'expirationDate': expirationDate?.toIso8601String(),
+      'quantity': quantity,
+      'unit': unit,
+    };
   }
 
   Food copyWith({

@@ -230,37 +230,53 @@ class RecipeEngine {
 
       // --- Ingredient Matching ---
       final matchingIngredients = <Map<String, String>>[];
+      final lowQuantityIngredients = <Map<String, String>>[];
       final missingIngredients = <Map<String, String>>[];
       int expiringMatchCount = 0;
 
       for (final ingredient in ingredients) {
         final name = ingredient['name'] ?? '';
         final nameLower = name.toLowerCase().trim();
+        final requiredQty = double.tryParse(ingredient['quantity'] ?? '') ?? 0.0;
+        
         bool found = false;
+        double availableQty = 0.0;
+
         for (final entry in pantryQuantities.entries) {
-          final pantryItem = entry.key;
-          if (nameLower.contains(pantryItem) ||
-              pantryItem.contains(nameLower)) {
+          final pantryName = entry.key;
+          if (nameLower.contains(pantryName) ||
+              pantryName.contains(nameLower)) {
             found = true;
-            ingredient['availableQuantity'] = entry.value.toString();
-            if (expiringPantryNames.contains(pantryItem)) {
+            availableQty += entry.value;
+            if (expiringPantryNames.contains(pantryName)) {
               expiringMatchCount++;
             }
-            break;
           }
         }
 
         if (found) {
-          matchingIngredients.add(ingredient);
+          final displayAvailable = availableQty == availableQty.toInt()
+              ? availableQty.toInt().toString()
+              : availableQty.toString();
+          ingredient['availableQty'] = displayAvailable;
+
+          if (requiredQty > 0 && availableQty < requiredQty) {
+            lowQuantityIngredients.add(ingredient);
+          } else {
+            matchingIngredients.add(ingredient);
+          }
         } else {
+          ingredient['availableQty'] = "0";
           missingIngredients.add(ingredient);
         }
       }
 
-      if (matchingIngredients.isNotEmpty) {
+      if (matchingIngredients.isNotEmpty || lowQuantityIngredients.isNotEmpty) {
         data['matchingCount'] = matchingIngredients.length;
+        data['lowQuantityCount'] = lowQuantityIngredients.length;
         data['expiringMatchCount'] = expiringMatchCount;
         data['matchingIngredients'] = matchingIngredients;
+        data['lowQuantityIngredients'] = lowQuantityIngredients;
         data['missingIngredients'] = missingIngredients;
         data['ingredients'] = ingredients;
         results.add(data);

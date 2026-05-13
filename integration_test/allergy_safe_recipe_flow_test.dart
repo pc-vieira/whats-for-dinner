@@ -10,8 +10,8 @@ import 'package:whats_for_dinner/services/recipe_data.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  const testEmail = 'test@example.com';
-  const testPassword = 'password123';
+  const String testEmail = 'test@example.com';
+  const String testPassword = 'password123';
 
   setUpAll(() async {
     await Firebase.initializeApp();
@@ -39,7 +39,7 @@ void main() {
   }
 
   Future<void> ensureSampleRecipes(FirestoreService firestore) async {
-    final hasRecipes = await firestore.hasRecipes();
+    final bool hasRecipes = await firestore.hasRecipes();
     if (!hasRecipes) {
       await firestore.addRecipes(RecipeData.getRecipes());
     }
@@ -54,21 +54,21 @@ void main() {
     // 1. Login
     await loginAsUser(tester);
 
-    final userId = FirebaseAuth.instance.currentUser?.uid;
+    final String? userId = FirebaseAuth.instance.currentUser?.uid;
     expect(userId, isNotNull);
 
-    final firestore = FirestoreService();
+    final FirestoreService firestore = FirestoreService();
     await ensureSampleRecipes(firestore);
 
     // 2. Add some ingredients to the pantry to get suggestions
     // We'll add 'Beef' to match the sample recipes
-    await firestore.addFood(userId!, {
+    await firestore.addFood(userId!, <String, dynamic>{
       'name': 'Beef',
       'createdAt': DateTime.now(),
     });
 
     // 3. Navigate to Profile
-    await tester.tap(find.byKey(const ValueKey('nav_profile')));
+    await tester.tap(find.byKey(const ValueKey<String>('nav_profile')));
     await tester.pumpAndSettle();
 
     expect(find.text('Profile'), findsOneWidget);
@@ -80,20 +80,20 @@ void main() {
     expect(find.text('Preferences'), findsOneWidget);
 
     // 5. Select Soy and Eggs allergies
-    await tester.tap(find.byKey(const ValueKey('allergy_checkbox_Soy')));
+    await tester.tap(find.byKey(const ValueKey<String>('allergy_checkbox_Soy')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('allergy_checkbox_Eggs')));
+    await tester.tap(find.byKey(const ValueKey<String>('allergy_checkbox_Eggs')));
     await tester.pumpAndSettle();
 
     // 6. Save Preferences
-    await tester.tap(find.byKey(const ValueKey('save_preferences_button')));
+    await tester.tap(find.byKey(const ValueKey<String>('save_preferences_button')));
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
     // Should be back on Profile screen
     expect(find.text('Profile'), findsOneWidget);
 
     // 7. Navigate back to Home (Recipe Finder)
-    await tester.tap(find.byKey(const ValueKey('nav_home')));
+    await tester.tap(find.byKey(const ValueKey<String>('nav_home')));
     await tester.pumpAndSettle(const Duration(seconds: 2));
 
     expect(find.text('Smart Cooking'), findsOneWidget);

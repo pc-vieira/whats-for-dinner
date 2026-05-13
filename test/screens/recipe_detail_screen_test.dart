@@ -20,14 +20,14 @@ class MockHttpOverrides extends HttpOverrides {
 class MockHttpClient extends Mock implements HttpClient {
   @override
   Future<HttpClientRequest> getUrl(Uri url) {
-    return Future.value(MockHttpClientRequest());
+    return Future<HttpClientRequest>.value(MockHttpClientRequest());
   }
 }
 
 class MockHttpClientRequest extends Mock implements HttpClientRequest {
   @override
   Future<HttpClientResponse> close() {
-    return Future.value(MockHttpClientResponse());
+    return Future<HttpClientResponse>.value(MockHttpClientResponse());
   }
 }
 
@@ -46,8 +46,8 @@ class MockHttpClientResponse extends Mock implements HttpClientResponse {
     void Function()? onDone,
     bool? cancelOnError,
   }) {
-    return Stream<List<int>>.fromIterable([
-      [
+    return Stream<List<int>>.fromIterable(<List<int>>[
+      <int>[
         0x47,
         0x49,
         0x46,
@@ -141,13 +141,13 @@ void main() {
   }
 
   testWidgets('renders Community Reviews section', (WidgetTester tester) async {
-    final recipe = {'id': 'recipe1', 'title': 'Test Recipe'};
+    final Map<String, String> recipe = <String, String>{'id': 'recipe1', 'title': 'Test Recipe'};
 
-    final mockDoc = MockDocumentSnapshot();
-    when(() => mockDoc.data()).thenReturn({
+    final MockDocumentSnapshot mockDoc = MockDocumentSnapshot();
+    when(() => mockDoc.data()).thenReturn(<String, dynamic>{
       'averageRating': 4.5,
-      'reviews': [
-        {
+      'reviews': <Map<String, Object>>[
+        <String, Object>{
           'rating': 5,
           'comment': 'Great!',
           'authorName': 'user1',
@@ -158,7 +158,7 @@ void main() {
 
     when(
       () => mockFirestoreService.getRecipeStream('recipe1'),
-    ).thenAnswer((_) => Stream.value(mockDoc));
+    ).thenAnswer((_) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDoc));
 
     await tester.pumpWidget(createWidgetUnderTest(recipe));
     await tester.pumpAndSettle();
@@ -170,18 +170,18 @@ void main() {
   });
 
   testWidgets('adds a review on submit', (WidgetTester tester) async {
-    final recipe = {'id': 'recipe1', 'title': 'Test Recipe'};
+    final Map<String, String> recipe = <String, String>{'id': 'recipe1', 'title': 'Test Recipe'};
 
-    final mockDoc = MockDocumentSnapshot();
-    when(() => mockDoc.data()).thenReturn({});
+    final MockDocumentSnapshot mockDoc = MockDocumentSnapshot();
+    when(() => mockDoc.data()).thenReturn(<String, dynamic>{});
 
     when(
       () => mockFirestoreService.getRecipeStream('recipe1'),
-    ).thenAnswer((_) => Stream.value(mockDoc));
+    ).thenAnswer((_) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDoc));
 
     when(
       () => mockFirestoreService.addReview('recipe1', any()),
-    ).thenAnswer((_) => Future.value());
+    ).thenAnswer((_) => Future<void>.value());
 
     await tester.pumpWidget(createWidgetUnderTest(recipe));
     await tester.pumpAndSettle();
@@ -195,7 +195,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Select 4th star
-    final stars = find.byIcon(Icons.star_border);
+    final Finder stars = find.byIcon(Icons.star_border);
     expect(stars, findsWidgets);
     await tester.tap(stars.at(3)); // 0-indexed, so 4th star
     await tester.pump();
@@ -205,7 +205,7 @@ void main() {
     await tester.pump();
 
     // Scroll to submit button
-    final submitButton = find.text('Submit Review');
+    final Finder submitButton = find.text('Submit Review');
     await tester.dragUntilVisible(
       submitButton,
       find.byType(SingleChildScrollView),

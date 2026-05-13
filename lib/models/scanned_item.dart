@@ -1,5 +1,14 @@
 /// Represents a food item detected from a barcode or OCR receipt scan.
 class ScannedItem {
+
+  ScannedItem({
+    required this.name,
+    this.quantity = '1',
+    this.barcode,
+    this.selected = true,
+    this.category,
+    this.source = 'barcode',
+  });
   String name;
   String quantity;
   String? barcode;
@@ -11,13 +20,4 @@ class ScannedItem {
 
   /// Origin of this item: 'barcode' or 'ocr'.
   String source;
-
-  ScannedItem({
-    required this.name,
-    this.quantity = '1',
-    this.barcode,
-    this.selected = true,
-    this.category,
-    this.source = 'barcode',
-  });
 }
