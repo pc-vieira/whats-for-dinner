@@ -249,7 +249,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('R1'), findsOneWidget);
-    
+
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
     await tester.pumpAndSettle();
     expect(find.text('R2'), findsOneWidget);
@@ -257,7 +257,7 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
     await tester.pumpAndSettle();
     expect(find.text('R3'), findsOneWidget);
-    
+
     expect(find.text('View Details'), findsAtLeastNWidgets(1));
   });
 

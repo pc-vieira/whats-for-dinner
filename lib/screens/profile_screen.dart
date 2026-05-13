@@ -170,7 +170,7 @@ class ProfileScreen extends StatelessWidget {
                       color: Colors.black.withAlpha(15),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
-                    )
+                    ),
                   ]
                 : null,
           ),

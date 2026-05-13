@@ -22,8 +22,7 @@ class ThemeProvider with ChangeNotifier {
   Future<void> toggleTheme(bool isDark) async {
     _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
     notifyListeners();
-    
+
     await _prefs.setString(_themePrefKey, isDark ? 'dark' : 'light');
   }
 }
-

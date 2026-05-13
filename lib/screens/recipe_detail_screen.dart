@@ -139,19 +139,25 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 children: [
                   RepaintBoundary(
                     child: Image.network(
-                      (recipe['imageUrl'] != null && recipe['imageUrl'].toString().isNotEmpty)
+                      (recipe['imageUrl'] != null &&
+                              recipe['imageUrl'].toString().isNotEmpty)
                           ? recipe['imageUrl']
                           : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => _buildImagePlaceholder(),
+                      errorBuilder: (context, error, stackTrace) =>
+                          _buildImagePlaceholder(),
                       loadingBuilder: (context, child, loadingProgress) {
                         if (loadingProgress == null) return child;
                         return Container(
-                          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHighest,
                           child: Center(
                             child: Icon(
                               Icons.image_outlined,
-                              color: Theme.of(context).colorScheme.onSurface.withAlpha(50),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withAlpha(50),
                               size: 48,
                             ),
                           ),
@@ -177,7 +183,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               ),
             ),
             backgroundColor: Theme.of(context).colorScheme.surface,
-            iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
+            iconTheme: IconThemeData(
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
           ),
           SliverPadding(
             padding: const EdgeInsets.all(16.0),
@@ -241,47 +249,43 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final ing = allIngredients[index];
-                  final name = ing['name'] ?? '';
-                  final originalQuantity = ing['quantity'] ?? '';
-                  final unit = ing['unit'] ?? '';
-                  final availableQuantityStr = ing['availableQuantity'];
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final ing = allIngredients[index];
+                final name = ing['name'] ?? '';
+                final originalQuantity = ing['quantity'] ?? '';
+                final unit = ing['unit'] ?? '';
+                final availableQuantityStr = ing['availableQuantity'];
 
-                  final scaledQuantityStr = IngredientScaler.scaleQuantity(
-                    originalQuantity,
-                    _numGuests,
-                  );
+                final scaledQuantityStr = IngredientScaler.scaleQuantity(
+                  originalQuantity,
+                  _numGuests,
+                );
 
-                  final needed = double.tryParse(scaledQuantityStr) ?? 0.0;
-                  final available = double.tryParse(availableQuantityStr ?? '0') ?? 0.0;
+                final needed = double.tryParse(scaledQuantityStr) ?? 0.0;
+                final available =
+                    double.tryParse(availableQuantityStr ?? '0') ?? 0.0;
 
-                  bool isLow = false;
-                  if (availableQuantityStr == null) {
-                    isLow = true;
-                  } else if (needed > 0 && needed > available) {
-                    isLow = true;
-                  }
+                bool isLow = false;
+                if (availableQuantityStr == null) {
+                  isLow = true;
+                } else if (needed > 0 && needed > available) {
+                  isLow = true;
+                }
 
-                  return _buildIngredientTile(
-                    context: context,
-                    name: name,
-                    quantity: originalQuantity,
-                    unit: unit,
-                    status: isLow ? 'Low Quantity' : 'In Pantry',
-                    isMissing: isLow,
-                  );
-                },
-                childCount: allIngredients.length,
-              ),
+                return _buildIngredientTile(
+                  context: context,
+                  name: name,
+                  quantity: originalQuantity,
+                  unit: unit,
+                  status: isLow ? 'Low Quantity' : 'In Pantry',
+                  isMissing: isLow,
+                );
+              }, childCount: allIngredients.length),
             ),
           ),
           SliverPadding(
             padding: const EdgeInsets.all(16),
-            sliver: SliverToBoxAdapter(
-              child: _buildCommunityReviewsSection(),
-            ),
+            sliver: SliverToBoxAdapter(child: _buildCommunityReviewsSection()),
           ),
         ],
       ),
@@ -614,7 +618,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _commentController,
-                    style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface),
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
                     decoration: InputDecoration(
                       hintText:
                           'Leave a comment about substitutions, taste, or difficulty...',
@@ -623,7 +630,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                         color: Colors.grey.shade500,
                       ),
                       filled: true,
-                      fillColor: Theme.of(context).colorScheme.onSurface.withAlpha(5),
+                      fillColor: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withAlpha(5),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(color: Colors.grey.shade800),

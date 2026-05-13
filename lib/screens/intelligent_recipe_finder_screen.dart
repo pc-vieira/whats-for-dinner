@@ -106,7 +106,10 @@ class _IntelligentRecipeFinderScreenState
                         children: [
                           Text(
                             'Smart Cooking',
-                            style: TextStyle(color: Colors.grey.shade400, fontSize: 16),
+                            style: TextStyle(
+                              color: Colors.grey.shade400,
+                              fontSize: 16,
+                            ),
                           ),
                           const Text(
                             'Recipe Finder',
@@ -183,7 +186,10 @@ class _IntelligentRecipeFinderScreenState
                             spacing: 8,
                             runSpacing: 8,
                             children: _expiringIngredients
-                                .map((name) => _buildPill('$name (expires soon)', true))
+                                .map(
+                                  (name) =>
+                                      _buildPill('$name (expires soon)', true),
+                                )
                                 .toList(),
                           ),
                         ],
@@ -216,18 +222,15 @@ class _IntelligentRecipeFinderScreenState
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               sliver: SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    final recipe = _suggestions[index];
-                    return RecipeCard(
-                      recipe: recipe,
-                      expiringIngredients: _expiringIngredients,
-                      firestoreService: _firestoreService,
-                      authService: _authService,
-                    );
-                  },
-                  childCount: _suggestions.length,
-                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final recipe = _suggestions[index];
+                  return RecipeCard(
+                    recipe: recipe,
+                    expiringIngredients: _expiringIngredients,
+                    firestoreService: _firestoreService,
+                    authService: _authService,
+                  );
+                }, childCount: _suggestions.length),
               ),
             ),
           const SliverToBoxAdapter(child: SizedBox(height: 100)),
@@ -327,7 +330,9 @@ class RecipeCard extends StatelessWidget {
                       if (loadingProgress == null) return child;
                       return Container(
                         color: colorScheme.surfaceContainerHighest,
-                        child: const Center(child: Icon(Icons.image_outlined, color: Colors.grey)),
+                        child: const Center(
+                          child: Icon(Icons.image_outlined, color: Colors.grey),
+                        ),
                       );
                     },
                     errorBuilder: (context, error, stackTrace) => Container(
@@ -457,12 +462,11 @@ class RecipeCard extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) =>
-                            RecipeDetailScreen(
-                              recipe: recipe,
-                              firestoreService: firestoreService,
-                              authService: authService,
-                            ),
+                        builder: (context) => RecipeDetailScreen(
+                          recipe: recipe,
+                          firestoreService: firestoreService,
+                          authService: authService,
+                        ),
                       ),
                     );
                   },

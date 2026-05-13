@@ -176,7 +176,7 @@ class FoodDetailScreen extends StatelessWidget {
     IconData icon,
   ) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(

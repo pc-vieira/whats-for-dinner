@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
+
 class PreferencesScreen extends StatefulWidget {
   final FirestoreService? firestoreService;
   final AuthService? authService;
 
-  const PreferencesScreen({
-    super.key,
-    this.firestoreService,
-    this.authService,
-  });
+  const PreferencesScreen({super.key, this.firestoreService, this.authService});
 
   @override
   State<PreferencesScreen> createState() => _PreferencesScreenState();

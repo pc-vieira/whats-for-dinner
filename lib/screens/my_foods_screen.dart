@@ -138,7 +138,9 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                       noDate.add(food);
                       continue;
                     }
-                    final daysDiff = food.expirationDate!.difference(now).inDays;
+                    final daysDiff = food.expirationDate!
+                        .difference(now)
+                        .inDays;
                     if (daysDiff < 0) {
                       expired.add(food);
                     } else if (daysDiff <= 3) {
@@ -176,20 +178,22 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                         if (item is String) {
                           return _buildSectionHeader(item);
                         }
-                        
+
                         final f = item as Food;
                         Color color;
                         IconData icon;
                         String status;
-                        
+
                         if (expiringSoon.contains(f)) {
                           color = colorScheme.tertiary;
                           icon = Icons.warning_amber_rounded;
-                          status = '${f.expirationDate!.difference(now).inDays} days';
+                          status =
+                              '${f.expirationDate!.difference(now).inDays} days';
                         } else if (fresh.contains(f)) {
                           color = colorScheme.secondary;
                           icon = Icons.check_circle_outline;
-                          status = '${f.expirationDate!.difference(now).inDays} days';
+                          status =
+                              '${f.expirationDate!.difference(now).inDays} days';
                         } else if (expired.contains(f)) {
                           color = Colors.redAccent;
                           icon = Icons.cancel_outlined;
@@ -199,7 +203,7 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                           icon = Icons.help_outline;
                           status = '--';
                         }
-                        
+
                         return FoodPill(
                           food: f,
                           color: color,
@@ -319,11 +323,7 @@ class FoodPill extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const Icon(
-                  Icons.chevron_right,
-                  color: Colors.grey,
-                  size: 16,
-                ),
+                const Icon(Icons.chevron_right, color: Colors.grey, size: 16),
               ],
             ),
           ],
