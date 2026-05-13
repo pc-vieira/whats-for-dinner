@@ -3,13 +3,6 @@ import '../models/scanned_item.dart';
 import 'scanned_item_card.dart';
 
 class ConfirmationView extends StatelessWidget {
-  final List<ScannedItem> scannedItems;
-  final VoidCallback onBack;
-  final VoidCallback onAddItemManually;
-  final Function(int) onEditItem;
-  final Function(int) onRemoveItem;
-  final Function(int, bool) onToggleSelect;
-  final VoidCallback onAddToPantry;
 
   const ConfirmationView({
     super.key,
@@ -21,10 +14,17 @@ class ConfirmationView extends StatelessWidget {
     required this.onToggleSelect,
     required this.onAddToPantry,
   });
+  final List<ScannedItem> scannedItems;
+  final VoidCallback onBack;
+  final VoidCallback onAddItemManually;
+  final Function(int) onEditItem;
+  final Function(int) onRemoveItem;
+  final Function(int, bool) onToggleSelect;
+  final VoidCallback onAddToPantry;
 
   @override
   Widget build(BuildContext context) {
-    final selectedCount = scannedItems.where((i) => i.selected).length;
+    final int selectedCount = scannedItems.where((ScannedItem i) => i.selected).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -35,7 +35,7 @@ class ConfirmationView extends StatelessWidget {
         ),
       ),
       body: Column(
-        children: [
+        children: <Widget>[
           // Header
           Container(
             width: double.infinity,
@@ -49,7 +49,7 @@ class ConfirmationView extends StatelessWidget {
               ),
             ),
             child: Row(
-              children: [
+              children: <Widget>[
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
@@ -66,7 +66,7 @@ class ConfirmationView extends StatelessWidget {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                    children: <Widget>[
                       Text(
                         '${scannedItems.length} '
                         'item${scannedItems.length != 1 ? 's' : ''} scanned',
@@ -96,7 +96,7 @@ class ConfirmationView extends StatelessWidget {
                 ? Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
+                      children: <Widget>[
                         Icon(Icons.inbox, size: 48, color: Colors.grey[400]),
                         const SizedBox(height: 12),
                         Text(
@@ -123,24 +123,24 @@ class ConfirmationView extends StatelessWidget {
                       vertical: 8,
                     ),
                     itemCount: scannedItems.length + 1,
-                    itemBuilder: (context, index) {
+                    itemBuilder: (BuildContext context, int index) {
                       if (index == scannedItems.length) {
                         return Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           child: TextButton.icon(
-                            key: const ValueKey('add_item_manually_button'),
+                            key: const ValueKey<String>('add_item_manually_button'),
                             onPressed: onAddItemManually,
                             icon: const Icon(Icons.add_circle_outline),
                             label: const Text('Add item manually'),
                           ),
                         );
                       }
-                      final item = scannedItems[index];
+                      final ScannedItem item = scannedItems[index];
                       return ScannedItemCard(
                         index: index,
                         item: item,
                         onTap: () => onToggleSelect(index, !item.selected),
-                        onCheckboxChanged: (v) =>
+                        onCheckboxChanged: (bool? v) =>
                             onToggleSelect(index, v ?? true),
                         onEdit: () => onEditItem(index),
                         onDelete: () => onRemoveItem(index),
@@ -154,7 +154,7 @@ class ConfirmationView extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Theme.of(context).scaffoldBackgroundColor,
-              boxShadow: [
+              boxShadow: <BoxShadow>[
                 BoxShadow(
                   color: Colors.black.withAlpha(20),
                   blurRadius: 8,
@@ -164,7 +164,7 @@ class ConfirmationView extends StatelessWidget {
             ),
             child: SafeArea(
               child: Row(
-                children: [
+                children: <Widget>[
                   Expanded(
                     child: Text(
                       '$selectedCount '
@@ -177,7 +177,7 @@ class ConfirmationView extends StatelessWidget {
                     ),
                   ),
                   FilledButton.icon(
-                    key: const ValueKey('add_to_pantry_button'),
+                    key: const ValueKey<String>('add_to_pantry_button'),
                     onPressed: selectedCount > 0 ? onAddToPantry : null,
                     icon: const Icon(Icons.add_shopping_cart),
                     label: Text('Add to Pantry ($selectedCount)'),

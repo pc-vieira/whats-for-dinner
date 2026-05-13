@@ -19,14 +19,14 @@ class MockHttpOverrides extends HttpOverrides {
 class MockHttpClient extends Mock implements HttpClient {
   @override
   Future<HttpClientRequest> getUrl(Uri url) {
-    return Future.value(MockHttpClientRequest());
+    return Future<HttpClientRequest>.value(MockHttpClientRequest());
   }
 }
 
 class MockHttpClientRequest extends Mock implements HttpClientRequest {
   @override
   Future<HttpClientResponse> close() {
-    return Future.value(MockHttpClientResponse());
+    return Future<HttpClientResponse>.value(MockHttpClientResponse());
   }
 }
 
@@ -48,8 +48,8 @@ class MockHttpClientResponse extends Mock implements HttpClientResponse {
     void Function()? onDone,
     bool? cancelOnError,
   }) {
-    return Stream<List<int>>.fromIterable([
-      [
+    return Stream<List<int>>.fromIterable(<List<int>>[
+      <int>[
         0x47,
         0x49,
         0x46,
@@ -149,12 +149,12 @@ void main() {
     when(() => mockFirestoreService.getSuggestedRecipes(any())).thenAnswer((
       _,
     ) async {
-      await Future.delayed(const Duration(seconds: 1));
-      return [];
+      await Future<void>.delayed(const Duration(seconds: 1));
+      return <Map<String, dynamic>>[];
     });
     when(
       () => mockFirestoreService.getExpiringIngredients(any()),
-    ).thenAnswer((_) async => []);
+    ).thenAnswer((_) async => <String>[]);
 
     await tester.pumpWidget(createWidgetUnderTest());
 
@@ -165,16 +165,16 @@ void main() {
   testWidgets('displays recipes and expiring match section', (
     WidgetTester tester,
   ) async {
-    final recipes = [
-      {
+    final List<Map<String, Object?>> recipes = <Map<String, Object?>>[
+      <String, Object?>{
         'title': 'Chicken Curry',
-        'ingredients': ['Chicken', 'Rice'],
+        'ingredients': <String>['Chicken', 'Rice'],
         'imageUrl': null,
         'prepTime': 30,
         'category': 'Dinner',
       },
     ];
-    final expiring = ['Chicken'];
+    final List<String> expiring = <String>['Chicken'];
 
     when(
       () => mockFirestoreService.getSuggestedRecipes(any()),
@@ -197,10 +197,10 @@ void main() {
   ) async {
     when(
       () => mockFirestoreService.getSuggestedRecipes(any()),
-    ).thenAnswer((_) async => []);
+    ).thenAnswer((_) async => <Map<String, dynamic>>[]);
     when(
       () => mockFirestoreService.getExpiringIngredients(any()),
-    ).thenAnswer((_) async => []);
+    ).thenAnswer((_) async => <String>[]);
 
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
@@ -223,18 +223,18 @@ void main() {
   testWidgets('displays correct number of recipe cards', (
     WidgetTester tester,
   ) async {
-    final recipes = [
-      {
+    final List<Map<String, Object>> recipes = <Map<String, Object>>[
+      <String, Object>{
         'title': 'R1',
-        'ingredients': ['I1'],
+        'ingredients': <String>['I1'],
       },
-      {
+      <String, Object>{
         'title': 'R2',
-        'ingredients': ['I2'],
+        'ingredients': <String>['I2'],
       },
-      {
+      <String, Object>{
         'title': 'R3',
-        'ingredients': ['I3'],
+        'ingredients': <String>['I3'],
       },
     ];
 
@@ -243,7 +243,7 @@ void main() {
     ).thenAnswer((_) async => recipes);
     when(
       () => mockFirestoreService.getExpiringIngredients(any()),
-    ).thenAnswer((_) async => []);
+    ).thenAnswer((_) async => <String>[]);
 
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
@@ -264,10 +264,10 @@ void main() {
   testWidgets('navigates to RecipeDetailScreen on tap', (
     WidgetTester tester,
   ) async {
-    final recipes = [
-      {
+    final List<Map<String, Object>> recipes = <Map<String, Object>>[
+      <String, Object>{
         'title': 'R1',
-        'ingredients': ['I1'],
+        'ingredients': <String>['I1'],
       },
     ];
 
@@ -276,12 +276,12 @@ void main() {
     ).thenAnswer((_) async => recipes);
     when(
       () => mockFirestoreService.getExpiringIngredients(any()),
-    ).thenAnswer((_) async => []);
+    ).thenAnswer((_) async => <String>[]);
 
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
 
-    final viewDetails = find.text('View Details');
+    final Finder viewDetails = find.text('View Details');
     await tester.ensureVisible(viewDetails);
     await tester.tap(viewDetails);
     await tester.pumpAndSettle();
@@ -293,13 +293,13 @@ void main() {
   testWidgets('displays "USE FIRST" badge for expiring ingredients', (
     WidgetTester tester,
   ) async {
-    final recipes = [
-      {
+    final List<Map<String, Object>> recipes = <Map<String, Object>>[
+      <String, Object>{
         'title': 'Expiring Recipe',
-        'ingredients': ['Milk'],
+        'ingredients': <String>['Milk'],
       },
     ];
-    final expiring = ['Milk'];
+    final List<String> expiring = <String>['Milk'];
 
     when(
       () => mockFirestoreService.getSuggestedRecipes(any()),
@@ -317,13 +317,13 @@ void main() {
   testWidgets(
     'does not display "USE FIRST" badge for non-expiring ingredients',
     (WidgetTester tester) async {
-      final recipes = [
-        {
+      final List<Map<String, Object>> recipes = <Map<String, Object>>[
+        <String, Object>{
           'title': 'Fresh Recipe',
-          'ingredients': ['Bread'],
+          'ingredients': <String>['Bread'],
         },
       ];
-      final expiring = ['Milk'];
+      final List<String> expiring = <String>['Milk'];
 
       when(
         () => mockFirestoreService.getSuggestedRecipes(any()),
@@ -355,10 +355,10 @@ void main() {
   testWidgets('displays recipe category and prep time', (
     WidgetTester tester,
   ) async {
-    final recipes = [
-      {
+    final List<Map<String, Object>> recipes = <Map<String, Object>>[
+      <String, Object>{
         'title': 'Test Recipe',
-        'ingredients': ['I1'],
+        'ingredients': <String>['I1'],
         'prepTime': 45,
         'category': 'Lunch',
       },
@@ -369,7 +369,7 @@ void main() {
     ).thenAnswer((_) async => recipes);
     when(
       () => mockFirestoreService.getExpiringIngredients(any()),
-    ).thenAnswer((_) async => []);
+    ).thenAnswer((_) async => <String>[]);
 
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
@@ -383,15 +383,15 @@ void main() {
   ) async {
     when(
       () => mockFirestoreService.getSuggestedRecipes(any()),
-    ).thenAnswer((_) async => []);
+    ).thenAnswer((_) async => <Map<String, dynamic>>[]);
     when(
       () => mockFirestoreService.getExpiringIngredients(any()),
-    ).thenAnswer((_) async => []);
+    ).thenAnswer((_) async => <String>[]);
 
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
 
-    final searchBar = find.byType(TextField);
+    final Finder searchBar = find.byType(TextField);
     expect(searchBar, findsOneWidget);
 
     await tester.enterText(searchBar, 'Pasta');
@@ -401,10 +401,10 @@ void main() {
   testWidgets('handles missing fields in recipe map gracefully', (
     WidgetTester tester,
   ) async {
-    final recipes = [
-      {
+    final List<Map<String, dynamic>> recipes = <Map<String, List<String>>>[
+      <String, List<String>>{
         // Missing title, prepTime, etc.
-        'ingredients': ['I1'],
+        'ingredients': <String>['I1'],
       },
     ];
 
@@ -413,7 +413,7 @@ void main() {
     ).thenAnswer((_) async => recipes);
     when(
       () => mockFirestoreService.getExpiringIngredients(any()),
-    ).thenAnswer((_) async => []);
+    ).thenAnswer((_) async => <String>[]);
 
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();

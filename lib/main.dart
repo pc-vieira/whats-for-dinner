@@ -23,14 +23,14 @@ import 'screens/profile_screen.dart';
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey _authWrapperKey = GlobalKey();
 final GlobalKey _mainNavKey = GlobalKey();
-List<CameraDescription> cameras = [];
+List<CameraDescription> cameras = <CameraDescription>[];
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  final prefs = await SharedPreferences.getInstance();
-  final themeProvider = ThemeProvider(prefs);
+  final SharedPreferences prefs = await SharedPreferences.getInstance();
+  final ThemeProvider themeProvider = ThemeProvider(prefs);
 
   try {
     cameras = await availableCameras();
@@ -38,15 +38,16 @@ Future<void> main() async {
     debugPrint('Error initializing cameras: $e');
   }
   runApp(
-    ChangeNotifierProvider(create: (_) => themeProvider, child: const MyApp()),
+    ChangeNotifierProvider<ThemeProvider>(
+        create: (BuildContext _) => themeProvider, child: const MyApp()),
   );
 }
 
 class MyApp extends StatelessWidget {
-  final AuthService? authService;
-  final FirestoreService? firestoreService;
 
   const MyApp({super.key, this.authService, this.firestoreService});
+  final AuthService? authService;
+  final FirestoreService? firestoreService;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +57,7 @@ class MyApp extends StatelessWidget {
         authService: authService,
         firestoreService: firestoreService,
       ),
-      builder: (context, themeProvider, child) {
+      builder: (BuildContext context, ThemeProvider themeProvider, Widget? child) {
         return MaterialApp(
           navigatorKey: navigatorKey,
           title: "What's For Dinner",
@@ -190,7 +191,7 @@ class MyApp extends StatelessWidget {
             ),
           ),
           home: child,
-          builder: (context, child) {
+          builder: (BuildContext context, Widget? child) {
             return AnimatedTheme(
               data: Theme.of(context),
               duration: const Duration(milliseconds: 250),
@@ -205,10 +206,10 @@ class MyApp extends StatelessWidget {
 }
 
 class AuthWrapper extends StatefulWidget {
-  final AuthService? authService;
-  final FirestoreService? firestoreService;
 
   const AuthWrapper({super.key, this.authService, this.firestoreService});
+  final AuthService? authService;
+  final FirestoreService? firestoreService;
 
   @override
   State<AuthWrapper> createState() => _AuthWrapperState();
@@ -254,7 +255,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
 
     return StreamBuilder<User?>(
       stream: _authService.authStateChanges,
-      builder: (context, snapshot) {
+      builder: (BuildContext context, AsyncSnapshot<User?> snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
@@ -283,14 +284,14 @@ class _AuthWrapperState extends State<AuthWrapper> {
 }
 
 class MainNavigationWrapper extends StatefulWidget {
-  final AuthService authService;
-  final FirestoreService firestoreService;
 
   const MainNavigationWrapper({
     super.key,
     required this.authService,
     required this.firestoreService,
   });
+  final AuthService authService;
+  final FirestoreService firestoreService;
 
   @override
   State<MainNavigationWrapper> createState() => _MainNavigationWrapperState();
@@ -304,7 +305,7 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
   @override
   void initState() {
     super.initState();
-    _pages = [
+    _pages = <Widget>[
       IntelligentRecipeFinderScreen(
         authService: widget.authService,
         firestoreService: widget.firestoreService,
@@ -331,7 +332,7 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
       extendBody: true,
       body: IndexedStack(
         index: _currentIndex,
-        children: [
+        children: <Widget>[
           _pages[0],
           _pages[1],
           _currentIndex == 2 ? _pages[2] : const SizedBox.shrink(),
@@ -345,20 +346,20 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
+          children: <Widget>[
             _buildNavItem(
               0,
               Icons.restaurant_menu_outlined,
               Icons.restaurant_menu,
               'Home',
-              key: const ValueKey('nav_home'),
+              key: const ValueKey<String>('nav_home'),
             ),
             _buildNavItem(
               1,
               Icons.inventory_2_outlined,
               Icons.inventory_2,
               'Pantry',
-              key: const ValueKey('nav_pantry'),
+              key: const ValueKey<String>('nav_pantry'),
             ),
             // Centered Scan Button (Replaces FAB)
             Semantics(
@@ -374,7 +375,7 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
+                  children: <Widget>[
                     Transform.translate(
                       offset: const Offset(0, -12),
                       child: Container(
@@ -383,7 +384,7 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
                         decoration: BoxDecoration(
                           color: Theme.of(context).colorScheme.primary,
                           shape: BoxShape.circle,
-                          boxShadow: [
+                          boxShadow: <BoxShadow>[
                             BoxShadow(
                               color: Theme.of(
                                 context,
@@ -424,14 +425,14 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
               Icons.shopping_cart_outlined,
               Icons.shopping_cart,
               'Shop',
-              key: const ValueKey('nav_shop'),
+              key: const ValueKey<String>('nav_shop'),
             ),
             _buildNavItem(
               4,
               Icons.person_outline,
               Icons.person,
               'Profile',
-              key: const ValueKey('nav_profile'),
+              key: const ValueKey<String>('nav_profile'),
             ),
           ],
         ),
@@ -446,8 +447,8 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
     String label, {
     Key? key,
   }) {
-    bool isSelected = _currentIndex == index;
-    Color color = isSelected
+    final bool isSelected = _currentIndex == index;
+    final Color color = isSelected
         ? Theme.of(context).colorScheme.primary
         : Colors.grey;
 
@@ -461,7 +462,7 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+        children: <Widget>[
           Icon(isSelected ? selectedIcon : icon, color: color, size: 26),
           const SizedBox(height: 4),
           Text(
@@ -479,10 +480,10 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
 }
 
 class PlaceholderScreen extends StatelessWidget {
-  final String title;
-  final IconData icon;
 
   const PlaceholderScreen({super.key, required this.title, required this.icon});
+  final String title;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -491,7 +492,7 @@ class PlaceholderScreen extends StatelessWidget {
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+          children: <Widget>[
             Icon(icon, size: 80, color: Colors.grey.withAlpha(100)),
             const SizedBox(height: 16),
             Text(
@@ -513,7 +514,7 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text("What's For Dinner"),
-        actions: [
+        actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () async {
@@ -531,7 +532,7 @@ class HomeScreen extends StatelessWidget {
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+              children: <Widget>[
                 const Icon(
                   Icons.restaurant_menu,
                   size: 80,
@@ -544,11 +545,11 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 30),
                 ElevatedButton.icon(
-                  key: const ValueKey('view_recipes_button'),
+                  key: const ValueKey<String>('view_recipes_button'),
                   onPressed: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const DatabaseScreen(),
+                      MaterialPageRoute<void>(
+                        builder: (BuildContext context) => const DatabaseScreen(),
                       ),
                     );
                   },
@@ -557,11 +558,11 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
-                  key: const ValueKey('my_foods_button'),
+                  key: const ValueKey<String>('my_foods_button'),
                   onPressed: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const MyFoodsScreen(),
+                      MaterialPageRoute<void>(
+                        builder: (BuildContext context) => const MyFoodsScreen(),
                       ),
                     );
                   },
@@ -571,11 +572,11 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 // ── Scan Food (barcode scanner feature) ──────────────
                 ElevatedButton.icon(
-                  key: const ValueKey('scan_receipt_button'),
+                  key: const ValueKey<String>('scan_receipt_button'),
                   onPressed: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const ScanReceiptScreen(),
+                      MaterialPageRoute<void>(
+                        builder: (BuildContext context) => const ScanReceiptScreen(),
                       ),
                     );
                   },
@@ -584,7 +585,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
-                  key: const ValueKey('expiration_tracker_button'),
+                  key: const ValueKey<String>('expiration_tracker_button'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Theme.of(
                       context,
@@ -593,8 +594,8 @@ class HomeScreen extends StatelessWidget {
                   ),
                   onPressed: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const ExpirationTrackerScreen(),
+                      MaterialPageRoute<void>(
+                        builder: (BuildContext context) => const ExpirationTrackerScreen(),
                       ),
                     );
                   },
@@ -603,7 +604,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
-                  key: const ValueKey('intelligent_finder_button'),
+                  key: const ValueKey<String>('intelligent_finder_button'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Theme.of(
                       context,
@@ -612,8 +613,8 @@ class HomeScreen extends StatelessWidget {
                   ),
                   onPressed: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) =>
+                      MaterialPageRoute<void>(
+                        builder: (BuildContext context) =>
                             const IntelligentRecipeFinderScreen(),
                       ),
                     );
@@ -623,11 +624,11 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
-                  key: const ValueKey('preferences_button'),
+                  key: const ValueKey<String>('preferences_button'),
                   onPressed: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const PreferencesScreen(),
+                      MaterialPageRoute<void>(
+                        builder: (BuildContext context) => const PreferencesScreen(),
                       ),
                     );
                   },
@@ -636,7 +637,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
-                  key: const ValueKey('populate_db_button'),
+                  key: const ValueKey<String>('populate_db_button'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Theme.of(
                       context,
@@ -644,8 +645,8 @@ class HomeScreen extends StatelessWidget {
                     foregroundColor: Theme.of(context).colorScheme.tertiary,
                   ),
                   onPressed: () async {
-                    final firestore = FirestoreService();
-                    final hasData = await firestore.hasRecipes();
+                    final FirestoreService firestore = FirestoreService();
+                    final bool hasData = await firestore.hasRecipes();
                     if (hasData) {
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -657,7 +658,7 @@ class HomeScreen extends StatelessWidget {
                     }
 
                     try {
-                      final recipes = RecipeData.getRecipes();
+                      final List<Map<String, dynamic>> recipes = RecipeData.getRecipes();
                       await firestore.addRecipes(recipes);
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -681,14 +682,16 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
-                  key: const ValueKey('open_camera_button'),
+                  key: const ValueKey<String>('open_camera_button'),
                   onPressed: () async {
                     try {
-                      final cameras = await availableCameras();
+                      final List<CameraDescription> cameras =
+                          await availableCameras();
                       if (!context.mounted) return;
                       Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => CameraScreen(cameras: cameras),
+                        MaterialPageRoute<void>(
+                          builder: (BuildContext context) =>
+                              CameraScreen(cameras: cameras),
                         ),
                       );
                     } catch (e) {

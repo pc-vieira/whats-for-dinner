@@ -8,27 +8,27 @@ void main() {
 
   group('ThemeProvider Unit Tests', () {
     test('Initial theme is dark when no preference is saved', () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final themeProvider = ThemeProvider(prefs);
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final ThemeProvider themeProvider = ThemeProvider(prefs);
 
       expect(themeProvider.themeMode, ThemeMode.dark);
       expect(themeProvider.isDarkMode, true);
     });
 
     test('Initial theme is light when light preference is saved', () async {
-      SharedPreferences.setMockInitialValues({'theme_mode': 'light'});
-      final prefs = await SharedPreferences.getInstance();
-      final themeProvider = ThemeProvider(prefs);
+      SharedPreferences.setMockInitialValues(<String, Object>{'theme_mode': 'light'});
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final ThemeProvider themeProvider = ThemeProvider(prefs);
 
       expect(themeProvider.themeMode, ThemeMode.light);
       expect(themeProvider.isDarkMode, false);
     });
 
     test('toggleTheme updates theme and saves to preferences', () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final themeProvider = ThemeProvider(prefs);
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final ThemeProvider themeProvider = ThemeProvider(prefs);
 
       // Change to light
       await themeProvider.toggleTheme(false);
@@ -44,9 +44,9 @@ void main() {
     });
 
     test('toggleTheme notifies listeners', () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final themeProvider = ThemeProvider(prefs);
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final ThemeProvider themeProvider = ThemeProvider(prefs);
 
       bool notified = false;
       themeProvider.addListener(() {

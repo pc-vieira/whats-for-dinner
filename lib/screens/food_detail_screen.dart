@@ -7,22 +7,22 @@ import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 
 class FoodDetailScreen extends StatelessWidget {
-  final Food food;
-  final _firestoreService = FirestoreService();
-  final _authService = AuthService();
 
   FoodDetailScreen({super.key, required this.food});
+  final Food food;
+  final FirestoreService _firestoreService = FirestoreService();
+  final AuthService _authService = AuthService();
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final now = DateTime.now();
-    final daysToExpire = food.expirationDate?.difference(now).inDays;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final DateTime now = DateTime.now();
+    final int? daysToExpire = food.expirationDate?.difference(now).inDays;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Item Details'),
-        actions: [
+        actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.edit_outlined),
             onPressed: () {
@@ -38,7 +38,7 @@ class FoodDetailScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+          children: <Widget>[
             // Image / Icon Header
             Container(
               height: 200,
@@ -71,11 +71,11 @@ class FoodDetailScreen extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+                children: <Widget>[
                   // Title and Category Pill
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
+                    children: <Widget>[
                       Expanded(
                         child: Text(
                           food.name,
@@ -136,7 +136,7 @@ class FoodDetailScreen extends StatelessWidget {
   Widget _buildStatusPill(BuildContext context, int? days) {
     if (days == null) return const SizedBox.shrink();
 
-    final colorScheme = Theme.of(context).colorScheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     Color color;
     String label;
 
@@ -175,7 +175,7 @@ class FoodDetailScreen extends StatelessWidget {
     String value,
     IconData icon,
   ) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -185,7 +185,7 @@ class FoodDetailScreen extends StatelessWidget {
         border: Border.all(color: colorScheme.onSurface.withAlpha(10)),
       ),
       child: Row(
-        children: [
+        children: <Widget>[
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
@@ -197,7 +197,7 @@ class FoodDetailScreen extends StatelessWidget {
           const SizedBox(width: 16),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+            children: <Widget>[
               Text(
                 title,
                 style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
@@ -220,19 +220,19 @@ class FoodDetailScreen extends StatelessWidget {
   void _showDeleteConfirmation(BuildContext context) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (BuildContext ctx) => AlertDialog(
         title: const Text('Delete Item?'),
         content: const Text(
           'Are you sure you want to remove this item from your pantry?',
         ),
-        actions: [
+        actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () async {
-              final userId = _authService.currentUser?.uid;
+              final String? userId = _authService.currentUser?.uid;
               if (userId != null && food.id != null) {
                 await _firestoreService.deleteFood(userId, food.id!);
                 if (context.mounted) {

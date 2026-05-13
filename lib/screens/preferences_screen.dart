@@ -3,10 +3,10 @@ import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 
 class PreferencesScreen extends StatefulWidget {
-  final FirestoreService? firestoreService;
-  final AuthService? authService;
 
   const PreferencesScreen({super.key, this.firestoreService, this.authService});
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
 
   @override
   State<PreferencesScreen> createState() => _PreferencesScreenState();
@@ -15,10 +15,10 @@ class PreferencesScreen extends StatefulWidget {
 class _PreferencesScreenState extends State<PreferencesScreen> {
   late final FirestoreService _firestoreService;
   late final AuthService _authService;
-  List<String> _selectedAllergies = [];
+  List<String> _selectedAllergies = <String>[];
   bool _isLoading = true;
 
-  final List<String> _availableAllergies = [
+  final List<String> _availableAllergies = <String>[
     'Peanuts',
     'Dairy',
     'Eggs',
@@ -40,10 +40,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   }
 
   Future<void> _loadAllergies() async {
-    final userId = _authService.currentUser?.uid;
+    final String? userId = _authService.currentUser?.uid;
     if (userId != null) {
-      final allergiesStream = _firestoreService.getUserAllergiesStream(userId);
-      allergiesStream.first.then((allergies) {
+      final Stream<List<String>> allergiesStream = _firestoreService.getUserAllergiesStream(userId);
+      allergiesStream.first.then((List<String> allergies) {
         if (mounted) {
           setState(() {
             _selectedAllergies = allergies;
@@ -61,7 +61,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   }
 
   Future<void> _saveAllergies() async {
-    final userId = _authService.currentUser?.uid;
+    final String? userId = _authService.currentUser?.uid;
     if (userId != null) {
       setState(() => _isLoading = true);
       await _firestoreService.updateUserAllergies(userId, _selectedAllergies);
@@ -87,21 +87,21 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Preferences'),
-        actions: [
+        actions: <Widget>[
           IconButton(icon: const Icon(Icons.save), onPressed: _saveAllergies),
         ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: [
+        children: <Widget>[
           const Text(
             'Select your allergies so we can filter recipes for you:',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
-          ..._availableAllergies.map((allergy) {
+          ..._availableAllergies.map((String allergy) {
             return CheckboxListTile(
-              key: ValueKey('allergy_checkbox_$allergy'),
+              key: ValueKey<String>('allergy_checkbox_$allergy'),
               title: Text(allergy),
               value: _selectedAllergies.contains(allergy),
               onChanged: (bool? value) {
@@ -117,7 +117,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           }),
           const SizedBox(height: 24),
           ElevatedButton(
-            key: const ValueKey('save_preferences_button'),
+            key: const ValueKey<String>('save_preferences_button'),
             onPressed: _saveAllergies,
             child: const Text('Save Preferences'),
           ),

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -33,8 +34,8 @@ void main() {
   late String tempPhotoPath;
   late Directory tempDir;
 
-  const testEmail = 'email@gmail.com';
-  const testPassword = 'asdasdasd';
+  const String testEmail = 'email@gmail.com';
+  const String testPassword = 'asdasdasd';
 
   setUpAll(() async {
     await Firebase.initializeApp();
@@ -47,7 +48,7 @@ void main() {
     tempDir = Directory.systemTemp.createTempSync('food_test_');
     tempPhotoPath = '${tempDir.path}/test_meal.png';
 
-    final validPngBytes = base64Decode(
+    final Uint8List validPngBytes = base64Decode(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
     );
     await File(tempPhotoPath).writeAsBytes(validPngBytes);
@@ -97,8 +98,8 @@ void main() {
       await loginAsUser(tester);
 
       expect(find.text("What's For Dinner"), findsOneWidget);
-      expect(find.byKey(const ValueKey('my_foods_button')), findsOneWidget);
-      expect(find.byKey(const ValueKey('view_recipes_button')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('my_foods_button')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('view_recipes_button')), findsOneWidget);
       expect(find.byIcon(Icons.logout), findsOneWidget);
     });
 
@@ -127,29 +128,29 @@ void main() {
 
       await loginAsUser(tester);
 
-      await tester.tap(find.byKey(const ValueKey('my_foods_button')));
+      await tester.tap(find.byKey(const ValueKey<String>('my_foods_button')));
       await tester.pumpAndSettle();
 
       expect(find.text('My Foods'), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('add_food_fab')));
+      await tester.tap(find.byKey(const ValueKey<String>('add_food_fab')));
       await tester.pumpAndSettle();
 
       expect(find.text('Add New Food'), findsOneWidget);
-      expect(find.byKey(const ValueKey('food_name_field')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('food_name_field')), findsOneWidget);
       expect(
-        find.byKey(const ValueKey('food_description_field')),
+        find.byKey(const ValueKey<String>('food_description_field')),
         findsOneWidget,
       );
 
       await tester.enterText(
-        find.byKey(const ValueKey('food_name_field')),
+        find.byKey(const ValueKey<String>('food_name_field')),
         'Grilled Chicken Salad',
       );
       await tester.pumpAndSettle();
 
       await tester.enterText(
-        find.byKey(const ValueKey('food_description_field')),
+        find.byKey(const ValueKey<String>('food_description_field')),
         'Fresh grilled chicken with mixed greens',
       );
       await tester.pumpAndSettle();
@@ -160,7 +161,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('save_food_button')));
+      await tester.tap(find.byKey(const ValueKey<String>('save_food_button')));
       await tester.pumpAndSettle(const Duration(seconds: 5));
     });
 
@@ -172,10 +173,10 @@ void main() {
 
         await loginAsUser(tester);
 
-        await tester.tap(find.byKey(const ValueKey('my_foods_button')));
+        await tester.tap(find.byKey(const ValueKey<String>('my_foods_button')));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byKey(const ValueKey('add_food_fab')));
+        await tester.tap(find.byKey(const ValueKey<String>('add_food_fab')));
         await tester.pumpAndSettle();
 
         await tester.drag(
@@ -184,7 +185,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byKey(const ValueKey('save_food_button')));
+        await tester.tap(find.byKey(const ValueKey<String>('save_food_button')));
         await tester.pumpAndSettle();
 
         expect(find.text('Please enter a food name'), findsOneWidget);

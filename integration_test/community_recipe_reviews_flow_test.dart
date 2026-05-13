@@ -8,8 +8,8 @@ import 'package:whats_for_dinner/main.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  const testEmail = 'email@gmail.com';
-  const testPassword = 'asdasdasd';
+  const String testEmail = 'email@gmail.com';
+  const String testPassword = 'asdasdasd';
 
   setUpAll(() async {
     await Firebase.initializeApp();
@@ -45,11 +45,11 @@ void main() {
       await loginAsUser(tester);
 
       // 2. Navigate to intelligent recipe finder
-      await tester.tap(find.byKey(const ValueKey('view_recipes_button')));
+      await tester.tap(find.byKey(const ValueKey<String>('view_recipes_button')));
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
       // 3. Find the first 'View Details' button and tap it
-      final viewDetailsButton = find.text('View Details');
+      final Finder viewDetailsButton = find.text('View Details');
       if (viewDetailsButton.evaluate().isEmpty) {
         // No recipes available to test, abort gracefully
         return;
@@ -67,7 +67,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // 5. Rate 4 stars
-      final starIcons = find.byIcon(Icons.star_border);
+      final Finder starIcons = find.byIcon(Icons.star_border);
       expect(starIcons, findsWidgets);
 
       // Tap the 4th star (index 3)

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart'; // MockClient lives here
+import 'package:whats_for_dinner/models/scanned_item.dart';
 import 'package:whats_for_dinner/services/receipt_scan_service.dart';
 
 // ---------------------------------------------------------------------------
@@ -20,10 +21,10 @@ http.Response _makeResponse({
   String? brand,
   bool omitProduct = false,
 }) {
-  final Map<String, dynamic> body = {'status': offStatus};
+  final Map<String, dynamic> body = <String, dynamic>{'status': offStatus};
 
   if (!omitProduct) {
-    body['product'] = {'product_name': ?productName, 'brands': ?brand};
+    body['product'] = <String, String>{'product_name': ?productName, 'brands': ?brand};
   }
 
   return http.Response(json.encode(body), httpCode);
@@ -43,19 +44,19 @@ OpenFoodFactsService _serviceWith(
 
 void main() {
   group('OpenFoodFactsService', () {
-    const barcode = '5449000000996';
+    const String barcode = '5449000000996';
 
     // ── Display name logic ────────────────────────────────────────────────
 
     test(
       'builds "Brand — Name" when both brand and product name are present',
       () async {
-        final service = _serviceWith(
+        final OpenFoodFactsService service = _serviceWith(
           (_) async =>
               _makeResponse(productName: 'Classic Cola', brand: 'BrandCo'),
         );
 
-        final result = await service.lookupBarcode(barcode);
+        final ScannedItem? result = await service.lookupBarcode(barcode);
 
         expect(result, isNotNull);
         expect(result!.name, 'BrandCo — Classic Cola');
@@ -63,21 +64,21 @@ void main() {
     );
 
     test('uses only product name when brand is empty', () async {
-      final service = _serviceWith(
+      final OpenFoodFactsService service = _serviceWith(
         (_) async => _makeResponse(productName: 'Plain Water', brand: ''),
       );
 
-      final result = await service.lookupBarcode(barcode);
+      final ScannedItem? result = await service.lookupBarcode(barcode);
 
       expect(result!.name, 'Plain Water');
     });
 
     test('uses only brand when product name is empty', () async {
-      final service = _serviceWith(
+      final OpenFoodFactsService service = _serviceWith(
         (_) async => _makeResponse(productName: '', brand: 'SomeBrand'),
       );
 
-      final result = await service.lookupBarcode(barcode);
+      final ScannedItem? result = await service.lookupBarcode(barcode);
 
       expect(result!.name, 'SomeBrand');
     });
@@ -85,11 +86,11 @@ void main() {
     test(
       'falls back to "Unknown product" when both brand and name are empty',
       () async {
-        final service = _serviceWith(
+        final OpenFoodFactsService service = _serviceWith(
           (_) async => _makeResponse(productName: '', brand: ''),
         );
 
-        final result = await service.lookupBarcode(barcode);
+        final ScannedItem? result = await service.lookupBarcode(barcode);
 
         expect(result!.name, 'Unknown product');
       },
@@ -99,9 +100,9 @@ void main() {
       'falls back to "Unknown product" when name fields are absent',
       () async {
         // Neither product_name nor brands key is present in the product map
-        final service = _serviceWith((_) async => _makeResponse());
+        final OpenFoodFactsService service = _serviceWith((_) async => _makeResponse());
 
-        final result = await service.lookupBarcode(barcode);
+        final ScannedItem? result = await service.lookupBarcode(barcode);
 
         expect(result!.name, 'Unknown product');
       },
@@ -110,11 +111,11 @@ void main() {
     // ── Returned item structure ───────────────────────────────────────────
 
     test('quantity is always "1" regardless of product data', () async {
-      final service = _serviceWith(
+      final OpenFoodFactsService service = _serviceWith(
         (_) async => _makeResponse(productName: 'Juice', brand: 'FreshCo'),
       );
 
-      final result = await service.lookupBarcode(barcode);
+      final ScannedItem? result = await service.lookupBarcode(barcode);
 
       expect(result!.quantity, '1');
     });
@@ -122,11 +123,11 @@ void main() {
     test(
       'barcode field on returned item matches the queried barcode',
       () async {
-        final service = _serviceWith(
+        final OpenFoodFactsService service = _serviceWith(
           (_) async => _makeResponse(productName: 'Juice', brand: 'FreshCo'),
         );
 
-        final result = await service.lookupBarcode(barcode);
+        final ScannedItem? result = await service.lookupBarcode(barcode);
 
         expect(result!.barcode, barcode);
       },
@@ -135,9 +136,9 @@ void main() {
     // ── API failure cases ─────────────────────────────────────────────────
 
     test('returns null when HTTP status is not 200', () async {
-      final service = _serviceWith((_) async => _makeResponse(httpCode: 404));
+      final OpenFoodFactsService service = _serviceWith((_) async => _makeResponse(httpCode: 404));
 
-      final result = await service.lookupBarcode(barcode);
+      final ScannedItem? result = await service.lookupBarcode(barcode);
 
       expect(result, isNull);
     });
@@ -145,9 +146,9 @@ void main() {
     test(
       'returns null when OFF status field is 0 (product not in database)',
       () async {
-        final service = _serviceWith((_) async => _makeResponse(offStatus: 0));
+        final OpenFoodFactsService service = _serviceWith((_) async => _makeResponse(offStatus: 0));
 
-        final result = await service.lookupBarcode(barcode);
+        final ScannedItem? result = await service.lookupBarcode(barcode);
 
         expect(result, isNull);
       },
@@ -156,22 +157,22 @@ void main() {
     test(
       'returns null when the product key is missing from the response',
       () async {
-        final service = _serviceWith(
+        final OpenFoodFactsService service = _serviceWith(
           (_) async => _makeResponse(omitProduct: true),
         );
 
-        final result = await service.lookupBarcode(barcode);
+        final ScannedItem? result = await service.lookupBarcode(barcode);
 
         expect(result, isNull);
       },
     );
 
     test('returns null when the response body is not valid JSON', () async {
-      final service = _serviceWith(
+      final OpenFoodFactsService service = _serviceWith(
         (_) async => http.Response('not json at all }{', 200),
       );
 
-      final result = await service.lookupBarcode(barcode);
+      final ScannedItem? result = await service.lookupBarcode(barcode);
 
       expect(result, isNull);
     });
@@ -179,11 +180,11 @@ void main() {
     test(
       'returns null when the HTTP call throws (e.g. no connectivity)',
       () async {
-        final service = _serviceWith(
+        final OpenFoodFactsService service = _serviceWith(
           (_) async => throw Exception('No network'),
         );
 
-        final result = await service.lookupBarcode(barcode);
+        final ScannedItem? result = await service.lookupBarcode(barcode);
 
         expect(result, isNull);
       },

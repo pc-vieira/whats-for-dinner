@@ -5,11 +5,6 @@ import 'package:image_picker/image_picker.dart'; // exports XFile
 
 /// Data structure for cropping parameters passed to the isolate.
 class CropParams {
-  final String path;
-  final double relX;
-  final double relY;
-  final double relW;
-  final double relH;
 
   CropParams({
     required this.path,
@@ -18,6 +13,11 @@ class CropParams {
     required this.relW,
     required this.relH,
   });
+  final String path;
+  final double relX;
+  final double relY;
+  final double relW;
+  final double relH;
 }
 
 /// Service to handle heavy image processing off the main thread.
@@ -33,7 +33,7 @@ class ImageProcessor {
     double relW,
     double relH,
   ) async {
-    final params = CropParams(
+    final CropParams params = CropParams(
       path: path,
       relX: relX,
       relY: relY,

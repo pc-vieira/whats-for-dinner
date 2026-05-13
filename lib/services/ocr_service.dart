@@ -21,15 +21,15 @@ class OcrService {
   Future<List<String>> extractLines(String imagePath) async {
     try {
       if (kIsWeb) {
-        return []; // ML Kit Text Recognition does not support Web yet
+        return <String>[]; // ML Kit Text Recognition does not support Web yet
       }
-      final inputImage = InputImage.fromFile(File(imagePath));
-      final recognizedText = await _recognizer.processImage(inputImage);
+      final InputImage inputImage = InputImage.fromFile(File(imagePath));
+      final RecognizedText recognizedText = await _recognizer.processImage(inputImage);
 
-      final lines = <String>[];
-      for (final block in recognizedText.blocks) {
-        for (final line in block.lines) {
-          final text = line.text.trim();
+      final List<String> lines = <String>[];
+      for (final TextBlock block in recognizedText.blocks) {
+        for (final TextLine line in block.lines) {
+          final String text = line.text.trim();
           if (text.isNotEmpty) {
             lines.add(text);
           }
@@ -38,7 +38,7 @@ class OcrService {
       return lines;
     } catch (e) {
       debugPrint('OcrService error: $e');
-      return [];
+      return <String>[];
     }
   }
 

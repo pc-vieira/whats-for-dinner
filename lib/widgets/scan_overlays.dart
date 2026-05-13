@@ -5,9 +5,9 @@ class ViewfinderPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const primaryColor = Color(0xFF2196F3);
+    const Color primaryColor = Color(0xFF2196F3);
 
-    final overlayPaint = Paint()
+    final Paint overlayPaint = Paint()
       ..color = Colors.black.withAlpha(160)
       ..style = PaintingStyle.fill;
 
@@ -16,32 +16,32 @@ class ViewfinderPainter extends CustomPainter {
     final double left = (size.width - w) / 2;
     final double top = (size.height - h) / 2;
 
-    final viewfinderRect = Rect.fromLTWH(left, top, w, h);
-    final rrect = RRect.fromRectAndRadius(
+    final Rect viewfinderRect = Rect.fromLTWH(left, top, w, h);
+    final RRect rrect = RRect.fromRectAndRadius(
       viewfinderRect,
       const Radius.circular(20),
     );
 
-    final path = Path()
+    final Path path = Path()
       ..addRect(Rect.fromLTWH(0, 0, size.width, size.height))
       ..addRRect(rrect)
       ..fillType = PathFillType.evenOdd;
     canvas.drawPath(path, overlayPaint);
 
-    final borderPaint = Paint()
+    final Paint borderPaint = Paint()
       ..color = primaryColor.withAlpha(50)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     canvas.drawRRect(rrect, borderPaint);
 
-    final bracketPaint = Paint()
+    final Paint bracketPaint = Paint()
       ..color = primaryColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 6
       ..strokeCap = StrokeCap.round;
 
-    const cl = 40.0;
-    const cr = 20.0;
+    const double cl = 40.0;
+    const double cr = 20.0;
 
     // Top Left
     canvas.drawPath(
@@ -83,9 +83,9 @@ class ViewfinderPainter extends CustomPainter {
       bracketPaint,
     );
 
-    final scanLinePaint = Paint()
+    final Paint scanLinePaint = Paint()
       ..shader = LinearGradient(
-        colors: [
+        colors: <Color>[
           primaryColor.withAlpha(0),
           primaryColor.withAlpha(150),
           primaryColor.withAlpha(0),
@@ -106,21 +106,21 @@ class ViewfinderPainter extends CustomPainter {
 }
 
 class ReceiptViewfinderPainter extends CustomPainter {
-  final double wScale;
-  final double hScale;
-  final Color color;
 
   const ReceiptViewfinderPainter({
     this.wScale = 1.0,
     this.hScale = 1.0,
     this.color = const Color(0xFF007AFF),
   });
+  final double wScale;
+  final double hScale;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final primaryColor = color;
+    final Color primaryColor = color;
 
-    final overlayPaint = Paint()
+    final Paint overlayPaint = Paint()
       ..color = Colors.black.withAlpha(160)
       ..style = PaintingStyle.fill;
 
@@ -129,32 +129,32 @@ class ReceiptViewfinderPainter extends CustomPainter {
     final double left = (size.width - w) / 2;
     final double top = (size.height - h) / 2;
 
-    final viewfinderRect = Rect.fromLTWH(left, top, w, h);
-    final rrect = RRect.fromRectAndRadius(
+    final Rect viewfinderRect = Rect.fromLTWH(left, top, w, h);
+    final RRect rrect = RRect.fromRectAndRadius(
       viewfinderRect,
       const Radius.circular(16),
     );
 
-    final path = Path()
+    final Path path = Path()
       ..addRect(Rect.fromLTWH(0, 0, size.width, size.height))
       ..addRRect(rrect)
       ..fillType = PathFillType.evenOdd;
     canvas.drawPath(path, overlayPaint);
 
-    final borderPaint = Paint()
+    final Paint borderPaint = Paint()
       ..color = primaryColor.withAlpha(60)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     canvas.drawRRect(rrect, borderPaint);
 
-    final bracketPaint = Paint()
+    final Paint bracketPaint = Paint()
       ..color = primaryColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 5
       ..strokeCap = StrokeCap.round;
 
-    const cl = 32.0;
-    const cr = 16.0;
+    const double cl = 32.0;
+    const double cr = 16.0;
 
     // Top Left
     canvas.drawPath(
@@ -196,9 +196,9 @@ class ReceiptViewfinderPainter extends CustomPainter {
       bracketPaint,
     );
 
-    final scanLinePaint = Paint()
+    final Paint scanLinePaint = Paint()
       ..shader = LinearGradient(
-        colors: [
+        colors: <Color>[
           primaryColor.withAlpha(0),
           primaryColor.withAlpha(140),
           primaryColor.withAlpha(0),
