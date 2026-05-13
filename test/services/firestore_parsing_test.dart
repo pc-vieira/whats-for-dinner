@@ -27,12 +27,14 @@ void main() {
     });
 
     test('should handle map input correctly', () {
-      final Map<String, String> result = RecipeEngine.parseIngredient(<String, dynamic>{
-        'name': 'Chicken',
-        'category': 'Meat',
-        'quantity': '500',
-        'unit': 'g',
-      });
+      final Map<String, String> result = RecipeEngine.parseIngredient(
+        <String, dynamic>{
+          'name': 'Chicken',
+          'category': 'Meat',
+          'quantity': '500',
+          'unit': 'g',
+        },
+      );
       expect(result['name'], 'Chicken');
       expect(result['category'], 'Meat');
       expect(result['quantity'], '500');
@@ -40,11 +42,9 @@ void main() {
     });
 
     test('should handle nested/alternative keys in map', () {
-      final Map<String, String> result = RecipeEngine.parseIngredient(<String, dynamic>{
-        'product_name': 'Apple',
-        'qty': '3',
-        'type': 'Fruit',
-      });
+      final Map<String, String> result = RecipeEngine.parseIngredient(
+        <String, dynamic>{'product_name': 'Apple', 'qty': '3', 'type': 'Fruit'},
+      );
       expect(result['name'], 'Apple');
       expect(result['quantity'], '3');
       expect(result['category'], 'Fruit');
@@ -56,15 +56,16 @@ void main() {
     });
 
     test('should handle non-JSON bracketed strings as plain strings', () {
-      final Map<String, String> result = RecipeEngine.parseIngredient('{This is not JSON}');
+      final Map<String, String> result = RecipeEngine.parseIngredient(
+        '{This is not JSON}',
+      );
       expect(result['name'], '{This is not JSON}');
     });
 
     test('should extract notes/args from map', () {
-      final Map<String, String> result = RecipeEngine.parseIngredient(<String, dynamic>{
-        'name': 'Pasta',
-        'notes': 'Whole grain',
-      });
+      final Map<String, String> result = RecipeEngine.parseIngredient(
+        <String, dynamic>{'name': 'Pasta', 'notes': 'Whole grain'},
+      );
       expect(result['name'], 'Pasta');
       expect(result['args'], 'Whole grain');
     });

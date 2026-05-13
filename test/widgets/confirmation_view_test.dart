@@ -34,7 +34,9 @@ void main() {
       bool addManuallyCalled = false;
       bool addToPantryCalled = false;
 
-      final List<ScannedItem> items = <ScannedItem>[ScannedItem(name: 'Milk', quantity: '1', selected: true)];
+      final List<ScannedItem> items = <ScannedItem>[
+        ScannedItem(name: 'Milk', quantity: '1', selected: true),
+      ];
 
       await tester.pumpWidget(
         MaterialApp(
@@ -50,14 +52,20 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byKey(const ValueKey<String>('add_item_manually_button')));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('add_item_manually_button')),
+      );
       expect(addManuallyCalled, isTrue);
 
-      await tester.tap(find.byKey(const ValueKey<String>('add_to_pantry_button')));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('add_to_pantry_button')),
+      );
       expect(addToPantryCalled, isTrue);
     });
 
-    testWidgets('displays empty state when no items', (WidgetTester tester) async {
+    testWidgets('displays empty state when no items', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: ConfirmationView(

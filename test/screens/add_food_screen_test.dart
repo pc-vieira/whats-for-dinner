@@ -46,15 +46,23 @@ void main() {
     testWidgets('renders all fields', (WidgetTester tester) async {
       await tester.pumpWidget(createWidgetUnderTest());
       expect(find.text('Add New Food'), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('food_name_field')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('food_name_field')),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const ValueKey<String>('food_description_field')),
         findsOneWidget,
       );
-      expect(find.byKey(const ValueKey<String>('save_food_button')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('save_food_button')),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('shows validation error when name is empty', (WidgetTester tester) async {
+    testWidgets('shows validation error when name is empty', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.ensureVisible(
         find.byKey(const ValueKey<String>('save_food_button')),
@@ -64,9 +72,14 @@ void main() {
       expect(find.text('Please enter a food name'), findsOneWidget);
     });
 
-    testWidgets('calls addFood when form is valid', (WidgetTester tester) async {
+    testWidgets('calls addFood when form is valid', (
+      WidgetTester tester,
+    ) async {
       when(
-        () => mockFirestoreService.addFood(any<String>(), any<Map<String, dynamic>>()),
+        () => mockFirestoreService.addFood(
+          any<String>(),
+          any<Map<String, dynamic>>(),
+        ),
       ).thenAnswer((_) async => FakeDocumentReference());
 
       await tester.pumpWidget(createWidgetUnderTest());
@@ -85,7 +98,12 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('save_food_button')));
       await tester.pumpAndSettle();
 
-      verify(() => mockFirestoreService.addFood('test_user', any<Map<String, dynamic>>())).called(1);
+      verify(
+        () => mockFirestoreService.addFood(
+          'test_user',
+          any<Map<String, dynamic>>(),
+        ),
+      ).called(1);
     });
 
     testWidgets('picks photo from gallery', (WidgetTester tester) async {

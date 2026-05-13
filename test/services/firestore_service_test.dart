@@ -176,7 +176,8 @@ void main() {
         'allergies': <String>['Milk', 'Peanuts'],
       });
 
-      final Stream<List<String>> stream = firestoreService.getUserAllergiesStream(userId);
+      final Stream<List<String>> stream = firestoreService
+          .getUserAllergiesStream(userId);
       final List<String> allergies = await stream.first;
 
       expect(allergies, contains('Milk'));
@@ -186,11 +187,12 @@ void main() {
     test('updateUserAllergies updates user document', () async {
       await firestoreService.updateUserAllergies(userId, <String>['Egg']);
 
-      final DocumentSnapshot<Map<String, dynamic>> snapshot = await fakeFirestore
-          .collection('users')
-          .doc(userId)
-          .get();
-      expect(List<String>.from(snapshot.data()?['allergies'] ?? <dynamic>[]), <String>['Egg']);
+      final DocumentSnapshot<Map<String, dynamic>> snapshot =
+          await fakeFirestore.collection('users').doc(userId).get();
+      expect(
+        List<String>.from(snapshot.data()?['allergies'] ?? <dynamic>[]),
+        <String>['Egg'],
+      );
     });
 
     test('hasRecipes returns true if recipes exist', () async {
@@ -205,7 +207,9 @@ void main() {
         <String, dynamic>{'title': 'R2'},
       ]);
 
-      final QuerySnapshot<Map<String, dynamic>> snapshot = await fakeFirestore.collection('recipes').get();
+      final QuerySnapshot<Map<String, dynamic>> snapshot = await fakeFirestore
+          .collection('recipes')
+          .get();
       expect(snapshot.docs.length, 2);
     });
 
@@ -222,7 +226,8 @@ void main() {
         'ingredients': <String>['Pasta'],
       });
 
-      final List<Map<String, dynamic>> suggestions = await firestoreService.getSuggestedRecipes(userId);
+      final List<Map<String, dynamic>> suggestions = await firestoreService
+          .getSuggestedRecipes(userId);
       expect(suggestions.isNotEmpty, true);
       expect(suggestions.first['title'], 'Pasta Dish');
     });
@@ -244,7 +249,8 @@ void main() {
           ),
         });
 
-        final List<String> expiring = await firestoreService.getExpiringIngredients(userId);
+        final List<String> expiring = await firestoreService
+            .getExpiringIngredients(userId);
         expect(expiring, contains('Old Milk'));
         expect(expiring, isNot(contains('Fresh Bread')));
       },
@@ -261,7 +267,9 @@ void main() {
 
       await firestoreService.clearAllReviews();
 
-      final QuerySnapshot<Map<String, dynamic>> snapshot = await fakeFirestore.collection('recipes').get();
+      final QuerySnapshot<Map<String, dynamic>> snapshot = await fakeFirestore
+          .collection('recipes')
+          .get();
       expect(snapshot.docs.first.data()['reviews'], isEmpty);
       expect(snapshot.docs.first.data()['averageRating'], 0.0);
     });

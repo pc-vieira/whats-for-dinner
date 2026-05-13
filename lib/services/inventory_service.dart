@@ -29,12 +29,17 @@ class InventoryService {
   /// Checks for low quantity items and returns them
   /// This can be expanded to trigger shopping list additions
   Future<List<Map<String, dynamic>>> getLowStockItems(String userId) async {
-    final QuerySnapshot<Map<String, dynamic>> snapshot = await _firestoreService.foodsStream(userId).first;
+    final QuerySnapshot<Map<String, dynamic>> snapshot = await _firestoreService
+        .foodsStream(userId)
+        .first;
     final List<Map<String, dynamic>> lowStockItems = <Map<String, dynamic>>[];
 
-    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in snapshot.docs) {
+    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+        in snapshot.docs) {
       final Map<String, dynamic> data = doc.data();
-      final Map<String, String> parsed = RecipeEngine.parseIngredient(data['name']);
+      final Map<String, String> parsed = RecipeEngine.parseIngredient(
+        data['name'],
+      );
       final dynamic quantityField = data['quantity'];
       double qty = 0;
       if (quantityField != null) {

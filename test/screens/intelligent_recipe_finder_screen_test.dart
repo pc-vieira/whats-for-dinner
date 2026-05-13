@@ -37,14 +37,26 @@ void main() {
     );
   }
 
-  testWidgets('should display loading indicator initially', (WidgetTester tester) async {
+  testWidgets('should display loading indicator initially', (
+    WidgetTester tester,
+  ) async {
     // We don't complete the futures yet
     when(
       () => mockFirestoreService.getSuggestedRecipes(any<String>()),
-    ).thenAnswer((_) => Future<List<Map<String, dynamic>>>.delayed(const Duration(seconds: 1), () => <Map<String, dynamic>>[]));
+    ).thenAnswer(
+      (_) => Future<List<Map<String, dynamic>>>.delayed(
+        const Duration(seconds: 1),
+        () => <Map<String, dynamic>>[],
+      ),
+    );
     when(
       () => mockFirestoreService.getExpiringIngredients(any<String>()),
-    ).thenAnswer((_) => Future<List<String>>.delayed(const Duration(seconds: 1), () => <String>[]));
+    ).thenAnswer(
+      (_) => Future<List<String>>.delayed(
+        const Duration(seconds: 1),
+        () => <String>[],
+      ),
+    );
 
     await tester.pumpWidget(createWidgetUnderTest());
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -95,7 +107,9 @@ void main() {
     expect(find.textContaining('Milk'), findsOneWidget);
   });
 
-  testWidgets('should display error message on failure', (WidgetTester tester) async {
+  testWidgets('should display error message on failure', (
+    WidgetTester tester,
+  ) async {
     when(
       () => mockFirestoreService.getSuggestedRecipes(any<String>()),
     ).thenThrow(Exception('Firestore error'));

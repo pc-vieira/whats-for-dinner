@@ -73,8 +73,14 @@ void main() {
     });
 
     test('returns false for empty lists', () {
-      expect(RecipeUtils.hasExpiringIngredients(<String>[], <String>['Milk']), isFalse);
-      expect(RecipeUtils.hasExpiringIngredients(<String>['Milk'], <String>[]), isFalse);
+      expect(
+        RecipeUtils.hasExpiringIngredients(<String>[], <String>['Milk']),
+        isFalse,
+      );
+      expect(
+        RecipeUtils.hasExpiringIngredients(<String>['Milk'], <String>[]),
+        isFalse,
+      );
     });
   });
 }

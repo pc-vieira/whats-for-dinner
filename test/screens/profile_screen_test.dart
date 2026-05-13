@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -20,8 +19,9 @@ void main() {
     mockPrefs = MockSharedPreferences();
 
     when(() => mockPrefs.getString(any<String>())).thenReturn('dark');
-    when(() => mockPrefs.setString(any<String>(), any<String>()))
-        .thenAnswer((_) async => true);
+    when(
+      () => mockPrefs.setString(any<String>(), any<String>()),
+    ).thenAnswer((_) async => true);
 
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
     when(() => mockUser.email).thenReturn('test@example.com');
@@ -40,7 +40,9 @@ void main() {
       expect(find.text('test@example.com'), findsOneWidget);
     });
 
-    testWidgets('calls signOut when logout button is pressed', (WidgetTester tester) async {
+    testWidgets('calls signOut when logout button is pressed', (
+      WidgetTester tester,
+    ) async {
       when(() => mockAuthService.signOut()).thenAnswer((_) async {});
 
       await tester.pumpWidget(createWidgetUnderTest());

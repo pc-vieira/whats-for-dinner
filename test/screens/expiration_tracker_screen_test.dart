@@ -66,10 +66,12 @@ void main() {
         'expirationDate': Timestamp.fromDate(now.add(const Duration(days: 2))),
       });
 
-      when(() => mockSnapshot.docs).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[mockDoc1, mockDoc2]);
-      when(
-        () => mockFirestoreService.foodsStream(any<String>()),
-      ).thenAnswer((_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot));
+      when(() => mockSnapshot.docs).thenReturn(
+        <QueryDocumentSnapshot<Map<String, dynamic>>>[mockDoc1, mockDoc2],
+      );
+      when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
+        (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
+      );
 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.pumpAndSettle();
@@ -79,7 +81,9 @@ void main() {
       expect(find.text('Expiring Soon Eggs'), findsOneWidget);
     });
 
-    testWidgets('deletes food when delete button is pressed', (WidgetTester tester) async {
+    testWidgets('deletes food when delete button is pressed', (
+      WidgetTester tester,
+    ) async {
       final MockQuerySnapshot mockSnapshot = MockQuerySnapshot();
       final MockQueryDocumentSnapshot mockDoc = MockQueryDocumentSnapshot();
       when(() => mockDoc.id).thenReturn('id1');
@@ -90,10 +94,12 @@ void main() {
         ),
       });
 
-      when(() => mockSnapshot.docs).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[mockDoc]);
       when(
-        () => mockFirestoreService.foodsStream(any<String>()),
-      ).thenAnswer((_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot));
+        () => mockSnapshot.docs,
+      ).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[mockDoc]);
+      when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
+        (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
+      );
       when(
         () => mockFirestoreService.deleteFood(any<String>(), any<String>()),
       ).thenAnswer((_) async {});

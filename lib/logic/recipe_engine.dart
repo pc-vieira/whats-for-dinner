@@ -1,43 +1,52 @@
 class RecipeEngine {
-  static const Map<String, List<String>> allergenKeywords = <String, List<String>>{
-    'Peanuts': <String>['peanut', 'peanuts'],
-    'Dairy': <String>[
-      'milk',
-      'cheese',
-      'butter',
-      'cream',
-      'yogurt',
-      'yoghurt',
-      'iogurte',
-      'whey',
-      'dairy',
-    ],
-    'Eggs': <String>['egg', 'eggs', 'mayo', 'mayonnaise'],
-    'Gluten': <String>['gluten', 'wheat', 'barley', 'rye', 'oats'],
-    'Fish': <String>['fish', 'salmon', 'tuna', 'cod', 'tilapia', 'halibut', 'trout'],
-    'Shellfish': <String>[
-      'shrimp',
-      'crab',
-      'lobster',
-      'clam',
-      'oyster',
-      'mussel',
-      'scallop',
-    ],
-    'Soy': <String>['soy', 'tofu', 'soybean', 'edamame', 'miso', 'tempeh'],
-    'Tree Nuts': <String>[
-      'almond',
-      'walnut',
-      'pecan',
-      'cashew',
-      'pistachio',
-      'macadamia',
-      'hazelnut',
-      'nut',
-    ],
-    'Sesame': <String>['sesame', 'tahini'],
-    'Wheat': <String>['wheat', 'flour', 'bread', 'pasta', 'couscous'],
-  };
+  static const Map<String, List<String>> allergenKeywords =
+      <String, List<String>>{
+        'Peanuts': <String>['peanut', 'peanuts'],
+        'Dairy': <String>[
+          'milk',
+          'cheese',
+          'butter',
+          'cream',
+          'yogurt',
+          'yoghurt',
+          'iogurte',
+          'whey',
+          'dairy',
+        ],
+        'Eggs': <String>['egg', 'eggs', 'mayo', 'mayonnaise'],
+        'Gluten': <String>['gluten', 'wheat', 'barley', 'rye', 'oats'],
+        'Fish': <String>[
+          'fish',
+          'salmon',
+          'tuna',
+          'cod',
+          'tilapia',
+          'halibut',
+          'trout',
+        ],
+        'Shellfish': <String>[
+          'shrimp',
+          'crab',
+          'lobster',
+          'clam',
+          'oyster',
+          'mussel',
+          'scallop',
+        ],
+        'Soy': <String>['soy', 'tofu', 'soybean', 'edamame', 'miso', 'tempeh'],
+        'Tree Nuts': <String>[
+          'almond',
+          'walnut',
+          'pecan',
+          'cashew',
+          'pistachio',
+          'macadamia',
+          'hazelnut',
+          'nut',
+        ],
+        'Sesame': <String>['sesame', 'tahini'],
+        'Wheat': <String>['wheat', 'flour', 'bread', 'pasta', 'couscous'],
+      };
 
   /// Parses an ingredient from various formats (String, Map, JSON-like String)
   static Map<String, String> parseIngredient(dynamic value) {
@@ -53,7 +62,9 @@ class RecipeEngine {
 
     String extractMapVal(String str, List<String> keys) {
       for (final String key in keys) {
-        final RegExpMatch? match = RegExp(key + r':\s*([^,}]+)').firstMatch(str);
+        final RegExpMatch? match = RegExp(
+          key + r':\s*([^,}]+)',
+        ).firstMatch(str);
         if (match != null) {
           final String val = match.group(1)?.trim() ?? '';
           if (val != 'null' && val.isNotEmpty) return val;
@@ -62,7 +73,8 @@ class RecipeEngine {
           '"$key"\\s*:\\s*("([^"]+)"|([0-9.]+))',
         ).firstMatch(str);
         if (matchJson != null) {
-          final String val = (matchJson.group(2) ?? matchJson.group(3))?.trim() ?? '';
+          final String val =
+              (matchJson.group(2) ?? matchJson.group(3))?.trim() ?? '';
           if (val != 'null' && val.isNotEmpty) return val;
         }
       }
@@ -83,7 +95,10 @@ class RecipeEngine {
         ]);
         if (name.isNotEmpty) {
           result['name'] = name;
-          final String cat = extractMapVal(strVal, <String>['category', 'type']);
+          final String cat = extractMapVal(strVal, <String>[
+            'category',
+            'type',
+          ]);
           result['category'] = cat.isEmpty ? 'General' : cat;
           result['quantity'] = extractMapVal(strVal, <String>[
             'quantity',
@@ -229,9 +244,12 @@ class RecipeEngine {
       if (isUnsafe) continue;
 
       // --- Ingredient Matching ---
-      final List<Map<String, String>> matchingIngredients = <Map<String, String>>[];
-      final List<Map<String, String>> lowQuantityIngredients = <Map<String, String>>[];
-      final List<Map<String, String>> missingIngredients = <Map<String, String>>[];
+      final List<Map<String, String>> matchingIngredients =
+          <Map<String, String>>[];
+      final List<Map<String, String>> lowQuantityIngredients =
+          <Map<String, String>>[];
+      final List<Map<String, String>> missingIngredients =
+          <Map<String, String>>[];
       int expiringMatchCount = 0;
 
       for (final Map<String, String> ingredient in ingredients) {

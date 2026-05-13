@@ -55,9 +55,11 @@ void main() {
     testWidgets('should display "No reviews yet" when reviews list is empty', (
       WidgetTester tester,
     ) async {
-      when(
-        () => mockFirestoreService.getRecipeStream(any()),
-      ).thenAnswer((Invocation _) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(MockDocumentSnapshot()));
+      when(() => mockFirestoreService.getRecipeStream(any())).thenAnswer(
+        (Invocation _) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(
+          MockDocumentSnapshot(),
+        ),
+      );
 
       await tester.pumpWidget(createWidgetUnderTest(recipe));
       await tester.pumpAndSettle();
@@ -83,9 +85,10 @@ void main() {
         'averageRating': 5.0,
       });
 
-      when(
-        () => mockFirestoreService.getRecipeStream(any()),
-      ).thenAnswer((Invocation _) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDoc));
+      when(() => mockFirestoreService.getRecipeStream(any())).thenAnswer(
+        (Invocation _) =>
+            Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDoc),
+      );
 
       await tester.pumpWidget(createWidgetUnderTest(recipe));
       await tester.pumpAndSettle();
@@ -94,17 +97,21 @@ void main() {
       expect(find.text('Amazing!'), findsOneWidget);
     });
 
-    testWidgets('should allow submitting a review', (WidgetTester tester) async {
+    testWidgets('should allow submitting a review', (
+      WidgetTester tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(800, 1200));
 
       final MockDocumentSnapshot mockDoc = MockDocumentSnapshot();
-      when(
-        () => mockDoc.data(),
-      ).thenReturn(<String, dynamic>{'reviews': <dynamic>[], 'averageRating': 0.0});
+      when(() => mockDoc.data()).thenReturn(<String, dynamic>{
+        'reviews': <dynamic>[],
+        'averageRating': 0.0,
+      });
 
-      when(
-        () => mockFirestoreService.getRecipeStream(any()),
-      ).thenAnswer((Invocation _) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDoc));
+      when(() => mockFirestoreService.getRecipeStream(any())).thenAnswer(
+        (Invocation _) =>
+            Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDoc),
+      );
       when(
         () => mockFirestoreService.addReview(any(), any()),
       ).thenAnswer((_) async {});

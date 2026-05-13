@@ -31,7 +31,11 @@ void main() {
     });
 
     test('should strip trailing prices', () {
-      final List<String> lines = <String>['Milk 1.99', 'Bread €0.89', 'Eggs \$2.50'];
+      final List<String> lines = <String>[
+        'Milk 1.99',
+        'Bread €0.89',
+        'Eggs \$2.50',
+      ];
       final List<ScannedItem> items = parser.parse(lines);
 
       expect(items[0].name, 'Milk');
@@ -40,7 +44,12 @@ void main() {
     });
 
     test('should categorise items correctly', () {
-      final List<String> lines = <String>['Whole Milk', 'Chicken Breast', 'Apples', 'Bread Roll'];
+      final List<String> lines = <String>[
+        'Whole Milk',
+        'Chicken Breast',
+        'Apples',
+        'Bread Roll',
+      ];
       final List<ScannedItem> items = parser.parse(lines);
 
       expect(items[0].category, 'Dairy');
@@ -74,7 +83,11 @@ void main() {
     });
 
     test('should convert to title case', () {
-      final List<String> lines = <String>['WHOLE MILK', 'chicken breast', 'pArTy mIx'];
+      final List<String> lines = <String>[
+        'WHOLE MILK',
+        'chicken breast',
+        'pArTy mIx',
+      ];
       final List<ScannedItem> items = parser.parse(lines);
 
       expect(items[0].name, 'Whole Milk');

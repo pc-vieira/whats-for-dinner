@@ -105,22 +105,23 @@ void main() {
     });
 
     test('should prioritize recipes with expiring ingredients', () {
-      final List<Map<String, dynamic>> pantryWithExpiring = <Map<String, dynamic>>[
-        <String, dynamic>{
-          'name': 'Egg',
-          'expirationDate': DateTime.now().add(
-            const Duration(days: 1),
-          ), // Expiring
-        },
-        <String, dynamic>{
-          'name': 'Bread',
-          'expirationDate': DateTime.now().add(const Duration(days: 10)),
-        },
-        <String, dynamic>{
-          'name': 'Peanut Butter',
-          'expirationDate': DateTime.now().add(const Duration(days: 10)),
-        },
-      ];
+      final List<Map<String, dynamic>> pantryWithExpiring =
+          <Map<String, dynamic>>[
+            <String, dynamic>{
+              'name': 'Egg',
+              'expirationDate': DateTime.now().add(
+                const Duration(days: 1),
+              ), // Expiring
+            },
+            <String, dynamic>{
+              'name': 'Bread',
+              'expirationDate': DateTime.now().add(const Duration(days: 10)),
+            },
+            <String, dynamic>{
+              'name': 'Peanut Butter',
+              'expirationDate': DateTime.now().add(const Duration(days: 10)),
+            },
+          ];
 
       final List<Map<String, dynamic>> recipes = <Map<String, dynamic>>[
         ...mockRecipes,

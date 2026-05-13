@@ -27,8 +27,9 @@ void main() {
     registerFallbackValue(Uri.parse('http://localhost'));
 
     when(() => mockPrefs.getString(any<String>())).thenReturn('dark');
-    when(() => mockPrefs.setString(any<String>(), any<String>()))
-        .thenAnswer((_) async => true);
+    when(
+      () => mockPrefs.setString(any<String>(), any<String>()),
+    ).thenAnswer((_) async => true);
 
     when(() => mockUser.uid).thenReturn('test-user-id');
     when(() => mockUser.email).thenReturn('test@test.com');
@@ -44,9 +45,9 @@ void main() {
     when(
       () => mockFirestoreService.getExpiringIngredients(any<String>()),
     ).thenAnswer((_) async => <String>[]);
-    when(
-      () => mockFirestoreService.foodsStream(any<String>()),
-    ).thenAnswer((_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty());
+    when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
+      (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
+    );
   });
 
   group('MainNavigationWrapper', () {

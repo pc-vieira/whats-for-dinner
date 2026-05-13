@@ -29,12 +29,17 @@ void main() {
     test('addFood should call FirestoreService.addFood', () async {
       final Map<String, dynamic> foodData = <String, dynamic>{'name': 'Apple'};
       when(
-        () => mockFirestoreService.addFood(any<String>(), any<Map<String, dynamic>>()),
+        () => mockFirestoreService.addFood(
+          any<String>(),
+          any<Map<String, dynamic>>(),
+        ),
       ).thenAnswer((_) async => FakeDocumentReference());
 
       await inventoryService.addFood(userId, foodData);
 
-      verify(() => mockFirestoreService.addFood(userId, any<Map<String, dynamic>>())).called(1);
+      verify(
+        () => mockFirestoreService.addFood(userId, any<Map<String, dynamic>>()),
+      ).called(1);
     });
 
     test('deleteFood should call FirestoreService.deleteFood', () async {
@@ -54,21 +59,28 @@ void main() {
       final MockQueryDocumentSnapshot mockDoc2 = MockQueryDocumentSnapshot();
 
       when(() => mockDoc1.id).thenReturn('id1');
-      when(
-        () => mockDoc1.data(),
-      ).thenReturn(<String, dynamic>{'name': 'Milk', 'quantity': '0.5', 'threshold': 1.0});
+      when(() => mockDoc1.data()).thenReturn(<String, dynamic>{
+        'name': 'Milk',
+        'quantity': '0.5',
+        'threshold': 1.0,
+      });
 
       when(() => mockDoc2.id).thenReturn('id2');
-      when(
-        () => mockDoc2.data(),
-      ).thenReturn(<String, dynamic>{'name': 'Eggs', 'quantity': '12', 'threshold': 6.0});
+      when(() => mockDoc2.data()).thenReturn(<String, dynamic>{
+        'name': 'Eggs',
+        'quantity': '12',
+        'threshold': 6.0,
+      });
 
-      when(() => mockSnapshot.docs).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[mockDoc1, mockDoc2]);
-      when(
-        () => mockFirestoreService.foodsStream(userId),
-      ).thenAnswer((_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot));
+      when(() => mockSnapshot.docs).thenReturn(
+        <QueryDocumentSnapshot<Map<String, dynamic>>>[mockDoc1, mockDoc2],
+      );
+      when(() => mockFirestoreService.foodsStream(userId)).thenAnswer(
+        (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
+      );
 
-      final List<Map<String, dynamic>> results = await inventoryService.getLowStockItems(userId);
+      final List<Map<String, dynamic>> results = await inventoryService
+          .getLowStockItems(userId);
 
       expect(results.length, 1);
       expect(results.first['name'], 'Milk');
@@ -82,7 +94,8 @@ void main() {
           () => mockFirestoreService.getExpiringIngredients(any<String>()),
         ).thenAnswer((_) async => expected);
 
-        final List<String> results = await inventoryService.getExpiringIngredients(userId);
+        final List<String> results = await inventoryService
+            .getExpiringIngredients(userId);
 
         expect(results, expected);
         verify(
