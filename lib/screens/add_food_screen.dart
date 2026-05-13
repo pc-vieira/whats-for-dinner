@@ -34,6 +34,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   bool _isSaving = false;
 
   @override
+  void initState() {
+    super.initState();
+    _firestoreService = widget.firestoreService ?? FirestoreService();
+    _authService = widget.authService ?? AuthService();
+  }
+
+  @override
   void dispose() {
     _nameController.dispose();
     _descriptionController.dispose();

@@ -18,7 +18,6 @@ import 'services/recipe_data.dart';
 import 'services/theme_provider.dart';
 import 'screens/intelligent_recipe_finder_screen.dart';
 import 'screens/expiration_tracker_screen.dart';
-import 'screens/profile_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey _authWrapperKey = GlobalKey();
@@ -501,6 +500,7 @@ class PlaceholderScreen extends StatelessWidget {
   }
 }
 
+>>>>>>> main
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -508,6 +508,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: const Text("What's For Dinner"),
         actions: <Widget>[
           IconButton(
@@ -531,12 +532,12 @@ class HomeScreen extends StatelessWidget {
                 const Icon(
                   Icons.restaurant_menu,
                   size: 80,
-                  color: Color(0xFF007AFF), // Changed from green to blue
+                  color: Colors.green,
                 ),
                 const SizedBox(height: 20),
                 const Text(
                   'Manage your food and recipes',
-                  style: TextStyle(fontSize: 18, color: Colors.white),
+                  style: TextStyle(fontSize: 18),
                 ),
                 const SizedBox(height: 30),
                 ElevatedButton.icon(
@@ -582,10 +583,7 @@ class HomeScreen extends StatelessWidget {
                 ElevatedButton.icon(
                   key: const ValueKey<String>('expiration_tracker_button'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.tertiary.withAlpha(40),
-                    foregroundColor: Theme.of(context).colorScheme.tertiary,
+                    backgroundColor: Colors.yellow.shade100,
                   ),
                   onPressed: () {
                     Navigator.of(context).push<void>(
@@ -594,17 +592,17 @@ class HomeScreen extends StatelessWidget {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.access_time_filled),
+                  icon: const Icon(
+                    Icons.access_time_filled,
+                    color: Colors.orange,
+                  ),
                   label: const Text('Expiration Tracker'),
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
                   key: const ValueKey<String>('intelligent_finder_button'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.secondary.withAlpha(40),
-                    foregroundColor: Theme.of(context).colorScheme.secondary,
+                    backgroundColor: Colors.green.shade100,
                   ),
                   onPressed: () {
                     Navigator.of(context).push<void>(
@@ -614,7 +612,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.psychology),
+                  icon: const Icon(Icons.psychology, color: Colors.green),
                   label: const Text('Intelligent Recipe Finder'),
                 ),
                 const SizedBox(height: 10),
@@ -634,10 +632,7 @@ class HomeScreen extends StatelessWidget {
                 ElevatedButton.icon(
                   key: const ValueKey<String>('populate_db_button'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.tertiary.withAlpha(40),
-                    foregroundColor: Theme.of(context).colorScheme.tertiary,
+                    backgroundColor: Colors.orange.shade200,
                   ),
                   onPressed: () async {
                     final FirestoreService firestore = FirestoreService();
@@ -672,7 +667,7 @@ class HomeScreen extends StatelessWidget {
                       );
                     }
                   },
-                  icon: const Icon(Icons.data_saver_on),
+                  icon: const Icon(Icons.data_saver_on, color: Colors.orange),
                   label: const Text('Initialize Samples'),
                 ),
                 const SizedBox(height: 10),

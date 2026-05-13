@@ -34,9 +34,6 @@ class ScanReceiptScreen extends StatefulWidget {
     this.authService,
     this.controller,
   });
-  final BarcodeLookupService? lookupService;
-  final FirestoreService? firestoreService;
-  final AuthService? authService;
 
   @override
   State<ScanReceiptScreen> createState() => _ScanReceiptScreenState();

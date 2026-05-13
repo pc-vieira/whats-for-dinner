@@ -78,6 +78,7 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                       shape: BoxShape.circle,
                     ),
                     child: IconButton(
+                      key: const Key('add_food_button'),
                       icon: Icon(
                         Icons.add,
                         color: colorScheme.primary,
@@ -330,5 +331,21 @@ class FoodPill extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _navigateToAddFood(BuildContext context) async {
+    final result = await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => AddFoodScreen(
+          firestoreService: _firestoreService,
+          authService: _authService,
+        ),
+      ),
+    );
+    if (result == true && context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Food saved successfully')));
+    }
   }
 }

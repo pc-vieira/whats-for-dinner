@@ -31,7 +31,8 @@ class FoodDetailScreen extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline, color: Colors.red),
-            onPressed: () => _showDeleteConfirmation(context),
+            onPressed: () =>
+                _showDeleteConfirmation(context, firestoreService, authService),
           ),
         ],
       ),
@@ -217,7 +218,11 @@ class FoodDetailScreen extends StatelessWidget {
     );
   }
 
-  void _showDeleteConfirmation(BuildContext context) {
+  void _showDeleteConfirmation(
+    BuildContext context,
+    FirestoreService firestoreService,
+    AuthServiceInterface authService,
+  ) {
     showDialog(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
@@ -234,7 +239,7 @@ class FoodDetailScreen extends StatelessWidget {
             onPressed: () async {
               final String? userId = _authService.currentUser?.uid;
               if (userId != null && food.id != null) {
-                await _firestoreService.deleteFood(userId, food.id!);
+                await firestoreService.deleteFood(userId, food.id!);
                 if (context.mounted) {
                   Navigator.pop(ctx); // Close dialog
                   Navigator.pop(context); // Go back to list

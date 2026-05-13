@@ -5,14 +5,14 @@ import '../utils/recipe_utils.dart';
 import 'recipe_detail_screen.dart';
 
 class IntelligentRecipeFinderScreen extends StatefulWidget {
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
 
   const IntelligentRecipeFinderScreen({
     super.key,
     this.firestoreService,
     this.authService,
   });
-  final FirestoreService? firestoreService;
-  final AuthService? authService;
 
   @override
   State<IntelligentRecipeFinderScreen> createState() =>
@@ -35,6 +35,11 @@ class _IntelligentRecipeFinderScreenState
     _authService = widget.authService ?? AuthService();
     _loadSuggestions();
   }
+
+  List<Map<String, dynamic>> _suggestions = [];
+  List<String> _expiringIngredients = [];
+  bool _isLoading = true;
+  String? _error;
 
   Future<void> _loadSuggestions() async {
     final String? userId = _authService.currentUser?.uid;

@@ -7,7 +7,14 @@ import '../services/firestore_service.dart';
 import 'intelligent_recipe_finder_screen.dart';
 
 class ExpirationTrackerScreen extends StatefulWidget {
-  const ExpirationTrackerScreen({super.key});
+  final FirestoreService? firestoreService;
+  final AuthServiceInterface? authService;
+
+  const ExpirationTrackerScreen({
+    super.key,
+    this.firestoreService,
+    this.authService,
+  });
 
   @override
   State<ExpirationTrackerScreen> createState() =>
