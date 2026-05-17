@@ -140,15 +140,18 @@ void main() {
     final MockQuerySnapshot emptySnapshot = MockQuerySnapshot();
     when(() => emptySnapshot.docs).thenReturn(<MockQueryDocumentSnapshot>[]);
     when(() => mockFirestoreService.foodsStream(any())).thenAnswer(
-      (Invocation _) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(emptySnapshot),
+      (Invocation _) =>
+          Stream<QuerySnapshot<Map<String, dynamic>>>.value(emptySnapshot),
     );
     when(
       () => mockFirestoreService.getUserAllergiesStream(any()),
     ).thenAnswer((Invocation _) => Stream<List<String>>.value(<String>[]));
-    when(() => mockFirestoreService.addToShoppingList(any(), any()))
-        .thenAnswer((Invocation _) async => MockDocumentReference());
-    when(() => mockFirestoreService.addMultipleToShoppingList(any(), any()))
-        .thenAnswer((Invocation _) async {});
+    when(
+      () => mockFirestoreService.addToShoppingList(any(), any()),
+    ).thenAnswer((Invocation _) async => MockDocumentReference());
+    when(
+      () => mockFirestoreService.addMultipleToShoppingList(any(), any()),
+    ).thenAnswer((Invocation _) async {});
   });
 
   Widget createWidgetUnderTest(Map<String, dynamic> recipe) {
@@ -299,10 +302,10 @@ void main() {
 
     // Mock foodsStream to return empty list
     final MockQuerySnapshot mockFoodsSnapshot = MockQuerySnapshot();
-    when(() => mockFoodsSnapshot.docs).thenReturn(<MockQueryDocumentSnapshot>[]);
     when(
-      () => mockFirestoreService.foodsStream(any()),
-    ).thenAnswer(
+      () => mockFoodsSnapshot.docs,
+    ).thenReturn(<MockQueryDocumentSnapshot>[]);
+    when(() => mockFirestoreService.foodsStream(any())).thenAnswer(
       (Invocation _) =>
           Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockFoodsSnapshot),
     );
@@ -320,13 +323,15 @@ void main() {
     final Finder cartIcon = find.byIcon(Icons.add_shopping_cart_outlined);
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
     await tester.pumpAndSettle();
-    
+
     expect(cartIcon, findsOneWidget);
 
     await tester.tap(cartIcon);
     await tester.pumpAndSettle();
 
-    verify(() => mockFirestoreService.addToShoppingList(any(), any())).called(1);
+    verify(
+      () => mockFirestoreService.addToShoppingList(any(), any()),
+    ).called(1);
     await tester.binding.setSurfaceSize(null);
   });
 }

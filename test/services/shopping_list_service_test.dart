@@ -47,7 +47,10 @@ void main() {
     });
 
     test('handles empty batch add gracefully', () async {
-      await firestoreService.addMultipleToShoppingList(userId, <Map<String, dynamic>>[]);
+      await firestoreService.addMultipleToShoppingList(
+        userId,
+        <Map<String, dynamic>>[],
+      );
       final QuerySnapshot<Map<String, dynamic>> snapshot = await fakeFirestore
           .collection('users')
           .doc(userId)
@@ -58,8 +61,12 @@ void main() {
 
     test('clears only the specified user\'s shopping list', () async {
       const String otherUser = 'other-user';
-      await firestoreService.addToShoppingList(userId, <String, dynamic>{'name': 'User Item'});
-      await firestoreService.addToShoppingList(otherUser, <String, dynamic>{'name': 'Other Item'});
+      await firestoreService.addToShoppingList(userId, <String, dynamic>{
+        'name': 'User Item',
+      });
+      await firestoreService.addToShoppingList(otherUser, <String, dynamic>{
+        'name': 'Other Item',
+      });
 
       await firestoreService.clearShoppingList(userId);
 

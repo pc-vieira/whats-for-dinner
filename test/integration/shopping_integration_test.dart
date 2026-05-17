@@ -10,6 +10,7 @@ import 'package:whats_for_dinner/models/food.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class MockAuthService extends Mock implements AuthService {}
+
 class MockUser extends Mock implements User {}
 
 void main() {
@@ -41,7 +42,7 @@ void main() {
   testWidgets('Full Shopping Flow Integration', (WidgetTester tester) async {
     // 1. Setup Pantry and Auto-Refill
     await firestoreService.setAutoRefill(userId, true);
-    
+
     final Food milk = Food(
       name: 'Milk',
       description: 'Test milk',
@@ -51,14 +52,14 @@ void main() {
       unit: 'L',
       userId: userId,
     );
-    final DocumentReference<Map<String, dynamic>> docRef = 
+    final DocumentReference<Map<String, dynamic>> docRef =
         await firestoreService.addFood(userId, milk.toMap());
 
     // 2. Trigger auto-refill by dropping quantity
     await firestoreService.updateFood(
-      userId, 
-      docRef.id, 
-      milk.copyWith(quantity: 1.0).toMap()
+      userId,
+      docRef.id,
+      milk.copyWith(quantity: 1.0).toMap(),
     );
 
     // 3. Navigate to Shopping List
@@ -72,7 +73,7 @@ void main() {
     // 4. Manual Add
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    
+
     await tester.enterText(find.byType(TextField).first, 'Eggs');
     await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();

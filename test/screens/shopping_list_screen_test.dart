@@ -26,14 +26,18 @@ void main() {
       (Invocation _) =>
           const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
     );
-    when(() => mockFirestoreService.addToShoppingList(any(), any()))
-        .thenAnswer((Invocation _) async => MockDocumentReference());
-    when(() => mockFirestoreService.removeFromShoppingList(any(), any()))
-        .thenAnswer((Invocation _) async {});
-    when(() => mockFirestoreService.clearShoppingList(any()))
-        .thenAnswer((Invocation _) async {});
-    when(() => mockFirestoreService.setAutoRefill(any(), any()))
-        .thenAnswer((Invocation _) async {});
+    when(
+      () => mockFirestoreService.addToShoppingList(any(), any()),
+    ).thenAnswer((Invocation _) async => MockDocumentReference());
+    when(
+      () => mockFirestoreService.removeFromShoppingList(any(), any()),
+    ).thenAnswer((Invocation _) async {});
+    when(
+      () => mockFirestoreService.clearShoppingList(any()),
+    ).thenAnswer((Invocation _) async {});
+    when(
+      () => mockFirestoreService.setAutoRefill(any(), any()),
+    ).thenAnswer((Invocation _) async {});
   });
 
   testWidgets('ShoppingListScreen shows empty state', (
@@ -93,7 +97,8 @@ void main() {
 
   testWidgets('Manual add dialog works', (WidgetTester tester) async {
     when(() => mockFirestoreService.shoppingListStream(any())).thenAnswer(
-      (Invocation _) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
+      (Invocation _) =>
+          const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
     );
 
     await tester.pumpWidget(
@@ -117,7 +122,9 @@ void main() {
     await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
 
-    verify(() => mockFirestoreService.addToShoppingList(any(), any())).called(1);
+    verify(
+      () => mockFirestoreService.addToShoppingList(any(), any()),
+    ).called(1);
   });
 
   testWidgets('Swipe to delete calls service', (WidgetTester tester) async {
@@ -131,11 +138,11 @@ void main() {
       'unit': 'L',
     });
     when(() => mockDoc.id).thenReturn('doc-id');
-    when(() => mockSnapshot.docs).thenReturn(<MockQueryDocumentSnapshot>[mockDoc]);
-
     when(
-      () => mockFirestoreService.shoppingListStream(any()),
-    ).thenAnswer(
+      () => mockSnapshot.docs,
+    ).thenReturn(<MockQueryDocumentSnapshot>[mockDoc]);
+
+    when(() => mockFirestoreService.shoppingListStream(any())).thenAnswer(
       (Invocation _) =>
           Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
     );
@@ -154,8 +161,9 @@ void main() {
     await tester.drag(find.text('Milk'), const Offset(-500, 0));
     await tester.pumpAndSettle();
 
-    verify(() => mockFirestoreService.removeFromShoppingList(any(), 'doc-id'))
-        .called(1);
+    verify(
+      () => mockFirestoreService.removeFromShoppingList(any(), 'doc-id'),
+    ).called(1);
   });
 
   testWidgets('Clear list confirmation works', (WidgetTester tester) async {
@@ -163,10 +171,13 @@ void main() {
     final MockQueryDocumentSnapshot mockDoc = MockQueryDocumentSnapshot();
     when(() => mockDoc.id).thenReturn('id');
     when(() => mockDoc.data()).thenReturn(<String, dynamic>{'name': 'X'});
-    when(() => mockSnapshot.docs).thenReturn(<MockQueryDocumentSnapshot>[mockDoc]);
+    when(
+      () => mockSnapshot.docs,
+    ).thenReturn(<MockQueryDocumentSnapshot>[mockDoc]);
 
     when(() => mockFirestoreService.shoppingListStream(any())).thenAnswer(
-      (Invocation _) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
+      (Invocation _) =>
+          Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
     );
 
     await tester.pumpWidget(
