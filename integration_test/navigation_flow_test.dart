@@ -1,37 +1,52 @@
+// ignore_for_file: subtype_of_sealed_class
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:whats_for_dinner/main.dart' as app;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:whats_for_dinner/main.dart';
+import 'package:whats_for_dinner/services/theme_provider.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
+  late ThemeProvider themeProvider;
+
+  const String testEmail = 'email@gmail.com';
+  const String testPassword = 'asdasdasd';
+
   group('Navigation Flow Integration Test', () {
     setUpAll(() async {
-      // Initialize Firebase if not already done (might be needed for integration tests)
       try {
         await Firebase.initializeApp();
       } catch (e) {
         // Already initialized or not needed in this env
       }
+      await FirebaseAuth.instance.signOut();
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      themeProvider = ThemeProvider(prefs);
     });
+
+    Future<void> loginAsUser(WidgetTester tester) async {
+      await tester.enterText(find.byType(TextFormField).at(0), testEmail);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).at(1), testPassword);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sign In'));
+      await tester.pumpAndSettle();
+    }
 
     testWidgets('Switch through all bottom navigation tabs', (
       WidgetTester tester,
     ) async {
       // Start the app
-      await tester.pumpWidget(const app.MyApp());
+      await tester.pumpWidget(MyApp(themeProvider: themeProvider));
       await tester.pumpAndSettle();
 
-      // Assuming user is already logged in or we are in a state where MainNavigationWrapper is shown
-      // For this test, we'll try to find the BottomAppBar
       if (find.byType(BottomAppBar).evaluate().isEmpty) {
-        // If not logged in, we might be on LoginScreen.
-        // We could perform login here, but let's assume we want to test the navigation specifically.
-        // For a true integration test, we'd login.
-        debugPrint('BottomAppBar not found, might need login');
-        return;
+        await loginAsUser(tester);
       }
 
       // 1. Home (Default)
@@ -40,7 +55,7 @@ void main() {
       // 2. Navigate to Pantry
       await tester.tap(find.text('Pantry'));
       await tester.pumpAndSettle();
-      expect(find.text('My Foods'), findsOneWidget);
+      expect(find.text('Pantry Inventory'), findsOneWidget);
 
       // 3. Navigate to Shop
       await tester.tap(find.text('Shop'));
@@ -55,9 +70,9 @@ void main() {
       // 4b. Navigate to Preferences from Profile
       await tester.tap(find.text('Dietary Preferences'));
       await tester.pumpAndSettle();
-      expect(find.text('Dietary Preferences'), findsOneWidget);
+      expect(find.text('Preferences'), findsOneWidget);
       expect(
-        find.text('Select your allergies or restrictions'),
+        find.text('Select your allergies so we can filter recipes for you:'),
         findsOneWidget,
       );
 

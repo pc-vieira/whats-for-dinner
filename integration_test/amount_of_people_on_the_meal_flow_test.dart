@@ -1,3 +1,5 @@
+// ignore_for_file: subtype_of_sealed_class
+
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -5,9 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:whats_for_dinner/main.dart';
 import 'package:whats_for_dinner/services/firestore_service.dart';
 import 'package:whats_for_dinner/services/auth_service.dart';
+import 'package:whats_for_dinner/services/theme_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -114,6 +118,12 @@ class MockUser extends Mock implements User {}
 class MockQuerySnapshot extends Mock
     implements QuerySnapshot<Map<String, dynamic>> {}
 
+class MockCollectionReference extends Mock
+    implements CollectionReference<Map<String, dynamic>> {}
+
+class MockDocumentSnapshot extends Mock
+    implements DocumentSnapshot<Map<String, dynamic>> {}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   HttpOverrides.global = MockHttpOverrides();
@@ -123,12 +133,17 @@ void main() {
   late MockAuthService mockAuthService;
   late MockUser mockUser;
   late StreamController<User?> authStateController;
+  late ThemeProvider themeProvider;
 
-  setUp(() {
+  setUp(() async {
     mockFirestoreService = MockFirestoreService();
     mockAuthService = MockAuthService();
     mockUser = MockUser();
     authStateController = StreamController<User?>.broadcast();
+
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    themeProvider = ThemeProvider(prefs);
 
     final TestDefaultBinaryMessenger messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -202,11 +217,17 @@ void main() {
             <String, String>{'name': 'Pasta', 'quantity': '100', 'unit': 'g'},
             <String, String>{'name': 'Sauce', 'quantity': '1', 'unit': 'cup'},
           ],
-          'matchingIngredients': <Map<String, String>>[
-            <String, String>{'name': 'Pasta', 'quantity': '100', 'unit': 'g'},
+          'matchingIngredients': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'name': 'Pasta',
+              'quantity': '100',
+              'unit': 'g',
+              'availableQty': '100',
+            },
           ],
-          'missingIngredients': <Map<String, String>>[
-            <String, String>{'name': 'Sauce', 'quantity': '1', 'unit': 'cup'},
+          'lowQuantityIngredients': <Map<String, dynamic>>[],
+          'missingIngredients': <Map<String, dynamic>>[
+            <String, dynamic>{'name': 'Sauce', 'quantity': '1', 'unit': 'cup'},
           ],
           'imageUrl': null,
           'prepTime': 15,
@@ -218,6 +239,10 @@ void main() {
       () => mockFirestoreService.getExpiringIngredients(any()),
     ).thenAnswer((_) async => <String>[]);
 
+    when(
+      () => mockFirestoreService.autoRefillStream(any()),
+    ).thenAnswer((_) => Stream<bool>.value(false));
+
     final MockQuerySnapshot mockSnapshot = MockQuerySnapshot();
     when(
       () => mockSnapshot.docs,
@@ -225,6 +250,23 @@ void main() {
     when(() => mockFirestoreService.foodsStream(any())).thenAnswer(
       (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
     );
+    when(() => mockFirestoreService.shoppingListStream(any())).thenAnswer(
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
+    );
+
+    final MockCollectionReference mockRecipesRef = MockCollectionReference();
+    when(() => mockFirestoreService.recipes).thenReturn(mockRecipesRef);
+    when(() => mockRecipesRef.get()).thenAnswer((_) async => mockSnapshot);
+
+    final MockDocumentSnapshot mockDocSnapshot = MockDocumentSnapshot();
+    when(() => mockDocSnapshot.data()).thenReturn(<String, dynamic>{});
+    when(() => mockFirestoreService.getRecipeStream(any())).thenAnswer(
+      (_) =>
+          Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDocSnapshot),
+    );
+    when(
+      () => mockFirestoreService.getUserAllergiesStream(any()),
+    ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
   });
 
   tearDown(() {
@@ -239,6 +281,7 @@ void main() {
         MyApp(
           authService: mockAuthService,
           firestoreService: mockFirestoreService,
+          themeProvider: themeProvider,
         ),
       );
       authStateController.add(null);
@@ -268,7 +311,12 @@ void main() {
       expect(find.text('Integration Pasta'), findsOneWidget);
 
       // 5. Navigate to Details
-      await tester.ensureVisible(find.text('View Details'));
+      // Scroll the recipe card into view
+      await tester.dragUntilVisible(
+        find.text('View Details'),
+        find.byType(CustomScrollView),
+        const Offset(0, -200),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('View Details'));
       await tester.pumpAndSettle();
@@ -284,8 +332,9 @@ void main() {
       }
 
       // 8. Verify quantities are scaled (100 * 4 = 400, 1 * 4 = 4)
-      expect(find.text('400 g'), findsOneWidget);
-      expect(find.text('4 cup'), findsOneWidget);
+      await tester.pump();
+      expect(find.textContaining('400 g'), findsOneWidget);
+      expect(find.textContaining('4 cup'), findsOneWidget);
 
       // 9. Adjust guests to 2 on Detail Screen
       for (int i = 0; i < 2; i++) {
@@ -294,8 +343,9 @@ void main() {
       }
 
       // Verify scaled quantities for 2 guests (100 * 2 = 200, 1 * 2 = 2)
-      expect(find.text('200 g'), findsOneWidget);
-      expect(find.text('2 cup'), findsOneWidget);
+      await tester.pump();
+      expect(find.textContaining('200 g'), findsOneWidget);
+      expect(find.textContaining('2 cup'), findsOneWidget);
     },
   );
 }

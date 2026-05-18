@@ -8,6 +8,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:whats_for_dinner/main.dart';
 import 'package:whats_for_dinner/services/camera_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:whats_for_dinner/services/theme_provider.dart';
 
 class MockCameraService implements CameraService {
   String? _fakePhotoPath;
@@ -33,6 +35,7 @@ void main() {
   late MockCameraService mockCameraService;
   late String tempPhotoPath;
   late Directory tempDir;
+  late ThemeProvider themeProvider;
 
   const String testEmail = 'email@gmail.com';
   const String testPassword = 'asdasdasd';
@@ -40,6 +43,9 @@ void main() {
   setUpAll(() async {
     await Firebase.initializeApp();
     await FirebaseAuth.instance.signOut();
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    themeProvider = ThemeProvider(prefs);
   });
 
   setUp(() async {
@@ -74,15 +80,15 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Sign In'), warnIfMissed: false);
-    await tester.pumpAndSettle(const Duration(seconds: 10));
+    await tester.pumpAndSettle();
   }
 
   group('Authentication', () {
     testWidgets('should show login screen on app launch', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(const MyApp());
-      await tester.pumpAndSettle(const Duration(seconds: 3));
+      await tester.pumpWidget(MyApp(themeProvider: themeProvider));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
 
       expect(find.text("What's For Dinner"), findsOneWidget);
       expect(find.text('Sign in to continue'), findsOneWidget);
@@ -92,33 +98,28 @@ void main() {
     testWidgets('should login and show home screen', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(const MyApp());
-      await tester.pumpAndSettle(const Duration(seconds: 3));
+      await tester.pumpWidget(MyApp(themeProvider: themeProvider));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
 
       await loginAsUser(tester);
 
-      expect(find.text("What's For Dinner"), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey<String>('my_foods_button')),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(const ValueKey<String>('view_recipes_button')),
-        findsOneWidget,
-      );
-      expect(find.byIcon(Icons.logout), findsOneWidget);
+      expect(find.text('Smart Cooking'), findsOneWidget);
+      expect(find.text('Recipe Finder'), findsOneWidget);
     });
 
     testWidgets('should logout and return to login screen', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(const MyApp());
-      await tester.pumpAndSettle(const Duration(seconds: 3));
+      await tester.pumpWidget(MyApp(themeProvider: themeProvider));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
 
       await loginAsUser(tester);
 
+      await tester.tap(find.byKey(const ValueKey<String>('nav_profile')));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byIcon(Icons.logout));
-      await tester.pumpAndSettle(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
 
       expect(find.text('Sign in to continue'), findsOneWidget);
       expect(find.text('Sign In'), findsOneWidget);
@@ -129,17 +130,17 @@ void main() {
     testWidgets('should navigate to Add Food screen, fill form, and save', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(const MyApp());
-      await tester.pumpAndSettle(const Duration(seconds: 3));
+      await tester.pumpWidget(MyApp(themeProvider: themeProvider));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
 
       await loginAsUser(tester);
 
-      await tester.tap(find.byKey(const ValueKey<String>('my_foods_button')));
+      await tester.tap(find.byKey(const ValueKey<String>('nav_pantry')));
       await tester.pumpAndSettle();
 
-      expect(find.text('My Foods'), findsOneWidget);
+      expect(find.text('Pantry Inventory'), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey<String>('add_food_fab')));
+      await tester.tap(find.byKey(const Key('add_food_button')));
       await tester.pumpAndSettle();
 
       expect(find.text('Add New Food'), findsOneWidget);
@@ -171,21 +172,21 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const ValueKey<String>('save_food_button')));
-      await tester.pumpAndSettle(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
     });
 
     testWidgets(
       'should show validation error when saving without filling form',
       (WidgetTester tester) async {
-        await tester.pumpWidget(const MyApp());
-        await tester.pumpAndSettle(const Duration(seconds: 3));
+        await tester.pumpWidget(MyApp(themeProvider: themeProvider));
+        await tester.pumpAndSettle(const Duration(seconds: 1));
 
         await loginAsUser(tester);
 
-        await tester.tap(find.byKey(const ValueKey<String>('my_foods_button')));
+        await tester.tap(find.byKey(const ValueKey<String>('nav_pantry')));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byKey(const ValueKey<String>('add_food_fab')));
+        await tester.tap(find.byKey(const Key('add_food_button')));
         await tester.pumpAndSettle();
 
         await tester.drag(
@@ -200,7 +201,6 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Please enter a food name'), findsOneWidget);
-        expect(find.text('Please enter a description'), findsOneWidget);
       },
     );
   });

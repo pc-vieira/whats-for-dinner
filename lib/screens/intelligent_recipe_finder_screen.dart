@@ -34,6 +34,7 @@ class _IntelligentRecipeFinderScreenState
   String? _error;
   final TextEditingController _searchController = TextEditingController();
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _foodsSubscription;
+  StreamSubscription<List<String>>? _allergiesSubscription;
 
   @override
   void initState() {
@@ -47,6 +48,9 @@ class _IntelligentRecipeFinderScreenState
       _foodsSubscription = _firestoreService.foodsStream(userId).listen((_) {
         _loadSuggestions();
       });
+      _allergiesSubscription = _firestoreService
+          .getUserAllergiesStream(userId)
+          .listen((_) => _loadSuggestions());
     }
   }
 
@@ -137,6 +141,7 @@ class _IntelligentRecipeFinderScreenState
   @override
   void dispose() {
     _foodsSubscription?.cancel();
+    _allergiesSubscription?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -248,13 +253,15 @@ class _IntelligentRecipeFinderScreenState
                                 size: 20,
                               ),
                               const SizedBox(width: 8),
-                              Text(
-                                'SMART INGREDIENT MATCH',
-                                style: TextStyle(
-                                  color: colorScheme.primary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                  letterSpacing: 1.2,
+                              Expanded(
+                                child: Text(
+                                  'SMART INGREDIENT MATCH',
+                                  style: TextStyle(
+                                    color: colorScheme.primary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                    letterSpacing: 1.2,
+                                  ),
                                 ),
                               ),
                             ],
@@ -320,8 +327,7 @@ class _IntelligentRecipeFinderScreenState
                   }, childCount: _filteredSuggestions.length),
                 ),
               ),
-            if (_searchController.text.isNotEmpty &&
-                _filteredOtherRecipes.isNotEmpty) ...<Widget>[
+            if (_filteredOtherRecipes.isNotEmpty) ...<Widget>[
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 32, 20, 16),
@@ -371,12 +377,15 @@ class _IntelligentRecipeFinderScreenState
         color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: color,
-          fontSize: 13,
-          fontWeight: isWarning ? FontWeight.bold : FontWeight.normal,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          text,
+          style: TextStyle(
+            color: color,
+            fontSize: 13,
+            fontWeight: isWarning ? FontWeight.bold : FontWeight.normal,
+          ),
         ),
       ),
     );
@@ -510,55 +519,73 @@ class RecipeCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const Text(
-                          'USE FIRST',
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
+                        child: const FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'USE FIRST',
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.5,
+                            ),
                           ),
                         ),
+                        ),
+                      Flexible(
+                        child: Row(
+                          children: <Widget>[
+                            Icon(
+                              Icons.access_time,
+                              color: Colors.grey.shade500,
+                              size: 14,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                '${recipe['prepTime'] ?? 20} min',
+                                style: TextStyle(
+                                  color: Colors.grey.shade500,
+                                  fontSize: 13,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Icon(
+                              Icons.local_fire_department,
+                              color: Colors.grey.shade500,
+                              size: 14,
+                            ),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                recipe['category'] ?? 'Main',
+                                style: TextStyle(
+                                  color: Colors.grey.shade500,
+                                  fontSize: 13,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            const Icon(Icons.star, color: Colors.amber, size: 14),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                (recipe['averageRating'] ?? 0.0)
+                                    .toDouble()
+                                    .toStringAsFixed(1),
+                                style: TextStyle(
+                                  color: Colors.grey.shade500,
+                                  fontSize: 13,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    Icon(
-                      Icons.access_time,
-                      color: Colors.grey.shade500,
-                      size: 14,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${recipe['prepTime'] ?? 20} min',
-                      style: TextStyle(
-                        color: Colors.grey.shade500,
-                        fontSize: 13,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Icon(
-                      Icons.local_fire_department,
-                      color: Colors.grey.shade500,
-                      size: 14,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      recipe['category'] ?? 'Main',
-                      style: TextStyle(
-                        color: Colors.grey.shade500,
-                        fontSize: 13,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    const Icon(Icons.star, color: Colors.amber, size: 14),
-                    const SizedBox(width: 4),
-                    Text(
-                      (recipe['averageRating'] ?? 0.0)
-                          .toDouble()
-                          .toStringAsFixed(1),
-                      style: TextStyle(
-                        color: Colors.grey.shade500,
-                        fontSize: 13,
-                      ),
-                    ),
                   ],
                 ),
                 const SizedBox(height: 16),

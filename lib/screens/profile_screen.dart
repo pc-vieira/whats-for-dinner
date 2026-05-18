@@ -167,20 +167,14 @@ class ProfileScreen extends StatelessWidget {
         ),
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 20),
-          decoration: BoxDecoration(
+          child: Material(
+            type: MaterialType.card,
             color: Theme.of(context).cardTheme.color,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: Theme.of(context).brightness == Brightness.light
-                ? <BoxShadow>[
-                    BoxShadow(
-                      color: Colors.black.withAlpha(15),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
-                : null,
+            elevation: Theme.of(context).brightness == Brightness.light ? 2 : 0,
+            shadowColor: Colors.black.withAlpha(15),
+            child: Column(children: children),
           ),
-          child: Column(children: children),
         ),
       ],
     );

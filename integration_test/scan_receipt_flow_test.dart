@@ -1,3 +1,5 @@
+// ignore_for_file: subtype_of_sealed_class
+
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,9 +8,11 @@ import 'package:integration_test/integration_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:whats_for_dinner/main.dart';
 import 'package:whats_for_dinner/services/auth_service.dart';
 import 'package:whats_for_dinner/services/firestore_service.dart';
+import 'package:whats_for_dinner/services/theme_provider.dart';
 
 // ── Mocks ──────────────────────────────────────────────────────────────────
 
@@ -20,6 +24,9 @@ class MockUser extends Mock implements User {}
 
 class MockQuerySnapshot extends Mock
     implements QuerySnapshot<Map<String, dynamic>> {}
+
+class MockCollectionReference extends Mock
+    implements CollectionReference<Map<String, dynamic>> {}
 
 class FakeUserCredential extends Mock implements UserCredential {
   FakeUserCredential(this._user);
@@ -37,12 +44,17 @@ void main() {
   late MockFirestoreService mockFirestoreService;
   late MockUser mockUser;
   late StreamController<User?> authStateController;
+  late ThemeProvider themeProvider;
 
-  setUp(() {
+  setUp(() async {
     mockAuthService = MockAuthService();
     mockFirestoreService = MockFirestoreService();
     mockUser = MockUser();
     authStateController = StreamController<User?>.broadcast();
+
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    themeProvider = ThemeProvider(prefs);
 
     final TestDefaultBinaryMessenger messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -107,12 +119,25 @@ void main() {
     when(() => mockFirestoreService.foodsStream(any())).thenAnswer(
       (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
     );
+    when(() => mockFirestoreService.shoppingListStream(any())).thenAnswer(
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
+    );
     when(
       () => mockFirestoreService.getSuggestedRecipes(any()),
     ).thenAnswer((_) async => <Map<String, dynamic>>[]);
     when(
       () => mockFirestoreService.getExpiringIngredients(any()),
     ).thenAnswer((_) async => <String>[]);
+    when(
+      () => mockFirestoreService.autoRefillStream(any()),
+    ).thenAnswer((_) => Stream<bool>.value(false));
+    when(
+      () => mockFirestoreService.getUserAllergiesStream(any()),
+    ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
+
+    final MockCollectionReference mockRecipesRef = MockCollectionReference();
+    when(() => mockFirestoreService.recipes).thenReturn(mockRecipesRef);
+    when(() => mockRecipesRef.get()).thenAnswer((_) async => mockSnapshot);
   });
 
   tearDown(() {
@@ -126,6 +151,7 @@ void main() {
       MyApp(
         authService: mockAuthService,
         firestoreService: mockFirestoreService,
+        themeProvider: themeProvider,
       ),
     );
 
@@ -154,6 +180,7 @@ void main() {
         MyApp(
           authService: mockAuthService,
           firestoreService: mockFirestoreService,
+          themeProvider: themeProvider,
         ),
       );
       authStateController.add(null);
@@ -170,6 +197,7 @@ void main() {
         MyApp(
           authService: mockAuthService,
           firestoreService: mockFirestoreService,
+          themeProvider: themeProvider,
         ),
       );
       authStateController.add(null);

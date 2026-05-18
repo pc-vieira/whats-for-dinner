@@ -64,6 +64,9 @@ void main() {
     when(() => mockFirestoreService.shoppingListStream(any())).thenAnswer(
       (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
     );
+    when(
+      () => mockFirestoreService.getUserAllergiesStream(any()),
+    ).thenAnswer((_) => const Stream<List<String>>.empty());
   });
 
   group('MainNavigationWrapper', () {
