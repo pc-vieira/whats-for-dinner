@@ -231,7 +231,7 @@ class _IntelligentRecipeFinderScreenState
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1E242B),
+                        color: colorScheme.surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: colorScheme.primary.withValues(alpha: 0.3),
