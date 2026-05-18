@@ -74,7 +74,7 @@ void main() {
         ChangeNotifierProvider<ThemeProvider>(
           create: (_) => ThemeProvider(mockPrefs),
           child: MaterialApp(
-            theme: ThemeData.dark(),
+            theme: ThemeData(useMaterial3: false, brightness: Brightness.dark),
             home: MainNavigationWrapper(
               firestoreService: mockFirestoreService,
               authService: mockAuthService,
@@ -97,7 +97,7 @@ void main() {
         ChangeNotifierProvider<ThemeProvider>(
           create: (_) => ThemeProvider(mockPrefs),
           child: MaterialApp(
-            theme: ThemeData.dark(),
+            theme: ThemeData(useMaterial3: false, brightness: Brightness.dark),
             home: MainNavigationWrapper(
               firestoreService: mockFirestoreService,
               authService: mockAuthService,
@@ -134,7 +134,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: ThemeData.dark().copyWith(
+          theme: ThemeData(useMaterial3: false, brightness: Brightness.dark).copyWith(
             colorScheme: ColorScheme.fromSeed(
               seedColor: Colors.blue,
               tertiary: Colors.orange,
@@ -165,7 +165,9 @@ void main() {
       await tester.pumpWidget(
         ChangeNotifierProvider<ThemeProvider>(
           create: (_) => ThemeProvider(mockPrefs),
-          child: MaterialApp(home: ProfileScreen(authService: mockAuthService)),
+          child: MaterialApp(
+            theme: ThemeData(useMaterial3: false),
+            home: ProfileScreen(authService: mockAuthService)),
         ),
       );
 
@@ -182,6 +184,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: ScanReceiptScreen(
             firestoreService: mockFirestoreService,
             authService: mockAuthService,
@@ -201,6 +204,7 @@ void main() {
     testWidgets('displays title and sections', (WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: MyFoodsScreen(
             firestoreService: mockFirestoreService,
             authService: mockAuthService,

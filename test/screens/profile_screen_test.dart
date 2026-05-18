@@ -30,7 +30,9 @@ void main() {
   Widget createWidgetUnderTest() {
     return ChangeNotifierProvider<ThemeProvider>(
       create: (_) => ThemeProvider(mockPrefs),
-      child: MaterialApp(home: ProfileScreen(authService: mockAuthService)),
+      child: MaterialApp(
+        theme: ThemeData(useMaterial3: false),
+        home: ProfileScreen(authService: mockAuthService)),
     );
   }
 

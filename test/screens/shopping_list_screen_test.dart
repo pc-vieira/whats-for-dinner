@@ -45,6 +45,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(useMaterial3: false),
         home: ShoppingListScreen(
           firestoreService: mockFirestoreService,
           authService: mockAuthService,
@@ -81,6 +82,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(useMaterial3: false),
         home: ShoppingListScreen(
           firestoreService: mockFirestoreService,
           authService: mockAuthService,
@@ -103,6 +105,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(useMaterial3: false),
         home: ShoppingListScreen(
           firestoreService: mockFirestoreService,
           authService: mockAuthService,
@@ -149,6 +152,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(useMaterial3: false),
         home: ShoppingListScreen(
           firestoreService: mockFirestoreService,
           authService: mockAuthService,
@@ -182,6 +186,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(useMaterial3: false),
         home: ShoppingListScreen(
           firestoreService: mockFirestoreService,
           authService: mockAuthService,

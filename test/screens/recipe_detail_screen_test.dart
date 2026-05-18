@@ -156,6 +156,7 @@ void main() {
 
   Widget createWidgetUnderTest(Map<String, dynamic> recipe) {
     return MaterialApp(
+      theme: ThemeData(useMaterial3: false),
       home: RecipeDetailScreen(
         recipe: recipe,
         firestoreService: mockFirestoreService,

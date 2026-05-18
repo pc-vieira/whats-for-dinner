@@ -1,8 +1,8 @@
 // ignore_for_file: subtype_of_sealed_class
 import 'dart:async';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -172,6 +172,7 @@ void main() {
   Widget createWidgetUnderTest() {
     return MaterialApp(
       theme: ThemeData(
+        useMaterial3: false,
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.deepPurple,
           brightness: Brightness.dark,

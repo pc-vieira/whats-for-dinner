@@ -39,8 +39,31 @@ class FirestoreService {
   Future<DocumentReference<Map<String, dynamic>>> addFood(
     String userId,
     Map<String, dynamic> data,
-  ) {
-    return _userFoods(userId).add(data);
+  ) async {
+    final String name = (data['name'] as String? ?? '').trim();
+    if (name.isEmpty) {
+      return _userFoods(userId).add(data);
+    }
+
+    final QuerySnapshot<Map<String, dynamic>> existing = await _userFoods(
+      userId,
+    ).where('name', isEqualTo: name).limit(1).get();
+
+    if (existing.docs.isNotEmpty) {
+      final QueryDocumentSnapshot<Map<String, dynamic>> doc =
+          existing.docs.first;
+      final double existingQty =
+          (doc.data()['quantity'] as num?)?.toDouble() ?? 0.0;
+      final double newQty = (data['quantity'] as num?)?.toDouble() ?? 1.0;
+
+      await doc.reference.update(<String, dynamic>{
+        'quantity': existingQty + newQty,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      return doc.reference;
+    } else {
+      return _userFoods(userId).add(data);
+    }
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>> foodsStream(String userId) {

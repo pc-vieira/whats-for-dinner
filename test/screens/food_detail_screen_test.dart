@@ -29,6 +29,7 @@ void main() {
 
   Widget createWidgetUnderTest(Food food) {
     return MaterialApp(
+      theme: ThemeData(useMaterial3: false),
       home: FoodDetailScreen(
         food: food,
         firestoreService: mockFirestoreService,

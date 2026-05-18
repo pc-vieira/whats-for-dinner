@@ -1,5 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 
@@ -32,6 +33,7 @@ class _IntelligentRecipeFinderScreenState
   bool _isLoading = true;
   String? _error;
   final TextEditingController _searchController = TextEditingController();
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _foodsSubscription;
 
   @override
   void initState() {
@@ -39,6 +41,13 @@ class _IntelligentRecipeFinderScreenState
     _firestoreService = widget.firestoreService ?? FirestoreService();
     _authService = widget.authService ?? AuthService();
     _loadSuggestions();
+
+    final String? userId = _authService.currentUser?.uid;
+    if (userId != null) {
+      _foodsSubscription = _firestoreService.foodsStream(userId).listen((_) {
+        _loadSuggestions();
+      });
+    }
   }
 
   Future<void> _loadSuggestions() async {
@@ -127,6 +136,7 @@ class _IntelligentRecipeFinderScreenState
 
   @override
   void dispose() {
+    _foodsSubscription?.cancel();
     _searchController.dispose();
     super.dispose();
   }

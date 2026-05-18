@@ -21,14 +21,17 @@ void main() {
         'calories': 95,
       };
 
-      final DocumentReference<Object?> docRef = await firestoreService.addFood(
-        userId,
-        foodData,
-      );
-      final DocumentSnapshot<Object?> docSnapshot = await docRef.get();
+      await firestoreService.addFood(userId, foodData);
 
-      expect(docSnapshot.exists, true);
-      expect(docSnapshot.data(), foodData);
+      final QuerySnapshot<Map<String, dynamic>> snapshot = await fakeFirestore
+          .collection('users')
+          .doc(userId)
+          .collection('foods')
+          .get();
+
+      expect(snapshot.docs.length, 1);
+      expect(snapshot.docs.first.data()['name'], 'Apple');
+      expect(snapshot.docs.first.data()['calories'], 95);
     });
 
     test(
@@ -57,14 +60,27 @@ void main() {
     );
 
     test('deleteFood deletes a specific food document', () async {
-      final DocumentReference<Object?> docRef = await firestoreService.addFood(
-        userId,
-        <String, dynamic>{'name': 'Apple'},
-      );
+      await firestoreService.addFood(userId, <String, dynamic>{
+        'name': 'Apple',
+      });
 
-      await firestoreService.deleteFood(userId, docRef.id);
+      final QuerySnapshot<Map<String, dynamic>> snapshotBefore =
+          await fakeFirestore
+              .collection('users')
+              .doc(userId)
+              .collection('foods')
+              .get();
+      final String docId = snapshotBefore.docs.first.id;
 
-      final DocumentSnapshot<Object?> docSnapshot = await docRef.get();
+      await firestoreService.deleteFood(userId, docId);
+
+      final DocumentSnapshot<Map<String, dynamic>> docSnapshot =
+          await fakeFirestore
+              .collection('users')
+              .doc(userId)
+              .collection('foods')
+              .doc(docId)
+              .get();
       expect(docSnapshot.exists, false);
     });
 

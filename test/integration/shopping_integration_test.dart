@@ -32,6 +32,7 @@ void main() {
 
   Widget createWidget() {
     return MaterialApp(
+      theme: ThemeData(useMaterial3: false),
       home: ShoppingListScreen(
         firestoreService: firestoreService,
         authService: mockAuthService,

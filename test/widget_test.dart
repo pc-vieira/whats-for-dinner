@@ -36,6 +36,7 @@ void main() {
     testWidgets('displays login form', (WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: LoginScreen(
             onNavigateToRegister: () {},
             authService: mockAuthService,
@@ -56,6 +57,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: LoginScreen(
             onNavigateToRegister: () {},
             authService: mockAuthService,
@@ -74,6 +76,7 @@ void main() {
       bool navigatedToRegister = false;
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: LoginScreen(
             onNavigateToRegister: () {
               navigatedToRegister = true;
@@ -104,6 +107,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: LoginScreen(
             onNavigateToRegister: () {},
             authService: mockAuthService,
@@ -131,6 +135,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: LoginScreen(
             onNavigateToRegister: () {},
             authService: mockAuthService,
@@ -159,6 +164,7 @@ void main() {
     testWidgets('displays registration form', (WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: RegisterScreen(
             onNavigateToLogin: () {},
             authService: mockAuthService,
@@ -179,6 +185,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: RegisterScreen(
             onNavigateToLogin: () {},
             authService: mockAuthService,
@@ -199,6 +206,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: RegisterScreen(
             onNavigateToLogin: () {},
             authService: mockAuthService,
@@ -219,6 +227,7 @@ void main() {
       bool navigatedToLogin = false;
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: RegisterScreen(
             onNavigateToLogin: () {
               navigatedToLogin = true;
@@ -251,6 +260,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: RegisterScreen(
             onNavigateToLogin: () {},
             authService: mockAuthService,
@@ -281,6 +291,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: RegisterScreen(
             onNavigateToLogin: () {
               navigatedToLogin = true;
@@ -305,7 +316,7 @@ void main() {
     testWidgets('displays home page with all buttons', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
+      await tester.pumpWidget(MaterialApp(theme: ThemeData(useMaterial3: false), home: const HomeScreen()));
 
       expect(find.text("What's For Dinner"), findsOneWidget);
       expect(find.byIcon(Icons.restaurant_menu), findsOneWidget);

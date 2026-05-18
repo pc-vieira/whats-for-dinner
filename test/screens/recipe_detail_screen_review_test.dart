@@ -40,7 +40,7 @@ void main() {
 
   Widget createWidgetUnderTest(Map<String, dynamic> recipe) {
     return MaterialApp(
-      theme: ThemeData.dark(),
+      theme: ThemeData(useMaterial3: false, brightness: Brightness.dark),
       home: RecipeDetailScreen(
         recipe: recipe,
         firestoreService: mockFirestoreService,

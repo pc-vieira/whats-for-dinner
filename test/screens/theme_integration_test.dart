@@ -39,8 +39,8 @@ void main() {
       value: themeProvider,
       child: MaterialApp(
         themeMode: themeProvider.themeMode,
-        theme: ThemeData(brightness: Brightness.light),
-        darkTheme: ThemeData(brightness: Brightness.dark),
+        theme: ThemeData(useMaterial3: false, brightness: Brightness.light),
+        darkTheme: ThemeData(useMaterial3: false, brightness: Brightness.dark),
         home: ProfileScreen(authService: mockAuthService),
       ),
     );
@@ -99,6 +99,7 @@ void main() {
         child: MaterialApp(
           themeMode: themeProvider.themeMode,
           theme: ThemeData(
+            useMaterial3: false,
             brightness: Brightness.light,
             primaryColor: const Color(0xFF005bb5),
           ),

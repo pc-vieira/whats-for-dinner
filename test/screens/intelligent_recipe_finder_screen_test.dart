@@ -1,5 +1,6 @@
 // ignore_for_file: subtype_of_sealed_class
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -7,7 +8,6 @@ import 'package:whats_for_dinner/screens/intelligent_recipe_finder_screen.dart';
 import 'package:whats_for_dinner/screens/recipe_detail_screen.dart';
 import 'package:whats_for_dinner/services/auth_service.dart';
 import 'package:whats_for_dinner/services/firestore_service.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 class MockFirestoreService extends Mock implements FirestoreService {}
 
@@ -50,14 +50,17 @@ void main() {
     when(
       () => mockFirestoreService.getUserAllergiesStream(any()),
     ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
-    when(() => mockFirestoreService.foodsStream(any())).thenAnswer(
+    when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
       (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
     );
   });
 
   Widget createWidgetUnderTest() {
     return MaterialApp(
-      theme: ThemeData.dark(),
+      theme: ThemeData(
+        useMaterial3: false,
+        brightness: Brightness.dark,
+      ),
       home: IntelligentRecipeFinderScreen(
         firestoreService: mockFirestoreService,
         authService: mockAuthService,
