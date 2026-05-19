@@ -151,15 +151,52 @@ void main() {
       expect(find.text('kg'), findsWidgets);
     });
 
+    testWidgets('calls updateFood when editing an existing food', (
+      WidgetTester tester,
+    ) async {
+      when(
+        () => mockFirestoreService.updateFood(
+          any<String>(),
+          any<String>(),
+          any<Map<String, dynamic>>(),
+        ),
+      ).thenAnswer((_) async {});
+
+      final Food food = Food(
+        id: 'edit-123',
+        name: 'Edit Me',
+        description: 'Will be updated',
+        quantity: 2.0,
+        unit: 'items',
+        userId: 'test_user',
+      );
+
+      await tester.pumpWidget(createWidgetUnderTestWithFoodToEdit(food));
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey<String>('save_food_button')),
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('save_food_button')));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => mockFirestoreService.updateFood(
+          'test_user',
+          'edit-123',
+          any<Map<String, dynamic>>(),
+        ),
+      ).called(1);
+    });
+
     testWidgets('picks photo from gallery', (WidgetTester tester) async {
       when(
         () => mockCameraService.pickFromGallery(),
       ).thenAnswer((_) async => 'fake/path/image.png');
-
+ 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.tap(find.byKey(const ValueKey<String>('gallery_button')));
       await tester.pumpAndSettle();
-
+ 
       verify(() => mockCameraService.pickFromGallery()).called(1);
     });
   });

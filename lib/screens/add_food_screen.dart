@@ -182,14 +182,30 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       category: _selectedCategory,
     );
 
-    if (widget.foodToEdit != null) {
-      await _firestoreService.updateFood(
-        userId,
-        widget.foodToEdit!.id!,
-        food.toMap(),
-      );
-    } else {
-      await _firestoreService.addFood(userId, food.toMap());
+    try {
+      if (widget.foodToEdit != null) {
+        final String? foodId = widget.foodToEdit!.id;
+        if (foodId == null) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Error: food ID is missing')),
+            );
+          }
+          setState(() { _isSaving = false; });
+          return;
+        }
+        await _firestoreService.updateFood(userId, foodId, food.toMap());
+      } else {
+        await _firestoreService.addFood(userId, food.toMap());
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to save: $e')),
+        );
+      }
+      setState(() { _isSaving = false; });
+      return;
     }
 
     if (mounted) {
