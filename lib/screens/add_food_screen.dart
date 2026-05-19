@@ -34,13 +34,28 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   final TextEditingController _quantityController = TextEditingController(
     text: '1',
   );
-  final TextEditingController _unitController = TextEditingController(
-    text: 'items',
-  );
   final TextEditingController _thresholdController = TextEditingController(
     text: '0',
   );
+  String _selectedUnit = 'items';
   String _selectedCategory = 'Other';
+  final List<String> _units = <String>[
+    'items',
+    'g',
+    'kg',
+    'ml',
+    'L',
+    'cups',
+    'tbsp',
+    'tsp',
+    'oz',
+    'lb',
+    'slices',
+    'pieces',
+    'cans',
+    'packs',
+    'servings',
+  ];
   final List<String> _categories = <String>[
     'Dairy',
     'Grains',
@@ -66,7 +81,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       _nameController.text = widget.foodToEdit!.name;
       _descriptionController.text = widget.foodToEdit!.description;
       _quantityController.text = widget.foodToEdit!.quantity?.toString() ?? '1';
-      _unitController.text = widget.foodToEdit!.unit ?? 'items';
+      _selectedUnit = widget.foodToEdit!.unit ?? 'items';
       _photoPath = widget.foodToEdit!.photoPath;
       _expirationDate = widget.foodToEdit!.expirationDate;
     }
@@ -77,7 +92,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     _nameController.dispose();
     _descriptionController.dispose();
     _quantityController.dispose();
-    _unitController.dispose();
     _thresholdController.dispose();
     super.dispose();
   }
@@ -152,7 +166,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     });
 
     final double quantity = double.tryParse(_quantityController.text) ?? 1.0;
-    final String unitText = _unitController.text.trim();
 
     final Food food = Food(
       id: widget.foodToEdit?.id,
@@ -162,7 +175,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       userId: userId,
       expirationDate: _expirationDate,
       quantity: quantity,
-      unit: unitText.isEmpty ? 'items' : unitText,
+      unit: _selectedUnit,
       minThreshold: double.tryParse(_thresholdController.text) ?? 0.0,
       category: _selectedCategory,
     );
@@ -237,11 +250,25 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                   const SizedBox(width: 16),
                   Expanded(
                     flex: 2,
-                    child: TextFormField(
-                      controller: _unitController,
+                    child: DropdownButtonFormField<String>(
+                      key: const ValueKey<String>('unit_dropdown'),
+                      value: _selectedUnit,
                       decoration: const InputDecoration(
-                        labelText: 'Unit (e.g. g, items)',
+                        labelText: 'Unit',
                       ),
+                      items: _units.map((String unit) {
+                        return DropdownMenuItem<String>(
+                          value: unit,
+                          child: Text(unit),
+                        );
+                      }).toList(),
+                      onChanged: (String? value) {
+                        if (value != null) {
+                          setState(() {
+                            _selectedUnit = value;
+                          });
+                        }
+                      },
                     ),
                   ),
                 ],
