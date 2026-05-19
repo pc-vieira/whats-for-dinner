@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:whats_for_dinner/models/food.dart';
 import 'package:whats_for_dinner/screens/add_food_screen.dart';
 import 'package:whats_for_dinner/services/auth_service.dart';
 import 'package:whats_for_dinner/services/camera_service.dart';
@@ -36,6 +37,18 @@ void main() {
     return MaterialApp(
       theme: ThemeData(useMaterial3: false),
       home: AddFoodScreen(
+        firestoreService: mockFirestoreService,
+        authService: mockAuthService,
+        cameraService: mockCameraService,
+      ),
+    );
+  }
+
+  Widget createWidgetUnderTestWithFoodToEdit(Food food) {
+    return MaterialApp(
+      theme: ThemeData(useMaterial3: false),
+      home: AddFoodScreen(
+        foodToEdit: food,
         firestoreService: mockFirestoreService,
         authService: mockAuthService,
         cameraService: mockCameraService,
@@ -105,6 +118,37 @@ void main() {
           any<Map<String, dynamic>>(),
         ),
       ).called(1);
+    });
+
+    testWidgets('pre-fills fields when editing an existing food', (
+      WidgetTester tester,
+    ) async {
+      final Food food = Food(
+        id: '123',
+        name: 'Test Food',
+        description: 'Test description',
+        quantity: 3.5,
+        unit: 'kg',
+        category: 'Dairy',
+        minThreshold: 1.0,
+        userId: 'test_user',
+        expirationDate: DateTime.now().add(const Duration(days: 5)),
+      );
+
+      await tester.pumpWidget(createWidgetUnderTestWithFoodToEdit(food));
+
+      expect(find.text('Edit Food'), findsOneWidget);
+      expect(find.text('Test Food'), findsOneWidget);
+      expect(find.text('Test description'), findsOneWidget);
+      expect(find.text('Dairy'), findsOneWidget);
+
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('kg'), findsWidgets);
     });
 
     testWidgets('picks photo from gallery', (WidgetTester tester) async {

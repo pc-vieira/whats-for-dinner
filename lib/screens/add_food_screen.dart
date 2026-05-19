@@ -82,6 +82,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       _descriptionController.text = widget.foodToEdit!.description;
       _quantityController.text = widget.foodToEdit!.quantity?.toString() ?? '1';
       _selectedUnit = widget.foodToEdit!.unit ?? 'items';
+      _selectedCategory = widget.foodToEdit!.category ?? 'Other';
+      _thresholdController.text = widget.foodToEdit!.minThreshold?.toString() ?? '0';
       _photoPath = widget.foodToEdit!.photoPath;
       _expirationDate = widget.foodToEdit!.expirationDate;
     }
