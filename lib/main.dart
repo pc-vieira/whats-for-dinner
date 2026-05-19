@@ -368,24 +368,15 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
                     Container(
-                      height: 54,
-                      width: 54,
+                      height: 36,
+                      width: 36,
                       decoration: BoxDecoration(
                         color: Theme.of(context).colorScheme.primary,
                         shape: BoxShape.circle,
-                        boxShadow: <BoxShadow>[
-                          BoxShadow(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.primary.withAlpha(80),
-                            blurRadius: 16,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
                       ),
                       child: const Icon(
                         Icons.qr_code_scanner,
-                        size: 26,
+                        size: 20,
                         color: Colors.white,
                       ),
                     ),

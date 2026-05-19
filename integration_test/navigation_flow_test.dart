@@ -85,5 +85,36 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Point camera at a barcode'), findsOneWidget);
     });
+
+    testWidgets('all bottom nav items are visible and tappable', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(MyApp(themeProvider: themeProvider));
+      await tester.pumpAndSettle();
+
+      if (find.byType(BottomAppBar).evaluate().isEmpty) {
+        await loginAsUser(tester);
+      }
+
+      expect(find.byType(BottomAppBar), findsOneWidget);
+
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('Pantry'), findsOneWidget);
+      expect(find.text('Scan'), findsOneWidget);
+      expect(find.text('Shop'), findsOneWidget);
+      expect(find.text('Profile'), findsOneWidget);
+
+      await tester.tap(find.text('Scan'));
+      await tester.pumpAndSettle();
+      expect(find.text('Point camera at a barcode'), findsOneWidget);
+
+      await tester.tap(find.text('Shop'));
+      await tester.pumpAndSettle();
+      expect(find.text('Shopping List'), findsOneWidget);
+
+      await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
+      expect(find.text('Smart Cooking'), findsOneWidget);
+    });
   });
 }
