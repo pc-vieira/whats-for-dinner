@@ -175,6 +175,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       description: _descriptionController.text.trim(),
       photoPath: _photoPath,
       userId: userId,
+      createdAt: widget.foodToEdit?.createdAt,
       expirationDate: _expirationDate,
       quantity: quantity,
       unit: _selectedUnit,
