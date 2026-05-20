@@ -1,18 +1,98 @@
+import 'dart:io';
+import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
 import '../services/theme_provider.dart';
 import 'preferences_screen.dart';
+import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, this.authService});
   final AuthService? authService;
 
+  Widget _buildAvatar(User? user, ColorScheme colorScheme) {
+    if (user == null) {
+      return Container(
+        width: 100,
+        height: 100,
+        decoration: BoxDecoration(
+          color: colorScheme.primary.withAlpha(30),
+          shape: BoxShape.circle,
+          border: Border.all(color: colorScheme.primary, width: 2),
+        ),
+        child: ClipOval(child: Icon(Icons.person, size: 60, color: colorScheme.primary)),
+      );
+    }
+
+    return FutureBuilder<SharedPreferences>(
+      future: SharedPreferences.getInstance(),
+      builder: (BuildContext context, AsyncSnapshot<SharedPreferences> snapshot) {
+        Widget avatarContent;
+        String? photoURL = user.photoURL;
+
+        if (snapshot.hasData) {
+          final localPhoto = snapshot.data!.getString('profile_pic_${user.uid}');
+          if (localPhoto != null && localPhoto.isNotEmpty) {
+            photoURL = localPhoto;
+          }
+        }
+
+        if (photoURL != null && photoURL.isNotEmpty) {
+          if (photoURL.startsWith('data:image')) {
+            final String base64String = photoURL.split(',').last;
+            avatarContent = Image.memory(
+              base64Decode(base64String),
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+            );
+          } else if (photoURL.startsWith('http') || photoURL.startsWith('blob:')) {
+            avatarContent = Image.network(
+              photoURL,
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+            );
+          } else if (kIsWeb) {
+            avatarContent = Image.network(
+              photoURL,
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+            );
+          } else {
+            avatarContent = Image.file(
+              File(photoURL),
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+            );
+          }
+        } else {
+          avatarContent = Icon(Icons.person, size: 60, color: colorScheme.primary);
+        }
+
+        return Container(
+          width: 100,
+          height: 100,
+          decoration: BoxDecoration(
+            color: colorScheme.primary.withAlpha(30),
+            shape: BoxShape.circle,
+            border: Border.all(color: colorScheme.primary, width: 2),
+          ),
+          child: ClipOval(child: avatarContent),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AuthService effectiveAuthService = authService ?? AuthService();
-    final User? user = effectiveAuthService.currentUser;
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -30,58 +110,68 @@ class ProfileScreen extends StatelessWidget {
           children: <Widget>[
             const SizedBox(height: 32),
             // User Avatar & Name
-            Center(
-              child: Column(
-                children: <Widget>[
-                  Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      color: colorScheme.primary.withAlpha(30),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: colorScheme.primary, width: 2),
-                    ),
-                    child: Icon(
-                      Icons.person,
-                      size: 60,
-                      color: colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    user?.email ?? 'User Email',
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.green.withAlpha(30),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Premium Member',
-                      style: TextStyle(
-                        color: Colors.green,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
+            StreamBuilder<User?>(
+              stream: effectiveAuthService.authStateChanges,
+              builder: (BuildContext context, AsyncSnapshot<User?> snapshot) {
+                // Also get current user as fallback since authStateChanges might not fire immediately
+                final User? user = snapshot.data ?? effectiveAuthService.currentUser;
+                final String displayName = user?.displayName != null && user!.displayName!.isNotEmpty
+                    ? user.displayName!
+                    : (user?.email ?? 'User Email');
+
+                return Center(
+                  child: Column(
+                    children: <Widget>[
+                      _buildAvatar(user, colorScheme),
+                      const SizedBox(height: 16),
+                      Text(
+                        displayName,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.green.withAlpha(30),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          'Premium Member',
+                          style: TextStyle(
+                            color: Colors.green,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              }
             ),
             const SizedBox(height: 48),
 
             // Settings Sections
             _buildSection(context, 'Account Settings', <Widget>[
-              _buildListTile(context, Icons.person_outline, 'Edit Profile'),
+              _buildListTile(
+                context, 
+                Icons.person_outline, 
+                'Edit Profile',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (BuildContext context) => EditProfileScreen(authService: effectiveAuthService),
+                    ),
+                  );
+                },
+              ),
               _buildListTile(
                 context,
                 Icons.notifications_none,

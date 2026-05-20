@@ -13,6 +13,7 @@ abstract class AuthServiceInterface {
   });
   Future<void> signOut();
   Future<void> resetPassword(String email);
+  Future<void> updateProfile({String? displayName, String? photoURL});
 }
 
 class AuthService implements AuthServiceInterface {
@@ -55,5 +56,19 @@ class AuthService implements AuthServiceInterface {
   @override
   Future<void> resetPassword(String email) async {
     await _auth.sendPasswordResetEmail(email: email);
+  }
+
+  @override
+  Future<void> updateProfile({String? displayName, String? photoURL}) async {
+    if (currentUser != null) {
+      if (displayName != null) {
+        await currentUser!.updateDisplayName(displayName);
+      }
+      if (photoURL != null) {
+        await currentUser!.updatePhotoURL(photoURL);
+      }
+      // Force reload the user to trigger authStateChanges if needed
+      await currentUser!.reload();
+    }
   }
 }

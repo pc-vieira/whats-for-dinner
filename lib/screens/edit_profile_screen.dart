@@ -1,0 +1,283 @@
+import 'dart:io';
+import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:camera/camera.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../services/auth_service.dart';
+import '../services/camera_service.dart';
+import '../camera_screen.dart';
+
+class EditProfileScreen extends StatefulWidget {
+  const EditProfileScreen({super.key, required this.authService});
+  final AuthService authService;
+
+  @override
+  State<EditProfileScreen> createState() => _EditProfileScreenState();
+}
+
+class _EditProfileScreenState extends State<EditProfileScreen> {
+  final TextEditingController _nameController = TextEditingController();
+  final CameraService _cameraService = RealCameraService();
+
+  String? _photoURL;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final User? user = widget.authService.currentUser;
+    if (user != null) {
+      _nameController.text = user.displayName ?? '';
+      _loadLocalPhoto(user.uid);
+    }
+  }
+
+  Future<void> _loadLocalPhoto(String uid) async {
+    final prefs = await SharedPreferences.getInstance();
+    final localPhoto = prefs.getString('profile_pic_$uid');
+    if (mounted) {
+      setState(() {
+        _photoURL = localPhoto ?? widget.authService.currentUser?.photoURL;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickImage(bool fromCamera) async {
+    try {
+      String? path;
+      if (fromCamera) {
+        final List<CameraDescription> cameras = await availableCameras();
+        if (!mounted) return;
+        path = await Navigator.of(context).push<String?>(
+          MaterialPageRoute<String?>(
+            builder: (BuildContext context) => CameraScreen(cameras: cameras),
+          ),
+        );
+      } else {
+        path = await _cameraService.pickFromGallery();
+      }
+
+      if (path != null) {
+        setState(() {
+          _photoURL = path;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to pick image: $e')),
+        );
+      }
+    }
+  }
+
+  void _showImagePickerOptions() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return SafeArea(
+          child: Wrap(
+            children: <Widget>[
+              ListTile(
+                leading: const Icon(Icons.camera_alt),
+                title: const Text('Take a photo'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage(true);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library),
+                title: const Text('Choose from gallery'),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage(false);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _saveProfile() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final user = widget.authService.currentUser;
+      if (user != null) {
+        // If the photo URL is a massive data URL (Base64), save it locally instead to prevent Firebase limits
+        String? firebasePhotoUrl = _photoURL;
+        if (_photoURL != null && _photoURL!.length > 1000) {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('profile_pic_${user.uid}', _photoURL!);
+          firebasePhotoUrl = null; // Do not send large string to Firebase
+        } else if (_photoURL != null) {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('profile_pic_${user.uid}', _photoURL!);
+        }
+        
+        await widget.authService.updateProfile(
+          displayName: _nameController.text.trim(),
+          photoURL: firebasePhotoUrl,
+        );
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Profile updated successfully')),
+          );
+          Navigator.pop(context, true); // Return true indicating update
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to update profile: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  Widget _buildAvatar() {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
+    Widget avatarContent;
+    if (_photoURL != null && _photoURL!.isNotEmpty) {
+      if (_photoURL!.startsWith('data:image')) {
+        // Remove the data URI scheme prefix for memory image
+        final String base64String = _photoURL!.split(',').last;
+        avatarContent = Image.memory(
+          base64Decode(base64String),
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+        );
+      } else if (_photoURL!.startsWith('http') || _photoURL!.startsWith('blob:')) {
+        avatarContent = Image.network(
+          _photoURL!,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+        );
+      } else if (kIsWeb) {
+        avatarContent = Image.network(
+          _photoURL!,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+        );
+      } else {
+        avatarContent = Image.file(
+          File(_photoURL!),
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+        );
+      }
+    } else {
+      avatarContent = Icon(Icons.person, size: 60, color: colorScheme.primary);
+    }
+
+    return Stack(
+      alignment: Alignment.bottomRight,
+      children: <Widget>[
+        Container(
+          width: 120,
+          height: 120,
+          decoration: BoxDecoration(
+            color: colorScheme.primary.withAlpha(30),
+            shape: BoxShape.circle,
+            border: Border.all(color: colorScheme.primary, width: 2),
+          ),
+          child: ClipOval(child: avatarContent),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: colorScheme.primary,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              width: 3,
+            ),
+          ),
+          child: IconButton(
+            icon: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
+            onPressed: _showImagePickerOptions,
+            constraints: const BoxConstraints(),
+            padding: const EdgeInsets.all(8),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Edit Profile'),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              const SizedBox(height: 20),
+              _buildAvatar(),
+              const SizedBox(height: 40),
+              TextField(
+                controller: _nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Username',
+                  prefixIcon: Icon(Icons.person_outline),
+                ),
+              ),
+              const SizedBox(height: 40),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _saveProfile,
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Save Changes',
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
