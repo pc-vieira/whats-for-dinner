@@ -53,6 +53,13 @@ void main() {
     when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
       (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
     );
+    when(
+      () => mockFirestoreService.recipesStream(),
+    ).thenAnswer(
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(
+        mockRecipesSnapshot,
+      ),
+    );
   });
 
   Widget createWidgetUnderTest() {
