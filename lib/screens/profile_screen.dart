@@ -10,10 +10,15 @@ import '../services/theme_provider.dart';
 import 'preferences_screen.dart';
 import 'edit_profile_screen.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, this.authService});
   final AuthService? authService;
 
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildAvatar(User? user, ColorScheme colorScheme) {
     if (user == null) {
       return Container(
@@ -92,7 +97,7 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AuthService effectiveAuthService = authService ?? AuthService();
+    final AuthService effectiveAuthService = widget.authService ?? AuthService();
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -163,13 +168,16 @@ class ProfileScreen extends StatelessWidget {
                 context, 
                 Icons.person_outline, 
                 'Edit Profile',
-                onTap: () {
-                  Navigator.push(
+                onTap: () async {
+                  final dynamic updated = await Navigator.push(
                     context,
-                    MaterialPageRoute<void>(
+                    MaterialPageRoute<dynamic>(
                       builder: (BuildContext context) => EditProfileScreen(authService: effectiveAuthService),
                     ),
                   );
+                  if (updated == true && mounted) {
+                    setState(() {});
+                  }
                 },
               ),
               _buildListTile(
