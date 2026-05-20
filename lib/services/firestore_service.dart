@@ -262,4 +262,13 @@ class FirestoreService {
     }
     await batch.commit();
   }
+
+  Future<void> clearAllRecipes() async {
+    final QuerySnapshot<Map<String, dynamic>> snapshot = await recipes.get();
+    final WriteBatch batch = _db.batch();
+    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in snapshot.docs) {
+      batch.delete(doc.reference);
+    }
+    await batch.commit();
+  }
 }

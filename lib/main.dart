@@ -643,18 +643,10 @@ class HomeScreen extends StatelessWidget {
                   ),
                   onPressed: () async {
                     final FirestoreService firestore = FirestoreService();
-                    final bool hasData = await firestore.hasRecipes();
-                    if (hasData) {
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Database already has recipes!'),
-                        ),
-                      );
-                      return;
-                    }
-
                     try {
+                      // Clear existing recipes to allow for updates to sample data
+                      await firestore.clearAllRecipes();
+                      
                       final List<Map<String, dynamic>> recipes =
                           RecipeData.getRecipes();
                       await firestore.addRecipes(recipes);

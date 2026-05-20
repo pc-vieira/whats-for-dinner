@@ -144,8 +144,14 @@ class _IntelligentRecipeFinderScreenState
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
-                          icon: const Icon(Icons.search),
-                          onPressed: () {},
+                          icon: const Icon(Icons.refresh),
+                          tooltip: 'Refresh Recipes',
+                          onPressed: () {
+                            setState(() {
+                              _isLoading = true;
+                            });
+                            _loadSuggestions();
+                          },
                         ),
                       ),
                     ],
@@ -343,8 +349,10 @@ class RecipeCard extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
                   child: Image.network(
-                    recipe['imageUrl'] ??
-                        'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                    (recipe['imageUrl'] != null &&
+                            recipe['imageUrl'].toString().isNotEmpty)
+                        ? recipe['imageUrl']
+                        : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
                     fit: BoxFit.cover,
                     loadingBuilder:
                         (
