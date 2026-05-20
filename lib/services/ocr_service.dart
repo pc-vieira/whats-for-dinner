@@ -22,9 +22,11 @@ class OcrService {
   /// Processes the image at [imagePath] and returns every non-empty
   /// text line found, preserving reading order.
   Future<List<String>> extractLines(String imagePath) async {
+    debugPrint('[OcrService] extractLines called with imagePath: $imagePath');
     try {
       if (kIsWeb) {
-        return <String>[]; // ML Kit Text Recognition does not support Web yet
+        debugPrint('[OcrService] extractLines skipped (kIsWeb = true)');
+        return <String>[];
       }
       final InputImage inputImage = InputImage.fromFile(File(imagePath));
       final RecognizedText recognizedText = await _recognizer.processImage(
@@ -40,9 +42,10 @@ class OcrService {
           }
         }
       }
+      debugPrint('[OcrService] extractLines found ${lines.length} lines: $lines');
       return lines;
     } catch (e) {
-      debugPrint('OcrService error: $e');
+      debugPrint('[OcrService] Error: $e');
       return <String>[];
     }
   }

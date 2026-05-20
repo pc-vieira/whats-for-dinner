@@ -48,3 +48,8 @@ app.*.map.json
 .env.sonar
 flutter_analyze_report.txt
 scripts/flutter_analyze_report.txt
+
+# ML training artifacts (generated, not source)
+ml/*
+!ml/train_data_generator.py
+!ml/train_model.py

@@ -12,9 +12,13 @@ import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 import '../services/ocr_service.dart';
 import '../services/receipt_parser_service.dart';
+import '../services/naive_bayes_classifier.dart';
+import '../services/tflite_classifier_service.dart';
 import '../services/image_processor.dart';
 import '../widgets/scan_overlays.dart';
 import '../widgets/confirmation_view.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
 /// Scanning mode selected by the user.
 enum _ScanMode { barcode, receipt }
@@ -27,12 +31,14 @@ class ScanReceiptScreen extends StatefulWidget {
     this.firestoreService,
     this.authService,
     this.controller,
+    this.parserService,
   });
 
   final BarcodeLookupService? lookupService;
   final FirestoreService? firestoreService;
   final AuthService? authService;
   final MobileScannerController? controller;
+  final ReceiptParserService? parserService;
 
   @override
   State<ScanReceiptScreen> createState() => _ScanReceiptScreenState();
@@ -42,7 +48,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   // ── Services ───────────────────────────────────────────────────
   late final BarcodeLookupService _lookupService;
   final OcrService _ocrService = OcrService();
-  final ReceiptParserService _parserService = ReceiptParserService();
+  late final ReceiptParserService _parserService;
   final ImageProcessor _imageProcessor = ImageProcessor();
 
   // ── Scan mode ──────────────────────────────────────────────────
@@ -62,6 +68,10 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   double _receiptViewfinderHScale = 1.0;
   final ImagePicker _picker = ImagePicker();
 
+  // ── ML classifier ───────────────────────────────────────────────
+  NaiveBayesClassifier? _classifier;
+  TfliteClassifierService? _tfliteService;
+
   // ── State ──────────────────────────────────────────────────────
   final List<ScannedItem> _scannedItems = <ScannedItem>[];
   final Set<String> _lockedBarcodes = <String>{};
@@ -80,6 +90,75 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       detectionSpeed: DetectionSpeed.normal,
       facing: CameraFacing.back,
     );
+    // Initialise classifier first, then share it with the parser
+    _initClassifier();
+  }
+
+  /// Loads or seeds the Naive Bayes classifier, then wires it into the
+  /// parser service so the classifier and parser share the same instance.
+  Future<void> _initClassifier() async {
+    if (widget.parserService?.classifier != null) {
+      _classifier = widget.parserService!.classifier;
+      _parserService = widget.parserService!;
+      debugPrint('[ScanScreen] Using injected parser service (classifier: ${_classifier!.hasSufficientData})');
+      return;
+    }
+
+    final TfliteClassifierService tflite = TfliteClassifierService();
+    await tflite.load();
+    _tfliteService = tflite;
+    debugPrint('[ScanScreen] TFLite loaded: ${tflite.isAvailable}');
+
+    // Always start from a fresh seeded classifier — never load full
+    // saved state, which may be corrupted.
+    _classifier = _createSeededClassifier();
+    debugPrint('[ScanScreen] Seeded classifier with ${_classifier!.totalExamples} examples');
+
+    // Replay any user corrections stored as deltas over the seed.
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String? saved = prefs.getString('food_classifier_corrections');
+      if (saved != null && saved.isNotEmpty) {
+        final List<dynamic> raw =
+            jsonDecode(saved) as List<dynamic>;
+        final List<Map<String, dynamic>> corrections =
+            raw.cast<Map<String, dynamic>>();
+        _classifier!.applyCorrections(corrections);
+        debugPrint('[ScanScreen] Applied ${corrections.length} correction deltas');
+      }
+    } catch (e) {
+      debugPrint('[ScanScreen] Failed to load classifier corrections: $e');
+    }
+
+    _parserService = ReceiptParserService(
+      classifier: _classifier,
+      tflite: _tfliteService,
+    );
+  }
+
+  /// Persists user correction deltas (not full state) to SharedPreferences.
+  Future<void> _saveClassifier() async {
+    if (_classifier == null) return;
+    try {
+      final NaiveBayesClassifier seed = _createSeededClassifier();
+      final List<Map<String, dynamic>> corrections =
+          _classifier!.collectCorrections(seed);
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        'food_classifier_corrections',
+        jsonEncode(corrections),
+      );
+      debugPrint('[ScanScreen] Saved ${corrections.length} correction deltas');
+    } catch (e) {
+      debugPrint('[ScanScreen] Failed to save classifier corrections: $e');
+    }
+  }
+
+  /// Creates a classifier seeded from the full parser keyword lists.
+  /// Uses [ReceiptParserService.withClassifier] internally so the seeds
+  /// stay in sync as [ReceiptParserService._categoryKeywords] grows.
+  NaiveBayesClassifier _createSeededClassifier() {
+    return ReceiptParserService.withClassifier().classifier!;
   }
 
   Future<void> _initCamera() async {
@@ -109,6 +188,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     _cameraController?.dispose();
     _statusClearTimer?.cancel();
     _ocrService.close();
+    _tfliteService?.close();
     super.dispose();
   }
 
@@ -247,6 +327,12 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
   }
 
   void _removeItem(int index) {
+    final ScannedItem removed = _scannedItems[index];
+    // Train the classifier: user confirmed this is NOT food
+    if (_classifier != null) {
+      _classifier!.train(removed.name, false);
+      _saveClassifier();
+    }
     setState(() => _scannedItems.removeAt(index));
   }
 
@@ -761,7 +847,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     setState(() => _isProcessingOcr = true);
     try {
       final List<String> rawLines = await _ocrService.extractLines(path);
+      debugPrint('[ScanScreen] OCR rawLines (${rawLines.length}): $rawLines');
       final List<ScannedItem> items = _parserService.parse(rawLines);
+      debugPrint('[ScanScreen] Parser returned ${items.length} items');
       if (isTemporary) {
         try {
           if (!kIsWeb) {

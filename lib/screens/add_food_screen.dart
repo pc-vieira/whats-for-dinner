@@ -271,7 +271,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                     flex: 2,
                     child: DropdownButtonFormField<String>(
                       key: const ValueKey<String>('unit_dropdown'),
-                      value: _selectedUnit,
+                      initialValue: _selectedUnit,
                       decoration: const InputDecoration(
                         labelText: 'Unit',
                       ),

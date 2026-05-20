@@ -29,13 +29,28 @@ void main() {
       themeProvider = ThemeProvider(prefs);
     });
 
+    /// Wait for the auth state to resolve and the UI to render.
+    /// Uses [runAsync] so that real Firebase Auth can emit before we pump.
+    Future<void> resolveAuth(WidgetTester tester) async {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 5)));
+      for (int i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+        // Stop once we see either the login form or the main nav bar.
+        if (find.byType(TextFormField).evaluate().isNotEmpty ||
+            find.byType(BottomAppBar).evaluate().isNotEmpty) {
+          break;
+        }
+      }
+    }
+
     Future<void> loginAsUser(WidgetTester tester) async {
       await tester.enterText(find.byType(TextFormField).at(0), testEmail);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.enterText(find.byType(TextFormField).at(1), testPassword);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(find.text('Sign In'));
-      await tester.pumpAndSettle();
+      await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 5)));
+      await tester.pump(const Duration(seconds: 3));
     }
 
     testWidgets('Switch through all bottom navigation tabs', (
@@ -43,10 +58,11 @@ void main() {
     ) async {
       // Start the app
       await tester.pumpWidget(MyApp(themeProvider: themeProvider));
-      await tester.pumpAndSettle();
+      await resolveAuth(tester);
 
       if (find.byType(BottomAppBar).evaluate().isEmpty) {
         await loginAsUser(tester);
+        await resolveAuth(tester);
       }
 
       // 1. Home (Default)
@@ -54,22 +70,22 @@ void main() {
 
       // 2. Navigate to Pantry
       await tester.tap(find.text('Pantry'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(find.text('Pantry Inventory'), findsOneWidget);
 
       // 3. Navigate to Shop
       await tester.tap(find.text('Shop'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(find.text('Shopping List'), findsOneWidget);
 
       // 4. Navigate to Profile
       await tester.tap(find.text('Profile'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(find.text('Account Settings'), findsOneWidget);
 
       // 4b. Navigate to Preferences from Profile
       await tester.tap(find.text('Dietary Preferences'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(find.text('Preferences'), findsOneWidget);
       expect(
         find.text('Select your allergies so we can filter recipes for you:'),
@@ -78,11 +94,11 @@ void main() {
 
       // Go back
       await tester.tap(find.byIcon(Icons.arrow_back));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
 
       // 5. Navigate to Scan (via FAB)
       await tester.tap(find.byIcon(Icons.qr_code_scanner));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(find.text('Point camera at a barcode'), findsOneWidget);
     });
 
@@ -90,10 +106,11 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(MyApp(themeProvider: themeProvider));
-      await tester.pumpAndSettle();
+      await resolveAuth(tester);
 
       if (find.byType(BottomAppBar).evaluate().isEmpty) {
         await loginAsUser(tester);
+        await resolveAuth(tester);
       }
 
       expect(find.byType(BottomAppBar), findsOneWidget);
@@ -105,15 +122,15 @@ void main() {
       expect(find.text('Profile'), findsOneWidget);
 
       await tester.tap(find.text('Scan'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(find.text('Point camera at a barcode'), findsOneWidget);
 
       await tester.tap(find.text('Shop'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(find.text('Shopping List'), findsOneWidget);
 
       await tester.tap(find.text('Home'));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(find.text('Smart Cooking'), findsOneWidget);
     });
   });
