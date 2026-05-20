@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:whats_for_dinner/models/food.dart';
 import 'package:whats_for_dinner/screens/add_food_screen.dart';
 import 'package:whats_for_dinner/services/auth_service.dart';
 import 'package:whats_for_dinner/services/camera_service.dart';
@@ -36,6 +37,18 @@ void main() {
     return MaterialApp(
       theme: ThemeData(useMaterial3: false),
       home: AddFoodScreen(
+        firestoreService: mockFirestoreService,
+        authService: mockAuthService,
+        cameraService: mockCameraService,
+      ),
+    );
+  }
+
+  Widget createWidgetUnderTestWithFoodToEdit(Food food) {
+    return MaterialApp(
+      theme: ThemeData(useMaterial3: false),
+      home: AddFoodScreen(
+        foodToEdit: food,
         firestoreService: mockFirestoreService,
         authService: mockAuthService,
         cameraService: mockCameraService,
@@ -107,15 +120,83 @@ void main() {
       ).called(1);
     });
 
+    testWidgets('pre-fills fields when editing an existing food', (
+      WidgetTester tester,
+    ) async {
+      final Food food = Food(
+        id: '123',
+        name: 'Test Food',
+        description: 'Test description',
+        quantity: 3.5,
+        unit: 'kg',
+        category: 'Dairy',
+        minThreshold: 1.0,
+        userId: 'test_user',
+        expirationDate: DateTime.now().add(const Duration(days: 5)),
+      );
+
+      await tester.pumpWidget(createWidgetUnderTestWithFoodToEdit(food));
+
+      expect(find.text('Edit Food'), findsOneWidget);
+      expect(find.text('Test Food'), findsOneWidget);
+      expect(find.text('Test description'), findsOneWidget);
+      expect(find.text('Dairy'), findsOneWidget);
+
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('kg'), findsWidgets);
+    });
+
+    testWidgets('calls updateFood when editing an existing food', (
+      WidgetTester tester,
+    ) async {
+      when(
+        () => mockFirestoreService.updateFood(
+          any<String>(),
+          any<String>(),
+          any<Map<String, dynamic>>(),
+        ),
+      ).thenAnswer((_) async {});
+
+      final Food food = Food(
+        id: 'edit-123',
+        name: 'Edit Me',
+        description: 'Will be updated',
+        quantity: 2.0,
+        unit: 'items',
+        userId: 'test_user',
+      );
+
+      await tester.pumpWidget(createWidgetUnderTestWithFoodToEdit(food));
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey<String>('save_food_button')),
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('save_food_button')));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => mockFirestoreService.updateFood(
+          'test_user',
+          'edit-123',
+          any<Map<String, dynamic>>(),
+        ),
+      ).called(1);
+    });
+
     testWidgets('picks photo from gallery', (WidgetTester tester) async {
       when(
         () => mockCameraService.pickFromGallery(),
       ).thenAnswer((_) async => 'fake/path/image.png');
-
+ 
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.tap(find.byKey(const ValueKey<String>('gallery_button')));
       await tester.pumpAndSettle();
-
+ 
       verify(() => mockCameraService.pickFromGallery()).called(1);
     });
   });

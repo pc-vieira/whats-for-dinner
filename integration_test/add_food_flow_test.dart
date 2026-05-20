@@ -175,6 +175,37 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('should allow selecting a unit from dropdown', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(MyApp(themeProvider: themeProvider));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+
+      await loginAsUser(tester);
+
+      await tester.tap(find.byKey(const ValueKey<String>('nav_pantry')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('add_food_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Add New Food'), findsOneWidget);
+
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey<String>('unit_dropdown')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('g').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('g'), findsWidgets);
+    });
+
     testWidgets(
       'should show validation error when saving without filling form',
       (WidgetTester tester) async {
