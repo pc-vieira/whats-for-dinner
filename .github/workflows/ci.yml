@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ main, master, 'chore/sonar-infrastructure' ]
+    branches: [ main, master, 'chore/sonar-infrastructure', 'feat/*', 'fix/*' ]
   pull_request:
     branches: [ main, master ]
 
@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Shallow clones should be disabled for a better relevancy of analysis
+          fetch-depth: 0
 
       - name: Install Flutter
         uses: subosito/flutter-action@v2
@@ -30,7 +30,7 @@ jobs:
       - name: Analyze Project
         run: flutter analyze > flutter_analyze_report.txt
 
-      - name: Run Tests with Coverage
+      - name: Run Unit Tests with Coverage
         run: flutter test --coverage
 
       - name: Dependency Audit
@@ -48,9 +48,30 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
 
-      # Optional: Fail if Quality Gate fails
-      # - name: SonarQube Quality Gate check
-      #   uses: SonarSource/sonarqube-quality-gate-action@v1
-      #   timeout-minutes: 5
-      #   env:
-      #     SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+  integration_tests:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.2'
+          channel: 'stable'
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Run Integration Tests on Android Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          avd-name: Pixel_6_API_34
+          script: |
+            flutter test \
+              integration_test/scan_receipt_flow_test.dart \
+              integration_test/intelligent_recipe_finder_flow_test.dart \
+              integration_test/amount_of_people_on_the_meal_flow_test.dart
