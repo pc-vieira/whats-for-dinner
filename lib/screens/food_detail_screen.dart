@@ -146,6 +146,27 @@ class FoodDetailScreen extends StatelessWidget {
                     '${food.createdAt.day}/${food.createdAt.month}/${food.createdAt.year}',
                     Icons.history_outlined,
                   ),
+                  const SizedBox(height: 16),
+                  _buildInfoSection(
+                    context,
+                    'Min Threshold',
+                    '${food.minThreshold != null ? (food.minThreshold == food.minThreshold!.toInt() ? food.minThreshold!.toInt() : food.minThreshold) : 0} ${food.unit ?? 'units'}',
+                    Icons.notifications_active_outlined,
+                  ),
+                  const SizedBox(height: 32),
+
+                  // Update Quantity Action
+                  Center(
+                    child: ElevatedButton.icon(
+                      onPressed: () => _showUpdateQuantityDialog(
+                        context,
+                        firestoreService,
+                        authService,
+                      ),
+                      icon: const Icon(Icons.add_circle_outline),
+                      label: const Text('Update Quantity'),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -271,6 +292,85 @@ class FoodDetailScreen extends StatelessWidget {
               }
             },
             child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showUpdateQuantityDialog(
+    BuildContext context,
+    FirestoreService firestoreService,
+    AuthService authService,
+  ) {
+    final TextEditingController qtyController = TextEditingController(
+      text: food.quantity != null
+          ? (food.quantity == food.quantity!.toInt()
+                ? food.quantity!.toInt().toString()
+                : food.quantity.toString())
+          : '0',
+    );
+
+    showDialog(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: const Text('Update Quantity'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              'Current threshold: ${food.minThreshold ?? 0} ${food.unit ?? ''}',
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: qtyController,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: const InputDecoration(
+                labelText: 'New Quantity',
+                prefixIcon: Icon(Icons.numbers),
+              ),
+            ),
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final String? userId = authService.currentUser?.uid;
+              final double? newQty = double.tryParse(qtyController.text);
+              if (userId != null && food.id != null && newQty != null) {
+                final Food updatedFood = food.copyWith(quantity: newQty);
+                await firestoreService.updateFood(
+                  userId,
+                  food.id!,
+                  updatedFood.toMap(),
+                );
+
+                if (context.mounted) {
+                  Navigator.pop(ctx);
+                  Navigator.pop(context, true); // Refresh list
+                  if (newQty <= (food.minThreshold ?? 0)) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('${food.name} is low on stock'),
+                        backgroundColor: Colors.orange,
+                      ),
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Quantity updated')),
+                    );
+                  }
+                }
+              }
+            },
+            child: const Text('Update'),
           ),
         ],
       ),

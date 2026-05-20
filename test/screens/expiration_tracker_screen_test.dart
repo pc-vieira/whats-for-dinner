@@ -37,7 +37,7 @@ void main() {
 
   Widget createWidgetUnderTest() {
     return MaterialApp(
-      theme: ThemeData.dark(),
+      theme: ThemeData(useMaterial3: false, brightness: Brightness.dark),
       home: ExpirationTrackerScreen(
         firestoreService: mockFirestoreService,
         authService: mockAuthService,

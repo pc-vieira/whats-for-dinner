@@ -48,6 +48,22 @@ void main() {
     when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
       (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
     );
+    final MockCollectionReference mockRecipesCollection =
+        MockCollectionReference();
+    final MockQuerySnapshot mockRecipesSnapshot = MockQuerySnapshot();
+    when(() => mockFirestoreService.recipes).thenReturn(mockRecipesCollection);
+    when(
+      () => mockRecipesCollection.get(),
+    ).thenAnswer((_) async => mockRecipesSnapshot);
+    when(
+      () => mockRecipesSnapshot.docs,
+    ).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
+    when(
+      () => mockFirestoreService.autoRefillStream(any()),
+    ).thenAnswer((_) => Stream<bool>.value(false));
+    when(() => mockFirestoreService.shoppingListStream(any())).thenAnswer(
+      (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
+    );
   });
 
   group('MainNavigationWrapper', () {
@@ -58,7 +74,7 @@ void main() {
         ChangeNotifierProvider<ThemeProvider>(
           create: (_) => ThemeProvider(mockPrefs),
           child: MaterialApp(
-            theme: ThemeData.dark(),
+            theme: ThemeData(useMaterial3: false, brightness: Brightness.dark),
             home: MainNavigationWrapper(
               firestoreService: mockFirestoreService,
               authService: mockAuthService,
@@ -81,7 +97,7 @@ void main() {
         ChangeNotifierProvider<ThemeProvider>(
           create: (_) => ThemeProvider(mockPrefs),
           child: MaterialApp(
-            theme: ThemeData.dark(),
+            theme: ThemeData(useMaterial3: false, brightness: Brightness.dark),
             home: MainNavigationWrapper(
               firestoreService: mockFirestoreService,
               authService: mockAuthService,
@@ -118,7 +134,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: ThemeData.dark().copyWith(
+          theme: ThemeData(useMaterial3: false, brightness: Brightness.dark).copyWith(
             colorScheme: ColorScheme.fromSeed(
               seedColor: Colors.blue,
               tertiary: Colors.orange,
@@ -149,7 +165,9 @@ void main() {
       await tester.pumpWidget(
         ChangeNotifierProvider<ThemeProvider>(
           create: (_) => ThemeProvider(mockPrefs),
-          child: MaterialApp(home: ProfileScreen(authService: mockAuthService)),
+          child: MaterialApp(
+            theme: ThemeData(useMaterial3: false),
+            home: ProfileScreen(authService: mockAuthService)),
         ),
       );
 
@@ -166,6 +184,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: ScanReceiptScreen(
             firestoreService: mockFirestoreService,
             authService: mockAuthService,
@@ -185,6 +204,7 @@ void main() {
     testWidgets('displays title and sections', (WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          theme: ThemeData(useMaterial3: false),
           home: MyFoodsScreen(
             firestoreService: mockFirestoreService,
             authService: mockAuthService,

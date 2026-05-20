@@ -1,3 +1,4 @@
+// ignore_for_file: subtype_of_sealed_class
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +15,15 @@ class MockAuthService extends Mock implements AuthService {}
 
 class MockUser extends Mock implements User {}
 
+class MockCollectionReference extends Mock
+    implements CollectionReference<Map<String, dynamic>> {}
+
+class MockQuerySnapshot extends Mock
+    implements QuerySnapshot<Map<String, dynamic>> {}
+
+class MockQueryDocumentSnapshot extends Mock
+    implements QueryDocumentSnapshot<Map<String, dynamic>> {}
+
 void main() {
   late MockFirestoreService mockFirestoreService;
   late MockAuthService mockAuthService;
@@ -26,6 +36,20 @@ void main() {
 
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
     when(() => mockUser.uid).thenReturn('test_user');
+
+    final MockCollectionReference mockRecipesCollection =
+        MockCollectionReference();
+    final MockQuerySnapshot mockRecipesSnapshot = MockQuerySnapshot();
+    when(() => mockFirestoreService.recipes).thenReturn(mockRecipesCollection);
+    when(
+      () => mockRecipesCollection.get(),
+    ).thenAnswer((_) async => mockRecipesSnapshot);
+    when(
+      () => mockRecipesSnapshot.docs,
+    ).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
+    when(
+      () => mockFirestoreService.getUserAllergiesStream(any()),
+    ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
     when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
       (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
     );
@@ -33,7 +57,10 @@ void main() {
 
   Widget createWidgetUnderTest() {
     return MaterialApp(
-      theme: ThemeData.dark(),
+      theme: ThemeData(
+        useMaterial3: false,
+        brightness: Brightness.dark,
+      ),
       home: IntelligentRecipeFinderScreen(
         firestoreService: mockFirestoreService,
         authService: mockAuthService,

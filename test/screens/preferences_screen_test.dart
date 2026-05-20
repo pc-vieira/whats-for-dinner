@@ -28,6 +28,7 @@ void main() {
 
   Widget createWidgetUnderTest() {
     return MaterialApp(
+      theme: ThemeData(useMaterial3: false),
       home: PreferencesScreen(
         firestoreService: mockFirestoreService,
         authService: mockAuthService,

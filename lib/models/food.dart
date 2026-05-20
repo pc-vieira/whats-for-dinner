@@ -11,6 +11,8 @@ class Food {
     this.expirationDate,
     this.quantity,
     this.unit,
+    this.minThreshold,
+    this.category,
   }) : createdAt = createdAt ?? DateTime.now();
 
   factory Food.fromMap(String docId, Map<String, dynamic> map) {
@@ -44,6 +46,8 @@ class Food {
       expirationDate: expirationDate,
       quantity: (map['quantity'] as num?)?.toDouble(),
       unit: map['unit'] as String?,
+      minThreshold: (map['minThreshold'] as num?)?.toDouble(),
+      category: map['category'] as String?,
     );
   }
   final String? id;
@@ -55,6 +59,8 @@ class Food {
   final DateTime? expirationDate;
   final double? quantity;
   final String? unit;
+  final double? minThreshold;
+  final String? category;
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
@@ -66,6 +72,8 @@ class Food {
       'expirationDate': expirationDate?.toIso8601String(),
       'quantity': quantity,
       'unit': unit,
+      'minThreshold': minThreshold,
+      'category': category,
     };
   }
 
@@ -79,6 +87,8 @@ class Food {
     DateTime? expirationDate,
     double? quantity,
     String? unit,
+    double? minThreshold,
+    String? category,
   }) {
     return Food(
       id: id ?? this.id,
@@ -90,6 +100,8 @@ class Food {
       expirationDate: expirationDate ?? this.expirationDate,
       quantity: quantity ?? this.quantity,
       unit: unit ?? this.unit,
+      minThreshold: minThreshold ?? this.minThreshold,
+      category: category ?? this.category,
     );
   }
 }

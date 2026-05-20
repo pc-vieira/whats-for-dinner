@@ -1,3 +1,4 @@
+// ignore_for_file: subtype_of_sealed_class
 import 'dart:async';
 import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -110,6 +111,18 @@ class MockAuthService extends Mock implements AuthService {}
 
 class MockUser extends Mock implements User {}
 
+class MockCollectionReference extends Mock
+    implements CollectionReference<Map<String, dynamic>> {}
+
+class MockQuerySnapshot extends Mock
+    implements QuerySnapshot<Map<String, dynamic>> {}
+
+class MockQueryDocumentSnapshot extends Mock
+    implements QueryDocumentSnapshot<Map<String, dynamic>> {}
+
+class MockDocumentSnapshot extends Mock
+    implements DocumentSnapshot<Map<String, dynamic>> {}
+
 void main() {
   setUpAll(() {
     HttpOverrides.global = MockHttpOverrides();
@@ -127,14 +140,39 @@ void main() {
 
     when(() => mockUser.uid).thenReturn('test-user-id');
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
-    when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
-      (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
+
+    final MockCollectionReference mockRecipesCollection =
+        MockCollectionReference();
+    final MockQuerySnapshot mockRecipesSnapshot = MockQuerySnapshot();
+    when(() => mockFirestoreService.recipes).thenReturn(mockRecipesCollection);
+    when(
+      () => mockRecipesCollection.get(),
+    ).thenAnswer((_) async => mockRecipesSnapshot);
+    when(
+      () => mockRecipesSnapshot.docs,
+    ).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
+
+    final MockDocumentSnapshot mockRecipeDoc = MockDocumentSnapshot();
+    when(() => mockRecipeDoc.data()).thenReturn(<String, dynamic>{});
+    when(() => mockFirestoreService.getRecipeStream(any<String>())).thenAnswer(
+      (_) =>
+          Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockRecipeDoc),
     );
+
+    when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(
+        mockRecipesSnapshot,
+      ),
+    );
+    when(
+      () => mockFirestoreService.getUserAllergiesStream(any<String>()),
+    ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
   });
 
   Widget createWidgetUnderTest() {
     return MaterialApp(
       theme: ThemeData(
+        useMaterial3: false,
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.deepPurple,
           brightness: Brightness.dark,
@@ -168,6 +206,7 @@ void main() {
           'missingIngredients': <Map<String, String>>[
             <String, String>{'name': 'Eggs', 'quantity': '2', 'unit': ''},
           ],
+          'lowQuantityIngredients': <Map<String, String>>[],
         },
       ];
 
@@ -229,6 +268,7 @@ void main() {
           },
         ],
         'missingIngredients': <Map<String, String>>[],
+        'lowQuantityIngredients': <Map<String, String>>[],
       },
     ];
 
@@ -243,6 +283,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Navigate to details
+    await tester.ensureVisible(find.text('View Details'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('View Details'));
     await tester.pumpAndSettle();
 

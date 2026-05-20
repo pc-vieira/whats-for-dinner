@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'services/auth_service.dart';
 import 'services/firestore_service.dart';
 import 'logic/recipe_engine.dart';
+import 'screens/recipe_detail_screen.dart';
 
 class DatabaseScreen extends StatelessWidget {
   const DatabaseScreen({super.key});
@@ -100,7 +101,10 @@ class DatabaseScreen extends StatelessWidget {
                       final QueryDocumentSnapshot<Object?> doc =
                           safeRecipes[index];
                       final Map<String, dynamic> recipe =
-                          doc.data() as Map<String, dynamic>;
+                          Map<String, dynamic>.from(
+                            doc.data() as Map<String, dynamic>,
+                          );
+                      recipe['id'] = doc.id;
                       final dynamic category = recipe['category'] != null
                           ? recipe['category']['name'] ?? recipe['category']
                           : 'Uncategorized';
@@ -124,15 +128,26 @@ class DatabaseScreen extends StatelessWidget {
                           horizontal: 16,
                           vertical: 8,
                         ),
-                        child: ListTile(
-                          leading: const CircleAvatar(
-                            child: Icon(Icons.restaurant),
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.of(context).push<void>(
+                              MaterialPageRoute<void>(
+                                builder: (BuildContext context) =>
+                                    RecipeDetailScreen(recipe: recipe),
+                              ),
+                            );
+                          },
+                          borderRadius: BorderRadius.circular(16),
+                          child: ListTile(
+                            leading: const CircleAvatar(
+                              child: Icon(Icons.restaurant),
+                            ),
+                            title: Text(recipe['title'] ?? 'No Title'),
+                            subtitle: Text(
+                              'Category: $category • Prep: $prepTime\nRating: $ratingText\nBy: $author',
+                            ),
+                            isThreeLine: true,
                           ),
-                          title: Text(recipe['title'] ?? 'No Title'),
-                          subtitle: Text(
-                            'Category: $category • Prep: $prepTime\nRating: $ratingText\nBy: $author',
-                          ),
-                          isThreeLine: true,
                         ),
                       );
                     },

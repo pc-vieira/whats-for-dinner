@@ -164,6 +164,116 @@ class RecipeEngine {
     return result;
   }
 
+  /// Analyzes a single recipe against pantry items and user allergies.
+  static Map<String, dynamic> analyzeRecipe({
+    required Map<String, dynamic> recipe,
+    required Map<String, double> pantryQuantities,
+    required Set<String> expiringPantryNames,
+    required List<String> userAllergies,
+  }) {
+    final Map<String, dynamic> data = Map<String, dynamic>.from(recipe);
+    final dynamic rawIngredients = data['ingredients'];
+    final List<Map<String, String>> ingredients = <Map<String, String>>[];
+
+    if (rawIngredients is List) {
+      for (final dynamic item in rawIngredients) {
+        final Map<String, String> parsed = parseIngredient(item);
+        if ((parsed['name'] ?? '').isNotEmpty) {
+          ingredients.add(parsed);
+        }
+      }
+    }
+
+    if (ingredients.isEmpty) {
+      data['matchingCount'] = 0;
+      data['lowQuantityCount'] = 0;
+      data['expiringMatchCount'] = 0;
+      data['matchingIngredients'] = <Map<String, String>>[];
+      data['lowQuantityIngredients'] = <Map<String, String>>[];
+      data['missingIngredients'] = <Map<String, String>>[];
+      data['ingredients'] = <Map<String, String>>[];
+      data['isUnsafe'] = false;
+      return data;
+    }
+
+    // --- Allergy Filtering ---
+    final List<String> ingredientsLower = ingredients
+        .map((Map<String, String> ing) => (ing['name'] ?? '').toLowerCase())
+        .toList();
+
+    bool isUnsafe = false;
+    for (final String allergy in userAllergies) {
+      final List<String> keywords = allergenKeywords[allergy] ?? <String>[];
+      for (final String keyword in keywords) {
+        if (ingredientsLower.any(
+          (String ing) => ing.contains(keyword.toLowerCase()),
+        )) {
+          isUnsafe = true;
+          break;
+        }
+      }
+      if (isUnsafe) break;
+    }
+
+    data['isUnsafe'] = isUnsafe;
+
+    // --- Ingredient Matching ---
+    final List<Map<String, String>> matchingIngredients =
+        <Map<String, String>>[];
+    final List<Map<String, String>> lowQuantityIngredients =
+        <Map<String, String>>[];
+    final List<Map<String, String>> missingIngredients =
+        <Map<String, String>>[];
+    int expiringMatchCount = 0;
+
+    for (final Map<String, String> ingredient in ingredients) {
+      final String name = ingredient['name'] ?? '';
+      final String nameLower = name.toLowerCase().trim();
+      final double requiredQty =
+          double.tryParse(ingredient['quantity'] ?? '') ?? 0.0;
+
+      bool found = false;
+      double availableQty = 0.0;
+
+      for (final MapEntry<String, double> entry in pantryQuantities.entries) {
+        final String pantryName = entry.key;
+        if (nameLower.contains(pantryName) || pantryName.contains(nameLower)) {
+          found = true;
+          availableQty += entry.value;
+          if (expiringPantryNames.contains(pantryName)) {
+            expiringMatchCount++;
+          }
+        }
+      }
+
+      if (found) {
+        final String displayAvailable = availableQty == availableQty.toInt()
+            ? availableQty.toInt().toString()
+            : availableQty.toString();
+        ingredient['availableQty'] = displayAvailable;
+
+        if (requiredQty > 0 && availableQty < requiredQty) {
+          lowQuantityIngredients.add(ingredient);
+        } else {
+          matchingIngredients.add(ingredient);
+        }
+      } else {
+        ingredient['availableQty'] = '0';
+        missingIngredients.add(ingredient);
+      }
+    }
+
+    data['matchingCount'] = matchingIngredients.length;
+    data['lowQuantityCount'] = lowQuantityIngredients.length;
+    data['expiringMatchCount'] = expiringMatchCount;
+    data['matchingIngredients'] = matchingIngredients;
+    data['lowQuantityIngredients'] = lowQuantityIngredients;
+    data['missingIngredients'] = missingIngredients;
+    data['ingredients'] = ingredients;
+
+    return data;
+  }
+
   /// Filters and ranks recipes based on available ingredients, allergies, and expirations.
   static List<Map<String, dynamic>> suggestRecipes({
     required List<Map<String, dynamic>> recipes,
@@ -207,98 +317,18 @@ class RecipeEngine {
 
     // 2. Filter and Match Recipes
     for (final Map<String, dynamic> recipe in recipes) {
-      final Map<String, dynamic> data = Map<String, dynamic>.from(recipe);
-      final dynamic rawIngredients = data['ingredients'];
-      final List<Map<String, String>> ingredients = <Map<String, String>>[];
+      final Map<String, dynamic> analyzed = analyzeRecipe(
+        recipe: recipe,
+        pantryQuantities: pantryQuantities,
+        expiringPantryNames: expiringPantryNames,
+        userAllergies: userAllergies,
+      );
 
-      if (rawIngredients is List) {
-        for (final dynamic item in rawIngredients) {
-          final Map<String, String> parsed = parseIngredient(item);
-          if ((parsed['name'] ?? '').isNotEmpty) {
-            ingredients.add(parsed);
-          }
-        }
-      }
+      if (analyzed['isUnsafe'] == true) continue;
 
-      if (ingredients.isEmpty) continue;
-
-      // --- Allergy Filtering ---
-      final List<String> ingredientsLower = ingredients
-          .map((Map<String, String> ing) => (ing['name'] ?? '').toLowerCase())
-          .toList();
-
-      bool isUnsafe = false;
-      for (final String allergy in userAllergies) {
-        final List<String> keywords = allergenKeywords[allergy] ?? <String>[];
-        for (final String keyword in keywords) {
-          if (ingredientsLower.any(
-            (String ing) => ing.contains(keyword.toLowerCase()),
-          )) {
-            isUnsafe = true;
-            break;
-          }
-        }
-        if (isUnsafe) break;
-      }
-
-      if (isUnsafe) continue;
-
-      // --- Ingredient Matching ---
-      final List<Map<String, String>> matchingIngredients =
-          <Map<String, String>>[];
-      final List<Map<String, String>> lowQuantityIngredients =
-          <Map<String, String>>[];
-      final List<Map<String, String>> missingIngredients =
-          <Map<String, String>>[];
-      int expiringMatchCount = 0;
-
-      for (final Map<String, String> ingredient in ingredients) {
-        final String name = ingredient['name'] ?? '';
-        final String nameLower = name.toLowerCase().trim();
-        final double requiredQty =
-            double.tryParse(ingredient['quantity'] ?? '') ?? 0.0;
-
-        bool found = false;
-        double availableQty = 0.0;
-
-        for (final MapEntry<String, double> entry in pantryQuantities.entries) {
-          final String pantryName = entry.key;
-          if (nameLower.contains(pantryName) ||
-              pantryName.contains(nameLower)) {
-            found = true;
-            availableQty += entry.value;
-            if (expiringPantryNames.contains(pantryName)) {
-              expiringMatchCount++;
-            }
-          }
-        }
-
-        if (found) {
-          final String displayAvailable = availableQty == availableQty.toInt()
-              ? availableQty.toInt().toString()
-              : availableQty.toString();
-          ingredient['availableQty'] = displayAvailable;
-
-          if (requiredQty > 0 && availableQty < requiredQty) {
-            lowQuantityIngredients.add(ingredient);
-          } else {
-            matchingIngredients.add(ingredient);
-          }
-        } else {
-          ingredient['availableQty'] = '0';
-          missingIngredients.add(ingredient);
-        }
-      }
-
-      if (matchingIngredients.isNotEmpty || lowQuantityIngredients.isNotEmpty) {
-        data['matchingCount'] = matchingIngredients.length;
-        data['lowQuantityCount'] = lowQuantityIngredients.length;
-        data['expiringMatchCount'] = expiringMatchCount;
-        data['matchingIngredients'] = matchingIngredients;
-        data['lowQuantityIngredients'] = lowQuantityIngredients;
-        data['missingIngredients'] = missingIngredients;
-        data['ingredients'] = ingredients;
-        results.add(data);
+      if ((analyzed['matchingIngredients'] as List<dynamic>).isNotEmpty ||
+          (analyzed['lowQuantityIngredients'] as List<dynamic>).isNotEmpty) {
+        results.add(analyzed);
       }
     }
 

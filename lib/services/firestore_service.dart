@@ -10,6 +10,10 @@ class FirestoreService {
     return _db.collection('users').doc(userId).collection('foods');
   }
 
+  CollectionReference<Map<String, dynamic>> _userShoppingList(String userId) {
+    return _db.collection('users').doc(userId).collection('shopping_list');
+  }
+
   Stream<List<String>> getUserAllergiesStream(String userId) {
     return _db.collection('users').doc(userId).snapshots().map((
       DocumentSnapshot<Map<String, dynamic>> snapshot,
@@ -32,11 +36,13 @@ class FirestoreService {
     return _db.collection('recipes');
   }
 
-  Future<void> addFood(String userId, Map<String, dynamic> data) async {
+  Future<DocumentReference<Map<String, dynamic>>> addFood(
+    String userId,
+    Map<String, dynamic> data,
+  ) async {
     final String name = (data['name'] as String? ?? '').trim();
     if (name.isEmpty) {
-      await _userFoods(userId).add(data);
-      return;
+      return _userFoods(userId).add(data);
     }
 
     final QuerySnapshot<Map<String, dynamic>> existing = await _userFoods(
@@ -52,13 +58,11 @@ class FirestoreService {
 
       await doc.reference.update(<String, dynamic>{
         'quantity': existingQty + newQty,
-        // Update createdAt to the newest add? Or keep old?
-        // Keeping old might be better for expiration tracking if not provided,
-        // but the user might want it at the top of the list.
         'createdAt': FieldValue.serverTimestamp(),
       });
+      return doc.reference;
     } else {
-      await _userFoods(userId).add(data);
+      return _userFoods(userId).add(data);
     }
   }
 
@@ -76,8 +80,98 @@ class FirestoreService {
     String userId,
     String foodId,
     Map<String, dynamic> data,
+  ) async {
+    await _userFoods(userId).doc(foodId).update(data);
+
+    // Auto-refill logic
+    final double? quantity = (data['quantity'] as num?)?.toDouble();
+    final double? threshold = (data['minThreshold'] as num?)?.toDouble();
+
+    if (quantity != null && threshold != null && quantity <= threshold) {
+      final DocumentSnapshot<Map<String, dynamic>> userDoc = await _db
+          .collection('users')
+          .doc(userId)
+          .get();
+      final bool autoRefill = userDoc.data()?['autoRefill'] as bool? ?? false;
+      if (autoRefill) {
+        // Check if already in shopping list to avoid duplicates
+        final QuerySnapshot<Map<String, dynamic>> existing =
+            await _userShoppingList(
+              userId,
+            ).where('name', isEqualTo: data['name']).limit(1).get();
+
+        if (existing.docs.isEmpty) {
+          await addToShoppingList(userId, <String, dynamic>{
+            'name': data['name'],
+            'category': data['category'] ?? 'General',
+            'quantity': data['quantity'],
+            'unit': data['unit'],
+            'status': 'Low Stock',
+            'addedAt': FieldValue.serverTimestamp(),
+          });
+        }
+      }
+    }
+  }
+
+  // --- Shopping List Methods ---
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> shoppingListStream(
+    String userId,
   ) {
-    return _userFoods(userId).doc(foodId).update(data);
+    return _userShoppingList(
+      userId,
+    ).orderBy('addedAt', descending: true).snapshots();
+  }
+
+  Future<void> addToShoppingList(String userId, Map<String, dynamic> data) {
+    return _userShoppingList(userId).add(data);
+  }
+
+  Future<void> addMultipleToShoppingList(
+    String userId,
+    List<Map<String, dynamic>> items,
+  ) async {
+    final WriteBatch batch = _db.batch();
+    for (final Map<String, dynamic> data in items) {
+      final DocumentReference<Map<String, dynamic>> docRef = _userShoppingList(
+        userId,
+      ).doc();
+      batch.set(docRef, <String, dynamic>{
+        ...data,
+        'addedAt': FieldValue.serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  }
+
+  Future<void> removeFromShoppingList(String userId, String itemId) {
+    return _userShoppingList(userId).doc(itemId).delete();
+  }
+
+  Future<void> clearShoppingList(String userId) async {
+    final QuerySnapshot<Map<String, dynamic>> snapshot =
+        await _userShoppingList(userId).get();
+    final WriteBatch batch = _db.batch();
+    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+        in snapshot.docs) {
+      batch.delete(doc.reference);
+    }
+    await batch.commit();
+  }
+
+  Stream<bool> autoRefillStream(String userId) {
+    return _db.collection('users').doc(userId).snapshots().map((
+      DocumentSnapshot<Map<String, dynamic>> snapshot,
+    ) {
+      return snapshot.data()?['autoRefill'] as bool? ?? false;
+    });
+  }
+
+  Future<void> setAutoRefill(String userId, bool enabled) {
+    return _db.collection('users').doc(userId).set(<String, dynamic>{
+      'autoRefill': enabled,
+    }, SetOptions(merge: true));
   }
 
   Future<void> clearAllFoods(String userId) async {
