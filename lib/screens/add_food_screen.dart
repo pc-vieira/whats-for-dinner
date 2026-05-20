@@ -268,7 +268,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                       initialValue: _selectedCategory,
                       decoration: const InputDecoration(
                         labelText: 'Category',
-                        prefixIcon: Icon(Icons.category_outlined),
                       ),
                       items: _categories.map((String cat) {
                         return DropdownMenuItem<String>(
