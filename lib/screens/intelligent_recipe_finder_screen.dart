@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../services/app_localizations.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 
@@ -32,6 +33,7 @@ class _IntelligentRecipeFinderScreenState
   List<String> _expiringIngredients = <String>[];
   bool _isLoading = true;
   String? _error;
+  String? _errorKey;
   final TextEditingController _searchController = TextEditingController();
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _foodsSubscription;
   StreamSubscription<List<String>>? _allergiesSubscription;
@@ -52,9 +54,9 @@ class _IntelligentRecipeFinderScreenState
       _allergiesSubscription = _firestoreService
           .getUserAllergiesStream(userId)
           .listen((_) => _loadSuggestions());
-      _recipesSubscription = _firestoreService
-          .recipesStream()
-          .listen((_) => _loadSuggestions());
+      _recipesSubscription = _firestoreService.recipesStream().listen(
+        (_) => _loadSuggestions(),
+      );
     }
   }
 
@@ -64,7 +66,7 @@ class _IntelligentRecipeFinderScreenState
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _error = 'Please sign in to get suggestions';
+          _errorKey = 'pleaseSignIn';
         });
       }
       return;
@@ -106,6 +108,7 @@ class _IntelligentRecipeFinderScreenState
       if (mounted) {
         setState(() {
           _isLoading = false;
+          _errorKey = 'errorLoadingSuggestions';
           _error = 'Error loading suggestions: $e';
         });
       }
@@ -153,13 +156,18 @@ class _IntelligentRecipeFinderScreenState
 
   @override
   Widget build(BuildContext context) {
+    final String displayError =
+        _error ?? (_errorKey != null ? context.tr(_errorKey!) : '');
     return Scaffold(
       body: SafeArea(
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
-            : _error != null
+            : displayError.isNotEmpty
             ? Center(
-                child: Text(_error!, style: const TextStyle(color: Colors.red)),
+                child: Text(
+                  displayError,
+                  style: const TextStyle(color: Colors.red),
+                ),
               )
             : _buildContent(),
       ),
@@ -180,28 +188,28 @@ class _IntelligentRecipeFinderScreenState
                 children: <Widget>[
                   // Header
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            'Smart Cooking',
-                            style: TextStyle(
-                              color: Colors.grey.shade400,
-                              fontSize: 16,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              context.tr('smartCooking'),
+                              style: TextStyle(
+                                color: Colors.grey.shade400,
+                                fontSize: 16,
+                              ),
                             ),
-                          ),
-                          const Text(
-                            'Recipe Finder',
-                            style: TextStyle(
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: -0.5,
+                            Text(
+                              context.tr('recipeFinder'),
+                              style: TextStyle(
+                                fontSize: 32,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: -0.5,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       Container(
                         decoration: BoxDecoration(
@@ -222,7 +230,7 @@ class _IntelligentRecipeFinderScreenState
                     controller: _searchController,
                     onChanged: _filterRecipes,
                     decoration: InputDecoration(
-                      hintText: 'Search by ingredient or recipe...',
+                      hintText: context.tr('searchByIngredient'),
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: _searchController.text.isNotEmpty
                           ? IconButton(
@@ -260,7 +268,7 @@ class _IntelligentRecipeFinderScreenState
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'SMART INGREDIENT MATCH',
+                                  context.tr('smartIngredientMatch'),
                                   style: TextStyle(
                                     color: colorScheme.primary,
                                     fontWeight: FontWeight.bold,
@@ -272,8 +280,8 @@ class _IntelligentRecipeFinderScreenState
                             ],
                           ),
                           const SizedBox(height: 12),
-                          const Text(
-                            'We prioritized recipes using ingredients\nexpiring soon from your pantry.',
+                          Text(
+                            context.tr('prioritizedRecipes'),
                             style: TextStyle(fontSize: 15, height: 1.4),
                           ),
                           const SizedBox(height: 16),
@@ -282,8 +290,10 @@ class _IntelligentRecipeFinderScreenState
                             runSpacing: 8,
                             children: _expiringIngredients
                                 .map(
-                                  (String name) =>
-                                      _buildPill('$name (expires soon)', true),
+                                  (String name) => _buildPill(
+                                    '$name ${context.tr('expiresSoon')}',
+                                    true,
+                                  ),
                                 )
                                 .toList(),
                           ),
@@ -293,8 +303,8 @@ class _IntelligentRecipeFinderScreenState
                     const SizedBox(height: 32),
                   ],
                   // Best Matches Section
-                  const Text(
-                    'Best Matches',
+                  Text(
+                    context.tr('bestMatches'),
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
@@ -307,7 +317,7 @@ class _IntelligentRecipeFinderScreenState
               hasScrollBody: false,
               child: Center(
                 child: Text(
-                  'No recipes found matching your search.',
+                  context.tr('noRecipesFound'),
                   style: TextStyle(color: Colors.grey.shade500, fontSize: 16),
                 ),
               ),
@@ -337,7 +347,7 @@ class _IntelligentRecipeFinderScreenState
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 32, 20, 16),
                   child: Text(
-                    'Other Recipes',
+                    context.tr('otherRecipes'),
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -524,10 +534,10 @@ class RecipeCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const FittedBox(
+                        child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
-                            'USE FIRST',
+                            context.tr('useFirst'),
                             style: TextStyle(
                               color: Colors.black,
                               fontSize: 10,
@@ -536,68 +546,68 @@ class RecipeCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        ),
-                      Flexible(
-                        child: Row(
-                          children: <Widget>[
-                            Icon(
-                              Icons.access_time,
-                              color: Colors.grey.shade500,
-                              size: 14,
-                            ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                '${recipe['prepTime'] ?? 20} min',
-                                style: TextStyle(
-                                  color: Colors.grey.shade500,
-                                  fontSize: 13,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Icon(
-                              Icons.local_fire_department,
-                              color: Colors.grey.shade500,
-                              size: 14,
-                            ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                recipe['category'] ?? 'Main',
-                                style: TextStyle(
-                                  color: Colors.grey.shade500,
-                                  fontSize: 13,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            const Icon(Icons.star, color: Colors.amber, size: 14),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                (recipe['averageRating'] ?? 0.0)
-                                    .toDouble()
-                                    .toStringAsFixed(1),
-                                style: TextStyle(
-                                  color: Colors.grey.shade500,
-                                  fontSize: 13,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
+                    Flexible(
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.access_time,
+                            color: Colors.grey.shade500,
+                            size: 14,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              '${recipe['prepTime'] ?? 20} min',
+                              style: TextStyle(
+                                color: Colors.grey.shade500,
+                                fontSize: 13,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Icon(
+                            Icons.local_fire_department,
+                            color: Colors.grey.shade500,
+                            size: 14,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              recipe['category'] ?? 'Main',
+                              style: TextStyle(
+                                color: Colors.grey.shade500,
+                                fontSize: 13,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          const Icon(Icons.star, color: Colors.amber, size: 14),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              (recipe['averageRating'] ?? 0.0)
+                                  .toDouble()
+                                  .toStringAsFixed(1),
+                              style: TextStyle(
+                                color: Colors.grey.shade500,
+                                fontSize: 13,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
 
                 // Title
                 Text(
-                  recipe['title'] ?? 'Unknown Recipe',
+                  recipe['title'] ?? context.tr('unknownRecipe'),
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
@@ -609,8 +619,8 @@ class RecipeCard extends StatelessWidget {
                 // Description / Subtitle
                 Text(
                   hasExpiring
-                      ? 'Perfect for using up items expiring soon!'
-                      : 'Recommended based on your inventory.',
+                      ? context.tr('perfectForExpiring')
+                      : context.tr('recommendedBased'),
                   style: TextStyle(
                     color: hasExpiring
                         ? colorScheme.tertiary.withAlpha(200)
@@ -651,7 +661,7 @@ class RecipeCard extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
                           Text(
-                            'View Details',
+                            context.tr('viewDetails'),
                             style: TextStyle(
                               color: colorScheme.primary,
                               fontWeight: FontWeight.bold,

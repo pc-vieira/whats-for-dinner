@@ -6,6 +6,7 @@ import 'package:whats_for_dinner/screens/profile_screen.dart';
 import 'package:whats_for_dinner/services/theme_provider.dart';
 import 'package:whats_for_dinner/services/auth_service.dart';
 import 'package:whats_for_dinner/services/firestore_service.dart';
+import 'package:whats_for_dinner/services/locale_provider.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -34,18 +35,6 @@ void main() {
     ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
   });
 
-  Widget createProfileScreen(ThemeProvider themeProvider) {
-    return ChangeNotifierProvider<ThemeProvider>.value(
-      value: themeProvider,
-      child: MaterialApp(
-        themeMode: themeProvider.themeMode,
-        theme: ThemeData(useMaterial3: false, brightness: Brightness.light),
-        darkTheme: ThemeData(useMaterial3: false, brightness: Brightness.dark),
-        home: ProfileScreen(authService: mockAuthService),
-      ),
-    );
-  }
-
   testWidgets('Profile screen toggles light mode', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'theme_mode': 'dark',
@@ -53,12 +42,27 @@ void main() {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final ThemeProvider themeProvider = ThemeProvider(prefs);
 
-    await tester.pumpWidget(createProfileScreen(themeProvider));
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: <ChangeNotifierProvider<dynamic>>[
+          ChangeNotifierProvider<ThemeProvider>.value(value: themeProvider),
+          ChangeNotifierProvider<LocaleProvider>(
+            create: (_) => LocaleProvider(prefs),
+          ),
+        ],
+        child: MaterialApp(
+          themeMode: themeProvider.themeMode,
+          theme: ThemeData(useMaterial3: false, brightness: Brightness.light),
+          darkTheme: ThemeData(
+            useMaterial3: false,
+            brightness: Brightness.dark,
+          ),
+          home: ProfileScreen(authService: mockAuthService),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    // Initially in dark mode (as set in preferences)
-    // Note: The SwitchListTile value is !themeProvider.isDarkMode
-    // So if isDarkMode is true, value is false.
     final Finder switchFinder = find.byKey(
       const ValueKey<String>('light_mode_switch'),
     );
@@ -69,7 +73,6 @@ void main() {
     );
     expect(lightSwitch.value, false);
 
-    // Toggle to light mode
     await tester.tap(switchFinder);
     await tester.pumpAndSettle();
 
@@ -85,14 +88,12 @@ void main() {
   testWidgets('MyApp applies theme from preferences on startup', (
     WidgetTester tester,
   ) async {
-    // 1. Set light mode in preferences
     SharedPreferences.setMockInitialValues(<String, Object>{
       'theme_mode': 'light',
     });
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final ThemeProvider themeProvider = ThemeProvider(prefs);
 
-    // 2. Pump MyApp
     await tester.pumpWidget(
       ChangeNotifierProvider<ThemeProvider>.value(
         value: themeProvider,
@@ -119,10 +120,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // 3. Verify it's in light mode
     expect(find.text('Theme: Brightness.light'), findsOneWidget);
-    // In light mode, our primary color (or whatever we check) should be there
-    // But since I used a simple MaterialApp for the test home, I'll just check brightness.
   });
 
   testWidgets('App-wide theme changes when toggle is called', (
@@ -159,7 +157,7 @@ void main() {
 
     expect(find.text('Brightness: Brightness.dark'), findsOneWidget);
 
-    await themeProvider.toggleTheme(false); // Switch to light
+    await themeProvider.toggleTheme(false);
     await tester.pumpAndSettle();
 
     expect(find.text('Brightness: Brightness.light'), findsOneWidget);

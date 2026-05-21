@@ -4,6 +4,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 import 'package:whats_for_dinner/screens/profile_screen.dart';
 
+import 'package:whats_for_dinner/services/locale_provider.dart';
 import 'package:whats_for_dinner/services/theme_provider.dart';
 
 import '../mocks.dart';
@@ -28,11 +29,19 @@ void main() {
   });
 
   Widget createWidgetUnderTest() {
-    return ChangeNotifierProvider<ThemeProvider>(
-      create: (_) => ThemeProvider(mockPrefs),
+    return MultiProvider(
+      providers: <ChangeNotifierProvider<dynamic>>[
+        ChangeNotifierProvider<ThemeProvider>(
+          create: (_) => ThemeProvider(mockPrefs),
+        ),
+        ChangeNotifierProvider<LocaleProvider>(
+          create: (_) => LocaleProvider(mockPrefs),
+        ),
+      ],
       child: MaterialApp(
         theme: ThemeData(useMaterial3: false),
-        home: ProfileScreen(authService: mockAuthService)),
+        home: ProfileScreen(authService: mockAuthService),
+      ),
     );
   }
 

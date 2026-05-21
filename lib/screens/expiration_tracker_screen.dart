@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/food.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
+import '../services/app_localizations.dart';
 import 'intelligent_recipe_finder_screen.dart';
 
 class ExpirationTrackerScreen extends StatefulWidget {
@@ -38,7 +39,7 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     if (userId == null) {
-      return const Scaffold(body: Center(child: Text('Please sign in.')));
+      return Scaffold(body: Center(child: Text(context.tr('pleaseSignIn'))));
     }
 
     return Scaffold(
@@ -47,12 +48,12 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'Pantry Control',
+              context.tr('pantryControl'),
               style: TextStyle(fontSize: 12, color: Colors.grey.shade400),
             ),
-            const Text(
-              'Expiration Tracker',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            Text(
+              context.tr('expirationTracker'),
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -136,9 +137,9 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                     ],
 
                     if (expiringSoon.isNotEmpty) ...<Widget>[
-                      const Text(
-                        'Expiring Soon',
-                        style: TextStyle(
+                      Text(
+                        context.tr('expiringSoon'),
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
@@ -149,16 +150,16 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                           f,
                           colorScheme.tertiary,
                           Icons.warning_amber_rounded,
-                          '${f.expirationDate!.difference(now).inDays} days',
+                          '${f.expirationDate!.difference(now).inDays} ${context.tr('days')}',
                         ),
                       ),
                       const SizedBox(height: 24),
                     ],
 
                     if (fresh.isNotEmpty) ...<Widget>[
-                      const Text(
-                        'Fresh Items',
-                        style: TextStyle(
+                      Text(
+                        context.tr('freshItems'),
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
@@ -169,16 +170,16 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                           f,
                           colorScheme.secondary,
                           Icons.check_circle_outline,
-                          '${f.expirationDate!.difference(now).inDays} days',
+                          '${f.expirationDate!.difference(now).inDays} ${context.tr('days')}',
                         ),
                       ),
                       const SizedBox(height: 24),
                     ],
 
                     if (expired.isNotEmpty) ...<Widget>[
-                      const Text(
-                        'Expired',
-                        style: TextStyle(
+                      Text(
+                        context.tr('expired'),
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
@@ -189,16 +190,16 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                           f,
                           Colors.redAccent,
                           Icons.cancel_outlined,
-                          'Expired',
+                          context.tr('expired'),
                         ),
                       ),
                       const SizedBox(height: 24),
                     ],
 
                     if (noDate.isNotEmpty) ...<Widget>[
-                      const Text(
-                        'No Expiration Date',
-                        style: TextStyle(
+                      Text(
+                        context.tr('noExpirationDate'),
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
@@ -249,7 +250,7 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
               ),
               const SizedBox(width: 8),
               Text(
-                'EXPIRING SOON',
+                context.tr('expiringSoon').toUpperCase(),
                 style: TextStyle(
                   color: colorScheme.tertiary,
                   fontWeight: FontWeight.bold,
@@ -260,25 +261,15 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          RichText(
-            text: TextSpan(
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 15,
-                height: 1.4,
-              ),
-              children: <InlineSpan>[
-                const TextSpan(text: 'You have '),
-                TextSpan(
-                  text: '${expiringSoon.length} items',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const TextSpan(text: ' that will expire in the next '),
-                TextSpan(
-                  text: '$maxDays days.',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ],
+          Text(
+            context
+                .tr('expiringSummary')
+                .replaceFirst('{count}', '${expiringSoon.length}')
+                .replaceFirst('{days}', '$maxDays'),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              height: 1.4,
             ),
           ),
           const SizedBox(height: 16),
@@ -303,7 +294,7 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                 );
               },
               icon: const Icon(Icons.restaurant, size: 18),
-              label: const Text('Use in Recipes'),
+              label: Text(context.tr('useInRecipes')),
             ),
           ),
         ],
@@ -332,7 +323,7 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                 Text(food.name, style: const TextStyle(fontSize: 16)),
                 if (food.quantity != null && food.quantity! > 0)
                   Text(
-                    '${food.quantity} ${food.unit}',
+                    '${food.quantity} ${context.tr(food.unit ?? '')}',
                     style: TextStyle(color: Colors.grey.shade500, fontSize: 12),
                   ),
               ],
@@ -354,9 +345,9 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
               if (userId != null && food.id != null) {
                 await _firestoreService.deleteFood(userId, food.id!);
                 if (mounted) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(const SnackBar(content: Text('Food deleted')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(context.tr('foodDeleted'))),
+                  );
                 }
               }
             },

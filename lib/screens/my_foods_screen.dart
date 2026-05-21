@@ -4,6 +4,7 @@ import '../models/food.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 import 'add_food_screen.dart';
+import '../services/app_localizations.dart';
 
 import 'food_detail_screen.dart';
 
@@ -33,9 +34,7 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     if (userId == null) {
-      return const Scaffold(
-        body: Center(child: Text('Please sign in to view your foods')),
-      );
+      return Scaffold(body: Center(child: Text(context.tr('pleaseSignIn'))));
     }
 
     return Scaffold(
@@ -55,15 +54,15 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Pantry Inventory',
+                        context.tr('pantryInventory'),
                         style: TextStyle(
                           color: Colors.grey.shade400,
                           fontSize: 16,
                         ),
                       ),
-                      const Text(
-                        'My Ingredients',
-                        style: TextStyle(
+                      Text(
+                        context.tr('myIngredients'),
+                        style: const TextStyle(
                           fontSize: 32,
                           fontWeight: FontWeight.bold,
                           letterSpacing: -0.5,
@@ -119,15 +118,19 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                           .toList();
 
                       if (foods.isEmpty) {
-                        return const Center(
+                        return Center(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: <Widget>[
-                              Icon(Icons.no_food, size: 64, color: Colors.grey),
-                              SizedBox(height: 16),
+                              const Icon(
+                                Icons.no_food,
+                                size: 64,
+                                color: Colors.grey,
+                              ),
+                              const SizedBox(height: 16),
                               Text(
-                                'No foods saved yet',
-                                style: TextStyle(
+                                context.tr('noFoodsSaved'),
+                                style: const TextStyle(
                                   fontSize: 18,
                                   color: Colors.grey,
                                 ),
@@ -163,19 +166,19 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                       // Flatten categories for ListView.builder
                       final List<dynamic> items = <dynamic>[];
                       if (expiringSoon.isNotEmpty) {
-                        items.add('Expiring Soon');
+                        items.add(context.tr('expiringSoon'));
                         items.addAll(expiringSoon);
                       }
                       if (fresh.isNotEmpty) {
-                        items.add('Fresh Items');
+                        items.add(context.tr('freshItems'));
                         items.addAll(fresh);
                       }
                       if (noDate.isNotEmpty) {
-                        items.add('Added Recently');
+                        items.add(context.tr('addedRecently'));
                         items.addAll(noDate);
                       }
                       if (expired.isNotEmpty) {
-                        items.add('Expired');
+                        items.add(context.tr('expired'));
                         items.addAll(expired);
                       }
 
@@ -197,16 +200,16 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                               color = colorScheme.tertiary;
                               icon = Icons.warning_amber_rounded;
                               status =
-                                  '${f.expirationDate!.difference(now).inDays} days';
+                                  '${f.expirationDate!.difference(now).inDays}${context.tr('days')}';
                             } else if (fresh.contains(f)) {
                               color = colorScheme.secondary;
                               icon = Icons.check_circle_outline;
                               status =
-                                  '${f.expirationDate!.difference(now).inDays} days';
+                                  '${f.expirationDate!.difference(now).inDays}${context.tr('days')}';
                             } else if (expired.contains(f)) {
                               color = Colors.redAccent;
                               icon = Icons.cancel_outlined;
-                              status = 'Expired';
+                              status = context.tr('expired');
                             } else {
                               color = Colors.grey;
                               icon = Icons.help_outline;
@@ -257,7 +260,7 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
     if (result == true && context.mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Food saved successfully')));
+      ).showSnackBar(SnackBar(content: Text(context.tr('foodSaved'))));
     }
   }
 }
@@ -320,8 +323,8 @@ class FoodPill extends StatelessWidget {
                   ),
                   Text(
                     food.quantity != null
-                        ? '${food.quantity == food.quantity!.toInt() ? food.quantity!.toInt() : food.quantity} ${food.unit}'
-                        : 'Quantity not set',
+                        ? '${food.quantity == food.quantity!.toInt() ? food.quantity!.toInt() : food.quantity} ${context.tr(food.unit ?? '')}'
+                        : context.tr('quantityNotSet'),
                     style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
                   ),
                 ],

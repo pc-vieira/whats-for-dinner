@@ -19,6 +19,7 @@ import '../widgets/scan_overlays.dart';
 import '../widgets/confirmation_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
+import '../services/app_localizations.dart';
 
 /// Scanning mode selected by the user.
 enum _ScanMode { barcode, receipt }
@@ -100,7 +101,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     if (widget.parserService?.classifier != null) {
       _classifier = widget.parserService!.classifier;
       _parserService = widget.parserService!;
-      debugPrint('[ScanScreen] Using injected parser service (classifier: ${_classifier!.hasSufficientData})');
+      debugPrint(
+        '[ScanScreen] Using injected parser service (classifier: ${_classifier!.hasSufficientData})',
+      );
       return;
     }
 
@@ -112,19 +115,22 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     // Always start from a fresh seeded classifier — never load full
     // saved state, which may be corrupted.
     _classifier = _createSeededClassifier();
-    debugPrint('[ScanScreen] Seeded classifier with ${_classifier!.totalExamples} examples');
+    debugPrint(
+      '[ScanScreen] Seeded classifier with ${_classifier!.totalExamples} examples',
+    );
 
     // Replay any user corrections stored as deltas over the seed.
     try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final String? saved = prefs.getString('food_classifier_corrections');
       if (saved != null && saved.isNotEmpty) {
-        final List<dynamic> raw =
-            jsonDecode(saved) as List<dynamic>;
-        final List<Map<String, dynamic>> corrections =
-            raw.cast<Map<String, dynamic>>();
+        final List<dynamic> raw = jsonDecode(saved) as List<dynamic>;
+        final List<Map<String, dynamic>> corrections = raw
+            .cast<Map<String, dynamic>>();
         _classifier!.applyCorrections(corrections);
-        debugPrint('[ScanScreen] Applied ${corrections.length} correction deltas');
+        debugPrint(
+          '[ScanScreen] Applied ${corrections.length} correction deltas',
+        );
       }
     } catch (e) {
       debugPrint('[ScanScreen] Failed to load classifier corrections: $e');
@@ -141,8 +147,8 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     if (_classifier == null) return;
     try {
       final NaiveBayesClassifier seed = _createSeededClassifier();
-      final List<Map<String, dynamic>> corrections =
-          _classifier!.collectCorrections(seed);
+      final List<Map<String, dynamic>> corrections = _classifier!
+          .collectCorrections(seed);
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setString(
         'food_classifier_corrections',
@@ -205,21 +211,31 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       try {
         if (_scannedItems.any((ScannedItem i) => i.barcode == value)) break;
 
-        _updateLookupStatus('Looking up $value…');
+        _updateLookupStatus(
+          context.tr('lookingUp').replaceFirst('{value}', value),
+        );
         final ScannedItem? item = await _lookupService.lookupBarcode(value);
         if (!mounted) break;
 
         if (item != null) {
           setState(() => _scannedItems.add(item));
-          _updateLookupStatus('Found: ${item.name}', clearAfter: 2);
+          _updateLookupStatus(
+            context.tr('found').replaceFirst('{value}', item.name),
+            clearAfter: 2,
+          );
         } else {
-          _updateLookupStatus('Not found: $value', clearAfter: 3);
+          _updateLookupStatus(
+            context.tr('notFound').replaceFirst('{value}', value),
+            clearAfter: 3,
+          );
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Product not found for barcode $value'),
+                content: Text(
+                  context.tr('productNotFound').replaceFirst('{value}', value),
+                ),
                 action: SnackBarAction(
-                  label: 'Add manually',
+                  label: context.tr('addManually'),
                   onPressed: _addItemManually,
                 ),
               ),
@@ -229,9 +245,13 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       } catch (e) {
         if (mounted) {
           _updateLookupStatus(null);
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Lookup error: $e')));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                context.tr('lookupError').replaceFirst('{error}', e.toString()),
+              ),
+            ),
+          );
         }
       } finally {
         _lockedBarcodes.remove(value);
@@ -265,11 +285,11 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: <Widget>[
-            Icon(Icons.edit_note, color: Colors.green),
-            SizedBox(width: 8),
-            Text('Change Manually'),
+            const Icon(Icons.edit_note, color: Colors.green),
+            const SizedBox(width: 8),
+            Text(context.tr('changeManually')),
           ],
         ),
         content: Column(
@@ -278,20 +298,20 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
             TextField(
               key: const ValueKey<String>('edit_item_name_field'),
               controller: nameCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Item Name',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.shopping_bag_outlined),
+              decoration: InputDecoration(
+                labelText: context.tr('itemName'),
+                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.shopping_bag_outlined),
               ),
             ),
             const SizedBox(height: 16),
             TextField(
               key: const ValueKey<String>('edit_item_quantity_field'),
               controller: qtyCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Quantity',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.numbers),
+              decoration: InputDecoration(
+                labelText: context.tr('quantity'),
+                border: const OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.numbers),
               ),
             ),
           ],
@@ -299,11 +319,11 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(context.tr('cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Save'),
+            child: Text(context.tr('save')),
           ),
         ],
       ),
@@ -341,7 +361,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     if (userId == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please sign in to save items')),
+          SnackBar(content: Text(context.tr('pleaseSignInToSave'))),
         );
       }
       return;
@@ -354,7 +374,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('No items selected')));
+        ).showSnackBar(SnackBar(content: Text(context.tr('noItemsSelected'))));
       }
       return;
     }
@@ -362,11 +382,12 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     setState(() => _isSaving = true);
 
     try {
+      final String description = context.tr('addedViaScanner');
       for (final ScannedItem item in selected) {
         final double qty = double.tryParse(item.quantity) ?? 1.0;
         final Food food = Food(
           name: item.name,
-          description: 'Added via scanner',
+          description: description,
           userId: userId,
           quantity: qty,
           unit: 'items',
@@ -374,9 +395,14 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
         await _firestoreService.addFood(userId, food.toMap());
       }
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${selected.length} items added to pantry')),
-        );
+        final String msg =
+            (selected.length == 1
+                    ? context.tr('itemAddedToPantry')
+                    : context.tr('itemsAddedToPantry'))
+                .replaceFirst('{count}', '${selected.length}');
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(msg)));
         setState(() {
           _scannedItems.clear();
           _showConfirmation = false;
@@ -385,9 +411,13 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error saving: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.tr('errorSaving').replaceFirst('{error}', e.toString()),
+            ),
+          ),
+        );
         setState(() => _isSaving = false);
       }
     }
@@ -475,9 +505,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
         child: Row(
           children: <Widget>[
             const SizedBox(width: 8),
-            const Text(
-              'Scan Ingredients',
-              style: TextStyle(
+            Text(
+              context.tr('scanFood'),
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -515,7 +545,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
               _modeTab(
                 key: const ValueKey<String>('barcode_mode_tab'),
                 icon: Icons.qr_code_scanner,
-                label: 'Barcode',
+                label: context.tr('barcode'),
                 mode: _ScanMode.barcode,
                 primary: primary,
               ),
@@ -523,7 +553,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
               _modeTab(
                 key: const ValueKey<String>('receipt_mode_tab'),
                 icon: Icons.receipt_long,
-                label: 'Receipt',
+                label: context.tr('receipt'),
                 mode: _ScanMode.receipt,
                 primary: primary,
               ),
@@ -541,8 +571,8 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       right: 24,
       child: Text(
         _scanMode == _ScanMode.barcode
-            ? 'Point camera at a barcode'
-            : 'Align receipt in the frame, then tap capture',
+            ? context.tr('pointCameraAtBarcode')
+            : context.tr('alignReceipt'),
         textAlign: TextAlign.center,
         style: TextStyle(
           color: Colors.white.withAlpha(220),
@@ -694,7 +724,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
           key: const ValueKey<String>('review_items_button'),
           onPressed: () => setState(() => _showConfirmation = true),
           icon: const Icon(Icons.checklist_rounded),
-          label: Text('Review Scanned Items (${_scannedItems.length})'),
+          label: Text(
+            '${context.tr('reviewScannedItems')} (${_scannedItems.length})',
+          ),
           style: FilledButton.styleFrom(
             backgroundColor: primary,
             foregroundColor: Colors.white,
@@ -859,9 +891,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       }
       if (!mounted) return;
       if (items.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No items found. Try a clearer photo.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.tr('noItemsFound'))));
         setState(() => _isProcessingOcr = false);
         return;
       }
@@ -875,7 +907,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
       if (mounted) {
         setState(() => _isProcessingOcr = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to process image')),
+          SnackBar(content: Text(context.tr('failedToProcessImage'))),
         );
       }
     }
@@ -900,9 +932,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
               ),
             ),
             const SizedBox(height: 32),
-            const Text(
-              'Reading Receipt…',
-              style: TextStyle(
+            Text(
+              context.tr('readingReceipt'),
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
@@ -910,7 +942,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Extracting items with OCR',
+              context.tr('extractingOcr'),
               style: TextStyle(fontSize: 14, color: Colors.grey.shade400),
             ),
           ],
@@ -939,9 +971,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
               ),
             ),
             const SizedBox(height: 32),
-            const Text(
-              'Adding to Pantry...',
-              style: TextStyle(
+            Text(
+              context.tr('addingToPantry'),
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,

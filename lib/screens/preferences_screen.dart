@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
+import '../services/app_localizations.dart';
 
 class PreferencesScreen extends StatefulWidget {
   const PreferencesScreen({super.key, this.firestoreService, this.authService});
@@ -66,9 +67,9 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       setState(() => _isLoading = true);
       await _firestoreService.updateUserAllergies(userId, _selectedAllergies);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Preferences saved successfully')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.tr('preferencesSaved'))));
         setState(() => _isLoading = false);
         Navigator.pop(context);
       }
@@ -79,14 +80,14 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Preferences')),
+        appBar: AppBar(title: Text(context.tr('preferences'))),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Preferences'),
+        title: Text(context.tr('preferences')),
         actions: <Widget>[
           IconButton(icon: const Icon(Icons.save), onPressed: _saveAllergies),
         ],
@@ -94,15 +95,15 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: <Widget>[
-          const Text(
-            'Select your allergies so we can filter recipes for you:',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          Text(
+            context.tr('selectAllergies'),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           ..._availableAllergies.map((String allergy) {
             return CheckboxListTile(
               key: ValueKey<String>('allergy_checkbox_$allergy'),
-              title: Text(allergy),
+              title: Text(context.tr(allergy)),
               value: _selectedAllergies.contains(allergy),
               onChanged: (bool? value) {
                 setState(() {
@@ -119,7 +120,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           ElevatedButton(
             key: const ValueKey<String>('save_preferences_button'),
             onPressed: _saveAllergies,
-            child: const Text('Save Preferences'),
+            child: Text(context.tr('savePreferences')),
           ),
         ],
       ),

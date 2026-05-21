@@ -192,11 +192,11 @@ void main() {
       when(
         () => mockCameraService.pickFromGallery(),
       ).thenAnswer((_) async => 'fake/path/image.png');
- 
+
       await tester.pumpWidget(createWidgetUnderTest());
       await tester.tap(find.byKey(const ValueKey<String>('gallery_button')));
       await tester.pumpAndSettle();
- 
+
       verify(() => mockCameraService.pickFromGallery()).called(1);
     });
   });

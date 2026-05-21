@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../services/app_localizations.dart';
 import '../services/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -45,7 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     } on FirebaseAuthException catch (e) {
       setState(() {
-        _errorMessage = e.message ?? 'Failed to sign in.';
+        _errorMessage = e.message ?? context.tr('failedToSignIn');
       });
     } catch (e) {
       setState(() {
@@ -79,16 +80,19 @@ class _LoginScreenState extends State<LoginScreen> {
                     color: Theme.of(context).colorScheme.primary,
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    "What's For Dinner",
+                  Text(
+                    context.tr('appTitle'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Sign in to continue',
+                  Text(
+                    context.tr('signInToContinue'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
+                    style: const TextStyle(fontSize: 16, color: Colors.grey),
                   ),
                   const SizedBox(height: 32),
                   if (_errorMessage != null)
@@ -111,17 +115,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      prefixIcon: Icon(Icons.email),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: context.tr('email'),
+                      prefixIcon: const Icon(Icons.email),
+                      border: const OutlineInputBorder(),
                     ),
                     validator: (String? value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Please enter your email';
+                        return context.tr('pleaseEnterEmail');
                       }
                       if (!value.contains('@')) {
-                        return 'Please enter a valid email';
+                        return context.tr('pleaseEnterValidEmail');
                       }
                       return null;
                     },
@@ -130,20 +134,21 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: Icon(Icons.lock),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: context.tr('password'),
+                      prefixIcon: const Icon(Icons.lock),
+                      border: const OutlineInputBorder(),
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your password';
+                        return context.tr('pleaseEnterPassword');
                       }
                       return null;
                     },
                   ),
                   const SizedBox(height: 24),
                   ElevatedButton(
+                    key: const ValueKey<String>('login_submit'),
                     onPressed: _isLoading ? null : _login,
                     child: _isLoading
                         ? const SizedBox(
@@ -151,12 +156,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             width: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Sign In'),
+                        : Text(context.tr('signIn')),
                   ),
                   const SizedBox(height: 16),
                   TextButton(
                     onPressed: widget.onNavigateToRegister,
-                    child: const Text("Don't have an account? Sign Up"),
+                    child: Text(context.tr('dontHaveAccount')),
                   ),
                 ],
               ),

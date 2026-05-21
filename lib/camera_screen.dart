@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import '../services/app_localizations.dart';
 
 class CameraScreen extends StatefulWidget {
   const CameraScreen({super.key, required this.cameras});
@@ -100,13 +101,13 @@ class _CameraScreenState extends State<CameraScreen> {
   Widget build(BuildContext context) {
     if (widget.cameras.isEmpty) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Camera')),
-        body: const Center(child: Text('No cameras available')),
+        appBar: AppBar(title: Text(context.tr('camera'))),
+        body: Center(child: Text(context.tr('noCamerasAvailable'))),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Camera')),
+      appBar: AppBar(title: Text(context.tr('camera'))),
       body: FutureBuilder<void>(
         future: _initializeControllerFuture,
         builder: (BuildContext context, AsyncSnapshot<void> snapshot) {
@@ -143,14 +144,16 @@ class _CameraScreenState extends State<CameraScreen> {
           FloatingActionButton(
             heroTag: 'btn_photo',
             onPressed: _isRecording ? null : _takePicture,
-            tooltip: 'Take Photo',
+            tooltip: context.tr('takePhoto'),
             backgroundColor: _isRecording ? Colors.grey : null,
             child: const Icon(Icons.camera_alt),
           ),
           FloatingActionButton(
             heroTag: 'btn_video',
             onPressed: _toggleVideoRecording,
-            tooltip: _isRecording ? 'Stop Recording' : 'Start Recording',
+            tooltip: _isRecording
+                ? context.tr('stopRecording')
+                : context.tr('startRecording'),
             backgroundColor: _isRecording ? Colors.red : null,
             child: Icon(_isRecording ? Icons.stop : Icons.videocam),
           ),

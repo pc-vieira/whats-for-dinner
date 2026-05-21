@@ -273,8 +273,7 @@ void main() {
   });
 
   group('OCR Scan - Receipt Parser Integration', () {
-    testWidgets(
-        'should render scan screen with flash toggle and mode tabs', (
+    testWidgets('should render scan screen with flash toggle and mode tabs', (
       WidgetTester tester,
     ) async {
       await launchAndLogin(tester);
@@ -297,59 +296,66 @@ void main() {
 
       // The scan screen should show key UI elements in barcode mode
       expect(find.text('Scan Ingredients'), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('barcode_mode_tab')),
-          findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('receipt_mode_tab')),
-          findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('barcode_mode_tab')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('receipt_mode_tab')),
+        findsOneWidget,
+      );
       // Flash toggle should be present
       expect(find.byIcon(Icons.flash_off), findsOneWidget);
       // Instruction text should be present
       expect(find.text('Point camera at a barcode'), findsOneWidget);
     });
 
-    test('should integrate parser with realistic Portuguese receipt including non-food items', () {
-      final ReceiptParserService parser = ReceiptParserService();
+    test(
+      'should integrate parser with realistic Portuguese receipt including non-food items',
+      () {
+        final ReceiptParserService parser = ReceiptParserService();
 
-      final List<String> receiptLines = <String>[
-        'CONTINENTE',
-        'Rua das Flores 123, Lisboa',
-        'NIF: 123456789',
-        'Tel: 912345678',
-        'TALAO: 4567',
-        'LACTICINIOS',
-        'Whole Milk 1.99',
-        'Butter 0.99',
-        'Mercearia',
-        'Rice 2.49',
-        'Pasta 1.29',
-        'Higiene',
-        'Shampoo 4.99',
-        'Soap 2.49',
-        'Bebidas',
-        'Orange Juice 2.99',
-        '---',
-        'TOTAL 17.23',
-        'VISA CREDIT',
-        'Obrigado pela preferência',
-        'Volte sempre',
-      ];
+        final List<String> receiptLines = <String>[
+          'CONTINENTE',
+          'Rua das Flores 123, Lisboa',
+          'NIF: 123456789',
+          'Tel: 912345678',
+          'TALAO: 4567',
+          'LACTICINIOS',
+          'Whole Milk 1.99',
+          'Butter 0.99',
+          'Mercearia',
+          'Rice 2.49',
+          'Pasta 1.29',
+          'Higiene',
+          'Shampoo 4.99',
+          'Soap 2.49',
+          'Bebidas',
+          'Orange Juice 2.99',
+          '---',
+          'TOTAL 17.23',
+          'VISA CREDIT',
+          'Obrigado pela preferência',
+          'Volte sempre',
+        ];
 
-      final List<ScannedItem> items = parser.parse(receiptLines);
+        final List<ScannedItem> items = parser.parse(receiptLines);
 
-      // Food only: Milk, Butter, Rice, Pasta, Orange Juice
-      // Shampoo and Soap filtered as non-food
-      // All other lines filtered as noise
-      expect(items.length, 5);
-      expect(items[0].name, 'Whole Milk');
-      expect(items[0].category, 'Dairy');
-      expect(items[1].name, 'Butter');
-      expect(items[1].category, 'Dairy');
-      expect(items[2].name, 'Rice');
-      expect(items[2].category, 'Pantry');
-      expect(items[3].name, 'Pasta');
-      expect(items[3].category, 'Pantry');
-      expect(items[4].name, 'Orange Juice');
-      expect(items[4].category, 'Produce');
-    });
+        // Food only: Milk, Butter, Rice, Pasta, Orange Juice
+        // Shampoo and Soap filtered as non-food
+        // All other lines filtered as noise
+        expect(items.length, 5);
+        expect(items[0].name, 'Whole Milk');
+        expect(items[0].category, 'Dairy');
+        expect(items[1].name, 'Butter');
+        expect(items[1].category, 'Dairy');
+        expect(items[2].name, 'Rice');
+        expect(items[2].category, 'Pantry');
+        expect(items[3].name, 'Pasta');
+        expect(items[3].category, 'Pantry');
+        expect(items[4].name, 'Orange Juice');
+        expect(items[4].category, 'Produce');
+      },
+    );
   });
 }

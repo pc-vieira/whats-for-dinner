@@ -13,7 +13,9 @@ class FakeInterpreter extends Mock implements Interpreter {
   @override
   void run(Object input, Object output) {
     if (input is List) {
-      lastInput = input.map((dynamic e) => (e as List).cast<int>().toList()).toList();
+      lastInput = input
+          .map((dynamic e) => (e as List).cast<int>().toList())
+          .toList();
     }
     if (output is List && output.isNotEmpty && output[0] is List) {
       final List inner = output[0] as List;
@@ -57,7 +59,7 @@ void main() {
       expect(interpreter.lastInput, isNotNull);
       expect(interpreter.lastInput!.length, 1);
       expect(interpreter.lastInput![0].length, 64);
-      
+
       // 'm' is at index 13 in the char list, which maps to index + 1 = 14
       // Let's verify 'm' is 14:
       // chars: ' abcdefghijklmnopqrstuvwxyz...'
@@ -70,7 +72,7 @@ void main() {
       expect(interpreter.lastInput![0][2], 13);
       // 'k' is index 11 -> 12
       expect(interpreter.lastInput![0][3], 12);
-      
+
       // The rest of the 64 characters should be padded with 0
       for (int i = 4; i < 64; i++) {
         expect(interpreter.lastInput![0][i], 0);
@@ -92,7 +94,6 @@ void main() {
       expect(nullService.isAvailable, isFalse);
       expect(nullService.predict('Milk'), 0.5);
     });
-
   });
 
   group('ReceiptParserService Integration with TfliteClassifierService', () {
@@ -108,9 +109,7 @@ void main() {
       // Set model output high so TFLite confidently says it is food
       interpreter.mockOutput = 0.95;
 
-      final ReceiptParserService parser = ReceiptParserService(
-        tflite: tflite,
-      );
+      final ReceiptParserService parser = ReceiptParserService(tflite: tflite);
 
       // "Unusual Food" would normally default to General but should pass as food
       // because TFLite output is 0.95 (>= 0.7).
@@ -119,31 +118,37 @@ void main() {
       expect(items[0].name, 'Unusual Food');
     });
 
-    test('should filter out item when TFLite model confidently says it is noise', () {
-      // Set model output low so TFLite confidently says it is NOT food
-      interpreter.mockOutput = 0.15;
+    test(
+      'should filter out item when TFLite model confidently says it is noise',
+      () {
+        // Set model output low so TFLite confidently says it is NOT food
+        interpreter.mockOutput = 0.15;
 
-      final ReceiptParserService parser = ReceiptParserService(
-        tflite: tflite,
-      );
+        final ReceiptParserService parser = ReceiptParserService(
+          tflite: tflite,
+        );
 
-      // "Unusual Food" is parsed but TFLite outputs 0.15 (<= 0.3), so it is filtered out.
-      final List<ScannedItem> items = parser.parse(<String>['Unusual Food']);
-      expect(items.isEmpty, isTrue);
-    });
+        // "Unusual Food" is parsed but TFLite outputs 0.15 (<= 0.3), so it is filtered out.
+        final List<ScannedItem> items = parser.parse(<String>['Unusual Food']);
+        expect(items.isEmpty, isTrue);
+      },
+    );
 
-    test('should fall through to heuristic when TFLite is uncertain (e.g. 0.5)', () {
-      // Set model output to 0.5 (uncertain)
-      interpreter.mockOutput = 0.5;
+    test(
+      'should fall through to heuristic when TFLite is uncertain (e.g. 0.5)',
+      () {
+        // Set model output to 0.5 (uncertain)
+        interpreter.mockOutput = 0.5;
 
-      final ReceiptParserService parser = ReceiptParserService(
-        tflite: tflite,
-      );
+        final ReceiptParserService parser = ReceiptParserService(
+          tflite: tflite,
+        );
 
-      // "Milk" has category match (Dairy) -> heuristic should accept it even if TFLite is uncertain.
-      final List<ScannedItem> items = parser.parse(<String>['Milk']);
-      expect(items.length, 1);
-      expect(items[0].name, 'Milk');
-    });
+        // "Milk" has category match (Dairy) -> heuristic should accept it even if TFLite is uncertain.
+        final List<ScannedItem> items = parser.parse(<String>['Milk']);
+        expect(items.length, 1);
+        expect(items[0].name, 'Milk');
+      },
+    );
   });
 }

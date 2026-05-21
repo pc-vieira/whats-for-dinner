@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/scanned_item.dart';
+import '../services/app_localizations.dart';
 
 class ScannedItemCard extends StatelessWidget {
   const ScannedItemCard({
@@ -64,7 +65,7 @@ class ScannedItemCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      item.name.isEmpty ? '(unnamed item)' : item.name,
+                      item.name.isEmpty ? context.tr('unnamedItem') : item.name,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -78,7 +79,7 @@ class ScannedItemCard extends StatelessWidget {
                     Row(
                       children: <Widget>[
                         Text(
-                          'Qty: ${item.quantity}',
+                          '${context.tr('qty')}: ${item.quantity}',
                           style: TextStyle(
                             fontSize: 13,
                             color: colorScheme.onSurfaceVariant,
@@ -107,7 +108,7 @@ class ScannedItemCard extends StatelessWidget {
                               ),
                             ),
                             child: Text(
-                              item.category!,
+                              context.tr(item.category!),
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -133,13 +134,13 @@ class ScannedItemCard extends StatelessWidget {
                       size: 20,
                       color: primaryColor,
                     ),
-                    tooltip: 'Edit item',
+                    tooltip: context.tr('editItem'),
                   ),
                   IconButton(
                     key: ValueKey<String>('delete_item_$index'),
                     icon: Icon(Icons.close, size: 20, color: colorScheme.error),
                     onPressed: onDelete,
-                    tooltip: 'Remove',
+                    tooltip: context.tr('remove'),
                   ),
                 ],
               ),

@@ -5,6 +5,7 @@ import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 import '../services/ingredient_scaler.dart';
 import '../logic/recipe_engine.dart';
+import '../services/app_localizations.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   const RecipeDetailScreen({
@@ -265,7 +266,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final Map<String, dynamic> recipe = widget.recipe;
-    final String title = recipe['title'] ?? 'Recipe Detail';
+    final String title = recipe['title'] ?? context.tr('recipeDetail');
     final Map<String, dynamic> recipeData = _analyzedRecipe ?? widget.recipe;
     final List<Map<String, dynamic>> allIngredients;
     if (recipeData.containsKey('matchingIngredients')) {
@@ -399,8 +400,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   children: <Widget>[
                     Text(
                       _isAnalyzing
-                          ? 'Analyzing pantry...'
-                          : 'Inventory comparison completed.',
+                          ? context.tr('analyzingPantry')
+                          : context.tr('inventoryComparisonDone'),
                       style: TextStyle(
                         color: Colors.grey.shade600,
                         fontSize: 14,
@@ -426,7 +427,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        'Ingredient Breakdown',
+                        context.tr('ingredientBreakdown'),
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -450,7 +451,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                               ),
                             ]),
                         icon: const Icon(Icons.add_shopping_cart, size: 18),
-                        label: const Text('Add All Missing'),
+                        label: Text(context.tr('addAllMissing')),
                         style: TextButton.styleFrom(
                           foregroundColor: Theme.of(
                             context,
@@ -552,8 +553,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             children: <Widget>[
               Icon(Icons.people_outline, color: colorScheme.primary),
               const SizedBox(width: 12),
-              const Text(
-                'Guests',
+              Text(
+                context.tr('guests'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
               ),
             ],
@@ -712,7 +713,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              status,
+              status == 'In Pantry'
+                  ? context.tr('inPantry')
+                  : status == 'Missing'
+                  ? context.tr('missing')
+                  : status == 'Low Quantity'
+                  ? context.tr('lowQuantity')
+                  : status,
               style: TextStyle(
                 color: color,
                 fontSize: 11,
@@ -726,7 +733,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               onPressed: () => _addIngredientToShoppingList(ing),
               icon: const Icon(Icons.add_shopping_cart_outlined),
               color: color,
-              tooltip: 'Add to shopping list',
+              tooltip: context.tr('addMissing'),
             ),
         ],
       ),
@@ -802,7 +809,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Community Reviews',
+                  context.tr('communityReviews'),
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -843,8 +850,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                     ],
                   )
                 else
-                  const Text(
-                    'No reviews yet. Be the first to review!',
+                  Text(
+                    context.tr('noReviewsYet'),
                     style: TextStyle(color: Colors.grey),
                   ),
 
@@ -867,8 +874,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                         children: <Widget>[
                           Text(
                             hasExistingReview
-                                ? 'Edit your review'
-                                : 'Rate this recipe',
+                                ? context.tr('editYourReview')
+                                : context.tr('rateThisRecipe'),
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -914,8 +921,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                           color: Theme.of(context).colorScheme.onSurface,
                         ),
                         decoration: InputDecoration(
-                          hintText:
-                              'Leave a comment about substitutions, taste, or difficulty...',
+                          hintText: context.tr('leaveCommentHint'),
+                          hintMaxLines: 2,
                           hintStyle: TextStyle(
                             fontSize: 14,
                             color: Colors.grey.shade500,
@@ -970,8 +977,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                                 )
                               : Text(
                                   hasExistingReview
-                                      ? 'Update Review'
-                                      : 'Submit Review',
+                                      ? context.tr('updateReview')
+                                      : context.tr('submitReview'),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                   ),

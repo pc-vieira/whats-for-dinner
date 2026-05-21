@@ -53,9 +53,7 @@ void main() {
     when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
       (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
     );
-    when(
-      () => mockFirestoreService.recipesStream(),
-    ).thenAnswer(
+    when(() => mockFirestoreService.recipesStream()).thenAnswer(
       (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(
         mockRecipesSnapshot,
       ),
@@ -64,10 +62,7 @@ void main() {
 
   Widget createWidgetUnderTest() {
     return MaterialApp(
-      theme: ThemeData(
-        useMaterial3: false,
-        brightness: Brightness.dark,
-      ),
+      theme: ThemeData(useMaterial3: false, brightness: Brightness.dark),
       home: IntelligentRecipeFinderScreen(
         firestoreService: mockFirestoreService,
         authService: mockAuthService,

@@ -55,7 +55,7 @@ void main() {
       expect(find.text('Banana'), findsOneWidget);
       expect(find.text('A yellow fruit'), findsOneWidget);
       expect(find.text('5 pcs'), findsOneWidget);
-      expect(find.text('Fresh'), findsOneWidget);
+      expect(find.text('Fresh Items'), findsOneWidget);
     });
 
     testWidgets('renders "Expiring Soon" pill', (WidgetTester tester) async {
