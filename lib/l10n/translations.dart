@@ -168,6 +168,9 @@ class Translations {
     'rateThisRecipe': 'Rate this recipe',
     'submitReview': 'Submit Review',
     'updateReview': 'Update Review',
+    'pleaseSelectRating': 'Please select a rating.',
+    'reviewSavedSuccessfully': 'Review saved successfully!',
+    'failedToSubmitReview': 'Failed to submit review',
     // scan_receipt_screen
     'barcode': 'Barcode',
     'receipt': 'Receipt',
@@ -431,6 +434,9 @@ class Translations {
     'rateThisRecipe': 'Avaliar esta receita',
     'submitReview': 'Submeter Avaliação',
     'updateReview': 'Atualizar Avaliação',
+    'pleaseSelectRating': 'Por favor, selecione uma classificação.',
+    'reviewSavedSuccessfully': 'Avaliação guardada com sucesso!',
+    'failedToSubmitReview': 'Falha ao submeter avaliação',
     // scan_receipt_screen
     'barcode': 'Código de Barras',
     'receipt': 'Talão',
@@ -695,6 +701,9 @@ class Translations {
     'rateThisRecipe': 'Оцініть цей рецепт',
     'submitReview': 'Надіслати відгук',
     'updateReview': 'Оновити відгук',
+    'pleaseSelectRating': 'Будь ласка, виберіть рейтинг.',
+    'reviewSavedSuccessfully': 'Відгук успішно збережено!',
+    'failedToSubmitReview': 'Не вдалося надіслати відгук',
     // scan_receipt_screen
     'barcode': 'Штрих-код',
     'receipt': 'Чек',

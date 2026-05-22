@@ -209,7 +209,7 @@ void main() {
       );
       await tester.enterText(find.byType(TextFormField).at(1), 'password123');
       await tester.pump();
-      await tester.tap(find.text('Sign In'));
+      await tester.tap(find.byKey(const ValueKey('login_submit')));
       authStateController.add(mockUser);
       await tester.pumpAndSettle();
 
@@ -218,9 +218,9 @@ void main() {
       expect(find.text('Integration Chicken'), findsOneWidget);
 
       // 4. Navigate to recipe detail
-      await tester.ensureVisible(find.text('View Details'));
+      await tester.ensureVisible(find.byKey(const ValueKey('view_details')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('View Details'));
+      await tester.tap(find.byKey(const ValueKey('view_details')));
       await tester.pump();
 
       // Push initial recipe data to the stream
@@ -252,9 +252,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       // 8. Submit the review
-      await tester.ensureVisible(find.text('Submit Review'));
+      await tester.ensureVisible(find.byKey(const ValueKey('submit_review')));
       await tester.pump(const Duration(milliseconds: 200));
-      await tester.tap(find.text('Submit Review'));
+      await tester.tap(find.byKey(const ValueKey('submit_review')));
       // Wait for async addReview to complete and stream to emit
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));

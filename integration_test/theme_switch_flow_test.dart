@@ -35,14 +35,14 @@ void main() {
   Future<void> loginAsUser(WidgetTester tester) async {
     // Navigate to login form if not already there
     await tester.pumpAndSettle();
-    if (find.text('Sign In').evaluate().isNotEmpty) {
-      await tester.tap(find.text('Sign In'));
+    if (find.byKey(const ValueKey('login_submit')).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(const ValueKey('login_submit')));
       await tester.pumpAndSettle();
     }
 
     await tester.enterText(find.byType(TextFormField).first, testEmail);
     await tester.enterText(find.byType(TextFormField).last, testPassword);
-    await tester.tap(find.text('Sign In'));
+    await tester.tap(find.byKey(const ValueKey('login_submit')));
     await tester.pumpAndSettle();
   }
 

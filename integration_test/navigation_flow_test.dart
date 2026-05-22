@@ -50,7 +50,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       await tester.enterText(find.byType(TextFormField).at(1), testPassword);
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.tap(find.text('Sign In'));
+      await tester.tap(find.byKey(const ValueKey('login_submit')));
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(seconds: 5)),
       );

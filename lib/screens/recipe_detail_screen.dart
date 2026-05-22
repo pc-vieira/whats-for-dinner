@@ -30,6 +30,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   late final AuthService _authService;
 
   final TextEditingController _commentController = TextEditingController();
+  final GlobalKey _starRowKey = GlobalKey();
   double _selectedRating = 0.0;
   bool _isSubmitting = false;
   bool _hasInitializedReviewForm = false;
@@ -137,9 +138,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
   Future<void> _submitReview() async {
     if (_selectedRating == 0) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Please select a rating.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.tr('pleaseSelectRating'))),
+      );
       return;
     }
 
@@ -148,8 +149,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final dynamic recipeId = widget.recipe['id'];
     if (recipeId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cannot review a recipe without an ID.')),
+        SnackBar(content: Text('Cannot review a recipe without an ID.')),
       );
+      // Note: not translated — unreachable in normal flow, ID always present
       return;
     }
 
@@ -178,14 +180,17 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       await _firestoreService.addReview(recipeId, reviewData);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Review saved successfully!')),
+          SnackBar(content: Text(context.tr('reviewSavedSuccessfully'))),
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to submit review: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content:
+                Text('${context.tr('failedToSubmitReview')}: $e'),
+          ),
+        );
       }
     } finally {
       if (mounted) {
@@ -810,6 +815,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               children: <Widget>[
                 Text(
                   context.tr('communityReviews'),
+                  key: const ValueKey<String>('community_reviews'),
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -859,6 +865,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
                 // Write Review Card
                 Container(
+                  key: const ValueKey<String>('write_review_card'),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Theme.of(
@@ -882,34 +889,70 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                               color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
-                          Row(
-                            children: List<Widget>.generate(5, (int index) {
-                              const double starSize = 20.0;
-                              return GestureDetector(
-                                onTapDown: (TapDownDetails details) {
-                                  final double tapX = details.localPosition.dx;
-                                  setState(() {
-                                    if (tapX < starSize / 2) {
-                                      _selectedRating = index + 0.5;
-                                    } else {
-                                      _selectedRating = index + 1.0;
-                                    }
-                                  });
+                          Flexible(
+                            child: GestureDetector(
+                              onTapUp: (TapUpDetails details) {
+                                _updateRatingFromPosition(
+                                    details.localPosition.dx);
+                              },
+                              onPanStart: (DragStartDetails details) {
+                                _updateRatingFromPosition(
+                                    details.localPosition.dx);
+                              },
+                              onPanUpdate: (DragUpdateDetails details) {
+                                _updateRatingFromPosition(
+                                    details.localPosition.dx);
+                              },
+                              child: LayoutBuilder(
+                                builder: (
+                                  BuildContext context,
+                                  BoxConstraints constraints,
+                                ) {
+                                  final double starSize =
+                                      ((constraints.maxWidth - 6 - 30) / 5)
+                                          .clamp(16.0, 30.0);
+                                  return Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: <Widget>[
+                                      Row(
+                                        key: _starRowKey,
+                                        children: List<Widget>.generate(
+                                            5, (int index) {
+                                          return Icon(
+                                            _selectedRating > index &&
+                                                    _selectedRating <
+                                                        index + 1
+                                                ? Icons.star_half
+                                                : (_selectedRating >=
+                                                        index + 1
+                                                    ? Icons.star
+                                                    : Icons.star_border),
+                                            color: _selectedRating > index
+                                                ? Colors.amber
+                                                : Colors.grey,
+                                            size: starSize,
+                                          );
+                                        }),
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        _selectedRating > 0
+                                            ? _selectedRating
+                                                .toStringAsFixed(1)
+                                            : '',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: _selectedRating > 0
+                                              ? Colors.amber.shade700
+                                              : Colors.grey,
+                                        ),
+                                      ),
+                                    ],
+                                  );
                                 },
-                                child: Icon(
-                                  _selectedRating > index &&
-                                          _selectedRating < index + 1
-                                      ? Icons.star_half
-                                      : (_selectedRating >= index + 1
-                                            ? Icons.star
-                                            : Icons.star_border),
-                                  color: _selectedRating > index
-                                      ? Colors.amber
-                                      : Colors.grey,
-                                  size: starSize,
-                                ),
-                              );
-                            }),
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -979,6 +1022,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                                   hasExistingReview
                                       ? context.tr('updateReview')
                                       : context.tr('submitReview'),
+                                  key: const ValueKey<String>('submit_review'),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -1004,6 +1048,18 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             );
           },
     );
+  }
+
+  void _updateRatingFromPosition(double localX) {
+    final RenderBox? renderBox =
+        _starRowKey.currentContext?.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+    final double starWidth = renderBox.size.width / 5;
+    final double rawRating = localX / starWidth;
+    final double rounded = (rawRating * 2).roundToDouble() / 2;
+    setState(() {
+      _selectedRating = rounded.clamp(0.5, 5.0);
+    });
   }
 
   Widget _buildStarRating(double rating, {double size = 16}) {

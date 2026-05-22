@@ -168,7 +168,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), 'password123');
     await tester.pump();
 
-    await tester.tap(find.text('Sign In'));
+      await tester.tap(find.byKey(const ValueKey('login_submit')));
     authStateController.add(mockUser);
     await tester.pumpAndSettle();
   }
@@ -190,7 +190,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Sign in to continue'), findsOneWidget);
-      expect(find.text('Sign In'), findsOneWidget);
+      expect(find.byKey(const ValueKey('login_submit')), findsOneWidget);
     });
 
     testWidgets('should show Sign In button on the login screen', (
@@ -206,7 +206,7 @@ void main() {
       authStateController.add(null);
       await tester.pumpAndSettle();
 
-      expect(find.text('Sign In'), findsOneWidget);
+      expect(find.byKey(const ValueKey('login_submit')), findsOneWidget);
     });
 
     testWidgets('should navigate away from login after successful login', (
