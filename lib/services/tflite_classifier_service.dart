@@ -4,8 +4,8 @@ import 'package:tflite_flutter/tflite_flutter.dart';
 
 class TfliteClassifierService {
   TfliteClassifierService({Interpreter? interpreter})
-      : _interpreter = interpreter,
-        _isAvailable = interpreter != null;
+    : _interpreter = interpreter,
+      _isAvailable = interpreter != null;
 
   static const int _maxLen = 64;
   static const String _chars =
@@ -44,7 +44,9 @@ class TfliteClassifierService {
 
     try {
       final List<List<int>> input = <List<int>>[_encodeText(text)];
-      final List<List<double>> output = <List<double>>[<double>[0.0]];
+      final List<List<double>> output = <List<double>>[
+        <double>[0.0],
+      ];
 
       _interpreter!.run(input, output);
       return output[0][0];

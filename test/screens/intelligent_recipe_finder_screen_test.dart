@@ -57,10 +57,7 @@ void main() {
 
   Widget createWidgetUnderTest() {
     return MaterialApp(
-      theme: ThemeData(
-        useMaterial3: false,
-        brightness: Brightness.dark,
-      ),
+      theme: ThemeData(useMaterial3: false, brightness: Brightness.dark),
       home: IntelligentRecipeFinderScreen(
         firestoreService: mockFirestoreService,
         authService: mockAuthService,

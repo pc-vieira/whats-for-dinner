@@ -137,12 +137,13 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: ThemeData(useMaterial3: false, brightness: Brightness.dark).copyWith(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: Colors.blue,
-              tertiary: Colors.orange,
-            ),
-          ),
+          theme: ThemeData(useMaterial3: false, brightness: Brightness.dark)
+              .copyWith(
+                colorScheme: ColorScheme.fromSeed(
+                  seedColor: Colors.blue,
+                  tertiary: Colors.orange,
+                ),
+              ),
           home: IntelligentRecipeFinderScreen(
             firestoreService: mockFirestoreService,
             authService: mockAuthService,
@@ -170,7 +171,8 @@ void main() {
           create: (_) => ThemeProvider(mockPrefs),
           child: MaterialApp(
             theme: ThemeData(useMaterial3: false),
-            home: ProfileScreen(authService: mockAuthService)),
+            home: ProfileScreen(authService: mockAuthService),
+          ),
         ),
       );
 

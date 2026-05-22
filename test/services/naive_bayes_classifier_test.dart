@@ -31,10 +31,7 @@ void main() {
       final NaiveBayesClassifier c = NaiveBayesClassifier();
 
       // Initially uncertain
-      expect(
-        c.foodProbability('unknown'),
-        closeTo(0.5, 0.01),
-      );
+      expect(c.foodProbability('unknown'), closeTo(0.5, 0.01));
 
       c.train('milk', true);
       c.train('milk', true);
@@ -71,10 +68,7 @@ void main() {
       // "neither" should be close to 0.5
       expect(c.foodProbability('milk'), greaterThan(0.5));
       expect(c.foodProbability('total'), lessThan(0.5));
-      expect(
-        c.foodProbability('neither'),
-        closeTo(0.5, 0.15),
-      );
+      expect(c.foodProbability('neither'), closeTo(0.5, 0.15));
     });
 
     test('toJson and fromJson round-trip correctly', () {
@@ -85,13 +79,16 @@ void main() {
       c.train('cash', false);
 
       final Map<String, dynamic> json = c.toJson();
-      final NaiveBayesClassifier restored =
-          NaiveBayesClassifier.fromJson(json);
+      final NaiveBayesClassifier restored = NaiveBayesClassifier.fromJson(json);
 
-      expect(restored.foodProbability('milk'),
-          closeTo(c.foodProbability('milk'), 0.001));
-      expect(restored.foodProbability('total'),
-          closeTo(c.foodProbability('total'), 0.001));
+      expect(
+        restored.foodProbability('milk'),
+        closeTo(c.foodProbability('milk'), 0.001),
+      );
+      expect(
+        restored.foodProbability('total'),
+        closeTo(c.foodProbability('total'), 0.001),
+      );
     });
 
     test('hasSufficientData returns false with very few examples', () {
