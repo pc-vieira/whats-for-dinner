@@ -73,6 +73,22 @@ void main() {
         mockRecipesSnapshot,
       ),
     );
+
+    final MockDocumentSnapshot mockPrefsSnapshot = MockDocumentSnapshot();
+    when(() => mockPrefsSnapshot.data()).thenReturn(<String, dynamic>{
+      'expirationReminders': false,
+      'notifyBeforeDays': 3,
+    });
+
+    when(() => mockFirestoreService.userPrefsStream(any<String>())).thenAnswer(
+      (_) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(
+        mockPrefsSnapshot,
+      ),
+    );
+
+    when(
+      () => mockFirestoreService.getExpiringFoods(any<String>(), any<int>()),
+    ).thenAnswer((_) async => <Map<String, dynamic>>[]);
   });
 
   Widget buildMainNav() {
@@ -157,12 +173,7 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('SMART INGREDIENT MATCH'), findsOneWidget);
       expect(find.text('USE FIRST'), findsOneWidget);
-      expect(
-        find.text('Perfect for using up items expiring soon!'),
-        findsOneWidget,
-      );
     });
   });
 

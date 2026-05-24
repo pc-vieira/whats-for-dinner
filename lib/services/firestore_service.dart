@@ -366,4 +366,81 @@ class FirestoreService {
     }
     await batch.commit();
   }
+
+  Stream<DocumentSnapshot<Map<String, dynamic>>> userPrefsStream(
+    String userId,
+  ) {
+    return _db.collection('users').doc(userId).snapshots();
+  }
+
+  Future<void> updateNotificationSettings(
+    String userId,
+    Map<String, dynamic> settings,
+  ) {
+    return _db
+        .collection('users')
+        .doc(userId)
+        .set(settings, SetOptions(merge: true));
+  }
+
+  Future<List<Map<String, dynamic>>> getExpiringFoods(
+    String userId,
+    int daysThreshold,
+  ) async {
+    final QuerySnapshot<Map<String, dynamic>> userFoodsSnapshot =
+        await _userFoods(userId).get();
+    final List<Map<String, dynamic>> expiringFoods = <Map<String, dynamic>>[];
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+
+    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+        in userFoodsSnapshot.docs) {
+      final Map<String, dynamic> data = doc.data();
+      data['id'] = doc.id;
+
+      // Check expiration
+      final dynamic expRaw = data['expirationDate'];
+      DateTime? expirationDate;
+      if (expRaw is Timestamp) {
+        expirationDate = expRaw.toDate();
+      } else if (expRaw is DateTime) {
+        expirationDate = expRaw;
+      } else if (expRaw is String) {
+        expirationDate = DateTime.tryParse(expRaw);
+      }
+
+      if (expirationDate != null) {
+        final DateTime exp = DateTime(
+          expirationDate.year,
+          expirationDate.month,
+          expirationDate.day,
+        );
+        final int days = exp.difference(today).inDays;
+        if (days >= 0 && days <= daysThreshold) {
+          expiringFoods.add(data);
+        }
+      }
+    }
+
+    expiringFoods.sort((Map<String, dynamic> a, Map<String, dynamic> b) {
+      final dynamic expA = a['expirationDate'];
+      final dynamic expB = b['expirationDate'];
+      final DateTime? dateA = expA is Timestamp
+          ? expA.toDate()
+          : (expA is DateTime
+                ? expA
+                : (expA is String ? DateTime.tryParse(expA) : null));
+      final DateTime? dateB = expB is Timestamp
+          ? expB.toDate()
+          : (expB is DateTime
+                ? expB
+                : (expB is String ? DateTime.tryParse(expB) : null));
+      if (dateA == null && dateB == null) return 0;
+      if (dateA == null) return 1;
+      if (dateB == null) return -1;
+      return dateA.compareTo(dateB);
+    });
+
+    return expiringFoods;
+  }
 }
