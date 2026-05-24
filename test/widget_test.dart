@@ -316,7 +316,12 @@ void main() {
     testWidgets('displays home page with all buttons', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(MaterialApp(theme: ThemeData(useMaterial3: false), home: const HomeScreen()));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(useMaterial3: false),
+          home: const HomeScreen(),
+        ),
+      );
 
       expect(find.text("What's For Dinner"), findsOneWidget);
       expect(find.byIcon(Icons.restaurant_menu), findsOneWidget);

@@ -531,61 +531,61 @@ class RecipeCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        ),
-                      Flexible(
-                        child: Row(
-                          children: <Widget>[
-                            Icon(
-                              Icons.access_time,
-                              color: Colors.grey.shade500,
-                              size: 14,
-                            ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                '${recipe['prepTime'] ?? 20} min',
-                                style: TextStyle(
-                                  color: Colors.grey.shade500,
-                                  fontSize: 13,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Icon(
-                              Icons.local_fire_department,
-                              color: Colors.grey.shade500,
-                              size: 14,
-                            ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                recipe['category'] ?? 'Main',
-                                style: TextStyle(
-                                  color: Colors.grey.shade500,
-                                  fontSize: 13,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            const Icon(Icons.star, color: Colors.amber, size: 14),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                (recipe['averageRating'] ?? 0.0)
-                                    .toDouble()
-                                    .toStringAsFixed(1),
-                                style: TextStyle(
-                                  color: Colors.grey.shade500,
-                                  fontSize: 13,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
+                    Flexible(
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            Icons.access_time,
+                            color: Colors.grey.shade500,
+                            size: 14,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              '${recipe['prepTime'] ?? 20} min',
+                              style: TextStyle(
+                                color: Colors.grey.shade500,
+                                fontSize: 13,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Icon(
+                            Icons.local_fire_department,
+                            color: Colors.grey.shade500,
+                            size: 14,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              recipe['category'] ?? 'Main',
+                              style: TextStyle(
+                                color: Colors.grey.shade500,
+                                fontSize: 13,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          const Icon(Icons.star, color: Colors.amber, size: 14),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              (recipe['averageRating'] ?? 0.0)
+                                  .toDouble()
+                                  .toStringAsFixed(1),
+                              style: TextStyle(
+                                color: Colors.grey.shade500,
+                                fontSize: 13,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),

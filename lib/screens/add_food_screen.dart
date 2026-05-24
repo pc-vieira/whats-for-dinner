@@ -83,7 +83,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       _quantityController.text = widget.foodToEdit!.quantity?.toString() ?? '1';
       _selectedUnit = widget.foodToEdit!.unit ?? 'items';
       _selectedCategory = widget.foodToEdit!.category ?? 'Other';
-      _thresholdController.text = widget.foodToEdit!.minThreshold?.toString() ?? '0';
+      _thresholdController.text =
+          widget.foodToEdit!.minThreshold?.toString() ?? '0';
       _photoPath = widget.foodToEdit!.photoPath;
       _expirationDate = widget.foodToEdit!.expirationDate;
     }
@@ -192,7 +193,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               const SnackBar(content: Text('Error: food ID is missing')),
             );
           }
-          setState(() { _isSaving = false; });
+          setState(() {
+            _isSaving = false;
+          });
           return;
         }
         await _firestoreService.updateFood(userId, foodId, food.toMap());
@@ -201,11 +204,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to save: $e')));
       }
-      setState(() { _isSaving = false; });
+      setState(() {
+        _isSaving = false;
+      });
       return;
     }
 
@@ -272,9 +277,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                     child: DropdownButtonFormField<String>(
                       key: const ValueKey<String>('unit_dropdown'),
                       initialValue: _selectedUnit,
-                      decoration: const InputDecoration(
-                        labelText: 'Unit',
-                      ),
+                      decoration: const InputDecoration(labelText: 'Unit'),
                       items: _units.map((String unit) {
                         return DropdownMenuItem<String>(
                           value: unit,
@@ -312,9 +315,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _selectedCategory,
-                      decoration: const InputDecoration(
-                        labelText: 'Category',
-                      ),
+                      decoration: const InputDecoration(labelText: 'Category'),
                       items: _categories.map((String cat) {
                         return DropdownMenuItem<String>(
                           value: cat,

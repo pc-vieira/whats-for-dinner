@@ -32,7 +32,8 @@ void main() {
       create: (_) => ThemeProvider(mockPrefs),
       child: MaterialApp(
         theme: ThemeData(useMaterial3: false),
-        home: ProfileScreen(authService: mockAuthService)),
+        home: ProfileScreen(authService: mockAuthService),
+      ),
     );
   }
 

@@ -100,7 +100,9 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     if (widget.parserService?.classifier != null) {
       _classifier = widget.parserService!.classifier;
       _parserService = widget.parserService!;
-      debugPrint('[ScanScreen] Using injected parser service (classifier: ${_classifier!.hasSufficientData})');
+      debugPrint(
+        '[ScanScreen] Using injected parser service (classifier: ${_classifier!.hasSufficientData})',
+      );
       return;
     }
 
@@ -112,19 +114,22 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     // Always start from a fresh seeded classifier — never load full
     // saved state, which may be corrupted.
     _classifier = _createSeededClassifier();
-    debugPrint('[ScanScreen] Seeded classifier with ${_classifier!.totalExamples} examples');
+    debugPrint(
+      '[ScanScreen] Seeded classifier with ${_classifier!.totalExamples} examples',
+    );
 
     // Replay any user corrections stored as deltas over the seed.
     try {
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final String? saved = prefs.getString('food_classifier_corrections');
       if (saved != null && saved.isNotEmpty) {
-        final List<dynamic> raw =
-            jsonDecode(saved) as List<dynamic>;
-        final List<Map<String, dynamic>> corrections =
-            raw.cast<Map<String, dynamic>>();
+        final List<dynamic> raw = jsonDecode(saved) as List<dynamic>;
+        final List<Map<String, dynamic>> corrections = raw
+            .cast<Map<String, dynamic>>();
         _classifier!.applyCorrections(corrections);
-        debugPrint('[ScanScreen] Applied ${corrections.length} correction deltas');
+        debugPrint(
+          '[ScanScreen] Applied ${corrections.length} correction deltas',
+        );
       }
     } catch (e) {
       debugPrint('[ScanScreen] Failed to load classifier corrections: $e');
@@ -141,8 +146,8 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
     if (_classifier == null) return;
     try {
       final NaiveBayesClassifier seed = _createSeededClassifier();
-      final List<Map<String, dynamic>> corrections =
-          _classifier!.collectCorrections(seed);
+      final List<Map<String, dynamic>> corrections = _classifier!
+          .collectCorrections(seed);
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       await prefs.setString(
         'food_classifier_corrections',

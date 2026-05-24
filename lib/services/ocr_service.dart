@@ -42,7 +42,9 @@ class OcrService {
           }
         }
       }
-      debugPrint('[OcrService] extractLines found ${lines.length} lines: $lines');
+      debugPrint(
+        '[OcrService] extractLines found ${lines.length} lines: $lines',
+      );
       return lines;
     } catch (e) {
       debugPrint('[OcrService] Error: $e');

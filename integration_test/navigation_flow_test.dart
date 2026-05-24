@@ -32,7 +32,9 @@ void main() {
     /// Wait for the auth state to resolve and the UI to render.
     /// Uses [runAsync] so that real Firebase Auth can emit before we pump.
     Future<void> resolveAuth(WidgetTester tester) async {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 5)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(seconds: 5)),
+      );
       for (int i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 500));
         // Stop once we see either the login form or the main nav bar.
@@ -49,7 +51,9 @@ void main() {
       await tester.enterText(find.byType(TextFormField).at(1), testPassword);
       await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(find.text('Sign In'));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 5)));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(seconds: 5)),
+      );
       await tester.pump(const Duration(seconds: 3));
     }
 
