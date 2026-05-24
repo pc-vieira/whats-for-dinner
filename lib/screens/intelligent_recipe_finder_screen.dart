@@ -202,7 +202,7 @@ class _IntelligentRecipeFinderScreenState
                             ),
                             Text(
                               context.tr('recipeFinder'),
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 32,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: -0.5,
@@ -282,7 +282,7 @@ class _IntelligentRecipeFinderScreenState
                           const SizedBox(height: 12),
                           Text(
                             context.tr('prioritizedRecipes'),
-                            style: TextStyle(fontSize: 15, height: 1.4),
+                            style: const TextStyle(fontSize: 15, height: 1.4),
                           ),
                           const SizedBox(height: 16),
                           Wrap(
@@ -305,7 +305,7 @@ class _IntelligentRecipeFinderScreenState
                   // Best Matches Section
                   Text(
                     context.tr('bestMatches'),
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -538,7 +538,7 @@ class RecipeCard extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           child: Text(
                             context.tr('useFirst'),
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.black,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
