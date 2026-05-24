@@ -680,8 +680,17 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           instructions.add(step.toString());
         }
       } else if (rawInstructions is String && rawInstructions.isNotEmpty) {
-        // If it's a long string, maybe split by sentences or just show as one step
-        if (rawInstructions.contains('\n')) {
+        // Split by periods to create separate steps, or newlines if present
+        if (rawInstructions.contains('. ')) {
+          final Iterable<String> sentences = rawInstructions
+              .split('. ')
+              .map((String s) => s.trim())
+              .where((String s) => s.isNotEmpty);
+          for (final String sentence in sentences) {
+            // Re-add the period that was removed during split, unless it's the last one and already has it
+            instructions.add(sentence.endsWith('.') ? sentence : '$sentence.');
+          }
+        } else if (rawInstructions.contains('\n')) {
           instructions.addAll(
             rawInstructions
                 .split('\n')
@@ -892,7 +901,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '$displayAvailable / $displayQuantity ${unit.isNotEmpty ? unit : ''}',
+                  '$displayAvailable/$displayQuantity ${unit.isNotEmpty ? unit : ''}'
+                      .trim(),
                   style: TextStyle(
                     color: isMissing
                         ? Theme.of(context).colorScheme.error

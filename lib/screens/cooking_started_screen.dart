@@ -217,30 +217,34 @@ class CookingStartedScreen extends StatelessWidget {
 
                     // Cooking Instructions Section
                     const SizedBox(height: 32),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        context.tr('cookingInstructions'),
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    if (instructions != null &&
-                        instructions!.isNotEmpty) ...<Widget>[
-                      ...instructions!.asMap().entries.map((
-                        MapEntry<int, String> entry,
-                      ) {
-                        return _buildInstructionStep(
+                    if (instructions != null && instructions!.isNotEmpty)
+                      Theme(
+                        data: Theme.of(
                           context,
-                          entry.key + 1,
-                          entry.value,
-                        );
-                      }),
-                    ] else
+                        ).copyWith(dividerColor: Colors.transparent),
+                        child: ExpansionTile(
+                          initiallyExpanded: false,
+                          tilePadding: EdgeInsets.zero,
+                          title: Text(
+                            context.tr('cookingInstructions'),
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                          children: instructions!.asMap().entries.map((
+                            MapEntry<int, String> entry,
+                          ) {
+                            return _buildInstructionStep(
+                              context,
+                              entry.key + 1,
+                              entry.value,
+                            );
+                          }).toList(),
+                        ),
+                      )
+                    else
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(20),
