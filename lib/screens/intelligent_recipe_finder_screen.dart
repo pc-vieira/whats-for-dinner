@@ -8,6 +8,7 @@ import '../services/notification_service.dart';
 import 'recipe_detail_screen.dart';
 import 'notifications_settings_screen.dart';
 import 'expiration_tracker_screen.dart';
+import '../utils/expiration_formatter.dart';
 
 class IntelligentRecipeFinderScreen extends StatefulWidget {
   const IntelligentRecipeFinderScreen({
@@ -214,31 +215,7 @@ class _IntelligentRecipeFinderScreenState
   }
 
   String _formatExpirationDays(dynamic expirationDate) {
-    if (expirationDate == null) return '';
-    DateTime? date;
-    if (expirationDate is Timestamp) {
-      date = expirationDate.toDate();
-    } else if (expirationDate is DateTime) {
-      date = expirationDate;
-    } else if (expirationDate is String) {
-      date = DateTime.tryParse(expirationDate);
-    }
-    if (date == null) return '';
-
-    final DateTime now = DateTime.now();
-    final DateTime today = DateTime(now.year, now.month, now.day);
-    final DateTime exp = DateTime(date.year, date.month, date.day);
-    final int difference = exp.difference(today).inDays;
-
-    if (difference < 0) {
-      return 'Expired!';
-    } else if (difference == 0) {
-      return 'Expires Today!';
-    } else if (difference == 1) {
-      return 'Expires Tomorrow';
-    } else {
-      return 'Expires in $difference days';
-    }
+    return ExpirationFormatter.formatExpirationDays(expirationDate);
   }
 
   @override
