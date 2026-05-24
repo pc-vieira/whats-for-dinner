@@ -560,7 +560,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               const SizedBox(width: 12),
               Text(
                 context.tr('guests'),
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),
@@ -858,7 +861,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 else
                   Text(
                     context.tr('noReviewsYet'),
-                    style: TextStyle(color: Colors.grey),
+                    style: const TextStyle(color: Colors.grey),
                   ),
 
                 const SizedBox(height: 24),

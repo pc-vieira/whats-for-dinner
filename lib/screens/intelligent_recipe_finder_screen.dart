@@ -202,7 +202,7 @@ class _IntelligentRecipeFinderScreenState
                             ),
                             Text(
                               context.tr('recipeFinder'),
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 32,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: -0.5,
@@ -217,8 +217,14 @@ class _IntelligentRecipeFinderScreenState
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
-                          icon: const Icon(Icons.search),
-                          onPressed: () {},
+                          icon: const Icon(Icons.refresh),
+                          tooltip: 'Refresh Recipes',
+                          onPressed: () {
+                            setState(() {
+                              _isLoading = true;
+                            });
+                            _loadSuggestions();
+                          },
                         ),
                       ),
                     ],
@@ -282,7 +288,7 @@ class _IntelligentRecipeFinderScreenState
                           const SizedBox(height: 12),
                           Text(
                             context.tr('prioritizedRecipes'),
-                            style: TextStyle(fontSize: 15, height: 1.4),
+                            style: const TextStyle(fontSize: 15, height: 1.4),
                           ),
                           const SizedBox(height: 16),
                           Wrap(
@@ -305,7 +311,10 @@ class _IntelligentRecipeFinderScreenState
                   // Best Matches Section
                   Text(
                     context.tr('bestMatches'),
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -469,8 +478,10 @@ class RecipeCard extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
                   child: Image.network(
-                    recipe['imageUrl'] ??
-                        'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                    (recipe['imageUrl'] != null &&
+                            recipe['imageUrl'].toString().isNotEmpty)
+                        ? recipe['imageUrl']
+                        : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
                     fit: BoxFit.cover,
                     loadingBuilder:
                         (
@@ -538,7 +549,7 @@ class RecipeCard extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           child: Text(
                             context.tr('useFirst'),
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.black,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
