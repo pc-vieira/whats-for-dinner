@@ -9,9 +9,15 @@ class MockUser extends Mock implements User {}
 
 class MockUserCredential extends Mock implements UserCredential {}
 
+class FakeAuthCredential extends Fake implements AuthCredential {}
+
 void main() {
   late MockFirebaseAuth mockFirebaseAuth;
   late AuthService authService;
+
+  setUpAll(() {
+    registerFallbackValue(FakeAuthCredential());
+  });
 
   setUp(() {
     mockFirebaseAuth = MockFirebaseAuth();
@@ -111,5 +117,101 @@ void main() {
         () => mockFirebaseAuth.sendPasswordResetEmail(email: email),
       ).called(1);
     });
+
+    test('updateProfile does nothing if currentUser is null', () async {
+      when(() => mockFirebaseAuth.currentUser).thenReturn(null);
+      await authService.updateProfile(
+        displayName: 'Jane',
+        photoURL: 'http://photo.com',
+      );
+    });
+
+    test(
+      'updateProfile calls updateDisplayName when displayName is provided',
+      () async {
+        final MockUser mockUser = MockUser();
+        when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
+        when(() => mockUser.updateDisplayName(any())).thenAnswer((_) async {});
+        when(() => mockUser.reload()).thenAnswer((_) async {});
+
+        await authService.updateProfile(displayName: 'Jane');
+
+        verify(() => mockUser.updateDisplayName('Jane')).called(1);
+        verifyNever(() => mockUser.updatePhotoURL(any()));
+        verify(() => mockUser.reload()).called(1);
+      },
+    );
+
+    test(
+      'updateProfile calls updatePhotoURL when photoURL is provided',
+      () async {
+        final MockUser mockUser = MockUser();
+        when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
+        when(() => mockUser.updatePhotoURL(any())).thenAnswer((_) async {});
+        when(() => mockUser.reload()).thenAnswer((_) async {});
+
+        await authService.updateProfile(photoURL: 'http://photo.com');
+
+        verify(() => mockUser.updatePhotoURL('http://photo.com')).called(1);
+        verifyNever(() => mockUser.updateDisplayName(any()));
+        verify(() => mockUser.reload()).called(1);
+      },
+    );
+
+    test('updateProfile calls both when both are provided', () async {
+      final MockUser mockUser = MockUser();
+      when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
+      when(() => mockUser.updateDisplayName(any())).thenAnswer((_) async {});
+      when(() => mockUser.updatePhotoURL(any())).thenAnswer((_) async {});
+      when(() => mockUser.reload()).thenAnswer((_) async {});
+
+      await authService.updateProfile(
+        displayName: 'Jane',
+        photoURL: 'http://photo.com',
+      );
+
+      verify(() => mockUser.updateDisplayName('Jane')).called(1);
+      verify(() => mockUser.updatePhotoURL('http://photo.com')).called(1);
+      verify(() => mockUser.reload()).called(1);
+    });
+
+    test('changePassword does nothing if currentUser is null', () async {
+      when(() => mockFirebaseAuth.currentUser).thenReturn(null);
+      await authService.changePassword(
+        currentPassword: 'old',
+        newPassword: 'new',
+      );
+    });
+
+    test('changePassword does nothing if user email is null', () async {
+      final MockUser mockUser = MockUser();
+      when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
+      when(() => mockUser.email).thenReturn(null);
+      await authService.changePassword(
+        currentPassword: 'old',
+        newPassword: 'new',
+      );
+    });
+
+    test(
+      'changePassword reauthenticates and updates password when currentUser and email are valid',
+      () async {
+        final MockUser mockUser = MockUser();
+        when(() => mockFirebaseAuth.currentUser).thenReturn(mockUser);
+        when(() => mockUser.email).thenReturn('test@example.com');
+        when(
+          () => mockUser.reauthenticateWithCredential(any()),
+        ).thenAnswer((_) async => MockUserCredential());
+        when(() => mockUser.updatePassword(any())).thenAnswer((_) async {});
+
+        await authService.changePassword(
+          currentPassword: 'oldPassword',
+          newPassword: 'newPassword',
+        );
+
+        verify(() => mockUser.reauthenticateWithCredential(any())).called(1);
+        verify(() => mockUser.updatePassword('newPassword')).called(1);
+      },
+    );
   });
 }

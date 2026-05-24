@@ -16,9 +16,11 @@ class EditProfileScreen extends StatefulWidget {
     super.key,
     required this.authService,
     required this.firestoreService,
+    this.cameraService,
   });
   final AuthService authService;
   final FirestoreService firestoreService;
+  final CameraService? cameraService;
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -26,7 +28,7 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final TextEditingController _nameController = TextEditingController();
-  final CameraService _cameraService = RealCameraService();
+  late final CameraService _cameraService;
 
   String? _photoURL;
   bool _isLoading = false;
@@ -35,6 +37,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   void initState() {
     super.initState();
+    _cameraService = widget.cameraService ?? RealCameraService();
     final User? user = widget.authService.currentUser;
     if (user != null) {
       _nameController.text = user.displayName ?? '';
@@ -321,6 +324,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           fit: BoxFit.cover,
           width: double.infinity,
           height: double.infinity,
+          errorBuilder:
+              (BuildContext context, Object error, StackTrace? stackTrace) =>
+                  Icon(Icons.person, size: 60, color: colorScheme.primary),
         );
       } else if (_photoURL!.startsWith('http') ||
           _photoURL!.startsWith('blob:')) {
@@ -329,6 +335,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           fit: BoxFit.cover,
           width: double.infinity,
           height: double.infinity,
+          errorBuilder:
+              (BuildContext context, Object error, StackTrace? stackTrace) =>
+                  Icon(Icons.person, size: 60, color: colorScheme.primary),
         );
       } else if (kIsWeb) {
         avatarContent = Icon(
@@ -342,6 +351,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           fit: BoxFit.cover,
           width: double.infinity,
           height: double.infinity,
+          errorBuilder:
+              (BuildContext context, Object error, StackTrace? stackTrace) =>
+                  Icon(Icons.person, size: 60, color: colorScheme.primary),
         );
       }
     } else {
