@@ -305,7 +305,10 @@ class _IntelligentRecipeFinderScreenState
                   // Best Matches Section
                   Text(
                     context.tr('bestMatches'),
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 16),
                 ],
