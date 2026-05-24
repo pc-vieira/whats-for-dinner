@@ -673,6 +673,7 @@ class RecipeCard extends StatelessWidget {
                         children: <Widget>[
                           Text(
                             context.tr('viewDetails'),
+                            key: const ValueKey<String>('view_details'),
                             style: TextStyle(
                               color: colorScheme.primary,
                               fontWeight: FontWeight.bold,
