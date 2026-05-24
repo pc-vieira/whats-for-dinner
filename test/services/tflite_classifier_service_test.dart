@@ -17,7 +17,9 @@ class FakeInterpreter extends Mock implements Interpreter {
           .map((dynamic e) => (e as List<dynamic>).cast<int>().toList())
           .toList();
     }
-    if (output is List<dynamic> && output.isNotEmpty && output[0] is List<dynamic>) {
+    if (output is List<dynamic> &&
+        output.isNotEmpty &&
+        output[0] is List<dynamic>) {
       final List<dynamic> inner = output[0] as List<dynamic>;
       if (inner.isNotEmpty) {
         inner[0] = mockOutput;
