@@ -284,6 +284,4 @@ class FoodDetailScreen extends StatelessWidget {
       ),
     );
   }
-
-
 }

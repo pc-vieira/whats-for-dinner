@@ -93,10 +93,7 @@ void main() {
       }
       await tester.ensureVisible(textField);
       await tester.pumpAndSettle();
-      await tester.enterText(
-        textField,
-        'This is an automated test review!',
-      );
+      await tester.enterText(textField, 'This is an automated test review!');
       await tester.pumpAndSettle();
 
       // 6. Submit Review

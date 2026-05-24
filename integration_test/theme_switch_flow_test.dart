@@ -40,14 +40,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tester.enterText(
-      find.byType(TextFormField).first,
-      testEmail,
-    );
-    await tester.enterText(
-      find.byType(TextFormField).last,
-      testPassword,
-    );
+    await tester.enterText(find.byType(TextFormField).first, testEmail);
+    await tester.enterText(find.byType(TextFormField).last, testPassword);
     await tester.tap(find.text('Sign In'));
     await tester.pumpAndSettle();
   }

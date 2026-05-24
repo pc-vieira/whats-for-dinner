@@ -16,18 +16,13 @@ class NaiveBayesClassifier {
     final NaiveBayesClassifier c = NaiveBayesClassifier();
     final Map<String, dynamic> rawCounts =
         json['counts'] as Map<String, dynamic>;
-    c._counts = rawCounts.map<String, Map<String, int>>(
-      (String k, dynamic v) {
-        final Map<String, dynamic> vals = v as Map<String, dynamic>;
-        return MapEntry<String, Map<String, int>>(
-          k,
-          <String, int>{
-            'food': vals['food'] as int,
-            'noise': vals['noise'] as int,
-          },
-        );
-      },
-    );
+    c._counts = rawCounts.map<String, Map<String, int>>((String k, dynamic v) {
+      final Map<String, dynamic> vals = v as Map<String, dynamic>;
+      return MapEntry<String, Map<String, int>>(k, <String, int>{
+        'food': vals['food'] as int,
+        'noise': vals['noise'] as int,
+      });
+    });
     c._foodTotal = json['foodTotal'] as int;
     c._noiseTotal = json['noiseTotal'] as int;
     return c;
@@ -109,10 +104,12 @@ class NaiveBayesClassifier {
       final int foodCount = _counts[f]?['food'] ?? 0;
       final int noiseCount = _counts[f]?['noise'] ?? 0;
 
-      logProbFood +=
-          log((foodCount + _alpha) / (_foodTotal + _alpha * vocabSize));
-      logProbNoise +=
-          log((noiseCount + _alpha) / (_noiseTotal + _alpha * vocabSize));
+      logProbFood += log(
+        (foodCount + _alpha) / (_foodTotal + _alpha * vocabSize),
+      );
+      logProbNoise += log(
+        (noiseCount + _alpha) / (_noiseTotal + _alpha * vocabSize),
+      );
     }
 
     final double maxLog = max(logProbFood, logProbNoise);
@@ -153,10 +150,10 @@ class NaiveBayesClassifier {
     if (text.split(RegExp(r'\s+')).length >= 3) features.add('__MULTI_WORD__');
 
     final int totalChars = text.length;
-    final int alphaChars =
-        text.replaceAll(RegExp(r'[^a-zA-Záéíóúàèìòùâêîôû]'), '').length;
-    final double alphaRatio =
-        totalChars > 0 ? alphaChars / totalChars : 0;
+    final int alphaChars = text
+        .replaceAll(RegExp(r'[^a-zA-Záéíóúàèìòùâêîôû]'), '')
+        .length;
+    final double alphaRatio = totalChars > 0 ? alphaChars / totalChars : 0;
     if (alphaRatio > 0.8) features.add('__HIGH_ALPHA__');
     if (alphaRatio < 0.3) features.add('__LOW_ALPHA__');
 
@@ -173,11 +170,7 @@ class NaiveBayesClassifier {
   }
 
   /// Extracts character n‑grams from [text] (whitespace → `_`).
-  List<String> _extractCharNgrams(
-    String text, {
-    int minN = 2,
-    int maxN = 4,
-  }) {
+  List<String> _extractCharNgrams(String text, {int minN = 2, int maxN = 4}) {
     final String cleaned = text.toLowerCase().replaceAll(RegExp(r'\s'), '_');
     final List<String> ngrams = <String>[];
     for (int n = minN; n <= maxN; n++) {
@@ -193,15 +186,15 @@ class NaiveBayesClassifier {
   /// Serialises only the user‑correction examples (not seed data) so the
   /// classifier can be reconstructed by seeding then replaying corrections.
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'counts': _counts.map(
-          (String k, Map<String, int> v) => MapEntry<String, dynamic>(
-            k,
-            <String, int>{'food': v['food']!, 'noise': v['noise']!},
-          ),
-        ),
-        'foodTotal': _foodTotal,
-        'noiseTotal': _noiseTotal,
-      };
+    'counts': _counts.map(
+      (String k, Map<String, int> v) => MapEntry<String, dynamic>(
+        k,
+        <String, int>{'food': v['food']!, 'noise': v['noise']!},
+      ),
+    ),
+    'foodTotal': _foodTotal,
+    'noiseTotal': _noiseTotal,
+  };
 
   /// Captures the *difference* between this classifier and a freshly‑seeded
   /// one: a list of user‑provided corrections that should be replayed on top
@@ -214,8 +207,7 @@ class NaiveBayesClassifier {
     // Compute per‑feature delta between current state and seed
     for (final MapEntry<String, Map<String, int>> entry in _counts.entries) {
       final Map<String, int>? seedCounts = seed._counts[entry.key];
-      final int foodDelta =
-          entry.value['food']! - (seedCounts?['food'] ?? 0);
+      final int foodDelta = entry.value['food']! - (seedCounts?['food'] ?? 0);
       final int noiseDelta =
           (entry.value['noise']! - (seedCounts?['noise'] ?? 0)).clamp(0, 2);
       if (foodDelta > 0 || noiseDelta > 0) {
@@ -227,10 +219,8 @@ class NaiveBayesClassifier {
       }
     }
     // Also store the example‑count delta (capped at 20)
-    final int foodExDelta =
-        (_foodTotal - seed._foodTotal).clamp(0, 20);
-    final int noiseExDelta =
-        (_noiseTotal - seed._noiseTotal).clamp(0, 20);
+    final int foodExDelta = (_foodTotal - seed._foodTotal).clamp(0, 20);
+    final int noiseExDelta = (_noiseTotal - seed._noiseTotal).clamp(0, 20);
     if (foodExDelta > 0 || noiseExDelta > 0 || corrections.isNotEmpty) {
       corrections.add(<String, dynamic>{
         'meta': true,
@@ -257,7 +247,10 @@ class NaiveBayesClassifier {
         final String feature = c['f'] as String;
         final int fd = (c['fd'] as int?) ?? 0;
         final int nd = (c['nd'] as int?) ?? 0;
-        _counts.putIfAbsent(feature, () => <String, int>{'food': 0, 'noise': 0});
+        _counts.putIfAbsent(
+          feature,
+          () => <String, int>{'food': 0, 'noise': 0},
+        );
         _counts[feature]!['food'] = _counts[feature]!['food']! + fd;
         // Cap noise per feature at 2 to prevent corruption
         _counts[feature]!['noise'] =
@@ -268,6 +261,4 @@ class NaiveBayesClassifier {
     _foodTotal += totalFd.clamp(0, 20);
     _noiseTotal += totalNd.clamp(0, 20);
   }
-
-
 }

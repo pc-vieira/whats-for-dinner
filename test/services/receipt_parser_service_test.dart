@@ -163,19 +163,22 @@ void main() {
       expect(items[1].name, 'Apples');
     });
 
-    test('should filter out generic store-type words like Store and Market', () {
-      final List<String> lines = <String>[
-        'Store',
-        'Milk',
-        'Market',
-        'Bread',
-        'Shop',
-      ];
-      final List<ScannedItem> items = parser.parse(lines);
-      expect(items.length, 2);
-      expect(items[0].name, 'Milk');
-      expect(items[1].name, 'Bread');
-    });
+    test(
+      'should filter out generic store-type words like Store and Market',
+      () {
+        final List<String> lines = <String>[
+          'Store',
+          'Milk',
+          'Market',
+          'Bread',
+          'Shop',
+        ];
+        final List<ScannedItem> items = parser.parse(lines);
+        expect(items.length, 2);
+        expect(items[0].name, 'Milk');
+        expect(items[1].name, 'Bread');
+      },
+    );
 
     test('should filter out city, state, and address lines', () {
       final List<String> lines = <String>[
@@ -224,12 +227,7 @@ void main() {
     });
 
     test('should filter out hash-number lines like #123', () {
-      final List<String> lines = <String>[
-        '#123',
-        'Milk',
-        '#4567',
-        'Bread',
-      ];
+      final List<String> lines = <String>['#123', 'Milk', '#4567', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -313,22 +311,25 @@ void main() {
       expect(items[2].name, 'Eggs');
     });
 
-    test('should preserve non-food false negatives (items with non-food-looking substrings but are actually food)', () {
-      // "Butter" contains "tter" which looks like nothing dangerous, but
-      // ensure words that merely contain non-food substrings are NOT filtered
-      final List<String> lines = <String>[
-        'Coconut Oil',
-        'Canned Tuna',
-        'Sparkling Water',
-        'Almond Milk',
-      ];
-      final List<ScannedItem> items = parser.parse(lines);
-      // "Coconut Oil" has "oil" in it - is "oil" a non-food keyword? No.
-      // "Canned Tuna" - no match
-      // "Sparkling Water" - "water" is in beverages category but let me check if "napkin" is in "Sparkling" - no
-      // "Almond Milk" - "milk" is in dairy
-      expect(items.length, 4);
-    });
+    test(
+      'should preserve non-food false negatives (items with non-food-looking substrings but are actually food)',
+      () {
+        // "Butter" contains "tter" which looks like nothing dangerous, but
+        // ensure words that merely contain non-food substrings are NOT filtered
+        final List<String> lines = <String>[
+          'Coconut Oil',
+          'Canned Tuna',
+          'Sparkling Water',
+          'Almond Milk',
+        ];
+        final List<ScannedItem> items = parser.parse(lines);
+        // "Coconut Oil" has "oil" in it - is "oil" a non-food keyword? No.
+        // "Canned Tuna" - no match
+        // "Sparkling Water" - "water" is in beverages category but let me check if "napkin" is in "Sparkling" - no
+        // "Almond Milk" - "milk" is in dairy
+        expect(items.length, 4);
+      },
+    );
 
     test('should handle a realistic receipt with mix of food and noise', () {
       final List<String> lines = <String>[
@@ -366,20 +367,19 @@ void main() {
       expect(items[5].category, 'Meat');
     });
 
-    test('should not filter food items whose name contains noise substrings', () {
-      // "cashews" contains "cash", "cardamom" contains "card",
-      // "oliva" contains "iva" — but these are food, not noise
-      final List<String> lines = <String>[
-        'Cashews',
-        'Cardamom',
-        'Oliva Oil',
-      ];
-      final List<ScannedItem> items = parser.parse(lines);
-      expect(items.length, 3);
-      expect(items[0].name, 'Cashews');
-      expect(items[1].name, 'Cardamom');
-      expect(items[2].name, 'Oliva Oil');
-    });
+    test(
+      'should not filter food items whose name contains noise substrings',
+      () {
+        // "cashews" contains "cash", "cardamom" contains "card",
+        // "oliva" contains "iva" — but these are food, not noise
+        final List<String> lines = <String>['Cashews', 'Cardamom', 'Oliva Oil'];
+        final List<ScannedItem> items = parser.parse(lines);
+        expect(items.length, 3);
+        expect(items[0].name, 'Cashews');
+        expect(items[1].name, 'Cardamom');
+        expect(items[2].name, 'Oliva Oil');
+      },
+    );
 
     test('should filter out weight measurement lines', () {
       final List<String> lines = <String>[
@@ -477,32 +477,30 @@ void main() {
       expect(items[2].name, 'Eggs');
     });
 
-    test('should filter out Portuguese receipt metadata (Lote, Cliente, etc.)', () {
-      final List<String> lines = <String>[
-        'Lote AB123',
-        'Milk',
-        'Cliente 98765',
-        'Bread',
-        'Funcionario Joao',
-        'Eggs',
-        'Balcao 3',
-        'Butter',
-      ];
-      final List<ScannedItem> items = parser.parse(lines);
-      expect(items.length, 4);
-      expect(items[0].name, 'Milk');
-      expect(items[1].name, 'Bread');
-      expect(items[2].name, 'Eggs');
-      expect(items[3].name, 'Butter');
-    });
+    test(
+      'should filter out Portuguese receipt metadata (Lote, Cliente, etc.)',
+      () {
+        final List<String> lines = <String>[
+          'Lote AB123',
+          'Milk',
+          'Cliente 98765',
+          'Bread',
+          'Funcionario Joao',
+          'Eggs',
+          'Balcao 3',
+          'Butter',
+        ];
+        final List<ScannedItem> items = parser.parse(lines);
+        expect(items.length, 4);
+        expect(items[0].name, 'Milk');
+        expect(items[1].name, 'Bread');
+        expect(items[2].name, 'Eggs');
+        expect(items[3].name, 'Butter');
+      },
+    );
 
     test('should filter out pure digit lines like PLU codes', () {
-      final List<String> lines = <String>[
-        '4011',
-        'Milk',
-        '94011',
-        'Bread',
-      ];
+      final List<String> lines = <String>['4011', 'Milk', '94011', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -607,30 +605,33 @@ void main() {
       expect(items[4].name, 'Cheese');
     });
 
-    test('should filter out store/business name with reference number (e.g. Store #123)', () {
-      final List<String> lines = <String>[
-        'Store #123',
-        'Milk',
-        'Market 456',
-        'Bread',
-        'Cafe #789',
-      ];
-      final List<ScannedItem> items = parser.parse(lines);
-      expect(items.length, 2);
-      expect(items[0].name, 'Milk');
-      expect(items[1].name, 'Bread');
-    });
+    test(
+      'should filter out store/business name with reference number (e.g. Store #123)',
+      () {
+        final List<String> lines = <String>[
+          'Store #123',
+          'Milk',
+          'Market 456',
+          'Bread',
+          'Cafe #789',
+        ];
+        final List<ScannedItem> items = parser.parse(lines);
+        expect(items.length, 2);
+        expect(items[0].name, 'Milk');
+        expect(items[1].name, 'Bread');
+      },
+    );
 
-    test('should not filter Cafe Latte as noise (food product with cafe in name)', () {
-      final List<String> lines = <String>[
-        'Cafe Latte 4.99',
-        'Milk',
-      ];
-      final List<ScannedItem> items = parser.parse(lines);
-      expect(items.length, 2);
-      expect(items[0].name, 'Cafe Latte');
-      expect(items[1].name, 'Milk');
-    });
+    test(
+      'should not filter Cafe Latte as noise (food product with cafe in name)',
+      () {
+        final List<String> lines = <String>['Cafe Latte 4.99', 'Milk'];
+        final List<ScannedItem> items = parser.parse(lines);
+        expect(items.length, 2);
+        expect(items[0].name, 'Cafe Latte');
+        expect(items[1].name, 'Milk');
+      },
+    );
 
     test('should reject address-label lines that slip through patterns', () {
       final List<String> lines = <String>[
@@ -646,12 +647,7 @@ void main() {
     });
 
     test('should filter out standalone color words like Green', () {
-      final List<String> lines = <String>[
-        'Green',
-        'Milk',
-        'Red',
-        'Bread',
-      ];
+      final List<String> lines = <String>['Green', 'Milk', 'Red', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -659,10 +655,7 @@ void main() {
     });
 
     test('should keep food items that contain color words (Green Beans)', () {
-      final List<String> lines = <String>[
-        'Green Beans',
-        'Milk',
-      ];
+      final List<String> lines = <String>['Green Beans', 'Milk'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Green Beans');
@@ -670,11 +663,7 @@ void main() {
     });
 
     test('should filter out Super Market as noise', () {
-      final List<String> lines = <String>[
-        'Super Market',
-        'Milk',
-        'Bread',
-      ];
+      final List<String> lines = <String>['Super Market', 'Milk', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -682,11 +671,7 @@ void main() {
     });
 
     test('should extract quantity from N Name format (like 1 Apple)', () {
-      final List<String> lines = <String>[
-        '1 Apple',
-        '2 Bananas',
-        '3 Oranges',
-      ];
+      final List<String> lines = <String>['1 Apple', '2 Bananas', '3 Oranges'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 3);
       expect(items[0].name, 'Apple');
@@ -697,24 +682,19 @@ void main() {
       expect(items[2].quantity, '3');
     });
 
-    test('should filter out OCR typos of noise words via fuzzy matching (Supemarket)', () {
-      final List<String> lines = <String>[
-        'Supemarket',
-        'Milk',
-        'Bread',
-      ];
-      final List<ScannedItem> items = parser.parse(lines);
-      expect(items.length, 2);
-      expect(items[0].name, 'Milk');
-      expect(items[1].name, 'Bread');
-    });
+    test(
+      'should filter out OCR typos of noise words via fuzzy matching (Supemarket)',
+      () {
+        final List<String> lines = <String>['Supemarket', 'Milk', 'Bread'];
+        final List<ScannedItem> items = parser.parse(lines);
+        expect(items.length, 2);
+        expect(items[0].name, 'Milk');
+        expect(items[1].name, 'Bread');
+      },
+    );
 
     test('should filter out store names with article (The Shop)', () {
-      final List<String> lines = <String>[
-        'The Shop',
-        'Milk',
-        'Bread',
-      ];
+      final List<String> lines = <String>['The Shop', 'Milk', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -722,11 +702,7 @@ void main() {
     });
 
     test('should filter out expiry date data lines (Exp Data **/**)', () {
-      final List<String> lines = <String>[
-        'Exp Data **/**',
-        'Milk',
-        'Bread',
-      ];
+      final List<String> lines = <String>['Exp Data **/**', 'Milk', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -734,11 +710,7 @@ void main() {
     });
 
     test('should filter out payment reference lines (pmref/seq #140)', () {
-      final List<String> lines = <String>[
-        'pmref/seq #140',
-        'Milk',
-        'Bread',
-      ];
+      final List<String> lines = <String>['pmref/seq #140', 'Milk', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -746,11 +718,7 @@ void main() {
     });
 
     test('should filter out terminal info lines (Term=001 lc-cc)', () {
-      final List<String> lines = <String>[
-        'Term=001 lc-cc',
-        'Milk',
-        'Bread',
-      ];
+      final List<String> lines = <String>['Term=001 lc-cc', 'Milk', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -758,11 +726,7 @@ void main() {
     });
 
     test('should filter out cashier name lines (H, Stephie)', () {
-      final List<String> lines = <String>[
-        'H, Stephie',
-        'Milk',
-        'Bread',
-      ];
+      final List<String> lines = <String>['H, Stephie', 'Milk', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -770,11 +734,7 @@ void main() {
     });
 
     test('should filter out terminal info with OCR typo (Tern=001)', () {
-      final List<String> lines = <String>[
-        'Tern=001',
-        'Milk',
-        'Bread',
-      ];
+      final List<String> lines = <String>['Tern=001', 'Milk', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -782,11 +742,7 @@ void main() {
     });
 
     test('should filter out authorization reference lines (Auth #140)', () {
-      final List<String> lines = <String>[
-        'Auth #140',
-        'Milk',
-        'Bread',
-      ];
+      final List<String> lines = <String>['Auth #140', 'Milk', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -794,11 +750,7 @@ void main() {
     });
 
     test('should filter out hash-prefixed address lines (#465 S Arroyo)', () {
-      final List<String> lines = <String>[
-        '#465 S Arroyo',
-        'Milk',
-        'Bread',
-      ];
+      final List<String> lines = <String>['#465 S Arroyo', 'Milk', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -806,11 +758,7 @@ void main() {
     });
 
     test('should filter out EPS sequence lines (Eps Sequence)', () {
-      final List<String> lines = <String>[
-        'Eps Sequence',
-        'Milk',
-        'Bread',
-      ];
+      final List<String> lines = <String>['Eps Sequence', 'Milk', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -818,11 +766,7 @@ void main() {
     });
 
     test('should filter out cashier name with dot (H.stephie)', () {
-      final List<String> lines = <String>[
-        'H.stephie',
-        'Milk',
-        'Bread',
-      ];
+      final List<String> lines = <String>['H.stephie', 'Milk', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -830,11 +774,7 @@ void main() {
     });
 
     test('should filter out terminal variant with equals (Ic=cc)', () {
-      final List<String> lines = <String>[
-        'Ic=cc',
-        'Milk',
-        'Bread',
-      ];
+      final List<String> lines = <String>['Ic=cc', 'Milk', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
@@ -842,63 +782,62 @@ void main() {
     });
 
     test('should filter out standalone Purchase line', () {
-      final List<String> lines = <String>[
-        'Purchase',
-        'Milk',
-        'Bread',
-      ];
+      final List<String> lines = <String>['Purchase', 'Milk', 'Bread'];
       final List<ScannedItem> items = parser.parse(lines);
       expect(items.length, 2);
       expect(items[0].name, 'Milk');
       expect(items[1].name, 'Bread');
     });
 
-    test('should handle a comprehensive realistic receipt with all noise types', () {
-      final List<String> lines = <String>[
-        'WALMART',
-        '742 Evergreen Terrace',
-        'San Diego, CA 92101',
-        'CA 92101',
-        'Phone: 555-1234',
-        'www.walmart.com',
-        '---',
-        '#12345',
-        'Data: 19/05/2026',
-        'Hora: 14:30',
-        'Lote A123',
-        'DAIRY',
-        'Whole Milk 3.49',
-        'Greek Yogurt 4.29',
-        'Cardamom 2.99',
-        'PRODUCE',
-        'Cashews 5.49',
-        'Organic Bananas 1.49',
-        'MEAT',
-        'Chicken Breast 7.99',
-        '---',
-        'Items: 8',
-        'TOTAL 29.73',
-        'VISA CREDIT',
-        'IVA 23%',
-        'Obrigado pela preferência',
-      ];
-      final List<ScannedItem> items = parser.parse(lines);
-      // Expected food items: Whole Milk, Greek Yogurt, Cardamom,
-      //                     Cashews, Organic Bananas, Chicken Breast
-      expect(items.length, 6);
-      expect(items[0].name, 'Whole Milk');
-      expect(items[0].category, 'Dairy');
-      expect(items[1].name, 'Greek Yogurt');
-      expect(items[1].category, 'Dairy');
-      expect(items[2].name, 'Cardamom');
-      expect(items[2].category, 'General');
-      expect(items[3].name, 'Cashews');
-      expect(items[3].category, 'General');
-      expect(items[4].name, 'Organic Bananas');
-      expect(items[4].category, 'Produce');
-      expect(items[5].name, 'Chicken Breast');
-      expect(items[5].category, 'Meat');
-    });
+    test(
+      'should handle a comprehensive realistic receipt with all noise types',
+      () {
+        final List<String> lines = <String>[
+          'WALMART',
+          '742 Evergreen Terrace',
+          'San Diego, CA 92101',
+          'CA 92101',
+          'Phone: 555-1234',
+          'www.walmart.com',
+          '---',
+          '#12345',
+          'Data: 19/05/2026',
+          'Hora: 14:30',
+          'Lote A123',
+          'DAIRY',
+          'Whole Milk 3.49',
+          'Greek Yogurt 4.29',
+          'Cardamom 2.99',
+          'PRODUCE',
+          'Cashews 5.49',
+          'Organic Bananas 1.49',
+          'MEAT',
+          'Chicken Breast 7.99',
+          '---',
+          'Items: 8',
+          'TOTAL 29.73',
+          'VISA CREDIT',
+          'IVA 23%',
+          'Obrigado pela preferência',
+        ];
+        final List<ScannedItem> items = parser.parse(lines);
+        // Expected food items: Whole Milk, Greek Yogurt, Cardamom,
+        //                     Cashews, Organic Bananas, Chicken Breast
+        expect(items.length, 6);
+        expect(items[0].name, 'Whole Milk');
+        expect(items[0].category, 'Dairy');
+        expect(items[1].name, 'Greek Yogurt');
+        expect(items[1].category, 'Dairy');
+        expect(items[2].name, 'Cardamom');
+        expect(items[2].category, 'General');
+        expect(items[3].name, 'Cashews');
+        expect(items[3].category, 'General');
+        expect(items[4].name, 'Organic Bananas');
+        expect(items[4].category, 'Produce');
+        expect(items[5].name, 'Chicken Breast');
+        expect(items[5].category, 'Meat');
+      },
+    );
 
     test('withClassifier factory creates a parser with seeded classifier', () {
       final ReceiptParserService p = ReceiptParserService.withClassifier();

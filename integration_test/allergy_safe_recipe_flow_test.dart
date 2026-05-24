@@ -9,7 +9,6 @@ import 'package:whats_for_dinner/services/firestore_service.dart';
 import 'package:whats_for_dinner/services/recipe_data.dart';
 import 'package:whats_for_dinner/services/theme_provider.dart';
 
-
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -112,7 +111,9 @@ void main() {
     expect(find.text('Smart Cooking'), findsOneWidget);
 
     // 8. Allow async Firestore ops to complete (allergies stream -> _loadSuggestions)
-    await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 3)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(seconds: 3)),
+    );
     await tester.pumpAndSettle();
 
     // 9. Verify no error and home screen still shows

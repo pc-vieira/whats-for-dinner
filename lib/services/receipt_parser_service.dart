@@ -12,8 +12,8 @@ class ReceiptParserService {
   ReceiptParserService({
     NaiveBayesClassifier? classifier,
     TfliteClassifierService? tflite,
-  })  : _classifier = classifier,
-        _tflite = tflite;
+  }) : _classifier = classifier,
+       _tflite = tflite;
 
   /// Creates a [ReceiptParserService] with a pre‑seeded Naive Bayes
   /// classifier that can improve over time via user corrections.
@@ -287,8 +287,10 @@ class ReceiptParserService {
     // Standalone state / province abbreviation lines
     RegExp(r'^[A-Z]{2}\s+\d{4,5}$'),
     // Phone / telephone lines (with label prefix)
-    RegExp(r'^(telefone|telemóvel|tel\.?|tm\.?|phone|ph\.?)\s*:?\s*\d',
-        caseSensitive: false),
+    RegExp(
+      r'^(telefone|telemóvel|tel\.?|tm\.?|phone|ph\.?)\s*:?\s*\d',
+      caseSensitive: false,
+    ),
     // Generic phone number line (no prefix needed)
     // Matches lines that are entirely digits, spaces, hyphens, parens, dots
     // e.g. "(217) 555-1234", "555-123-4567", "+351 912 345 678"
@@ -312,13 +314,12 @@ class ReceiptParserService {
       caseSensitive: false,
     ),
     // Payment / sequence references: "pmref/seq #140", "Ref. Seq #123"
+    RegExp(r'\w*ref\s*[/]\s*\w+\s*#?\d+', caseSensitive: false),
+    // Document / series identifiers
     RegExp(
-      r'\w*ref\s*[/]\s*\w+\s*#?\d+',
+      r'^(documento|doc\.?|série|serie|origina(l|is?))\b',
       caseSensitive: false,
     ),
-    // Document / series identifiers
-    RegExp(r'^(documento|doc\.?|série|serie|origina(l|is?))\b',
-        caseSensitive: false),
     // ── Promotional text ──────────────────────────────────────────
     RegExp(
       r'^(leve|pague|promoção|promocao|oferta|compre|ganhe|'
@@ -393,8 +394,7 @@ class ReceiptParserService {
       caseSensitive: false,
     ),
     // Page markers e.g. "Page 1 of 1", "P. 1/1"
-    RegExp(r'^(page|p\.|pg\.)\s*\d+\s*(of|de|\/)\s*\d+$',
-        caseSensitive: false),
+    RegExp(r'^(page|p\.|pg\.)\s*\d+\s*(of|de|\/)\s*\d+$', caseSensitive: false),
     // ── Weight / measurement lines ──────────────────────────────────
     // e.g. "0.450 kg", "450g", "1.5 lb" (common on European receipts)
     RegExp(
@@ -410,16 +410,10 @@ class ReceiptParserService {
     ),
     // ── Item / article count lines ─────────────────────────────────
     // e.g. "Items: 12", "Items sold: 8", "Artigos: 5"
-    RegExp(
-      r'^(items?|articles?|artigos?)\b.*\d+',
-      caseSensitive: false,
-    ),
+    RegExp(r'^(items?|articles?|artigos?)\b.*\d+', caseSensitive: false),
     // ── Time label lines ────────────────────────────────────────────
     // e.g. "Hora: 12:30", "Time: 14:30"
-    RegExp(
-      r'^(hora|hour|time|hora\s+de)\s*:?\s*\d',
-      caseSensitive: false,
-    ),
+    RegExp(r'^(hora|hour|time|hora\s+de)\s*:?\s*\d', caseSensitive: false),
     // ── Weight label lines ──────────────────────────────────────────
     // e.g. "Peso: 0.450 kg", "Net weight 1.5 kg"
     RegExp(
@@ -428,18 +422,13 @@ class ReceiptParserService {
     ),
     // ── Tax / business code lines ──────────────────────────────────
     // e.g. "CAE 12345" (business activity code), "NIF: 123456789"
-    RegExp(
-      r'^cae\s*:?\s*\d+',
-      caseSensitive: false,
-    ),
+    RegExp(r'^cae\s*:?\s*\d+', caseSensitive: false),
     // ── Hash-prefixed address / reference lines ───────────────────────
     // e.g. "#465 S Arroyo", "#123 Main St"
     RegExp(r'^#\d{3,}\s+\w+\s+\w+(?:\s+\w+)*$'),
     // ── Cashier / customer names (initial + dot/comma + surname) ─
     // e.g. "H, Stephie", "H.stephie", "H. Stephie", "H , Stephie", "J, Smith"
-    RegExp(
-      r'^[A-Za-z]\s*[.,]\s*[A-Za-z]+(?:\s+[A-Za-z]+)*$',
-    ),
+    RegExp(r'^[A-Za-z]\s*[.,]\s*[A-Za-z]+(?:\s+[A-Za-z]+)*$'),
     // ── Terminal info lines ──────────────────────────────────────────
     // e.g. "Term=001 lc-cc"
     RegExp(r'^term\b.*(?:lc|cc|id)\b', caseSensitive: false),
@@ -556,13 +545,17 @@ class ReceiptParserService {
     double? tfliteProb;
     if (_tflite != null && _tflite.isAvailable) {
       tfliteProb = _tflite.predict(name);
-      debugPrint('[ReceiptParser] _isLikelyFood "$name" - TFLite prob: $tfliteProb');
+      debugPrint(
+        '[ReceiptParser] _isLikelyFood "$name" - TFLite prob: $tfliteProb',
+      );
       if (tfliteProb >= 0.7) return true;
       if (tfliteProb <= 0.3) {
         // TFLite confident noise — check NB before rejecting
         if (_classifier != null && _classifier.hasSufficientData) {
           final double nbProb = _classifier.foodProbability(name);
-          debugPrint('[ReceiptParser] _isLikelyFood "$name" - NB prob: $nbProb (TFLite says noise)');
+          debugPrint(
+            '[ReceiptParser] _isLikelyFood "$name" - NB prob: $nbProb (TFLite says noise)',
+          );
           if (nbProb >= 0.7) return true; // NB overrides TFLite for food
         }
         return false;
@@ -577,12 +570,16 @@ class ReceiptParserService {
       if (prob >= 0.7) return true;
       // Uncertain — fall through to heuristic
     } else {
-      debugPrint('[ReceiptParser] _isLikelyFood "$name" - No ML classifiers active/available');
+      debugPrint(
+        '[ReceiptParser] _isLikelyFood "$name" - No ML classifiers active/available',
+      );
     }
 
     final String lower = name.toLowerCase();
-    final List<String> words =
-        lower.split(RegExp(r'[\s,;:/.\-&]+')).where((String w) => w.isNotEmpty).toList();
+    final List<String> words = lower
+        .split(RegExp(r'[\s,;:/.\-&]+'))
+        .where((String w) => w.isNotEmpty)
+        .toList();
     if (words.isEmpty) return false;
 
     int score = 0;
@@ -602,9 +599,11 @@ class ReceiptParserService {
     // has edit distance 1 from "price" but is a legitimate food word).
     final Set<String> foodWords = _allFoodKeywords();
     final List<bool> wordIsNoise = words
-        .map((String w) =>
-            _noiseVocabulary.contains(w) ||
-            (!foodWords.contains(w) && _fuzzyMatchNoise(w)))
+        .map(
+          (String w) =>
+              _noiseVocabulary.contains(w) ||
+              (!foodWords.contains(w) && _fuzzyMatchNoise(w)),
+        )
         .toList();
     final int noiseCount = wordIsNoise.where((bool b) => b).length;
 
@@ -623,9 +622,7 @@ class ReceiptParserService {
     if (foodLikeWords == 1) score += 2;
 
     // Strong negative: all-caps with no food-like words (likely a header)
-    if (name == name.toUpperCase() &&
-        name.length > 3 &&
-        foodLikeWords == 0) {
+    if (name == name.toUpperCase() && name.length > 3 && foodLikeWords == 0) {
       score -= 12;
     }
 
@@ -650,7 +647,9 @@ class ReceiptParserService {
       score -= 12;
     }
 
-    debugPrint('[ReceiptParser] _isLikelyFood "$name" - Heuristic score: $score (foodLikeWords: $foodLikeWords)');
+    debugPrint(
+      '[ReceiptParser] _isLikelyFood "$name" - Heuristic score: $score (foodLikeWords: $foodLikeWords)',
+    );
     return score > 0;
   }
 
@@ -702,7 +701,9 @@ class ReceiptParserService {
   /// list of [ScannedItem] objects with name, quantity, category, and
   /// source set to `'ocr'`.
   List<ScannedItem> parse(List<String> rawLines) {
-    debugPrint('[ReceiptParser] parse called with ${rawLines.length} lines: $rawLines');
+    debugPrint(
+      '[ReceiptParser] parse called with ${rawLines.length} lines: $rawLines',
+    );
     final List<ScannedItem> items = <ScannedItem>[];
     final Set<String> seen = <String>{};
 
@@ -718,12 +719,9 @@ class ReceiptParserService {
       }
 
       // Extract quantity prefix like "2x Milk", "3 x Bread", or "1 Apple"
-      final RegExpMatch? qtyMatch = RegExp(
-        r'^(\d+)\s*[xX]\s+',
-      ).firstMatch(cleaned) ??
-          RegExp(
-            r'^(\d{1,2})\s+(?=[A-Za-z])',
-          ).firstMatch(cleaned);
+      final RegExpMatch? qtyMatch =
+          RegExp(r'^(\d+)\s*[xX]\s+').firstMatch(cleaned) ??
+          RegExp(r'^(\d{1,2})\s+(?=[A-Za-z])').firstMatch(cleaned);
       String qty = '1';
       String name = cleaned;
 
@@ -739,7 +737,9 @@ class ReceiptParserService {
       final bool hadPrice = name != nameBeforeStrip;
 
       if (name.isEmpty) {
-        debugPrint('[ReceiptParser] Name is empty after price strip: "$nameBeforeStrip"');
+        debugPrint(
+          '[ReceiptParser] Name is empty after price strip: "$nameBeforeStrip"',
+        );
         continue;
       }
 
@@ -748,13 +748,17 @@ class ReceiptParserService {
       name = _stripNameExtras(name);
 
       if (name.isEmpty) {
-        debugPrint('[ReceiptParser] Name is empty after extra strip: "$nameBeforeStrip"');
+        debugPrint(
+          '[ReceiptParser] Name is empty after extra strip: "$nameBeforeStrip"',
+        );
         continue;
       }
 
       // Heuristic: reject lines that don't look like food
       if (!_isLikelyFood(name, hadPrice: hadPrice)) {
-        debugPrint('[ReceiptParser] Skipped as not likely food: "$name" (hadPrice: $hadPrice)');
+        debugPrint(
+          '[ReceiptParser] Skipped as not likely food: "$name" (hadPrice: $hadPrice)',
+        );
         continue;
       }
 
@@ -776,7 +780,9 @@ class ReceiptParserService {
       seen.add(key);
 
       final String category = _categorise(name);
-      debugPrint('[ReceiptParser] Successfully parsed item: "$name" (qty: $qty, cat: $category)');
+      debugPrint(
+        '[ReceiptParser] Successfully parsed item: "$name" (qty: $qty, cat: $category)',
+      );
 
       items.add(
         ScannedItem(
@@ -852,10 +858,15 @@ class ReceiptParserService {
     // Strip trailing dash-separated qualifiers: " - Gallon" → ""
     name = name.replaceAll(RegExp(r'\s*[-–]+\s*\w+\s*$'), '').trim();
     // Strip trailing digit-letter patterns like "12oz", "120z" (OCR typo)
-    name = name.replaceAll(
-      RegExp(r'\s+\d+(?:oz|lb|lbs|kg|g|ml|l|pk|ct|ea|z)\s*$', caseSensitive: false),
-      '',
-    ).trim();
+    name = name
+        .replaceAll(
+          RegExp(
+            r'\s+\d+(?:oz|lb|lbs|kg|g|ml|l|pk|ct|ea|z)\s*$',
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .trim();
     // Final cleanup of leftover trailing punctuation/dashes
     name = name.replaceAll(RegExp(r'[-–:,;]\s*$'), '').trim();
     return name;
