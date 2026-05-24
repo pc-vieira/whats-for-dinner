@@ -6,6 +6,8 @@ import '../services/auth_service.dart';
 import '../services/locale_provider.dart';
 import '../services/theme_provider.dart';
 import 'language_picker_screen.dart';
+import '../services/firestore_service.dart';
+import '../services/recipe_data.dart';
 import 'preferences_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -91,6 +93,33 @@ class ProfileScreen extends StatelessWidget {
                 context,
                 Icons.notifications_none,
                 context.tr('notifications'),
+              ),
+              _buildListTile(
+                context,
+                Icons.data_saver_on,
+                'Initialize Samples (Reset DB)',
+                onTap: () async {
+                  final FirestoreService firestore = FirestoreService();
+                  try {
+                    await firestore.clearAllRecipes();
+                    final List<Map<String, dynamic>> recipes =
+                        RecipeData.getRecipes();
+                    await firestore.addRecipes(recipes);
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Database populated with intelligent data!',
+                        ),
+                      ),
+                    );
+                  } catch (e) {
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Error populating database: $e')),
+                    );
+                  }
+                },
               ),
             ]),
             const SizedBox(height: 24),

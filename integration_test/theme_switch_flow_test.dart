@@ -5,31 +5,96 @@ import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:whats_for_dinner/main.dart';
 import 'package:whats_for_dinner/services/theme_provider.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:whats_for_dinner/services/firestore_service.dart';
+import 'package:whats_for_dinner/services/auth_service.dart';
+import 'package:mocktail/mocktail.dart';
+import 'dart:async';
+
+class MockUser extends Mock implements User {}
+
+class MockUserCredential extends Mock implements UserCredential {}
+
+class FakeAuthService implements AuthService {
+  User? _user;
+  final StreamController<User?> _controller =
+      StreamController<User?>.broadcast();
+
+  @override
+  User? get currentUser => _user;
+
+  @override
+  Stream<User?> get authStateChanges {
+    final StreamController<User?> controller = StreamController<User?>();
+    controller.add(_user);
+    final StreamSubscription<User?> sub = _controller.stream.listen((
+      User? user,
+    ) {
+      if (!controller.isClosed) {
+        controller.add(user);
+      }
+    }, onDone: () => controller.close());
+    controller.onCancel = () => sub.cancel();
+    return controller.stream;
+  }
+
+  @override
+  Future<UserCredential> signInWithEmailAndPassword({
+    required String email,
+    required String password,
+  }) async {
+    final MockUser mockUser = MockUser();
+    when(() => mockUser.email).thenReturn(email);
+    when(() => mockUser.uid).thenReturn('fake_uid');
+    _user = mockUser;
+    _controller.add(_user);
+    return MockUserCredential();
+  }
+
+  @override
+  Future<UserCredential> registerWithEmailAndPassword({
+    required String email,
+    required String password,
+  }) async {
+    final MockUser mockUser = MockUser();
+    when(() => mockUser.email).thenReturn(email);
+    when(() => mockUser.uid).thenReturn('fake_uid');
+    _user = mockUser;
+    _controller.add(_user);
+    return MockUserCredential();
+  }
+
+  @override
+  Future<void> signOut() async {
+    _user = null;
+    _controller.add(null);
+  }
+
+  @override
+  Future<void> resetPassword(String email) async {}
+}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   late ThemeProvider themeProvider;
+  late FakeAuthService fakeAuthService;
+  late FirestoreService fakeFirestoreService;
 
   const String testEmail = 'email@gmail.com';
   const String testPassword = 'asdasdasd';
 
   setUpAll(() async {
-    try {
-      await Firebase.initializeApp();
-    } catch (_) {
-      // Already initialized
-    }
-    await FirebaseAuth.instance.signOut();
+    fakeAuthService = FakeAuthService();
+    fakeFirestoreService = FirestoreService(db: FakeFirebaseFirestore());
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     themeProvider = ThemeProvider(prefs);
   });
 
   tearDownAll(() async {
-    await FirebaseAuth.instance.signOut();
+    // No real Firebase instance to sign out from
   });
 
   Future<void> loginAsUser(WidgetTester tester) async {
@@ -50,7 +115,13 @@ void main() {
     testWidgets(
       'switching theme persists and applies app-wide without resetting navigation',
       (WidgetTester tester) async {
-        await tester.pumpWidget(MyApp(themeProvider: themeProvider));
+        await tester.pumpWidget(
+          MyApp(
+            themeProvider: themeProvider,
+            authService: fakeAuthService,
+            firestoreService: fakeFirestoreService,
+          ),
+        );
         await tester.pumpAndSettle(const Duration(seconds: 3));
 
         // 1. Login
