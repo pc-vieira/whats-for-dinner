@@ -30,6 +30,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   String? _photoURL;
   bool _isLoading = false;
+  String? _nameError;
 
   @override
   void initState() {
@@ -135,6 +136,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _saveProfile() async {
+    if (_nameController.text.trim().isEmpty) {
+      setState(() {
+        _nameError = 'Display name is required';
+      });
+      return;
+    } else {
+      setState(() {
+        _nameError = null;
+      });
+    }
+
     setState(() {
       _isLoading = true;
     });
@@ -185,6 +197,115 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         });
       }
     }
+  }
+
+  void _showChangePasswordDialog() {
+    final TextEditingController currentPasswordController =
+        TextEditingController();
+    final TextEditingController newPasswordController = TextEditingController();
+    final TextEditingController confirmPasswordController =
+        TextEditingController();
+
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Change Password'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                TextField(
+                  key: const ValueKey<String>('current_password_field'),
+                  controller: currentPasswordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Current Password',
+                  ),
+                ),
+                TextField(
+                  key: const ValueKey<String>('new_password_field'),
+                  controller: newPasswordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(labelText: 'New Password'),
+                ),
+                TextField(
+                  key: const ValueKey<String>('confirm_password_field'),
+                  controller: confirmPasswordController,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Confirm New Password',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              key: const ValueKey<String>('save_password_button'),
+              onPressed: () async {
+                final String currentPassword = currentPasswordController.text;
+                final String newPassword = newPasswordController.text;
+                final String confirmPassword = confirmPasswordController.text;
+
+                if (currentPassword.isEmpty ||
+                    newPassword.isEmpty ||
+                    confirmPassword.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('All fields are required')),
+                  );
+                  return;
+                }
+
+                if (newPassword != confirmPassword) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('New passwords do not match')),
+                  );
+                  return;
+                }
+
+                Navigator.pop(context); // Close dialog
+
+                setState(() {
+                  _isLoading = true;
+                });
+
+                try {
+                  await widget.authService.changePassword(
+                    currentPassword: currentPassword,
+                    newPassword: newPassword,
+                  );
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Password changed successfully'),
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Failed to change password: $e')),
+                    );
+                  }
+                } finally {
+                  if (mounted) {
+                    setState(() {
+                      _isLoading = false;
+                    });
+                  }
+                }
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Widget _buildAvatar() {
@@ -275,15 +396,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const SizedBox(height: 40),
               TextField(
                 controller: _nameController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Username',
-                  prefixIcon: Icon(Icons.person_outline),
+                  prefixIcon: const Icon(Icons.person_outline),
+                  errorText: _nameError,
                 ),
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 20),
+              TextButton(
+                key: const ValueKey<String>('change_password_button'),
+                onPressed: _showChangePasswordDialog,
+                child: const Text('Change Password'),
+              ),
+              const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
+                  key: const ValueKey<String>('save_profile_button'),
                   onPressed: _isLoading ? null : _saveProfile,
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
@@ -298,7 +427,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                         )
                       : const Text(
-                          'Save Changes',
+                          'Save',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
