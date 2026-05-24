@@ -167,9 +167,7 @@ void main() {
     when(
       () => mockFirestoreService.getUserAllergiesStream(any<String>()),
     ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
-    when(
-      () => mockFirestoreService.recipesStream(),
-    ).thenAnswer(
+    when(() => mockFirestoreService.recipesStream()).thenAnswer(
       (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(
         mockRecipesSnapshot,
       ),

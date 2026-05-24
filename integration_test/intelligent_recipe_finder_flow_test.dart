@@ -37,7 +37,7 @@ void main() {
   late MockUser mockUser;
   late StreamController<User?> authStateController;
   late StreamController<DocumentSnapshot<Map<String, dynamic>>>
-      recipeStreamController;
+  recipeStreamController;
   late ThemeProvider themeProvider;
 
   const String recipeId = 'integration-chicken-1';
@@ -148,22 +148,19 @@ void main() {
     final MockCollectionReference mockRecipesRef = MockCollectionReference();
     when(() => mockFirestoreService.recipes).thenReturn(mockRecipesRef);
     when(() => mockRecipesRef.get()).thenAnswer((_) async => mockSnapshot);
-    when(
-      () => mockFirestoreService.recipesStream(),
-    ).thenAnswer(
+    when(() => mockFirestoreService.recipesStream()).thenAnswer(
       (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
     );
 
-    recipeStreamController = StreamController<
-      DocumentSnapshot<Map<String, dynamic>>
-    >.broadcast();
-    when(() => mockFirestoreService.getRecipeStream(recipeId)).thenAnswer(
-      (_) => recipeStreamController.stream,
-    );
-
+    recipeStreamController =
+        StreamController<DocumentSnapshot<Map<String, dynamic>>>.broadcast();
     when(
-      () => mockFirestoreService.addReview(any(), any()),
-    ).thenAnswer((Invocation invocation) async {
+      () => mockFirestoreService.getRecipeStream(recipeId),
+    ).thenAnswer((_) => recipeStreamController.stream);
+
+    when(() => mockFirestoreService.addReview(any(), any())).thenAnswer((
+      Invocation invocation,
+    ) async {
       final Map<String, Object?> reviewData =
           invocation.positionalArguments[1] as Map<String, Object?>;
       final double rating = (reviewData['rating'] as num?)?.toDouble() ?? 0.0;
@@ -190,94 +187,95 @@ void main() {
     recipeStreamController.close();
   });
 
-  testWidgets('Full flow: login, submit review, verify rating on recipe finder', (
-    WidgetTester tester,
-  ) async {
-    // 1. Launch App
-    await tester.pumpWidget(
-      MyApp(
-        authService: mockAuthService,
-        firestoreService: mockFirestoreService,
-        themeProvider: themeProvider,
-      ),
-    );
+  testWidgets(
+    'Full flow: login, submit review, verify rating on recipe finder',
+    (WidgetTester tester) async {
+      // 1. Launch App
+      await tester.pumpWidget(
+        MyApp(
+          authService: mockAuthService,
+          firestoreService: mockFirestoreService,
+          themeProvider: themeProvider,
+        ),
+      );
 
-    authStateController.add(null);
-    await tester.pumpAndSettle();
+      authStateController.add(null);
+      await tester.pumpAndSettle();
 
-    // 2. Login
-    await tester.enterText(
-      find.byType(TextFormField).at(0),
-      'test@example.com',
-    );
-    await tester.enterText(find.byType(TextFormField).at(1), 'password123');
-    await tester.pump();
-    await tester.tap(find.text('Sign In'));
-    authStateController.add(mockUser);
-    await tester.pumpAndSettle();
+      // 2. Login
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'test@example.com',
+      );
+      await tester.enterText(find.byType(TextFormField).at(1), 'password123');
+      await tester.pump();
+      await tester.tap(find.text('Sign In'));
+      authStateController.add(mockUser);
+      await tester.pumpAndSettle();
 
-    // 3. Verify recipe is shown
-    expect(find.text('Smart Cooking'), findsOneWidget);
-    expect(find.text('Integration Chicken'), findsOneWidget);
+      // 3. Verify recipe is shown
+      expect(find.text('Smart Cooking'), findsOneWidget);
+      expect(find.text('Integration Chicken'), findsOneWidget);
 
-    // 4. Navigate to recipe detail
-    await tester.ensureVisible(find.text('View Details'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('View Details'));
-    await tester.pump();
+      // 4. Navigate to recipe detail
+      await tester.ensureVisible(find.text('View Details'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View Details'));
+      await tester.pump();
 
-    // Push initial recipe data to the stream
-    final MockDocumentSnapshot initialDoc = MockDocumentSnapshot();
-    when(() => initialDoc.data()).thenReturn(recipeData);
-    recipeStreamController.add(initialDoc);
-    // Use pump with timeout to avoid infinite settling on animated content
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+      // Push initial recipe data to the stream
+      final MockDocumentSnapshot initialDoc = MockDocumentSnapshot();
+      when(() => initialDoc.data()).thenReturn(recipeData);
+      recipeStreamController.add(initialDoc);
+      // Use pump with timeout to avoid infinite settling on animated content
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
-    // 5. Scroll to review section
-    await tester.dragUntilVisible(
-      find.text('Community Reviews'),
-      find.byType(CustomScrollView),
-      const Offset(0, -300),
-    );
-    await tester.pump(const Duration(milliseconds: 500));
+      // 5. Scroll to review section
+      await tester.dragUntilVisible(
+        find.text('Community Reviews'),
+        find.byType(CustomScrollView),
+        const Offset(0, -300),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
 
-    // 6. Tap the 4th star for rating 4.0
-    await tester.ensureVisible(find.byIcon(Icons.star_border).at(3));
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(find.byIcon(Icons.star_border).at(3));
-    await tester.pump(const Duration(milliseconds: 200));
+      // 6. Tap the 4th star for rating 4.0
+      await tester.ensureVisible(find.byIcon(Icons.star_border).at(3));
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.byIcon(Icons.star_border).at(3));
+      await tester.pump(const Duration(milliseconds: 200));
 
-    // 7. Enter comment
-    final Finder textFields = find.byType(TextField);
-    expect(textFields, findsAtLeast(1));
-    await tester.enterText(textFields.first, 'Great chicken recipe!');
-    await tester.pump(const Duration(milliseconds: 200));
+      // 7. Enter comment
+      final Finder textFields = find.byType(TextField);
+      expect(textFields, findsAtLeast(1));
+      await tester.enterText(textFields.first, 'Great chicken recipe!');
+      await tester.pump(const Duration(milliseconds: 200));
 
-    // 8. Submit the review
-    await tester.ensureVisible(find.text('Submit Review'));
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.tap(find.text('Submit Review'));
-    // Wait for async addReview to complete and stream to emit
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pump(const Duration(milliseconds: 500));
+      // 8. Submit the review
+      await tester.ensureVisible(find.text('Submit Review'));
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.tap(find.text('Submit Review'));
+      // Wait for async addReview to complete and stream to emit
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
 
-    // 9. Verify the review appears on the detail screen
-    expect(find.text('Great chicken recipe!'), findsAtLeast(1));
+      // 9. Verify the review appears on the detail screen
+      expect(find.text('Great chicken recipe!'), findsAtLeast(1));
 
-    // 10. Navigate back to recipe finder
-    await tester.tap(find.byIcon(Icons.arrow_back));
-    await tester.pumpAndSettle();
+      // 10. Navigate back to recipe finder
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
 
-    // 11. Verify recipe finder still shows the recipe
-    expect(find.text('Integration Chicken'), findsOneWidget);
+      // 11. Verify recipe finder still shows the recipe
+      expect(find.text('Integration Chicken'), findsOneWidget);
 
-    // 12. Verify the recipes stream was re-triggered
-    // The recipe finder's _recipesSubscription fires _loadSuggestions
-    // which updates the recipe card with the new averageRating
-    // At minimum, the recipe is still displayed
-    expect(find.text('Smart Cooking'), findsOneWidget);
-  });
+      // 12. Verify the recipes stream was re-triggered
+      // The recipe finder's _recipesSubscription fires _loadSuggestions
+      // which updates the recipe card with the new averageRating
+      // At minimum, the recipe is still displayed
+      expect(find.text('Smart Cooking'), findsOneWidget);
+    },
+  );
 }
 
 class FakeUserCredential extends Mock implements UserCredential {

@@ -51,7 +51,7 @@ void main() {
     ) async {
       when(() => mockAuthService.currentUser).thenReturn(null);
       await tester.pumpWidget(createWidgetUnderTest());
-      expect(find.text('Please sign in to view your foods'), findsOneWidget);
+      expect(find.text('Please sign in to get suggestions'), findsOneWidget);
     });
 
     testWidgets('displays loading indicator while waiting for data', (

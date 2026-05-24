@@ -1,8 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../services/app_localizations.dart';
 import '../services/auth_service.dart';
+import '../services/locale_provider.dart';
 import '../services/theme_provider.dart';
+import 'language_picker_screen.dart';
 import '../services/firestore_service.dart';
 import '../services/recipe_data.dart';
 import 'preferences_screen.dart';
@@ -19,7 +22,7 @@ class ProfileScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(context.tr('profile')),
         actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.logout),
@@ -31,7 +34,6 @@ class ProfileScreen extends StatelessWidget {
         child: Column(
           children: <Widget>[
             const SizedBox(height: 32),
-            // User Avatar & Name
             Center(
               child: Column(
                 children: <Widget>[
@@ -51,7 +53,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    user?.email ?? 'User Email',
+                    user?.email ?? context.tr('userEmail'),
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -67,9 +69,9 @@ class ProfileScreen extends StatelessWidget {
                       color: Colors.green.withAlpha(30),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Text(
-                      'Premium Member',
-                      style: TextStyle(
+                    child: Text(
+                      context.tr('premiumMember'),
+                      style: const TextStyle(
                         color: Colors.green,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -81,13 +83,16 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 48),
 
-            // Settings Sections
-            _buildSection(context, 'Account Settings', <Widget>[
-              _buildListTile(context, Icons.person_outline, 'Edit Profile'),
+            _buildSection(context, context.tr('accountSettings'), <Widget>[
+              _buildListTile(
+                context,
+                Icons.person_outline,
+                context.tr('editProfile'),
+              ),
               _buildListTile(
                 context,
                 Icons.notifications_none,
-                'Notifications',
+                context.tr('notifications'),
               ),
               _buildListTile(
                 context,
@@ -118,7 +123,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             ]),
             const SizedBox(height: 24),
-            _buildSection(context, 'Preferences', <Widget>[
+            _buildSection(context, context.tr('preferences'), <Widget>[
               Consumer<ThemeProvider>(
                 builder:
                     (
@@ -128,7 +133,7 @@ class ProfileScreen extends StatelessWidget {
                     ) {
                       return SwitchListTile(
                         key: const ValueKey<String>('light_mode_switch'),
-                        title: const Text('Light Mode'),
+                        title: Text(context.tr('lightMode')),
                         secondary: Icon(
                           themeProvider.isDarkMode
                               ? Icons.dark_mode_outlined
@@ -145,8 +150,8 @@ class ProfileScreen extends StatelessWidget {
               _buildListTile(
                 context,
                 Icons.favorite_border,
-                'Dietary Preferences',
-                subtitle: 'Manage allergies and food restrictions',
+                context.tr('dietaryPreferences'),
+                subtitle: context.tr('dietarySubtitle'),
                 onTap: () {
                   Navigator.push(
                     context,
@@ -157,14 +162,32 @@ class ProfileScreen extends StatelessWidget {
                   );
                 },
               ),
-              _buildListTile(context, Icons.language, 'Language'),
+              _buildListTile(
+                context,
+                Icons.language,
+                context.tr('language'),
+                subtitle: context
+                    .watch<LocaleProvider>()
+                    .locale
+                    .languageCode
+                    .toUpperCase(),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (BuildContext context) =>
+                          const LanguagePickerScreen(),
+                    ),
+                  );
+                },
+              ),
             ]),
             const SizedBox(height: 24),
             TextButton(
               onPressed: () => effectiveAuthService.signOut(),
-              child: const Text(
-                'Sign Out',
-                style: TextStyle(color: Colors.red),
+              child: Text(
+                context.tr('signOut'),
+                style: const TextStyle(color: Colors.red),
               ),
             ),
             const SizedBox(height: 32),

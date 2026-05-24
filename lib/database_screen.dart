@@ -4,6 +4,7 @@ import 'services/auth_service.dart';
 import 'services/firestore_service.dart';
 import 'logic/recipe_engine.dart';
 import 'screens/recipe_detail_screen.dart';
+import 'services/app_localizations.dart';
 
 class DatabaseScreen extends StatelessWidget {
   const DatabaseScreen({super.key});
@@ -13,7 +14,7 @@ class DatabaseScreen extends StatelessWidget {
     final String? userId = AuthService().currentUser?.uid;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Recipes')),
+      appBar: AppBar(title: Text(context.tr('recipes'))),
       body: StreamBuilder<List<String>>(
         stream: userId != null
             ? FirestoreService().getUserAllergiesStream(userId)
@@ -90,9 +91,7 @@ class DatabaseScreen extends StatelessWidget {
                   }).toList();
 
                   if (safeRecipes.isEmpty) {
-                    return const Center(
-                      child: Text('No safe recipes found for your allergies.'),
-                    );
+                    return Center(child: Text(context.tr('noSafeRecipes')));
                   }
 
                   return ListView.builder(
@@ -107,13 +106,13 @@ class DatabaseScreen extends StatelessWidget {
                       recipe['id'] = doc.id;
                       final dynamic category = recipe['category'] != null
                           ? recipe['category']['name'] ?? recipe['category']
-                          : 'Uncategorized';
+                          : context.tr('uncategorized');
                       final dynamic author = recipe['author'] != null
                           ? recipe['author']['name'] ?? recipe['author']
-                          : 'Unknown User';
+                          : context.tr('unknownUser');
                       final String prepTime = recipe['prepTime'] != null
                           ? '${recipe['prepTime']} mins'
-                          : 'N/A';
+                          : context.tr('na');
 
                       final List<dynamic> reviews =
                           recipe['reviews'] as List<dynamic>? ?? <dynamic>[];
@@ -121,7 +120,7 @@ class DatabaseScreen extends StatelessWidget {
 
                       final String ratingText = reviews.isNotEmpty
                           ? '${avg.toDouble().toStringAsFixed(1)} ★ (${reviews.length})'
-                          : 'No ratings';
+                          : context.tr('noRatings');
 
                       return Card(
                         margin: const EdgeInsets.symmetric(
@@ -144,7 +143,7 @@ class DatabaseScreen extends StatelessWidget {
                             ),
                             title: Text(recipe['title'] ?? 'No Title'),
                             subtitle: Text(
-                              'Category: $category • Prep: $prepTime\nRating: $ratingText\nBy: $author',
+                              '${context.tr('category')} $category • Prep: $prepTime\nRating: $ratingText\nBy: $author',
                             ),
                             isThreeLine: true,
                           ),

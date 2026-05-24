@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/food.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
+import '../services/app_localizations.dart';
 import 'add_food_screen.dart';
 
 class FoodDetailScreen extends StatelessWidget {
@@ -29,7 +30,7 @@ class FoodDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Item Details'),
+        title: Text(context.tr('itemDetails')),
         actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.edit_outlined),
@@ -113,7 +114,7 @@ class FoodDetailScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     food.description.isEmpty
-                        ? 'No description provided.'
+                        ? context.tr('noDescription')
                         : food.description,
                     style: TextStyle(
                       fontSize: 16,
@@ -126,31 +127,31 @@ class FoodDetailScreen extends StatelessWidget {
                   // Info Grid
                   _buildInfoSection(
                     context,
-                    'Quantity',
-                    '${food.quantity != null ? (food.quantity == food.quantity!.toInt() ? food.quantity!.toInt() : food.quantity) : 0} ${food.unit ?? 'units'}',
+                    context.tr('quantity'),
+                    '${food.quantity != null ? (food.quantity == food.quantity!.toInt() ? food.quantity!.toInt() : food.quantity) : 0} ${context.tr(food.unit ?? 'units')}',
                     Icons.inventory_2_outlined,
                   ),
                   const SizedBox(height: 16),
                   _buildInfoSection(
                     context,
-                    'Expiration Date',
+                    context.tr('expirationDateOptional'),
                     food.expirationDate != null
                         ? '${food.expirationDate!.day}/${food.expirationDate!.month}/${food.expirationDate!.year}'
-                        : 'Not set',
+                        : context.tr('notSet'),
                     Icons.event_note_outlined,
                   ),
                   const SizedBox(height: 16),
                   _buildInfoSection(
                     context,
-                    'Added on',
+                    context.tr('addedOn'),
                     '${food.createdAt.day}/${food.createdAt.month}/${food.createdAt.year}',
                     Icons.history_outlined,
                   ),
                   const SizedBox(height: 16),
                   _buildInfoSection(
                     context,
-                    'Min Threshold',
-                    '${food.minThreshold != null ? (food.minThreshold == food.minThreshold!.toInt() ? food.minThreshold!.toInt() : food.minThreshold) : 0} ${food.unit ?? 'units'}',
+                    context.tr('minThreshold'),
+                    '${food.minThreshold != null ? (food.minThreshold == food.minThreshold!.toInt() ? food.minThreshold!.toInt() : food.minThreshold) : 0} ${context.tr(food.unit ?? 'units')}',
                     Icons.notifications_active_outlined,
                   ),
                   const SizedBox(height: 32),
@@ -172,13 +173,13 @@ class FoodDetailScreen extends StatelessWidget {
 
     if (days < 0) {
       color = Colors.redAccent;
-      label = 'Expired';
+      label = context.tr('expired');
     } else if (days <= 3) {
       color = colorScheme.tertiary;
-      label = 'Expiring Soon';
+      label = context.tr('expiringSoon');
     } else {
       color = colorScheme.secondary;
-      label = 'Fresh';
+      label = context.tr('freshItems');
     }
 
     return Container(
@@ -255,14 +256,12 @@ class FoodDetailScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Delete Item?'),
-        content: const Text(
-          'Are you sure you want to remove this item from your pantry?',
-        ),
+        title: Text(context.tr('deleteItem')),
+        content: const Text('Are you sure?'),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(context.tr('cancel')),
           ),
           TextButton(
             onPressed: () async {
@@ -272,13 +271,16 @@ class FoodDetailScreen extends StatelessWidget {
                 if (context.mounted) {
                   Navigator.pop(ctx); // Close dialog
                   Navigator.pop(context); // Go back to list
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(const SnackBar(content: Text('Item deleted')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(context.tr('itemDeleted'))),
+                  );
                 }
               }
             },
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text(
+              context.tr('delete'),
+              style: const TextStyle(color: Colors.red),
+            ),
           ),
         ],
       ),

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
+import '../services/app_localizations.dart';
 
 class ShoppingListScreen extends StatefulWidget {
   const ShoppingListScreen({
@@ -33,14 +34,12 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     if (userId == null) {
-      return const Scaffold(
-        body: Center(child: Text('Please sign in to view your shopping list')),
-      );
+      return Scaffold(body: Center(child: Text(context.tr('pleaseSignIn'))));
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Shopping List'),
+        title: Text(context.tr('shoppingList')),
         actions: <Widget>[
           StreamBuilder<bool>(
             stream: _firestoreService.autoRefillStream(userId),
@@ -49,7 +48,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
               return Row(
                 children: <Widget>[
                   Text(
-                    'Auto-Refill: ${autoRefill ? 'ON' : 'OFF'}',
+                    '${context.tr('autoRefill')}: ${autoRefill ? context.tr('on') : context.tr('off')}',
                     style: TextStyle(
                       fontSize: 12,
                       color: autoRefill ? colorScheme.primary : Colors.grey,
@@ -100,9 +99,12 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                         color: Colors.grey.withAlpha(100),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Your shopping list is empty',
-                        style: TextStyle(color: Colors.grey, fontSize: 18),
+                      Text(
+                        context.tr('shoppingListEmpty'),
+                        style: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 18,
+                        ),
                       ),
                     ],
                   ),
@@ -142,7 +144,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Text(
-                          category,
+                          context.tr(category),
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -206,7 +208,9 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
             data['name'] ?? 'Unknown',
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
-          subtitle: Text('${data['quantity'] ?? ''} ${data['unit'] ?? ''}'),
+          subtitle: Text(
+            '${data['quantity'] ?? ''} ${context.tr(data['unit'] ?? '')}',
+          ),
           trailing: isLowStock
               ? Container(
                   padding: const EdgeInsets.symmetric(
@@ -218,9 +222,9 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: Colors.orange.withAlpha(100)),
                   ),
-                  child: const Text(
-                    'Low Stock',
-                    style: TextStyle(
+                  child: Text(
+                    context.tr('lowStock'),
+                    style: const TextStyle(
                       color: Colors.orange,
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
@@ -254,19 +258,22 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
     showDialog(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Clear List?'),
-        content: const Text('Remove all items from your shopping list?'),
+        title: Text(context.tr('clearList')),
+        content: Text(context.tr('removeAllItems')),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(context.tr('cancel')),
           ),
           TextButton(
             onPressed: () {
               _firestoreService.clearShoppingList(userId);
               Navigator.pop(ctx);
             },
-            child: const Text('Clear All', style: TextStyle(color: Colors.red)),
+            child: Text(
+              context.tr('clearAll'),
+              style: const TextStyle(color: Colors.red),
+            ),
           ),
         ],
       ),
@@ -283,13 +290,13 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
     showDialog(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Add Item'),
+        title: Text(context.tr('addItem')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             TextField(
               controller: nameController,
-              decoration: const InputDecoration(labelText: 'Item Name'),
+              decoration: InputDecoration(labelText: context.tr('itemName')),
             ),
             const SizedBox(height: 8),
             Row(
@@ -297,13 +304,14 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                 Expanded(
                   child: TextField(
                     controller: qtyController,
-                    decoration: const InputDecoration(labelText: 'Qty'),
+                    decoration: InputDecoration(labelText: context.tr('qty')),
                     keyboardType: TextInputType.number,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: category,
                     items:
                         <String>[
@@ -317,12 +325,14 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                             .map(
                               (String c) => DropdownMenuItem<String>(
                                 value: c,
-                                child: Text(c),
+                                child: Text(context.tr(c)),
                               ),
                             )
                             .toList(),
                     onChanged: (String? val) => category = val ?? 'Other',
-                    decoration: const InputDecoration(labelText: 'Cat'),
+                    decoration: InputDecoration(
+                      labelText: context.tr('category'),
+                    ),
                   ),
                 ),
               ],
@@ -332,7 +342,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(context.tr('cancel')),
           ),
           ElevatedButton(
             onPressed: () {
@@ -346,7 +356,7 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                 Navigator.pop(ctx);
               }
             },
-            child: const Text('Add'),
+            child: Text(context.tr('add')),
           ),
         ],
       ),

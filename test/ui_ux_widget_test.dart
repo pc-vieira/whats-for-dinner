@@ -9,6 +9,7 @@ import 'package:whats_for_dinner/screens/my_foods_screen.dart';
 import 'package:whats_for_dinner/screens/profile_screen.dart';
 import 'package:whats_for_dinner/screens/scan_receipt_screen.dart';
 import 'package:provider/provider.dart';
+import 'package:whats_for_dinner/services/locale_provider.dart';
 import 'package:whats_for_dinner/services/theme_provider.dart';
 import 'mocks.dart';
 
@@ -67,31 +68,38 @@ void main() {
     when(
       () => mockFirestoreService.getUserAllergiesStream(any()),
     ).thenAnswer((_) => const Stream<List<String>>.empty());
-    when(
-      () => mockFirestoreService.recipesStream(),
-    ).thenAnswer(
+    when(() => mockFirestoreService.recipesStream()).thenAnswer(
       (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(
         mockRecipesSnapshot,
       ),
     );
   });
 
+  Widget buildMainNav() {
+    return MultiProvider(
+      providers: <ChangeNotifierProvider<dynamic>>[
+        ChangeNotifierProvider<ThemeProvider>(
+          create: (_) => ThemeProvider(mockPrefs),
+        ),
+        ChangeNotifierProvider<LocaleProvider>(
+          create: (_) => LocaleProvider(mockPrefs),
+        ),
+      ],
+      child: MaterialApp(
+        theme: ThemeData(useMaterial3: false, brightness: Brightness.dark),
+        home: MainNavigationWrapper(
+          firestoreService: mockFirestoreService,
+          authService: mockAuthService,
+        ),
+      ),
+    );
+  }
+
   group('MainNavigationWrapper', () {
     testWidgets('renders BottomAppBar with 5 navigation items', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(
-        ChangeNotifierProvider<ThemeProvider>(
-          create: (_) => ThemeProvider(mockPrefs),
-          child: MaterialApp(
-            theme: ThemeData(useMaterial3: false, brightness: Brightness.dark),
-            home: MainNavigationWrapper(
-              firestoreService: mockFirestoreService,
-              authService: mockAuthService,
-            ),
-          ),
-        ),
-      );
+      await tester.pumpWidget(buildMainNav());
       await tester.pumpAndSettle();
 
       expect(find.byType(BottomAppBar), findsOneWidget);
@@ -103,18 +111,7 @@ void main() {
     });
 
     testWidgets('centered Scan button is present', (WidgetTester tester) async {
-      await tester.pumpWidget(
-        ChangeNotifierProvider<ThemeProvider>(
-          create: (_) => ThemeProvider(mockPrefs),
-          child: MaterialApp(
-            theme: ThemeData(useMaterial3: false, brightness: Brightness.dark),
-            home: MainNavigationWrapper(
-              firestoreService: mockFirestoreService,
-              authService: mockAuthService,
-            ),
-          ),
-        ),
-      );
+      await tester.pumpWidget(buildMainNav());
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.qr_code_scanner), findsOneWidget);
@@ -174,8 +171,15 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        ChangeNotifierProvider<ThemeProvider>(
-          create: (_) => ThemeProvider(mockPrefs),
+        MultiProvider(
+          providers: <ChangeNotifierProvider<dynamic>>[
+            ChangeNotifierProvider<ThemeProvider>(
+              create: (_) => ThemeProvider(mockPrefs),
+            ),
+            ChangeNotifierProvider<LocaleProvider>(
+              create: (_) => LocaleProvider(mockPrefs),
+            ),
+          ],
           child: MaterialApp(
             theme: ThemeData(useMaterial3: false),
             home: ProfileScreen(authService: mockAuthService),

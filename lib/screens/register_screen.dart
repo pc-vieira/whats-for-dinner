@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../services/app_localizations.dart';
 import '../services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -52,7 +53,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       }
     } on FirebaseAuthException catch (e) {
       setState(() {
-        _errorMessage = e.message ?? 'Failed to create account.';
+        _errorMessage = e.message ?? context.tr('failedToCreateAccount');
       });
     } catch (e) {
       setState(() {
@@ -70,7 +71,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Create Account')),
+      appBar: AppBar(title: Text(context.tr('createAccount'))),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -101,17 +102,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                      prefixIcon: Icon(Icons.email),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: context.tr('email'),
+                      prefixIcon: const Icon(Icons.email),
+                      border: const OutlineInputBorder(),
                     ),
                     validator: (String? value) {
                       if (value == null || value.trim().isEmpty) {
-                        return 'Please enter your email';
+                        return context.tr('pleaseEnterEmail');
                       }
                       if (!value.contains('@')) {
-                        return 'Please enter a valid email';
+                        return context.tr('pleaseEnterValidEmail');
                       }
                       return null;
                     },
@@ -120,17 +121,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: Icon(Icons.lock),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: context.tr('password'),
+                      prefixIcon: const Icon(Icons.lock),
+                      border: const OutlineInputBorder(),
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter a password';
+                        return context.tr('pleaseEnterAPassword');
                       }
                       if (value.length < 6) {
-                        return 'Password must be at least 6 characters';
+                        return context.tr('passwordMinLength');
                       }
                       return null;
                     },
@@ -139,17 +140,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _confirmPasswordController,
                     obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Confirm Password',
-                      prefixIcon: Icon(Icons.lock_outline),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: context.tr('confirmPassword'),
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      border: const OutlineInputBorder(),
                     ),
                     validator: (String? value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please confirm your password';
+                        return context.tr('pleaseConfirmPassword');
                       }
                       if (value != _passwordController.text) {
-                        return 'Passwords do not match';
+                        return context.tr('passwordsDoNotMatch');
                       }
                       return null;
                     },
@@ -163,12 +164,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             width: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Sign Up'),
+                        : Text(context.tr('signUp')),
                   ),
                   const SizedBox(height: 16),
                   TextButton(
                     onPressed: widget.onNavigateToLogin,
-                    child: const Text('Already have an account? Sign In'),
+                    child: Text(context.tr('alreadyHaveAccount')),
                   ),
                 ],
               ),

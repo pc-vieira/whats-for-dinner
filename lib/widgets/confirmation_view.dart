@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/scanned_item.dart';
 import 'scanned_item_card.dart';
+import '../services/app_localizations.dart';
 
 class ConfirmationView extends StatelessWidget {
   const ConfirmationView({
@@ -29,7 +30,7 @@ class ConfirmationView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Confirm Items'),
+        title: Text(context.tr('confirmItems')),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: onBack,
@@ -69,8 +70,10 @@ class ConfirmationView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        '${scannedItems.length} '
-                        'item${scannedItems.length != 1 ? 's' : ''} scanned',
+                        (scannedItems.length == 1
+                                ? context.tr('itemScanned')
+                                : context.tr('itemsScanned'))
+                            .replaceFirst('{count}', '${scannedItems.length}'),
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -78,7 +81,7 @@ class ConfirmationView extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Review and edit before adding to pantry',
+                        context.tr('reviewAndEdit'),
                         style: TextStyle(
                           fontSize: 13,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -101,7 +104,7 @@ class ConfirmationView extends StatelessWidget {
                         Icon(Icons.inbox, size: 48, color: Colors.grey[400]),
                         const SizedBox(height: 12),
                         Text(
-                          'No items yet',
+                          context.tr('noItemsYet'),
                           style: TextStyle(
                             color: Theme.of(
                               context,
@@ -113,7 +116,7 @@ class ConfirmationView extends StatelessWidget {
                         TextButton.icon(
                           onPressed: onAddItemManually,
                           icon: const Icon(Icons.add),
-                          label: const Text('Add item manually'),
+                          label: Text(context.tr('addItemManually')),
                         ),
                       ],
                     ),
@@ -134,7 +137,7 @@ class ConfirmationView extends StatelessWidget {
                             ),
                             onPressed: onAddItemManually,
                             icon: const Icon(Icons.add_circle_outline),
-                            label: const Text('Add item manually'),
+                            label: Text(context.tr('addItemManually')),
                           ),
                         );
                       }
@@ -170,8 +173,10 @@ class ConfirmationView extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     child: Text(
-                      '$selectedCount '
-                      'item${selectedCount != 1 ? 's' : ''} selected',
+                      (selectedCount == 1
+                              ? context.tr('itemSelected')
+                              : context.tr('itemsSelected'))
+                          .replaceFirst('{count}', '$selectedCount'),
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.grey[600],
@@ -183,7 +188,9 @@ class ConfirmationView extends StatelessWidget {
                     key: const ValueKey<String>('add_to_pantry_button'),
                     onPressed: selectedCount > 0 ? onAddToPantry : null,
                     icon: const Icon(Icons.add_shopping_cart),
-                    label: Text('Add to Pantry ($selectedCount)'),
+                    label: Text(
+                      '${context.tr('addToPantry')} ($selectedCount)',
+                    ),
                     style: FilledButton.styleFrom(
                       backgroundColor: Theme.of(context).colorScheme.primary,
                       padding: const EdgeInsets.symmetric(

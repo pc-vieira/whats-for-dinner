@@ -4,7 +4,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:camera/camera.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'firebase_options.dart';
+import 'services/app_localizations.dart';
+import 'services/locale_provider.dart';
 import 'camera_screen.dart';
 import 'database_screen.dart';
 import 'screens/my_foods_screen.dart';
@@ -31,13 +34,14 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final SharedPreferences prefs = await SharedPreferences.getInstance();
   final ThemeProvider themeProvider = ThemeProvider(prefs);
+  final LocaleProvider localeProvider = LocaleProvider(prefs);
 
   try {
     cameras = await availableCameras();
   } on CameraException catch (e) {
     debugPrint('Error initializing cameras: $e');
   }
-  runApp(MyApp(themeProvider: themeProvider));
+  runApp(MyApp(themeProvider: themeProvider, localeProvider: localeProvider));
 }
 
 class MyApp extends StatelessWidget {
@@ -46,6 +50,7 @@ class MyApp extends StatelessWidget {
     this.authService,
     this.firestoreService,
     required this.themeProvider,
+    this.localeProvider,
   });
   static final ThemeData _lightTheme = ThemeData(
     useMaterial3: true,
@@ -165,31 +170,53 @@ class MyApp extends StatelessWidget {
   final AuthService? authService;
   final FirestoreService? firestoreService;
   final ThemeProvider themeProvider;
+  final LocaleProvider? localeProvider;
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<ThemeProvider>.value(
-      value: themeProvider,
-      child: MaterialApp(
-        navigatorKey: navigatorKey,
-        title: "What's For Dinner",
-        debugShowCheckedModeBanner: false,
-        themeMode: themeProvider.themeMode,
-        theme: _lightTheme,
-        darkTheme: _darkTheme,
-        home: AuthWrapper(
-          key: _authWrapperKey,
-          authService: authService,
-          firestoreService: firestoreService,
+    return MultiProvider(
+      providers: <ChangeNotifierProvider<dynamic>>[
+        ChangeNotifierProvider<ThemeProvider>.value(value: themeProvider),
+        ChangeNotifierProvider<LocaleProvider>.value(
+          value: localeProvider ?? LocaleProvider.unpersisted(),
         ),
-        builder: (BuildContext context, Widget? child) {
-          return Consumer<ThemeProvider>(
-            builder: (BuildContext context, ThemeProvider tp, Widget? _) {
-              return AnimatedTheme(
-                data: tp.isDarkMode ? _darkTheme : _lightTheme,
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeInOut,
-                child: child!,
+      ],
+      child: Consumer<LocaleProvider>(
+        builder: (BuildContext context, LocaleProvider lp, Widget? _) {
+          return MaterialApp(
+            navigatorKey: navigatorKey,
+            title: "What's For Dinner",
+            debugShowCheckedModeBanner: false,
+            locale: lp.locale,
+            supportedLocales: const <Locale>[
+              Locale('en'),
+              Locale('pt'),
+              Locale('uk'),
+            ],
+            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            themeMode: themeProvider.themeMode,
+            theme: _lightTheme,
+            darkTheme: _darkTheme,
+            home: AuthWrapper(
+              key: _authWrapperKey,
+              authService: authService,
+              firestoreService: firestoreService,
+            ),
+            builder: (BuildContext context, Widget? child) {
+              return Consumer<ThemeProvider>(
+                builder: (BuildContext context, ThemeProvider tp, Widget? _) {
+                  return AnimatedTheme(
+                    data: tp.isDarkMode ? _darkTheme : _lightTheme,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeInOut,
+                    child: child!,
+                  );
+                },
               );
             },
           );
@@ -342,14 +369,14 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
               0,
               Icons.restaurant_menu_outlined,
               Icons.restaurant_menu,
-              'Home',
+              context.tr('navHome'),
               key: const ValueKey<String>('nav_home'),
             ),
             _buildNavItem(
               1,
               Icons.inventory_2_outlined,
               Icons.inventory_2,
-              'Pantry',
+              context.tr('navPantry'),
               key: const ValueKey<String>('nav_pantry'),
             ),
             // Centered Scan Button (Replaces FAB)
@@ -382,7 +409,7 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Scan',
+                      context.tr('navScan'),
                       style: TextStyle(
                         color: _currentIndex == 2
                             ? Theme.of(context).colorScheme.primary
@@ -401,14 +428,14 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
               3,
               Icons.shopping_cart_outlined,
               Icons.shopping_cart,
-              'Shop',
+              context.tr('navShop'),
               key: const ValueKey<String>('nav_shop'),
             ),
             _buildNavItem(
               4,
               Icons.person_outline,
               Icons.person,
-              'Profile',
+              context.tr('navProfile'),
               key: const ValueKey<String>('nav_profile'),
             ),
           ],
@@ -516,9 +543,9 @@ class HomeScreen extends StatelessWidget {
                   color: Colors.green,
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  'Manage your food and recipes',
-                  style: TextStyle(fontSize: 18),
+                Text(
+                  context.tr('homeSubtitle'),
+                  style: const TextStyle(fontSize: 18),
                 ),
                 const SizedBox(height: 30),
                 ElevatedButton.icon(
@@ -532,7 +559,7 @@ class HomeScreen extends StatelessWidget {
                     );
                   },
                   icon: const Icon(Icons.storage),
-                  label: const Text('View Recipes'),
+                  label: Text(context.tr('viewRecipes')),
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
@@ -546,10 +573,9 @@ class HomeScreen extends StatelessWidget {
                     );
                   },
                   icon: const Icon(Icons.fastfood),
-                  label: const Text('My Foods'),
+                  label: Text(context.tr('myFoods')),
                 ),
                 const SizedBox(height: 10),
-                // ── Scan Food (barcode scanner feature) ──────────────
                 ElevatedButton.icon(
                   key: const ValueKey<String>('scan_receipt_button'),
                   onPressed: () {
@@ -561,7 +587,7 @@ class HomeScreen extends StatelessWidget {
                     );
                   },
                   icon: const Icon(Icons.document_scanner),
-                  label: const Text('Scan Food'),
+                  label: Text(context.tr('scanFood')),
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
@@ -581,7 +607,7 @@ class HomeScreen extends StatelessWidget {
                     Icons.access_time_filled,
                     color: Colors.orange,
                   ),
-                  label: const Text('Expiration Tracker'),
+                  label: Text(context.tr('expirationTracker')),
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
@@ -598,7 +624,7 @@ class HomeScreen extends StatelessWidget {
                     );
                   },
                   icon: const Icon(Icons.psychology, color: Colors.green),
-                  label: const Text('Intelligent Recipe Finder'),
+                  label: Text(context.tr('intelligentFinder')),
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
@@ -612,7 +638,7 @@ class HomeScreen extends StatelessWidget {
                     );
                   },
                   icon: const Icon(Icons.settings),
-                  label: const Text('Preferences'),
+                  label: Text(context.tr('preferences')),
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
@@ -622,6 +648,16 @@ class HomeScreen extends StatelessWidget {
                   ),
                   onPressed: () async {
                     final FirestoreService firestore = FirestoreService();
+                    final bool hasData = await firestore.hasRecipes();
+                    if (hasData) {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(context.tr('dbAlreadyHasRecipes')),
+                        ),
+                      );
+                      return;
+                    }
                     try {
                       // Clear existing recipes to allow for updates to sample data
                       await firestore.clearAllRecipes();
@@ -631,11 +667,7 @@ class HomeScreen extends StatelessWidget {
                       await firestore.addRecipes(recipes);
                       if (!context.mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Database populated with intelligent data!',
-                          ),
-                        ),
+                        SnackBar(content: Text(context.tr('dbPopulated'))),
                       );
                     } catch (e) {
                       if (!context.mounted) return;
@@ -647,7 +679,7 @@ class HomeScreen extends StatelessWidget {
                     }
                   },
                   icon: const Icon(Icons.data_saver_on, color: Colors.orange),
-                  label: const Text('Initialize Samples'),
+                  label: Text(context.tr('initializeSamples')),
                 ),
                 const SizedBox(height: 10),
                 ElevatedButton.icon(
@@ -671,7 +703,7 @@ class HomeScreen extends StatelessWidget {
                     }
                   },
                   icon: const Icon(Icons.camera_alt),
-                  label: const Text('Open Camera'),
+                  label: Text(context.tr('openCamera')),
                 ),
               ],
             ),

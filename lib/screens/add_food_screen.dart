@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../camera_screen.dart';
 import '../models/food.dart';
+import '../services/app_localizations.dart';
 import '../services/camera_service.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
@@ -157,9 +158,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     final String? userId = _authService.currentUser?.uid;
     if (userId == null) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please sign in to save food')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.tr('pleaseSignIn'))));
       }
       return;
     }
@@ -190,7 +191,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         if (foodId == null) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Error: food ID is missing')),
+              SnackBar(content: Text(context.tr('foodIdMissing'))),
             );
           }
           setState(() {
@@ -223,7 +224,11 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.foodToEdit != null ? 'Edit Food' : 'Add New Food'),
+        title: Text(
+          widget.foodToEdit != null
+              ? context.tr('editFood')
+              : context.tr('addNewFood'),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -237,14 +242,14 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               TextFormField(
                 key: const ValueKey<String>('food_name_field'),
                 controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Food Name',
-                  hintText: 'Enter the name of the food',
-                  prefixIcon: Icon(Icons.restaurant),
+                decoration: InputDecoration(
+                  labelText: context.tr('foodName'),
+                  hintText: context.tr('foodNameHint'),
+                  prefixIcon: const Icon(Icons.restaurant),
                 ),
                 validator: (String? value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please enter a food name';
+                    return context.tr('foodNameRequired');
                   }
                   return null;
                 },
@@ -259,13 +264,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Quantity',
-                        prefixIcon: Icon(Icons.numbers),
+                      decoration: InputDecoration(
+                        labelText: context.tr('quantity'),
+                        prefixIcon: const Icon(Icons.numbers),
                       ),
                       validator: (String? value) {
                         if (value == null || double.tryParse(value) == null) {
-                          return 'Invalid number';
+                          return context.tr('invalidNumber');
                         }
                         return null;
                       },
@@ -276,12 +281,15 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                     flex: 2,
                     child: DropdownButtonFormField<String>(
                       key: const ValueKey<String>('unit_dropdown'),
+                      isExpanded: true,
                       initialValue: _selectedUnit,
-                      decoration: const InputDecoration(labelText: 'Unit'),
+                      decoration: InputDecoration(
+                        labelText: context.tr('unit'),
+                      ),
                       items: _units.map((String unit) {
                         return DropdownMenuItem<String>(
                           value: unit,
-                          child: Text(unit),
+                          child: Text(context.tr(unit)),
                         );
                       }).toList(),
                       onChanged: (String? value) {
@@ -304,22 +312,27 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Min Threshold',
-                        prefixIcon: Icon(Icons.notifications_active_outlined),
-                        hintText: 'Auto-refill limit',
+                      decoration: InputDecoration(
+                        labelText: context.tr('minThreshold'),
+                        prefixIcon: const Icon(
+                          Icons.notifications_active_outlined,
+                        ),
+                        hintText: context.tr('autoRefillLimit'),
                       ),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: _selectedCategory,
-                      decoration: const InputDecoration(labelText: 'Category'),
+                      decoration: InputDecoration(
+                        labelText: context.tr('category'),
+                      ),
                       items: _categories.map((String cat) {
                         return DropdownMenuItem<String>(
                           value: cat,
-                          child: Text(cat),
+                          child: Text(context.tr(cat)),
                         );
                       }).toList(),
                       onChanged: (String? value) {
@@ -337,13 +350,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               InkWell(
                 onTap: _selectExpirationDate,
                 child: InputDecorator(
-                  decoration: const InputDecoration(
-                    labelText: 'Expiration Date (Optional)',
-                    prefixIcon: Icon(Icons.calendar_today),
+                  decoration: InputDecoration(
+                    labelText: context.tr('expirationDateOptional'),
+                    prefixIcon: const Icon(Icons.calendar_today),
                   ),
                   child: Text(
                     _expirationDate == null
-                        ? 'No date selected'
+                        ? context.tr('noDateSelected')
                         : '${_expirationDate!.year}-${_expirationDate!.month.toString().padLeft(2, '0')}-${_expirationDate!.day.toString().padLeft(2, '0')}',
                     style: TextStyle(
                       color: _expirationDate == null
@@ -357,10 +370,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               TextFormField(
                 key: const ValueKey<String>('food_description_field'),
                 controller: _descriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'Description',
-                  hintText: 'Describe the meal',
-                  prefixIcon: Icon(Icons.description),
+                decoration: InputDecoration(
+                  labelText: context.tr('description'),
+                  hintText: context.tr('describeMeal'),
+                  prefixIcon: const Icon(Icons.description),
                 ),
                 maxLines: 3,
               ),
@@ -375,7 +388,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.save),
-                label: Text(_isSaving ? 'Saving...' : 'Save Food'),
+                label: Text(
+                  _isSaving ? context.tr('saving') : context.tr('saveFood'),
+                ),
               ),
             ],
           ),
@@ -390,9 +405,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const Text(
-          'Photo',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        Text(
+          context.tr('photo'),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         GestureDetector(
@@ -415,14 +430,18 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                           )
                         : Image.file(File(_photoPath!), fit: BoxFit.cover),
                   )
-                : const Column(
+                : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
-                      Icon(Icons.camera_alt, size: 48, color: Colors.grey),
-                      SizedBox(height: 8),
+                      const Icon(
+                        Icons.camera_alt,
+                        size: 48,
+                        color: Colors.grey,
+                      ),
+                      const SizedBox(height: 8),
                       Text(
-                        'Tap to take a photo',
-                        style: TextStyle(color: Colors.grey),
+                        context.tr('tapToTakePhoto'),
+                        style: const TextStyle(color: Colors.grey),
                       ),
                     ],
                   ),
@@ -435,14 +454,14 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               key: const ValueKey<String>('take_photo_button'),
               onPressed: _takePhoto,
               icon: const Icon(Icons.camera_alt),
-              label: const Text('Take Photo'),
+              label: Text(context.tr('takePhoto')),
             ),
             const SizedBox(width: 8),
             ElevatedButton.icon(
               key: const ValueKey<String>('gallery_button'),
               onPressed: _pickFromGallery,
               icon: const Icon(Icons.photo_library),
-              label: const Text('Gallery'),
+              label: Text(context.tr('gallery')),
             ),
           ],
         ),
