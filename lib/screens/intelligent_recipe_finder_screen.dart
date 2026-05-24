@@ -35,6 +35,7 @@ class _IntelligentRecipeFinderScreenState
   final TextEditingController _searchController = TextEditingController();
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _foodsSubscription;
   StreamSubscription<List<String>>? _allergiesSubscription;
+  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _recipesSubscription;
 
   @override
   void initState() {
@@ -50,6 +51,9 @@ class _IntelligentRecipeFinderScreenState
       });
       _allergiesSubscription = _firestoreService
           .getUserAllergiesStream(userId)
+          .listen((_) => _loadSuggestions());
+      _recipesSubscription = _firestoreService
+          .recipesStream()
           .listen((_) => _loadSuggestions());
     }
   }
@@ -142,6 +146,7 @@ class _IntelligentRecipeFinderScreenState
   void dispose() {
     _foodsSubscription?.cancel();
     _allergiesSubscription?.cancel();
+    _recipesSubscription?.cancel();
     _searchController.dispose();
     super.dispose();
   }

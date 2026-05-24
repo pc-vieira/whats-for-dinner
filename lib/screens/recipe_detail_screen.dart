@@ -176,10 +176,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     try {
       await _firestoreService.addReview(recipeId, reviewData);
       if (mounted) {
-        setState(() {
-          _selectedRating = 0;
-          _commentController.clear();
-        });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Review saved successfully!')),
         );
