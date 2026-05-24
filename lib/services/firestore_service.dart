@@ -443,4 +443,129 @@ class FirestoreService {
 
     return expiringFoods;
   }
+
+  /// Deducts ingredient quantities from the pantry when a user starts cooking.
+  /// Returns a list of result maps for each deduction with keys:
+  ///   name, deductedQty, unit, nowEmpty, addedToShoppingList
+  Future<List<Map<String, dynamic>>> startCooking(
+    String userId,
+    List<Map<String, dynamic>> deductions,
+  ) async {
+    final List<Map<String, dynamic>> results = <Map<String, dynamic>>[];
+
+    // Check auto-refill preference
+    final DocumentSnapshot<Map<String, dynamic>> userDoc = await _db
+        .collection('users')
+        .doc(userId)
+        .get();
+    final bool autoRefill = userDoc.data()?['autoRefill'] as bool? ?? false;
+
+    for (final Map<String, dynamic> deduction in deductions) {
+      final String name = (deduction['name'] as String? ?? '').trim();
+      final double deductQty =
+          (deduction['quantity'] as num?)?.toDouble() ?? 0.0;
+      final String unit = deduction['unit'] as String? ?? '';
+
+      if (name.isEmpty || deductQty <= 0) continue;
+
+      // Find pantry document(s) matching this ingredient name
+      final QuerySnapshot<Map<String, dynamic>> matches = await _userFoods(
+        userId,
+      ).where('name', isEqualTo: name).limit(1).get();
+
+      if (matches.docs.isEmpty) {
+        // Try case-insensitive fallback: fetch all and match
+        final QuerySnapshot<Map<String, dynamic>> allFoods = await _userFoods(
+          userId,
+        ).get();
+        QueryDocumentSnapshot<Map<String, dynamic>>? match;
+        for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+            in allFoods.docs) {
+          final String docName = (doc.data()['name'] as String? ?? '')
+              .trim()
+              .toLowerCase();
+          final String nameLower = name.toLowerCase();
+          if (docName.contains(nameLower) || nameLower.contains(docName)) {
+            match = doc;
+            break;
+          }
+        }
+
+        if (match == null) {
+          // Missing ingredient — skip
+          continue;
+        }
+
+        final double currentQty =
+            (match.data()['quantity'] as num?)?.toDouble() ?? 0.0;
+        final double remaining = currentQty - deductQty;
+        final bool nowEmpty = remaining <= 0;
+
+        if (nowEmpty) {
+          await match.reference.delete();
+        } else {
+          await match.reference.update(<String, dynamic>{
+            'quantity': remaining,
+          });
+        }
+
+        bool addedToShoppingList = false;
+        if (nowEmpty && autoRefill) {
+          await addToShoppingList(userId, <String, dynamic>{
+            'name': name,
+            'category': match.data()['category'] ?? 'General',
+            'quantity': deductQty,
+            'unit': unit,
+            'status': 'Auto-Refill',
+            'addedAt': FieldValue.serverTimestamp(),
+          });
+          addedToShoppingList = true;
+        }
+
+        results.add(<String, dynamic>{
+          'name': name,
+          'deductedQty': deductQty,
+          'unit': unit,
+          'nowEmpty': nowEmpty,
+          'addedToShoppingList': addedToShoppingList,
+        });
+      } else {
+        final QueryDocumentSnapshot<Map<String, dynamic>> doc =
+            matches.docs.first;
+        final double currentQty =
+            (doc.data()['quantity'] as num?)?.toDouble() ?? 0.0;
+        final double remaining = currentQty - deductQty;
+        final bool nowEmpty = remaining <= 0;
+
+        if (nowEmpty) {
+          await doc.reference.delete();
+        } else {
+          await doc.reference.update(<String, dynamic>{'quantity': remaining});
+        }
+
+        bool addedToShoppingList = false;
+        if (nowEmpty && autoRefill) {
+          await addToShoppingList(userId, <String, dynamic>{
+            'name': name,
+            'category': doc.data()['category'] ?? 'General',
+            'quantity': deductQty,
+            'unit': unit,
+            'status': 'Auto-Refill',
+            'addedAt': FieldValue.serverTimestamp(),
+          });
+          addedToShoppingList = true;
+        }
+
+        results.add(<String, dynamic>{
+          'name': name,
+          'deductedQty': deductQty,
+          'unit': unit,
+          'nowEmpty': nowEmpty,
+          'addedToShoppingList': addedToShoppingList,
+        });
+      }
+    }
+
+    return results;
+  }
 }

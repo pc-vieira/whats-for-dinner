@@ -290,6 +290,14 @@ class Translations {
         '{count} items in your pantry will expire within the next {days} days.',
     'viewAll': 'View All',
     'findRecipes': 'Find Recipes',
+    'cookingInstructions': 'Cooking Instructions',
+    'ingredientsDeducted':
+        'Ingredients have been deducted from your digital pantry',
+    'noInstructionsAvailable': 'No instructions available for this recipe.',
+    'step': 'Step',
+    'cannotStartMissing':
+        'You cannot start a recipe with missing ingredients. Please add the missing items to your shopping list.',
+    'addMissingItems': 'Add Missing Items',
   };
 
   static const Map<String, String> _pt = <String, String>{
@@ -576,6 +584,14 @@ class Translations {
         '{count} itens na sua despensa expirarão nos próximos {days} dias.',
     'viewAll': 'Ver Tudo',
     'findRecipes': 'Encontrar Receitas',
+    'cookingInstructions': 'Instruções de Preparação',
+    'ingredientsDeducted':
+        'Os ingredientes foram deduzidos da sua despensa digital',
+    'noInstructionsAvailable': 'Sem instruções disponíveis para esta receita.',
+    'step': 'Passo',
+    'cannotStartMissing':
+        'Não pode começar uma receita com ingredientes em falta. Por favor, adicione os itens em falta à sua lista de compras.',
+    'addMissingItems': 'Adicionar Itens em Falta',
   };
 
   static const Map<String, String> _uk = <String, String>{
@@ -860,5 +876,12 @@ class Translations {
         '{count} продуктів у вашій коморі закінчаться протягом наступних {days} днів.',
     'viewAll': 'Переглянути все',
     'findRecipes': 'Знайти рецепти',
+    'cookingInstructions': 'Інструкції з приготування',
+    'ingredientsDeducted': 'Інгредієнти було списано з вашої цифрової комори',
+    'noInstructionsAvailable': 'Для цього рецепту немає інструкцій.',
+    'step': 'Крок',
+    'cannotStartMissing':
+        'Ви не можете почати готувати рецепт з відсутніми інгредієнтами. Будь ласка, додайте відсутні продукти до списку покупок.',
+    'addMissingItems': 'Додати відсутні',
   };
 }

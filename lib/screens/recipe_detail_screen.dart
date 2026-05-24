@@ -6,6 +6,7 @@ import '../services/auth_service.dart';
 import '../services/ingredient_scaler.dart';
 import '../logic/recipe_engine.dart';
 import '../services/app_localizations.dart';
+import 'cooking_started_screen.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   const RecipeDetailScreen({
@@ -35,6 +36,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   bool _hasInitializedReviewForm = false;
   Map<String, dynamic>? _analyzedRecipe;
   bool _isAnalyzing = false;
+  bool _isCooking = false;
 
   @override
   void initState() {
@@ -516,6 +518,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               }, childCount: allIngredients.length),
             ),
           ),
+          // Start Cooking Button
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            sliver: SliverToBoxAdapter(
+              child: _buildStartCookingButton(allIngredients),
+            ),
+          ),
           SliverPadding(
             padding: const EdgeInsets.all(16),
             sliver: SliverToBoxAdapter(child: _buildCommunityReviewsSection()),
@@ -523,6 +532,194 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildStartCookingButton(List<Map<String, dynamic>> allIngredients) {
+    final bool canCook =
+        !_isAnalyzing &&
+        _analyzedRecipe != null &&
+        (((_analyzedRecipe!['matchingIngredients'] as List<dynamic>?)
+                    ?.isNotEmpty ??
+                false) ||
+            ((_analyzedRecipe!['lowQuantityIngredients'] as List<dynamic>?)
+                    ?.isNotEmpty ??
+                false));
+
+    return Column(
+      children: <Widget>[
+        const SizedBox(height: 8),
+        SizedBox(
+          width: double.infinity,
+          height: 56,
+          child: ElevatedButton.icon(
+            onPressed: canCook && !_isCooking
+                ? () => _startCooking(allIngredients)
+                : null,
+            icon: _isCooking
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.restaurant_menu, size: 22),
+            label: Text(
+              context.tr('startCooking'),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              foregroundColor: Colors.black,
+              disabledBackgroundColor: Colors.grey.shade700,
+              disabledForegroundColor: Colors.grey.shade500,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              elevation: 0,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          context.tr('pantryDeduction'),
+          style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+        ),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+
+  Future<void> _startCooking(List<Map<String, dynamic>> allIngredients) async {
+    final String? userId = _authService.currentUser?.uid;
+    if (userId == null) return;
+
+    setState(() {
+      _isCooking = true;
+    });
+
+    try {
+      // Build deductions from matching + low quantity ingredients (scaled)
+      final List<Map<String, dynamic>> matching =
+          List<Map<String, dynamic>>.from(
+            _analyzedRecipe?['matchingIngredients'] ?? <dynamic>[],
+          );
+      final List<Map<String, dynamic>> low = List<Map<String, dynamic>>.from(
+        _analyzedRecipe?['lowQuantityIngredients'] ?? <dynamic>[],
+      );
+      final List<Map<String, dynamic>> missing =
+          List<Map<String, dynamic>>.from(
+            _analyzedRecipe?['missingIngredients'] ?? <dynamic>[],
+          );
+
+      if (missing.isNotEmpty) {
+        if (mounted) {
+          setState(() {
+            _isCooking = false;
+          });
+          showDialog<void>(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                title: Text(context.tr('error')),
+                content: Text(context.tr('cannotStartMissing')),
+                actions: <Widget>[
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(context.tr('cancel')),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      _addAllMissingToShoppingList(missing);
+                    },
+                    child: Text(context.tr('addMissingItems')),
+                  ),
+                ],
+              );
+            },
+          );
+        }
+        return;
+      }
+
+      final List<Map<String, dynamic>> deductions = <Map<String, dynamic>>[];
+      for (final Map<String, dynamic> ing in <Map<String, dynamic>>[
+        ...matching,
+        ...low,
+      ]) {
+        final String name = (ing['name'] ?? '').toString();
+        final String originalQty = (ing['quantity'] ?? '0').toString();
+        final String unit = (ing['unit'] ?? '').toString();
+        final String scaledQty = IngredientScaler.scaleQuantity(
+          originalQty,
+          _numGuests,
+        );
+        double qty = double.tryParse(scaledQty) ?? 0.0;
+        if (qty <= 0.0) qty = 1.0; // Default to 1 if quantity is unknown
+
+        if (name.isNotEmpty) {
+          deductions.add(<String, dynamic>{
+            'name': name,
+            'quantity': qty,
+            'unit': unit,
+          });
+        }
+      }
+
+      final List<Map<String, dynamic>> results = await _firestoreService
+          .startCooking(userId, deductions);
+
+      // Extract instructions from recipe
+      final List<String> instructions = <String>[];
+      final dynamic rawInstructions =
+          widget.recipe['instructions'] ?? widget.recipe['description'];
+      if (rawInstructions is List) {
+        for (final dynamic step in rawInstructions) {
+          instructions.add(step.toString());
+        }
+      } else if (rawInstructions is String && rawInstructions.isNotEmpty) {
+        // If it's a long string, maybe split by sentences or just show as one step
+        if (rawInstructions.contains('\n')) {
+          instructions.addAll(
+            rawInstructions
+                .split('\n')
+                .where((String s) => s.trim().isNotEmpty),
+          );
+        } else {
+          instructions.add(rawInstructions);
+        }
+      }
+
+      if (mounted) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) => CookingStartedScreen(
+              recipeName: widget.recipe['title'] ?? '',
+              deductionResults: results,
+              missingIngredients: missing,
+              instructions: instructions,
+            ),
+          ),
+        );
+
+        // Re-analyze pantry after returning since quantities changed
+        _performAnalysis();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error: $e')));
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isCooking = false;
+        });
+      }
+    }
   }
 
   Widget _buildImagePlaceholder() {
