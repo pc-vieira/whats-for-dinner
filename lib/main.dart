@@ -320,7 +320,10 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
         title: 'Shopping List',
         icon: Icons.shopping_cart,
       ),
-      ProfileScreen(authService: widget.authService),
+      ProfileScreen(
+        authService: widget.authService,
+        firestoreService: widget.firestoreService,
+      ),
     ];
   }
 

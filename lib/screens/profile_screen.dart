@@ -9,16 +9,36 @@ import '../services/auth_service.dart';
 import '../services/theme_provider.dart';
 import 'preferences_screen.dart';
 import 'edit_profile_screen.dart';
+import '../services/firestore_service.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key, this.authService});
+  const ProfileScreen({super.key, this.authService, this.firestoreService});
   final AuthService? authService;
+  final FirestoreService? firestoreService;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  Future<String?> _loadAvatarPhoto(User user) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? photoURL = prefs.getString('profile_pic_${user.uid}');
+    if (photoURL == null) {
+      try {
+        final Map<String, dynamic>? profile = await widget.firestoreService
+            ?.getUserProfile(user.uid);
+        if (profile != null && profile['photoURL'] != null) {
+          photoURL = profile['photoURL'] as String;
+          await prefs.setString('profile_pic_${user.uid}', photoURL);
+        }
+      } catch (e) {
+        debugPrint('Failed to load profile picture from database: $e');
+      }
+    }
+    return photoURL ?? user.photoURL;
+  }
+
   Widget _buildAvatar(User? user, ColorScheme colorScheme) {
     if (user == null) {
       return Container(
@@ -29,22 +49,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
           shape: BoxShape.circle,
           border: Border.all(color: colorScheme.primary, width: 2),
         ),
-        child: ClipOval(child: Icon(Icons.person, size: 60, color: colorScheme.primary)),
+        child: ClipOval(
+          child: Icon(Icons.person, size: 60, color: colorScheme.primary),
+        ),
       );
     }
 
-    return FutureBuilder<SharedPreferences>(
-      future: SharedPreferences.getInstance(),
-      builder: (BuildContext context, AsyncSnapshot<SharedPreferences> snapshot) {
+    return FutureBuilder<String?>(
+      future: _loadAvatarPhoto(user),
+      builder: (BuildContext context, AsyncSnapshot<String?> snapshot) {
         Widget avatarContent;
-        String? photoURL = user.photoURL;
-
-        if (snapshot.hasData) {
-          final localPhoto = snapshot.data!.getString('profile_pic_${user.uid}');
-          if (localPhoto != null && localPhoto.isNotEmpty) {
-            photoURL = localPhoto;
-          }
-        }
+        final String? photoURL = snapshot.data;
 
         if (photoURL != null && photoURL.isNotEmpty) {
           if (photoURL.startsWith('data:image')) {
@@ -55,7 +70,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               width: double.infinity,
               height: double.infinity,
             );
-          } else if (photoURL.startsWith('http') || photoURL.startsWith('blob:')) {
+          } else if (photoURL.startsWith('http') ||
+              photoURL.startsWith('blob:')) {
             avatarContent = Image.network(
               photoURL,
               fit: BoxFit.cover,
@@ -63,11 +79,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               height: double.infinity,
             );
           } else if (kIsWeb) {
-            avatarContent = Image.network(
-              photoURL,
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
+            avatarContent = Icon(
+              Icons.person,
+              size: 60,
+              color: colorScheme.primary,
             );
           } else {
             avatarContent = Image.file(
@@ -78,7 +93,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             );
           }
         } else {
-          avatarContent = Icon(Icons.person, size: 60, color: colorScheme.primary);
+          avatarContent = Icon(
+            Icons.person,
+            size: 60,
+            color: colorScheme.primary,
+          );
         }
 
         return Container(
@@ -97,7 +116,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final AuthService effectiveAuthService = widget.authService ?? AuthService();
+    final AuthService effectiveAuthService =
+        widget.authService ?? AuthService();
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -119,8 +139,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               stream: effectiveAuthService.authStateChanges,
               builder: (BuildContext context, AsyncSnapshot<User?> snapshot) {
                 // Also get current user as fallback since authStateChanges might not fire immediately
-                final User? user = snapshot.data ?? effectiveAuthService.currentUser;
-                final String displayName = user?.displayName != null && user!.displayName!.isNotEmpty
+                final User? user =
+                    snapshot.data ?? effectiveAuthService.currentUser;
+                final String displayName =
+                    user?.displayName != null && user!.displayName!.isNotEmpty
                     ? user.displayName!
                     : (user?.email ?? 'User Email');
 
@@ -136,43 +158,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.green.withAlpha(30),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Text(
-                          'Premium Member',
-                          style: TextStyle(
-                            color: Colors.green,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                 );
-              }
+              },
             ),
             const SizedBox(height: 48),
 
             // Settings Sections
             _buildSection(context, 'Account Settings', <Widget>[
               _buildListTile(
-                context, 
-                Icons.person_outline, 
+                context,
+                Icons.person_outline,
                 'Edit Profile',
                 onTap: () async {
                   final dynamic updated = await Navigator.push(
                     context,
                     MaterialPageRoute<dynamic>(
-                      builder: (BuildContext context) => EditProfileScreen(authService: effectiveAuthService),
+                      builder: (BuildContext context) => EditProfileScreen(
+                        authService: effectiveAuthService,
+                        firestoreService:
+                            widget.firestoreService ?? FirestoreService(),
+                      ),
                     ),
                   );
                   if (updated == true && mounted) {

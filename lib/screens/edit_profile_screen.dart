@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -7,11 +8,17 @@ import 'package:camera/camera.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
 import '../services/camera_service.dart';
+import '../services/firestore_service.dart';
 import '../camera_screen.dart';
 
 class EditProfileScreen extends StatefulWidget {
-  const EditProfileScreen({super.key, required this.authService});
+  const EditProfileScreen({
+    super.key,
+    required this.authService,
+    required this.firestoreService,
+  });
   final AuthService authService;
+  final FirestoreService firestoreService;
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -35,8 +42,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _loadLocalPhoto(String uid) async {
-    final prefs = await SharedPreferences.getInstance();
-    final localPhoto = prefs.getString('profile_pic_$uid');
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? localPhoto = prefs.getString('profile_pic_$uid');
+    if (localPhoto == null) {
+      try {
+        final Map<String, dynamic>? profile = await widget.firestoreService
+            .getUserProfile(uid);
+        if (profile != null && profile['photoURL'] != null) {
+          localPhoto = profile['photoURL'] as String;
+          await prefs.setString('profile_pic_$uid', localPhoto);
+        }
+      } catch (e) {
+        debugPrint('Failed to load profile picture from database: $e');
+      }
+    }
     if (mounted) {
       setState(() {
         _photoURL = localPhoto ?? widget.authService.currentUser?.photoURL;
@@ -66,15 +85,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
 
       if (path != null) {
+        if (!path.startsWith('data:image')) {
+          final XFile file = XFile(path);
+          final Uint8List bytes = await file.readAsBytes();
+          final String base64Str = base64Encode(bytes);
+          path = 'data:image/png;base64,$base64Str';
+        }
         setState(() {
           _photoURL = path;
         });
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to pick image: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to pick image: $e')));
       }
     }
   }
@@ -115,19 +140,26 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     });
 
     try {
-      final user = widget.authService.currentUser;
+      final User? user = widget.authService.currentUser;
       if (user != null) {
         // If the photo URL is a massive data URL (Base64), save it locally instead to prevent Firebase limits
         String? firebasePhotoUrl = _photoURL;
         if (_photoURL != null && _photoURL!.length > 1000) {
-          final prefs = await SharedPreferences.getInstance();
+          final SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString('profile_pic_${user.uid}', _photoURL!);
           firebasePhotoUrl = null; // Do not send large string to Firebase
         } else if (_photoURL != null) {
-          final prefs = await SharedPreferences.getInstance();
+          final SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString('profile_pic_${user.uid}', _photoURL!);
         }
-        
+
+        // Update database with display name and photoURL
+        await widget.firestoreService.updateUserProfile(
+          user.uid,
+          displayName: _nameController.text.trim(),
+          photoURL: _photoURL,
+        );
+
         await widget.authService.updateProfile(
           displayName: _nameController.text.trim(),
           photoURL: firebasePhotoUrl,
@@ -142,9 +174,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to update profile: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to update profile: $e')));
       }
     } finally {
       if (mounted) {
@@ -169,7 +201,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           width: double.infinity,
           height: double.infinity,
         );
-      } else if (_photoURL!.startsWith('http') || _photoURL!.startsWith('blob:')) {
+      } else if (_photoURL!.startsWith('http') ||
+          _photoURL!.startsWith('blob:')) {
         avatarContent = Image.network(
           _photoURL!,
           fit: BoxFit.cover,
@@ -177,11 +210,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           height: double.infinity,
         );
       } else if (kIsWeb) {
-        avatarContent = Image.network(
-          _photoURL!,
-          fit: BoxFit.cover,
-          width: double.infinity,
-          height: double.infinity,
+        avatarContent = Icon(
+          Icons.person,
+          size: 60,
+          color: colorScheme.primary,
         );
       } else {
         avatarContent = Image.file(
@@ -231,9 +263,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Edit Profile'),
-      ),
+      appBar: AppBar(title: const Text('Edit Profile')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
@@ -270,7 +300,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       : const Text(
                           'Save Changes',
                           style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold),
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                 ),
               ),

@@ -28,6 +28,32 @@ class FirestoreService {
     }, SetOptions(merge: true));
   }
 
+  Future<void> updateUserProfile(
+    String userId, {
+    String? displayName,
+    String? photoURL,
+  }) {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    if (displayName != null) {
+      data['displayName'] = displayName;
+    }
+    if (photoURL != null) {
+      data['photoURL'] = photoURL;
+    }
+    return _db
+        .collection('users')
+        .doc(userId)
+        .set(data, SetOptions(merge: true));
+  }
+
+  Future<Map<String, dynamic>?> getUserProfile(String userId) async {
+    final DocumentSnapshot<Map<String, dynamic>> snapshot = await _db
+        .collection('users')
+        .doc(userId)
+        .get();
+    return snapshot.data();
+  }
+
   CollectionReference<Map<String, dynamic>> get recipes {
     return _db.collection('recipes');
   }

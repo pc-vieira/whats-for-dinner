@@ -816,71 +816,78 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
     return FutureBuilder<SharedPreferences>(
       future: SharedPreferences.getInstance(),
-      builder: (BuildContext context, AsyncSnapshot<SharedPreferences> snapshot) {
-        String? photoURL = reviewPhotoURL;
+      builder:
+          (BuildContext context, AsyncSnapshot<SharedPreferences> snapshot) {
+            String? photoURL = reviewPhotoURL;
 
-        if (reviewUserId == currentUserId && snapshot.hasData) {
-          final localPhoto = snapshot.data!.getString('profile_pic_$currentUserId');
-          if (localPhoto != null && localPhoto.isNotEmpty) {
-            photoURL = localPhoto;
-          }
-        }
+            if (reviewUserId == currentUserId && snapshot.hasData) {
+              final String? localPhoto = snapshot.data!.getString(
+                'profile_pic_$currentUserId',
+              );
+              if (localPhoto != null && localPhoto.isNotEmpty) {
+                photoURL = localPhoto;
+              }
+            }
 
-        Widget avatarContent;
-        if (photoURL != null && photoURL.isNotEmpty) {
-          if (photoURL.startsWith('data:image')) {
-            final String base64String = photoURL.split(',').last;
-            avatarContent = Image.memory(
-              base64Decode(base64String),
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-            );
-          } else if (photoURL.startsWith('http') || photoURL.startsWith('blob:')) {
-            avatarContent = Image.network(
-              photoURL,
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-            );
-          } else if (kIsWeb) {
-            avatarContent = Image.network(
-              photoURL,
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-            );
-          } else {
-            avatarContent = Image.file(
-              File(photoURL),
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-            );
-          }
-        } else {
-          avatarContent = Center(
-            child: Text(
-              avatarText,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.black,
+            Widget avatarContent;
+            if (photoURL != null && photoURL.isNotEmpty) {
+              if (photoURL.startsWith('data:image')) {
+                final String base64String = photoURL.split(',').last;
+                avatarContent = Image.memory(
+                  base64Decode(base64String),
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                );
+              } else if (photoURL.startsWith('http') ||
+                  photoURL.startsWith('blob:')) {
+                avatarContent = Image.network(
+                  photoURL,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                );
+              } else if (kIsWeb) {
+                avatarContent = Center(
+                  child: Text(
+                    avatarText,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                );
+              } else {
+                avatarContent = Image.file(
+                  File(photoURL),
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                );
+              }
+            } else {
+              avatarContent = Center(
+                child: Text(
+                  avatarText,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+              );
+            }
+
+            return Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+                shape: BoxShape.circle,
               ),
-            ),
-          );
-        }
-
-        return Container(
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary,
-            shape: BoxShape.circle,
-          ),
-          child: ClipOval(child: avatarContent),
-        );
-      },
+              child: ClipOval(child: avatarContent),
+            );
+          },
     );
   }
 

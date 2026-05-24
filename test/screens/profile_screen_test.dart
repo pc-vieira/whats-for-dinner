@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:whats_for_dinner/screens/profile_screen.dart';
 
 import 'package:whats_for_dinner/services/theme_provider.dart';
@@ -25,6 +26,12 @@ void main() {
 
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
     when(() => mockUser.email).thenReturn('test@example.com');
+    when(() => mockUser.uid).thenReturn('test_uid');
+    when(() => mockUser.photoURL).thenReturn(null);
+    when(() => mockUser.displayName).thenReturn(null);
+    when(
+      () => mockAuthService.authStateChanges,
+    ).thenAnswer((_) => Stream<User?>.value(mockUser));
   });
 
   Widget createWidgetUnderTest() {
