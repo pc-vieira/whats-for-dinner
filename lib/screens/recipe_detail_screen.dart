@@ -138,9 +138,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
   Future<void> _submitReview() async {
     if (_selectedRating == 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.tr('pleaseSelectRating'))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.tr('pleaseSelectRating'))));
       return;
     }
 
@@ -149,7 +149,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final dynamic recipeId = widget.recipe['id'];
     if (recipeId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Cannot review a recipe without an ID.')),
+        const SnackBar(content: Text('Cannot review a recipe without an ID.')),
       );
       // Note: not translated — unreachable in normal flow, ID always present
       return;
@@ -186,10 +186,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content:
-                Text('${context.tr('failedToSubmitReview')}: $e'),
-          ),
+          SnackBar(content: Text('${context.tr('failedToSubmitReview')}: $e')),
         );
       }
     } finally {
@@ -896,64 +893,69 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                             child: GestureDetector(
                               onTapUp: (TapUpDetails details) {
                                 _updateRatingFromPosition(
-                                    details.localPosition.dx);
+                                  details.localPosition.dx,
+                                );
                               },
                               onPanStart: (DragStartDetails details) {
                                 _updateRatingFromPosition(
-                                    details.localPosition.dx);
+                                  details.localPosition.dx,
+                                );
                               },
                               onPanUpdate: (DragUpdateDetails details) {
                                 _updateRatingFromPosition(
-                                    details.localPosition.dx);
+                                  details.localPosition.dx,
+                                );
                               },
                               child: LayoutBuilder(
-                                builder: (
-                                  BuildContext context,
-                                  BoxConstraints constraints,
-                                ) {
-                                  final double starSize =
-                                      ((constraints.maxWidth - 6 - 30) / 5)
-                                          .clamp(16.0, 30.0);
-                                  return Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: <Widget>[
-                                      Row(
-                                        key: _starRowKey,
-                                        children: List<Widget>.generate(
-                                            5, (int index) {
-                                          return Icon(
-                                            _selectedRating > index &&
-                                                    _selectedRating <
-                                                        index + 1
-                                                ? Icons.star_half
-                                                : (_selectedRating >=
-                                                        index + 1
-                                                    ? Icons.star
-                                                    : Icons.star_border),
-                                            color: _selectedRating > index
-                                                ? Colors.amber
-                                                : Colors.grey,
-                                            size: starSize,
-                                          );
-                                        }),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        _selectedRating > 0
-                                            ? _selectedRating
-                                                .toStringAsFixed(1)
-                                            : '',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                          color: _selectedRating > 0
-                                              ? Colors.amber.shade700
-                                              : Colors.grey,
-                                        ),
-                                      ),
-                                    ],
-                                  );
-                                },
+                                builder:
+                                    (
+                                      BuildContext context,
+                                      BoxConstraints constraints,
+                                    ) {
+                                      final double starSize =
+                                          ((constraints.maxWidth - 6 - 30) / 5)
+                                              .clamp(16.0, 30.0);
+                                      return Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: <Widget>[
+                                          Row(
+                                            key: _starRowKey,
+                                            children: List<Widget>.generate(5, (
+                                              int index,
+                                            ) {
+                                              return Icon(
+                                                _selectedRating > index &&
+                                                        _selectedRating <
+                                                            index + 1
+                                                    ? Icons.star_half
+                                                    : (_selectedRating >=
+                                                              index + 1
+                                                          ? Icons.star
+                                                          : Icons.star_border),
+                                                color: _selectedRating > index
+                                                    ? Colors.amber
+                                                    : Colors.grey,
+                                                size: starSize,
+                                              );
+                                            }),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Text(
+                                            _selectedRating > 0
+                                                ? _selectedRating
+                                                      .toStringAsFixed(1)
+                                                : '',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                              color: _selectedRating > 0
+                                                  ? Colors.amber.shade700
+                                                  : Colors.grey,
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    },
                               ),
                             ),
                           ),

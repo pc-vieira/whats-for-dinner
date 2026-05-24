@@ -39,7 +39,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Submit
-    await tester.tap(find.byKey(const ValueKey('login_submit')));
+    await tester.tap(find.byKey(const ValueKey<String>('login_submit')));
     // Wait for login and navigation to complete
     await tester.pumpAndSettle();
   }

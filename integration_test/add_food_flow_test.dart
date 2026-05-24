@@ -79,7 +79,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('login_submit')));
+    await tester.tap(find.byKey(const ValueKey<String>('login_submit')));
     await tester.pumpAndSettle();
   }
 
@@ -92,7 +92,10 @@ void main() {
 
       expect(find.text("What's For Dinner"), findsOneWidget);
       expect(find.text('Sign in to continue'), findsOneWidget);
-      expect(find.byKey(const ValueKey('login_submit')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('login_submit')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('should login and show home screen', (
@@ -122,7 +125,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Sign in to continue'), findsOneWidget);
-      expect(find.byKey(const ValueKey('login_submit')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('login_submit')),
+        findsOneWidget,
+      );
     });
   });
 
