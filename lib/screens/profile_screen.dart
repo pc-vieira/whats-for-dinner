@@ -14,6 +14,7 @@ import '../services/firestore_service.dart';
 import '../services/recipe_data.dart';
 import 'preferences_screen.dart';
 import 'edit_profile_screen.dart';
+import 'notifications_settings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, this.authService, this.firestoreService});
@@ -195,6 +196,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 context,
                 Icons.notifications_none,
                 context.tr('notifications'),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (BuildContext context) =>
+                          NotificationsSettingsScreen(
+                            authService: effectiveAuthService,
+                          ),
+                    ),
+                  );
+                },
               ),
               _buildListTile(
                 context,

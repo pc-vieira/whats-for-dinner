@@ -24,6 +24,9 @@ class MockQuerySnapshot extends Mock
 class MockQueryDocumentSnapshot extends Mock
     implements QueryDocumentSnapshot<Map<String, dynamic>> {}
 
+class MockDocumentSnapshot extends Mock
+    implements DocumentSnapshot<Map<String, dynamic>> {}
+
 void main() {
   late MockFirestoreService mockFirestoreService;
   late MockAuthService mockAuthService;
@@ -58,6 +61,22 @@ void main() {
         mockRecipesSnapshot,
       ),
     );
+
+    final MockDocumentSnapshot mockPrefsSnapshot = MockDocumentSnapshot();
+    when(() => mockPrefsSnapshot.data()).thenReturn(<String, dynamic>{
+      'expirationReminders': false,
+      'notifyBeforeDays': 3,
+    });
+
+    when(() => mockFirestoreService.userPrefsStream(any<String>())).thenAnswer(
+      (_) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(
+        mockPrefsSnapshot,
+      ),
+    );
+
+    when(
+      () => mockFirestoreService.getExpiringFoods(any<String>(), any<int>()),
+    ).thenAnswer((_) async => <Map<String, dynamic>>[]);
   });
 
   Widget createWidgetUnderTest() {
@@ -126,18 +145,32 @@ void main() {
   testWidgets('should display expiring ingredients warning if present', (
     WidgetTester tester,
   ) async {
+    final DateTime expDate = DateTime.now().add(const Duration(days: 2));
     when(
       () => mockFirestoreService.getSuggestedRecipes(any<String>()),
     ).thenAnswer((_) async => <Map<String, dynamic>>[]);
     when(
       () => mockFirestoreService.getExpiringIngredients(any<String>()),
     ).thenAnswer((_) async => <String>['Milk']);
+    when(
+      () => mockFirestoreService.getExpiringFoods(any<String>(), any<int>()),
+    ).thenAnswer(
+      (_) async => <Map<String, dynamic>>[
+        <String, dynamic>{'name': 'Milk', 'expirationDate': expDate},
+      ],
+    );
 
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
 
-    expect(find.text('SMART INGREDIENT MATCH'), findsOneWidget);
-    expect(find.textContaining('Milk'), findsOneWidget);
+    expect(find.text('ITEMS EXPIRING SOON'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is RichText && widget.text.toPlainText().contains('Milk'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('should display error message on failure', (

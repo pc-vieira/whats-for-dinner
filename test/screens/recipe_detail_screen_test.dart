@@ -166,6 +166,8 @@ void main() {
   }
 
   testWidgets('renders Community Reviews section', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+
     final Map<String, String> recipe = <String, String>{
       'id': 'recipe1',
       'title': 'Test Recipe',
@@ -191,13 +193,20 @@ void main() {
     await tester.pumpWidget(createWidgetUnderTest(recipe));
     await tester.pumpAndSettle();
 
+    // Scroll down past the Start Cooking button to reach reviews
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+
     expect(find.text('Community Reviews'), findsOneWidget);
     expect(find.text('4.5'), findsOneWidget);
     expect(find.text('Great!'), findsOneWidget);
     expect(find.text('user1'), findsOneWidget);
+    await tester.binding.setSurfaceSize(null);
   });
 
   testWidgets('adds a review on submit', (WidgetTester tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+
     final Map<String, String> recipe = <String, String>{
       'id': 'recipe1',
       'title': 'Test Recipe',
@@ -217,12 +226,8 @@ void main() {
     await tester.pumpWidget(createWidgetUnderTest(recipe));
     await tester.pumpAndSettle();
 
-    // Scroll to the stars
-    await tester.dragUntilVisible(
-      find.byIcon(Icons.star_border).last,
-      find.byType(SingleChildScrollView),
-      const Offset(0, -300),
-    );
+    // Scroll down to reach the review form past the start cooking button
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pumpAndSettle();
 
     // Select 4th star
@@ -237,11 +242,7 @@ void main() {
 
     // Scroll to submit button
     final Finder submitButton = find.text('Submit Review');
-    await tester.dragUntilVisible(
-      submitButton,
-      find.byType(SingleChildScrollView),
-      const Offset(0, -300),
-    );
+    await tester.ensureVisible(submitButton);
     await tester.pumpAndSettle();
 
     // Submit
@@ -250,6 +251,7 @@ void main() {
 
     verify(() => mockFirestoreService.addReview('recipe1', any())).called(1);
     expect(find.text('Review saved successfully!'), findsOneWidget);
+    await tester.binding.setSurfaceSize(null);
   });
 
   testWidgets('shows "Add All Missing" button when missing ingredients exist', (
