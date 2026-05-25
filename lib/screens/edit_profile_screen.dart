@@ -209,9 +209,15 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final TextEditingController confirmPasswordController =
         TextEditingController();
 
+    // Capture the outer widget context before opening the dialog.
+    // The dialog builder's own BuildContext (dialogContext) is only valid while
+    // the dialog is open; using it after Navigator.pop() would silently swallow
+    // any errors because dialogContext.mounted becomes false immediately.
+    final BuildContext outerContext = context;
+
     showDialog<void>(
-      context: context,
-      builder: (BuildContext context) {
+      context: outerContext,
+      builder: (BuildContext dialogContext) {
         return AlertDialog(
           title: const Text('Change Password'),
           content: SingleChildScrollView(
@@ -245,7 +251,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
           actions: <Widget>[
             TextButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Cancel'),
             ),
             ElevatedButton(
@@ -258,20 +264,20 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 if (currentPassword.isEmpty ||
                     newPassword.isEmpty ||
                     confirmPassword.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
                     const SnackBar(content: Text('All fields are required')),
                   );
                   return;
                 }
 
                 if (newPassword != confirmPassword) {
-                  ScaffoldMessenger.of(context).showSnackBar(
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
                     const SnackBar(content: Text('New passwords do not match')),
                   );
                   return;
                 }
 
-                Navigator.pop(context); // Close dialog
+                Navigator.pop(dialogContext); // Close dialog
 
                 setState(() {
                   _isLoading = true;
@@ -282,16 +288,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     currentPassword: currentPassword,
                     newPassword: newPassword,
                   );
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                  if (mounted) {
+                    ScaffoldMessenger.of(outerContext).showSnackBar(
                       const SnackBar(
                         content: Text('Password changed successfully'),
                       ),
                     );
                   }
                 } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                  if (mounted) {
+                    ScaffoldMessenger.of(outerContext).showSnackBar(
                       SnackBar(content: Text('Failed to change password: $e')),
                     );
                   }
