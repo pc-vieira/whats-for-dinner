@@ -30,6 +30,11 @@ void main() {
 
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
     when(() => mockUser.uid).thenReturn('test_user');
+    when(() => mockUser.photoURL).thenReturn(null);
+    when(() => mockUser.displayName).thenReturn(null);
+    when(
+      () => mockAuthService.authStateChanges,
+    ).thenAnswer((_) => Stream<User?>.value(mockUser));
     when(
       () => mockFirestoreService.getUserAllergiesStream(any()),
     ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));

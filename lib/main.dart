@@ -340,7 +340,10 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
         authService: widget.authService,
         firestoreService: widget.firestoreService,
       ),
-      ProfileScreen(authService: widget.authService),
+      ProfileScreen(
+        authService: widget.authService,
+        firestoreService: widget.firestoreService,
+      ),
     ];
   }
 

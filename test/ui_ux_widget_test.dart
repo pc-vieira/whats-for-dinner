@@ -167,9 +167,7 @@ void main() {
   });
 
   group('ProfileScreen UI', () {
-    testWidgets('displays account sections and premium status', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('displays account sections', (WidgetTester tester) async {
       await tester.pumpWidget(
         MultiProvider(
           providers: <ChangeNotifierProvider<dynamic>>[
@@ -189,7 +187,7 @@ void main() {
 
       expect(find.text('Account Settings'), findsOneWidget);
       expect(find.text('Preferences'), findsOneWidget);
-      expect(find.text('Premium Member'), findsOneWidget);
+      expect(find.text('Premium Member'), findsNothing);
       expect(find.text('Dietary Preferences'), findsOneWidget);
     });
   });

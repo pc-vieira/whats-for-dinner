@@ -73,6 +73,25 @@ class FakeAuthService implements AuthService {
 
   @override
   Future<void> resetPassword(String email) async {}
+
+  @override
+  Future<void> updateProfile({String? displayName, String? photoURL}) async {
+    if (_user != null) {
+      if (displayName != null) {
+        when(() => _user!.displayName).thenReturn(displayName);
+      }
+      if (photoURL != null) {
+        when(() => _user!.photoURL).thenReturn(photoURL);
+      }
+      _controller.add(_user);
+    }
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {}
 }
 
 void main() {

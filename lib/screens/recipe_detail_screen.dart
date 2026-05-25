@@ -1,3 +1,7 @@
+import 'dart:io';
+import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -173,6 +177,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       'rating': _selectedRating,
       'comment': comment,
       'authorName': displayName,
+      'authorPhotoUrl': user?.photoURL,
       'createdAt': Timestamp.now(),
     };
 
@@ -1086,6 +1091,103 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     );
   }
 
+  Widget _buildReviewAvatar(Map<String, dynamic> review, String avatarText) {
+    final String? reviewUserId = review['userId'] as String?;
+    final String? currentUserId = _authService.currentUser?.uid;
+    final String? reviewPhotoURL = review['authorPhotoUrl'] as String?;
+
+    if (reviewUserId == null) {
+      return CircleAvatar(
+        radius: 16,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        child: Text(
+          avatarText,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.bold,
+            color: Colors.black,
+          ),
+        ),
+      );
+    }
+
+    return FutureBuilder<SharedPreferences>(
+      future: SharedPreferences.getInstance(),
+      builder:
+          (BuildContext context, AsyncSnapshot<SharedPreferences> snapshot) {
+            String? photoURL = reviewPhotoURL;
+
+            if (reviewUserId == currentUserId && snapshot.hasData) {
+              final String? localPhoto = snapshot.data!.getString(
+                'profile_pic_$currentUserId',
+              );
+              if (localPhoto != null && localPhoto.isNotEmpty) {
+                photoURL = localPhoto;
+              }
+            }
+
+            Widget avatarContent;
+            if (photoURL != null && photoURL.isNotEmpty) {
+              if (photoURL.startsWith('data:image')) {
+                final String base64String = photoURL.split(',').last;
+                avatarContent = Image.memory(
+                  base64Decode(base64String),
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                );
+              } else if (photoURL.startsWith('http') ||
+                  photoURL.startsWith('blob:')) {
+                avatarContent = Image.network(
+                  photoURL,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                );
+              } else if (kIsWeb) {
+                avatarContent = Center(
+                  child: Text(
+                    avatarText,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                );
+              } else {
+                avatarContent = Image.file(
+                  File(photoURL),
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                );
+              }
+            } else {
+              avatarContent = Center(
+                child: Text(
+                  avatarText,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+              );
+            }
+
+            return Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+                shape: BoxShape.circle,
+              ),
+              child: ClipOval(child: avatarContent),
+            );
+          },
+    );
+  }
+
   Widget _buildReviewItem(Map<String, dynamic> review) {
     final double rating = (review['rating'] ?? 0).toDouble();
     final String comment = review['comment'] ?? '';
@@ -1124,18 +1226,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               Expanded(
                 child: Row(
                   children: <Widget>[
-                    CircleAvatar(
-                      radius: 16,
-                      backgroundColor: Theme.of(context).colorScheme.primary,
-                      child: Text(
-                        avatarText,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ),
+                    _buildReviewAvatar(review, avatarText),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
