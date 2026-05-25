@@ -9,6 +9,7 @@ import 'language_picker_screen.dart';
 import '../services/firestore_service.dart';
 import '../services/recipe_data.dart';
 import 'preferences_screen.dart';
+import 'daily_nutrition_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, this.authService});
@@ -93,6 +94,20 @@ class ProfileScreen extends StatelessWidget {
                 context,
                 Icons.notifications_none,
                 context.tr('notifications'),
+              ),
+              _buildListTile(
+                context,
+                Icons.bar_chart,
+                context.tr('dailyNutrition'),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (BuildContext context) =>
+                          const DailyNutritionScreen(),
+                    ),
+                  );
+                },
               ),
               _buildListTile(
                 context,

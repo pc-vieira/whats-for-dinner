@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
+import '../services/nutrition_service.dart';
 import '../services/ingredient_scaler.dart';
 import '../logic/recipe_engine.dart';
 import '../services/app_localizations.dart';
+import 'daily_nutrition_screen.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   const RecipeDetailScreen({
@@ -14,11 +16,13 @@ class RecipeDetailScreen extends StatefulWidget {
     this.numGuests = 1,
     this.firestoreService,
     this.authService,
+    this.nutritionService,
   });
   final Map<String, dynamic> recipe;
   final int numGuests;
   final FirestoreService? firestoreService;
   final AuthService? authService;
+  final NutritionService? nutritionService;
 
   @override
   State<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
@@ -28,11 +32,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   late int _numGuests;
   late final FirestoreService _firestoreService;
   late final AuthService _authService;
+  late final NutritionService _nutritionService;
 
   final TextEditingController _commentController = TextEditingController();
   final GlobalKey _starRowKey = GlobalKey();
   double _selectedRating = 0.0;
   bool _isSubmitting = false;
+  bool _isLoggingMeal = false;
   bool _hasInitializedReviewForm = false;
   Map<String, dynamic>? _analyzedRecipe;
   bool _isAnalyzing = false;
@@ -43,6 +49,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     _numGuests = widget.numGuests;
     _firestoreService = widget.firestoreService ?? FirestoreService();
     _authService = widget.authService ?? AuthService();
+    _nutritionService = widget.nutritionService ?? NutritionService();
 
     if (widget.recipe.containsKey('matchingIngredients')) {
       _analyzedRecipe = widget.recipe;
@@ -265,8 +272,300 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     }
   }
 
+  Future<void> _logMealAndCook() async {
+    final String? userId = _authService.currentUser?.uid;
+    if (userId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.tr('pleaseSignIn'))),
+      );
+      return;
+    }
+
+    final Map<String, dynamic> recipe = widget.recipe;
+    final String title = recipe['title'] ?? 'Meal';
+    final String category = recipe['category'] ?? 'General';
+    final int calories = (recipe['calories'] as int?) ?? 0;
+    final int protein = (recipe['protein'] as int?) ?? 0;
+    final int carbs = (recipe['carbs'] as int?) ?? 0;
+    final int fat = (recipe['fat'] as int?) ?? 0;
+
+    setState(() {
+      _isLoggingMeal = true;
+    });
+
+    try {
+      await _nutritionService.logMeal(
+        userId: userId,
+        recipeTitle: title,
+        category: category,
+        calories: calories,
+        protein: protein,
+        carbs: carbs,
+        fat: fat,
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.tr('mealLogged'))),
+        );
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) => DailyNutritionScreen(
+              nutritionService: _nutritionService,
+              authService: _authService,
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to log meal: $e')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoggingMeal = false;
+        });
+      }
+    }
+  }
+
+  Widget _buildNutritionSection(ColorScheme colorScheme) {
+    final int? calories = widget.recipe['calories'] as int?;
+    final int? protein = widget.recipe['protein'] as int?;
+    final int? carbs = widget.recipe['carbs'] as int?;
+    final int? fat = widget.recipe['fat'] as int?;
+
+    // If no nutrition data is available, do not show the section
+    if (calories == null) return const SizedBox.shrink();
+
+    final double progress = (calories / 2000).clamp(0.0, 1.0);
+
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest.withAlpha(100),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colorScheme.primary.withAlpha(30)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            context.tr('nutritionPerServing'),
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: <Widget>[
+              // Calories Circle Card
+              Expanded(
+                flex: 4,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: colorScheme.onSurface.withAlpha(10)),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        context.tr('totalCalories'),
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey.shade500,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: 70,
+                        height: 70,
+                        child: Stack(
+                          children: <Widget>[
+                            Center(
+                              child: SizedBox(
+                                width: 70,
+                                height: 70,
+                                child: CircularProgressIndicator(
+                                  value: progress,
+                                  backgroundColor: colorScheme.onSurface.withAlpha(20),
+                                  valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
+                                  strokeWidth: 6,
+                                ),
+                              ),
+                            ),
+                            Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: <Widget>[
+                                  Text(
+                                    '$calories',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  Text(
+                                    context.tr('kcal'),
+                                    style: const TextStyle(
+                                      fontSize: 9,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              // Macros Breakdown columns/cards
+              Expanded(
+                flex: 6,
+                child: Column(
+                  children: <Widget>[
+                    _buildMacroRowItem(
+                      label: context.tr('protein').toUpperCase(),
+                      value: '${protein ?? 0}g',
+                      color: colorScheme.primary,
+                      percentage: ((protein ?? 0) / 100).clamp(0.0, 1.0),
+                      colorScheme: colorScheme,
+                    ),
+                    const SizedBox(height: 8),
+                    _buildMacroRowItem(
+                      label: context.tr('carbs').toUpperCase(),
+                      value: '${carbs ?? 0}g',
+                      color: colorScheme.secondary,
+                      percentage: ((carbs ?? 0) / 250).clamp(0.0, 1.0),
+                      colorScheme: colorScheme,
+                    ),
+                    const SizedBox(height: 8),
+                    _buildMacroRowItem(
+                      label: context.tr('fat').toUpperCase(),
+                      value: '${fat ?? 0}g',
+                      color: colorScheme.tertiary,
+                      percentage: ((fat ?? 0) / 70).clamp(0.0, 1.0),
+                      colorScheme: colorScheme,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMacroRowItem({
+    required String label,
+    required String value,
+    required Color color,
+    required double percentage,
+    required ColorScheme colorScheme,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colorScheme.onSurface.withAlpha(10)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: <Widget>[
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.grey,
+                ),
+              ),
+              const SizedBox(height: 4),
+              SizedBox(
+                width: 70,
+                height: 4,
+                child: LinearProgressIndicator(
+                  value: percentage,
+                  backgroundColor: color.withAlpha(30),
+                  valueColor: AlwaysStoppedAnimation<Color>(color),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ],
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLogMealButton(ColorScheme colorScheme) {
+    final int? calories = widget.recipe['calories'] as int?;
+    if (calories == null) return const SizedBox.shrink();
+
+    return SizedBox(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        key: const ValueKey<String>('log_meal_cook_button'),
+        onPressed: _isLoggingMeal ? null : _logMealAndCook,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: colorScheme.primary,
+          foregroundColor: Colors.black,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          elevation: 2,
+        ),
+        icon: _isLoggingMeal
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
+                ),
+              )
+            : const Icon(Icons.restaurant_menu),
+        label: Text(
+          context.tr('logMealCook'),
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final Map<String, dynamic> recipe = widget.recipe;
     final String title = recipe['title'] ?? context.tr('recipeDetail');
     final Map<String, dynamic> recipeData = _analyzedRecipe ?? widget.recipe;
@@ -421,6 +720,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
                 // Guest Selector
                 RepaintBoundary(child: _buildGuestSelector()),
+                _buildNutritionSection(colorScheme),
                 const SizedBox(height: 32),
 
                 // Ingredient Breakdown Text
@@ -521,6 +821,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           SliverPadding(
             padding: const EdgeInsets.all(16),
             sliver: SliverToBoxAdapter(child: _buildCommunityReviewsSection()),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+            sliver: SliverToBoxAdapter(
+              child: _buildLogMealButton(colorScheme),
+            ),
           ),
         ],
       ),
