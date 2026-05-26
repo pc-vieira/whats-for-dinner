@@ -199,6 +199,54 @@ void main() {
 
       verify(() => mockCameraService.pickFromGallery()).called(1);
     });
+
+    testWidgets('calls addFood with custom serving and prep sizes when provided', (
+      WidgetTester tester,
+    ) async {
+      when(
+        () => mockFirestoreService.addFood(
+          any<String>(),
+          any<Map<String, dynamic>>(),
+        ),
+      ).thenAnswer((_) async => FakeDocumentReference());
+
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('food_name_field')),
+        'Banana',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('food_description_field')),
+        'Yellow fruit',
+      );
+
+      // Enter custom serving and prep sizes
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('serving_size_input')),
+        '2.5',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('dinner_prep_input')),
+        '10.0',
+      );
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey<String>('save_food_button')),
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('save_food_button')));
+      await tester.pumpAndSettle();
+
+      final List<dynamic> captured = verify(
+        () => mockFirestoreService.addFood(
+          'test_user',
+          captureAny<Map<String, dynamic>>(),
+        ),
+      ).captured;
+
+      final Map<String, dynamic> data = captured.first as Map<String, dynamic>;
+      expect(data['servingSize'], 2.5);
+      expect(data['dinnerPrep'], 10.0);
+    });
   });
 }
 

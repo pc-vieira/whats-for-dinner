@@ -38,6 +38,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   final TextEditingController _thresholdController = TextEditingController(
     text: '0',
   );
+  final TextEditingController _servingSizeController = TextEditingController();
+  final TextEditingController _dinnerPrepController = TextEditingController();
   String _selectedUnit = 'items';
   String _selectedCategory = 'Other';
   final List<String> _units = <String>[
@@ -86,6 +88,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       _selectedCategory = widget.foodToEdit!.category ?? 'Other';
       _thresholdController.text =
           widget.foodToEdit!.minThreshold?.toString() ?? '0';
+      _servingSizeController.text =
+          widget.foodToEdit!.servingSize?.toString() ?? '';
+      _dinnerPrepController.text =
+          widget.foodToEdit!.dinnerPrep?.toString() ?? '';
       _photoPath = widget.foodToEdit!.photoPath;
       _expirationDate = widget.foodToEdit!.expirationDate;
     }
@@ -97,6 +103,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     _descriptionController.dispose();
     _quantityController.dispose();
     _thresholdController.dispose();
+    _servingSizeController.dispose();
+    _dinnerPrepController.dispose();
     super.dispose();
   }
 
@@ -170,7 +178,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     });
 
     final double quantity = double.tryParse(_quantityController.text) ?? 1.0;
-
+    final double? servingSize = double.tryParse(_servingSizeController.text);
+    final double? dinnerPrep = double.tryParse(_dinnerPrepController.text);
+ 
     final Food food = Food(
       id: widget.foodToEdit?.id,
       name: _nameController.text.trim(),
@@ -183,6 +193,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       unit: _selectedUnit,
       minThreshold: double.tryParse(_thresholdController.text) ?? 0.0,
       category: _selectedCategory,
+      servingSize: servingSize,
+      dinnerPrep: dinnerPrep,
     );
 
     try {
@@ -341,6 +353,55 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                             _selectedCategory = value;
                           });
                         }
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextFormField(
+                      key: const ValueKey<String>('serving_size_input'),
+                      controller: _servingSizeController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: context.tr('servingSize'),
+                        prefixIcon: const Icon(Icons.room_service_outlined),
+                      ),
+                      validator: (String? value) {
+                        if (value != null && value.isNotEmpty) {
+                          final double? val = double.tryParse(value);
+                          if (val == null || val <= 0) {
+                            return 'Enter a positive number';
+                          }
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: TextFormField(
+                      key: const ValueKey<String>('dinner_prep_input'),
+                      controller: _dinnerPrepController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: context.tr('dinnerPrep'),
+                        prefixIcon: const Icon(Icons.restaurant_outlined),
+                      ),
+                      validator: (String? value) {
+                        if (value != null && value.isNotEmpty) {
+                          final double? val = double.tryParse(value);
+                          if (val == null || val <= 0) {
+                            return 'Enter a positive number';
+                          }
+                        }
+                        return null;
                       },
                     ),
                   ),

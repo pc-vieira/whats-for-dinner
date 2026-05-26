@@ -292,4 +292,61 @@ void main() {
     expect(docUndone.data()?['quantity'], 2.0);
     expect(docUndone.data()?['totalQuantity'], 2.0);
   });
+
+  testWidgets('Scenario: User uses custom serving and prep sizes', (
+    WidgetTester tester,
+  ) async {
+    // Given I have a food item with servingSize: 3 and dinnerPrep: 12
+    final Food customFood = Food(
+      id: 'custom_food_id',
+      name: 'Custom Food',
+      description: 'Test Food with custom sizes',
+      quantity: 20,
+      totalQuantity: 20,
+      unit: 'items',
+      userId: 'test_user',
+      servingSize: 3.0,
+      dinnerPrep: 12.0,
+    );
+    await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('custom_food_id')
+        .set(customFood.toMap());
+
+    await tester.pumpWidget(createWidgetUnderTest(customFood));
+    await tester.pumpAndSettle();
+
+    // Verify initial state
+    expect(find.text('20'), findsOneWidget);
+    
+    // Quick log button 1 should show -3items (since servingSize is 3)
+    expect(find.text('-3items'), findsOneWidget);
+    // Quick log button 2 should show -12items (since dinnerPrep is 12)
+    expect(find.text('-12items'), findsOneWidget);
+
+    // When I tap the first button (serving size)
+    await tester.tap(find.byKey(const ValueKey<String>('quick_log_btn_1')));
+    await tester.pumpAndSettle();
+
+    // Then stock should decrease by 3 (from 20 to 17)
+    expect(find.text('17'), findsOneWidget);
+
+    // When I tap the second button (dinner prep size)
+    await tester.tap(find.byKey(const ValueKey<String>('quick_log_btn_2')));
+    await tester.pumpAndSettle();
+
+    // Then stock should decrease by 12 (from 17 to 5)
+    expect(find.text('5'), findsOneWidget);
+
+    // Verify database updates
+    final doc = await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('custom_food_id')
+        .get();
+    expect(doc.data()?['quantity'], 5.0);
+  });
 }

@@ -14,6 +14,8 @@ class Food {
     this.unit,
     this.minThreshold,
     this.category,
+    this.servingSize,
+    this.dinnerPrep,
   }) : createdAt = createdAt ?? DateTime.now();
 
   factory Food.fromMap(String docId, Map<String, dynamic> map) {
@@ -50,6 +52,8 @@ class Food {
       unit: map['unit'] as String?,
       minThreshold: (map['minThreshold'] as num?)?.toDouble(),
       category: map['category'] as String?,
+      servingSize: (map['servingSize'] as num?)?.toDouble(),
+      dinnerPrep: (map['dinnerPrep'] as num?)?.toDouble(),
     );
   }
   final String? id;
@@ -64,6 +68,8 @@ class Food {
   final String? unit;
   final double? minThreshold;
   final String? category;
+  final double? servingSize;
+  final double? dinnerPrep;
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
@@ -78,6 +84,8 @@ class Food {
       'unit': unit,
       'minThreshold': minThreshold,
       'category': category,
+      'servingSize': servingSize,
+      'dinnerPrep': dinnerPrep,
     };
   }
 
@@ -94,6 +102,8 @@ class Food {
     String? unit,
     double? minThreshold,
     String? category,
+    double? servingSize,
+    double? dinnerPrep,
   }) {
     return Food(
       id: id ?? this.id,
@@ -108,6 +118,8 @@ class Food {
       unit: unit ?? this.unit,
       minThreshold: minThreshold ?? this.minThreshold,
       category: category ?? this.category,
+      servingSize: servingSize ?? this.servingSize,
+      dinnerPrep: dinnerPrep ?? this.dinnerPrep,
     );
   }
 }

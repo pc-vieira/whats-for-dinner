@@ -391,16 +391,29 @@ class FoodDetailScreen extends StatelessWidget {
         final String label1 = '1 Serving';
         final String label2 = 'Dinner Prep';
 
-        if (unit == 'g' ||
+        if (currentFood.servingSize != null && currentFood.servingSize! > 0) {
+          quickAmount1 = currentFood.servingSize!;
+        } else if (unit == 'g' ||
             unit == 'kg' ||
             unit == 'ml' ||
             unit == 'L' ||
             unit == 'oz' ||
             unit == 'lb') {
           quickAmount1 = 50.0;
-          quickAmount2 = 250.0;
         } else {
           quickAmount1 = 1.0;
+        }
+
+        if (currentFood.dinnerPrep != null && currentFood.dinnerPrep! > 0) {
+          quickAmount2 = currentFood.dinnerPrep!;
+        } else if (unit == 'g' ||
+            unit == 'kg' ||
+            unit == 'ml' ||
+            unit == 'L' ||
+            unit == 'oz' ||
+            unit == 'lb') {
+          quickAmount2 = 250.0;
+        } else {
           quickAmount2 = 5.0;
         }
 
