@@ -199,4 +199,17 @@ void main() {
       },
     );
   });
+
+  group('MockBarcodeLookupService', () {
+    test('lookupBarcode returns mock product after delay', () async {
+      final MockBarcodeLookupService service = MockBarcodeLookupService();
+
+      final ScannedItem? result = await service.lookupBarcode('123456');
+
+      expect(result, isNotNull);
+      expect(result!.name, contains('123456'));
+      expect(result.quantity, '1');
+      expect(result.barcode, '123456');
+    });
+  });
 }

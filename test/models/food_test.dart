@@ -71,6 +71,20 @@ void main() {
       expect(map['createdAt'], now.toIso8601String());
     });
 
+    test('should create Food from map with expirationDate as String', () {
+      final Map<String, dynamic> mapWithExpiration = Map<String, dynamic>.from(
+        foodMap,
+      );
+      mapWithExpiration['expirationDate'] = '2025-12-31T23:59:59.000';
+
+      final Food food = Food.fromMap('id123', mapWithExpiration);
+
+      expect(food.expirationDate, isNotNull);
+      expect(food.expirationDate!.year, 2025);
+      expect(food.expirationDate!.month, 12);
+      expect(food.expirationDate!.day, 31);
+    });
+
     test('should copyWith correctly', () {
       final Food food = Food(
         id: 'id123',

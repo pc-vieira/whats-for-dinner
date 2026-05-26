@@ -289,5 +289,42 @@ void main() {
       expect(snapshot.docs.first.data()['reviews'], isEmpty);
       expect(snapshot.docs.first.data()['averageRating'], 0.0);
     });
+
+    test('addFood handles empty name', () async {
+      await firestoreService.addFood(userId, <String, dynamic>{
+        'name': '  ',
+        'calories': 100,
+      });
+
+      final QuerySnapshot<Map<String, dynamic>> snapshot = await fakeFirestore
+          .collection('users')
+          .doc(userId)
+          .collection('foods')
+          .get();
+
+      expect(snapshot.docs.length, 1);
+    });
+
+    test('addFood merges quantity when food with same name exists', () async {
+      await firestoreService.addFood(userId, <String, dynamic>{
+        'name': 'Milk',
+        'quantity': 2,
+      });
+      await firestoreService.addFood(userId, <String, dynamic>{
+        'name': 'Milk',
+        'quantity': 3,
+      });
+
+      final QuerySnapshot<Map<String, dynamic>> snapshot = await fakeFirestore
+          .collection('users')
+          .doc(userId)
+          .collection('foods')
+          .get();
+
+      expect(snapshot.docs.length, 1);
+      final num mergedQty =
+          (snapshot.docs.first.data()['quantity'] as num?) ?? 0;
+      expect(mergedQty, 5);
+    });
   });
 }

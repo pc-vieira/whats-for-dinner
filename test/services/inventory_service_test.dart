@@ -86,6 +86,43 @@ void main() {
       expect(results.first['name'], 'Milk');
     });
 
+    test('getFoodsStream delegates to FirestoreService.foodsStream', () {
+      final Stream<QuerySnapshot<Map<String, dynamic>>> testStream =
+          Stream<QuerySnapshot<Map<String, dynamic>>>.empty();
+      when(() => mockFirestoreService.foodsStream(userId))
+          .thenAnswer((_) => testStream);
+
+      final Stream<QuerySnapshot<Map<String, dynamic>>> result =
+          inventoryService.getFoodsStream(userId);
+
+      expect(result, testStream);
+      verify(() => mockFirestoreService.foodsStream(userId)).called(1);
+    });
+
+    test('getLowStockItems handles missing quantity field', () async {
+      final MockQuerySnapshot mockSnapshot = MockQuerySnapshot();
+      final MockQueryDocumentSnapshot mockDoc = MockQueryDocumentSnapshot();
+
+      when(() => mockDoc.id).thenReturn('id3');
+      when(() => mockDoc.data()).thenReturn(<String, dynamic>{
+        'name': 'Salt',
+        // no quantity field
+      });
+
+      when(() => mockSnapshot.docs).thenReturn(
+        <QueryDocumentSnapshot<Map<String, dynamic>>>[mockDoc],
+      );
+      when(() => mockFirestoreService.foodsStream(userId)).thenAnswer(
+        (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
+      );
+
+      final List<Map<String, dynamic>> results = await inventoryService
+          .getLowStockItems(userId);
+
+      expect(results.length, 1);
+      expect(results.first['name'], 'Salt');
+    });
+
     test(
       'getExpiringIngredients should call FirestoreService.getExpiringIngredients',
       () async {
