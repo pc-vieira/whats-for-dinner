@@ -2,10 +2,37 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [v3.0.0] - 2026-05-26
 ### Added
-- Missing Ingredient Analysis tool (planned)
-- Push notifications for expiring food items (planned)
+- **Missing Ingredient Analysis:** Interactive tool comparing recipe requirements against pantry inventory, highlighting available, low quantity, and missing ingredients.
+- **Automated Shopping List:** Direct recipe-to-shopping-list integration, automatically adding low stock and missing ingredients.
+- **Pantry Form Predefined Units:** Replaced free-text unit field with a predefined dropdown of units (g, kg, L, ml, units) for consistency.
+- **Profile Editing & Customization:** Screen to update username and profile picture, and change user password with validation.
+- **Push Notifications:** Real-time push notifications to warn users when food items are close to expiring or drop below minimum inventory thresholds.
+- **ML-Based Receipt Parsing:** Integrated a TFLite model and Naive Bayes classifier to identify product names, prices, and categories from scanned receipts.
+- **Multilingual Support:** Implemented app-wide translation capabilities, including localized OCR feedback and rating review messages.
+
+### Fixed
+- **Unit Conversions:** Enhanced pantry and recipe logic to properly handle unit equivalences (kg/g and L/ml) in startCooking deductions.
+- **Validation Before Cooking:** Enforced checks to validate low quantity ingredients before starting cooking.
+- **Theme Navigation Bug:** Prevented navigation reset and unexpected screen pops when toggling light/dark mode.
+- **UI & Layout Polish:**
+  - Matched scan button height and alignment with other navigation bar items.
+  - Fixed textfield and dropdown overflows in the receipt OCR form.
+  - Preserved original category, threshold, and creation date (`createdAt`) when editing pantry items.
+  - Corrected recipe image loading to display the actual images.
+  - Restored "Change Password" functionality to update database records successfully.
+  - Ensured the review form remains visible after submission and live-updates recipe ratings.
+- **Web Compatibility:** Replaced unconditional `tflite_flutter` imports with conditional imports to prevent web deployment build failures.
+
+### Changed
+- **Database Logic:** Enhanced Firestore query logic to return all database recipes in the suggestion list, removing empty pantry checks.
+
+### Quality & Testing
+- **Coverage Expansion:** Boosted total code coverage to **68.76%** through extensive unit and widget testing.
+- **Notification & Translation Tests:** Wrote 51 new unit, widget, and integration tests covering language switching and push notifications.
+- **PBI Traceability:** Added PBI cross-references to all integration test files.
+- **CI/CD Enhancements:** Configured an Android emulator in the CI workflow for automated integration test execution and release APK generation.
 
 ## [v2.0.0] - 2026-05-13
 ### Added

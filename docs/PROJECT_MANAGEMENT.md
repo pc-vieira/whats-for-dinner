@@ -184,6 +184,66 @@ We achieved a significant milestone by reaching **60% code coverage**. Our testi
 
 ## Sprint 3
 
-## Sprint 4
+**Dates:** 13/05/2026 to 26/05/2026
+**Release Target:** [v3](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v3)
+
+### Sprint Planning & Progress
+* **Beginning of Sprint:** *(board screenshot to be added)*
+
+* **End of Sprint:** *(board screenshot to be added)*
+
+### Sprint Retrospective
+
+* **Did well:**
+  * **Feature Completion:** Delivered all planned "Should Have" features: the **Missing Ingredient Analysis** tool and its automated **Shopping List** integration are fully operational.
+  * **Push Notifications:** Successfully activated push notifications to alert users about expiring food items, fulfilling a multi-sprint goal.
+  * **ML Integration:** Integrated a **TFLite-backed Naive Bayes classifier** into the receipt scanning pipeline for automatic product categorisation.
+  * **Multilingual Support:** Achieved full app-wide translation coverage, including localized OCR feedback and community review messages, with language-independent test keys.
+  * **Profile Management:** Implemented a complete Edit Profile flow (username, profile picture, and password change) with dedicated unit, widget, and integration tests.
+  * **Test Suite Growth:** Expanded the unit test suite significantly — adding 51 tests for notifications and translations alone — and all 409 tests pass cleanly.
+
+* **Do differently:**
+  * Several bug fixes (recipe suggestions, unit conversions, ingredient deductions) were concentrated at the end of the sprint. Introducing stricter PBI acceptance criteria earlier would have surfaced these issues sooner.
+  * The edit profile integration test was flaky due to widget-finder timing issues. We should adopt a more robust pattern for awaiting async state updates in tests.
+
+### Testing
+
+We achieved a code coverage of **68.76%** this sprint, a solid improvement over the Sprint 2 milestone of 60%. Our strategy expanded across all testing layers.
+
+#### Unit & Widget Testing
+* **Notification Tests:** Verified notification scheduling logic and preference toggling, covering both the enabled and disabled states.
+* **Translation & Localisation Tests:** Confirmed that all localised strings render correctly in both supported languages and that language-independent keys are used in tests.
+* **ML Classifier Tests:** Unit-tested the `NaiveBayesClassifier` service to verify category predictions against labelled product samples.
+* **OCR Service Tests:** Tested `OcrService.extractLines` for correct text extraction, trimming, Unicode preservation (accented characters, emojis), and graceful exception handling.
+* **Ingredient Scaler Tests:** Validated the `IngredientScaler` logic that adjusts recipe quantities per guest count, including unit-equivalent conversions (kg/g, L/ml).
+* **Edit Profile Tests:** Widget tests for all `EditProfileScreen` scenarios (display name update, password change, cancel), plus additional edge cases for photo loading failures.
+* **Shopping List Screen Tests:** Verified list rendering, item deletion, and the add-to-cart flow in isolation.
+* **Theme Integration Tests:** Confirmed that theme toggling does not reset the navigation stack and that all custom widgets adapt their styling correctly.
+
+#### Integration Testing
+* **Start Cooking Flow:** End-to-end test verifying that starting a recipe correctly deducts pantry quantities, respects unit equivalences, and blocks cooking when key ingredients are insufficient.
+* **Notification Settings Flow:** Tested the complete preference toggle cycle — enabling notifications, triggering a pantry state change, and verifying the notification is dispatched.
+* **Edit Profile Flow:** Integration test covering the full journey from opening the profile screen, editing the display name, confirming the change, and verifying the UI reflects the updated value.
+
+#### Known Bugs & Issues
+1. **Edit Profile Widget Finder:** One widget test (`EditProfileScreen - Scenario: User successfully updates display name`) is intermittently flaky due to a Navigator history assertion in certain test harness configurations.
+2. **Profile Screen Tap Warning:** The "Sign Out" button tap in `profile_screen_test.dart` produces an off-screen offset warning in headless test environments.
+3. **Sealed Class Warnings:** Several Firestore mock classes trigger `subtype_of_sealed_class` warnings that are suppressed with `// ignore` annotations rather than resolved structurally.
+
+### AI Prompts
+
+- **Missing Ingredient Analysis:** "Act as a Flutter developer. I want to implement the 'Missing Ingredient Analysis' feature. Given a selected recipe and the current user pantry from Firestore, display a breakdown of ingredients into three categories: Available (green), Low Quantity (orange), and Missing (red). Include a responsive search bar to filter the recipe list. Provide the complete widget and service code."
+
+- **Automated Shopping List Integration:** "Act as a Flutter developer. I want to integrate the shopping list with the recipe detail screen. When a user taps 'Add missing to Shopping List', the system should automatically add all missing or low-quantity ingredients from the current recipe to the Firestore shopping list collection. Include unit tests and an integration test for the complete flow."
+
+- **ML Classifier for Receipt Parsing:** "Act as a Flutter/ML developer. I want to integrate a TFLite model and a Naive Bayes text classifier into the receipt scanning pipeline. The classifier should take raw OCR text lines as input and output a predicted category (e.g., Dairy, Meat, Vegetable). Provide the service class, the Dart model loading code, the unit tests for the classifier, and the conditional import stub to prevent web build failures."
+
+- **Push Notifications Implementation:** "Act as a Flutter developer. I want to implement push notifications for the 'What's for dinner?' app. 1. Use `flutter_local_notifications` to trigger notifications when a pantry item's quantity drops below its minimum threshold or its expiration date is within 3 days. 2. Create a `NotificationService` class that can be toggled on/off from the Preferences screen. 3. Write 51 unit and integration tests for the service and the settings toggle. 4. Ensure notifications work both in foreground and background."
+
+- **Profile Editing Feature:** "Act as a Flutter developer. I want to implement a full Edit Profile screen. 1. Allow the user to update their `displayName` and profile picture (from gallery or camera). 2. Implement a Change Password flow with current-password verification and a confirmation field. 3. Persist changes to Firebase Auth and Firestore. 4. Add unit tests for each validation scenario and an integration test for the end-to-end flow."
+
+- **Multilingual & Language Switch:** "Act as a Flutter developer. I want to add language switching support to the app. 1. Implement a `LanguageProvider` using `ChangeNotifier`. 2. Create `.arb` localisation files for English and Portuguese. 3. Update the `ScanReceiptScreen` and `RecipeReviewScreen` to use localised strings. 4. Add a language selector in the Preferences screen. 5. Use language-independent test keys so widget tests pass regardless of the active locale."
+
+- **Bug Fixes – Recipe Suggestions & Unit Conversions:** "Act as a Flutter developer and debugging expert. The recipe suggestion engine has three bugs: 1. Recipes with zero pantry matches are not shown at all. 2. An empty pantry prevents any recipes from being suggested. 3. kg/g and L/ml are not treated as equivalent units when checking pantry availability. Please fix all three issues in the `FirestoreService.getSuggestedRecipes` method and the `startCooking` deduction logic, and add regression tests for each fix."
 
 ## Final Release
