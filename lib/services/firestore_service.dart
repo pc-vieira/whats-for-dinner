@@ -259,8 +259,6 @@ class FirestoreService {
       return data;
     }).toList();
 
-    if (pantryItems.isEmpty) return <Map<String, dynamic>>[];
-
     // 2. Fetch user's allergies for filtering
     final DocumentSnapshot<Map<String, dynamic>> userSnapshot = await _db
         .collection('users')
