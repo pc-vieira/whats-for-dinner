@@ -1,3 +1,4 @@
+// Acceptance test for PBI #126 — Receipt OCR Non-Food Filtering
 // ignore_for_file: subtype_of_sealed_class
 
 import 'dart:async';
