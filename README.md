@@ -19,6 +19,8 @@ It is organised by the following activities:
   * [Sprint 1](docs/PROJECT_MANAGEMENT.md#Sprint-1)
   * [Sprint 2](docs/PROJECT_MANAGEMENT.md#Sprint-2)
   * [Sprint 3](docs/PROJECT_MANAGEMENT.md#Sprint-3)
+  * [Final Release](docs/PROJECT_MANAGEMENT.md#Final-Release)
+  * [User Research (Interviews)](docs/INTERVIEWS.md)
 
 Contributions are expected to be made exclusively by the initial team, but we may open them to the community, after the course, in all areas and topics: requirements, technologies, development, experimentation, testing, etc.
 

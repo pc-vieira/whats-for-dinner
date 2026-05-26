@@ -3,7 +3,7 @@
 This document records the management activities of the _"What's for dinner?"_ project, including backlog management, release management, and detailed logs for each sprint.
 
 * **Backlog management:** Product backlog and Sprint backlog in a [Github Projects board](https://github.com/orgs/LEIC-ES-2025-26-2LEIC09/projects/1/views/1);
-* **Release management:** [v0](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v0-prototype), [v1](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v1), [v2](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v2), v3, ...;
+* **Release management:** [v0](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v0-prototype), [v1](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v1), [v2](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v2), [v3](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v3);
 
 ---
 
@@ -256,3 +256,37 @@ We achieved a code coverage of **68.76%** this sprint, a solid improvement over 
 - **Bug Fixes – Recipe Suggestions & Unit Conversions:** "Act as a Flutter developer and debugging expert. The recipe suggestion engine has three bugs: 1. Recipes with zero pantry matches are not shown at all. 2. An empty pantry prevents any recipes from being suggested. 3. kg/g and L/ml are not treated as equivalent units when checking pantry availability. Please fix all three issues in the `FirestoreService.getSuggestedRecipes` method and the `startCooking` deduction logic, and add regression tests for each fix."
 
 ## Final Release
+
+The final release of _"What's for dinner?"_ (v3) represents the culmination of four development sprints. The application delivers a comprehensive food management experience with the following capabilities:
+
+### Delivered Features
+| Feature | Priority | Sprint |
+|---------|----------|--------|
+| Smart Inventory Management | Must Have | 0–1 |
+| Barcode & OCR Scanning | Should Have | 0–1 |
+| Expiration Date Tracking | Must Have | 1 |
+| Intelligent Recipe Finder | Must Have | 1 |
+| Allergy Safe Recipe Finder | Must Have | 1 |
+| Community Recipe Reviews | Could Have | 2 |
+| Amount of People on the Meal | Could Have | 2 |
+| Missing Ingredient Analysis | Should Have | 3 |
+| Automated Shopping List | Could Have | 3 |
+| Push Notifications | Should Have | 3 |
+| ML-Based Receipt Classification | Should Have | 3 |
+| Profile Editing & Customization | Should Have | 3 |
+| Multilingual Support (EN/PT) | Should Have | 3 |
+| Light/Dark Theme | Could Have | 2–3 |
+
+### Excluded Features
+| Feature | Priority | Reason |
+|---------|----------|--------|
+| Calorie & Nutrition Tracker | Could Have | After evaluation during Sprint 3, the team concluded this feature does not align with the application's core value proposition of inventory management and recipe discovery. It was deliberately excluded from the final release and will not be implemented. |
+
+### Quality Summary
+- **Test suite:** 409 tests (unit, widget, and integration) — all passing.
+- **Code coverage:** 68.76% line coverage.
+- **Static analysis:** Clean `flutter analyze` output with only minor Firestore mock warnings in test files.
+- **CI/CD:** Fully automated pipeline with formatting, linting, testing, SonarQube analysis, and release APK generation.
+
+### User Research
+Structured user interviews were conducted post-release to gather qualitative feedback. The interview guide and two transcribed sessions are documented in [INTERVIEWS.md](INTERVIEWS.md).

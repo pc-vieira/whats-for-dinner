@@ -141,6 +141,8 @@ This document details the functional and non-functional requirements of the _"Wh
 
 - ### Calorie & Nutrition Tracker
 
+  > **Status: Removed from scope.** After evaluation during Sprint 3, the team concluded that this feature does not align with the application's core value proposition of inventory management and recipe discovery. It was deliberately excluded from the final release.
+
   ***User Story:*** `As a` user who keeps track of my diet, `I want` to track the number of calories and the nutrients I consume, `So that` it is easier for me to follow my dietary needs.
 
   ***User interface mockup:***
@@ -157,7 +159,7 @@ This document details the functional and non-functional requirements of the _"Wh
     - **And** store the amount of calories that I consumed in that meal.
 
   ***Value:*** Could have
-  
+
   ***Effort:*** 3
 
 - ### Quantity Monitor

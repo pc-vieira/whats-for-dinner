@@ -46,3 +46,27 @@ To maintain the highest engineering and code quality standards, we use SonarQube
 - **Automation:** The analysis is also part of our CI pipeline, ensuring every Pull Request meets our quality threshold before merging.
 
 *Tip: After starting the services, the local dashboard is available at http://localhost:9000.*
+
+## Test Coverage
+
+We track code coverage across sprints to ensure continuous quality improvement:
+
+| Sprint | Tests | Line Coverage | Key Additions |
+|--------|-------|---------------|---------------|
+| Sprint 0 | ~20 | Baseline | Auth service, UI component tests |
+| Sprint 1 | ~80 | ~40% | Service layer, API mocks, model serialization |
+| Sprint 2 | ~200 | 60% | Widget tests, recipe review flow, guest count |
+| Sprint 3 | 409 | **68.76%** | Notifications, translations, ML classifier, edit profile, OCR |
+
+Coverage is measured via `scripts/coverage.sh`, which runs `flutter test --coverage` and generates LCOV reports.
+
+### Sprint 3 Testing Highlights
+- **51 new tests** for notification scheduling and multilingual support.
+- **ML classifier unit tests** validating Naive Bayes and TFLite prediction accuracy.
+- **3 integration tests** covering start-cooking, notification settings, and edit-profile flows.
+- **PBI traceability** added to all integration test files for requirements mapping.
+- **Android emulator** configured in CI for automated integration test execution.
+
+## User Research
+
+To complement automated testing, we conducted structured user interviews during Sprint 3. The interview guide and two transcribed sessions are available in [INTERVIEWS.md](INTERVIEWS.md).
