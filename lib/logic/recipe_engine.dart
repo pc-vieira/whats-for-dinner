@@ -290,9 +290,6 @@ class RecipeEngine {
       final String name = (parsed['name'] ?? '').toLowerCase().trim();
 
       if (name.isNotEmpty) {
-        final double qty = double.tryParse(parsed['quantity'] ?? '0') ?? 1.0;
-        pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qty;
-
         // Check expiration
         final dynamic expRaw = data['expirationDate'];
         DateTime? expirationDate;
@@ -303,15 +300,29 @@ class RecipeEngine {
         }
 
         if (expirationDate != null) {
-          final int days = expirationDate.difference(now).inDays;
+          final DateTime expDateOnly = DateTime(
+            expirationDate.year,
+            expirationDate.month,
+            expirationDate.day,
+          );
+          final DateTime todayDateOnly = DateTime(
+            now.year,
+            now.month,
+            now.day,
+          );
+          if (expDateOnly.isBefore(todayDateOnly)) {
+            continue; // Skip expired pantry item
+          }
+          final int days = expDateOnly.difference(todayDateOnly).inDays;
           if (days >= 0 && days <= 3) {
             expiringPantryNames.add(name);
           }
         }
+
+        final double qty = double.tryParse(parsed['quantity'] ?? '0') ?? 1.0;
+        pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qty;
       }
     }
-
-    if (pantryQuantities.isEmpty) return <Map<String, dynamic>>[];
 
     final List<Map<String, dynamic>> results = <Map<String, dynamic>>[];
 
@@ -326,10 +337,7 @@ class RecipeEngine {
 
       if (analyzed['isUnsafe'] == true) continue;
 
-      if ((analyzed['matchingIngredients'] as List<dynamic>).isNotEmpty ||
-          (analyzed['lowQuantityIngredients'] as List<dynamic>).isNotEmpty) {
-        results.add(analyzed);
-      }
+      results.add(analyzed);
     }
 
     // 3. Sort by priority: expiring items first, then total matching count

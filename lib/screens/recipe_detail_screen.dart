@@ -134,9 +134,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         final Map<String, String> parsed = RecipeEngine.parseIngredient(data);
         final String name = (parsed['name'] ?? '').toLowerCase().trim();
         if (name.isNotEmpty) {
-          final double qty = double.tryParse(parsed['quantity'] ?? '0') ?? 1.0;
-          pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qty;
-
           final dynamic expRaw = data['expirationDate'];
           DateTime? expirationDate;
           if (expRaw is Timestamp) {
@@ -148,11 +145,27 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           }
 
           if (expirationDate != null) {
-            final int days = expirationDate.difference(now).inDays;
+            final DateTime expDateOnly = DateTime(
+              expirationDate.year,
+              expirationDate.month,
+              expirationDate.day,
+            );
+            final DateTime todayDateOnly = DateTime(
+              now.year,
+              now.month,
+              now.day,
+            );
+            if (expDateOnly.isBefore(todayDateOnly)) {
+              continue; // Skip expired pantry item
+            }
+            final int days = expDateOnly.difference(todayDateOnly).inDays;
             if (days >= 0 && days <= 3) {
               expiringPantryNames.add(name);
             }
           }
+
+          final double qty = double.tryParse(parsed['quantity'] ?? '0') ?? 1.0;
+          pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qty;
         }
       }
 

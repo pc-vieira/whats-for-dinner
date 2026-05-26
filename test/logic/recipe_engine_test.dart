@@ -86,7 +86,7 @@ void main() {
         userAllergies: <String>[],
       );
 
-      expect(results.length, 1);
+      expect(results.length, 2);
       expect(results.first['title'], 'Omelette');
       expect(results.first['matchingCount'], 2);
     });
@@ -101,7 +101,8 @@ void main() {
         userAllergies: <String>['Peanuts'],
       );
 
-      expect(results, isEmpty);
+      expect(results.length, 1);
+      expect(results.first['title'], 'Omelette');
     });
 
     test('should prioritize recipes with expiring ingredients', () {
@@ -145,7 +146,7 @@ void main() {
       expect(results.first['expiringMatchCount'], 1);
     });
 
-    test('should return empty list when no recipes match', () {
+    test('should return all recipes even when no ingredients match', () {
       final List<Map<String, dynamic>> results = RecipeEngine.suggestRecipes(
         recipes: mockRecipes,
         pantryItems: <Map<String, String>>[
@@ -154,7 +155,44 @@ void main() {
         userAllergies: <String>[],
       );
 
-      expect(results, isEmpty);
+      expect(results.length, mockRecipes.length);
+      expect(
+        results.every(
+          (Map<String, dynamic> r) =>
+              r['matchingCount'] == 0 && r['lowQuantityCount'] == 0,
+        ),
+        isTrue,
+      );
+    });
+
+    test('should discard expired pantry items completely from recipe matching', () {
+      final List<Map<String, dynamic>> results = RecipeEngine.suggestRecipes(
+        recipes: mockRecipes,
+        pantryItems: <Map<String, dynamic>>[
+          <String, dynamic>{
+            'name': 'Egg',
+            'quantity': '2',
+            'expirationDate': DateTime.now().subtract(const Duration(days: 1)),
+          },
+          <String, dynamic>{
+            'name': 'Milk',
+            'quantity': '1',
+            'expirationDate': DateTime.now().add(const Duration(days: 10)),
+          },
+        ],
+        userAllergies: <String>[],
+      );
+
+      final Map<String, dynamic> omelette = results.firstWhere(
+        (Map<String, dynamic> r) => r['title'] == 'Omelette',
+      );
+      expect(omelette['matchingCount'], 1);
+      expect(
+        (omelette['missingIngredients'] as List<dynamic>).any(
+          (dynamic i) => i['name'] == 'Egg',
+        ),
+        isTrue,
+      );
     });
   });
 }
