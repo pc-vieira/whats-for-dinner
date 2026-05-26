@@ -192,7 +192,7 @@ class _NotificationsSettingsScreenState
                             ),
                           ),
                           Text(
-                            '$notifyBeforeDays ${notifyBeforeDays == 1 ? 'day' : 'days'}',
+                            _formatDayCount(notifyBeforeDays),
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -229,14 +229,14 @@ class _NotificationsSettingsScreenState
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
                           Text(
-                            '1 day',
+                            _formatDayCount(1),
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.grey.shade500,
                             ),
                           ),
                           Text(
-                            '7 days',
+                            _formatDayCount(7),
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.grey.shade500,
@@ -266,6 +266,12 @@ class _NotificationsSettingsScreenState
         ),
       ),
     );
+  }
+
+  String _formatDayCount(int count) {
+    return count == 1
+        ? context.tr('oneDay').replaceAll('{count}', count.toString())
+        : context.tr('manyDays').replaceAll('{count}', count.toString());
   }
 
   Widget _buildCardContainer(List<Widget> children) {

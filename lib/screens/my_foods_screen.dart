@@ -5,6 +5,7 @@ import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 import 'add_food_screen.dart';
 import '../services/app_localizations.dart';
+import '../utils/localized_content.dart';
 
 import 'food_detail_screen.dart';
 
@@ -315,7 +316,7 @@ class FoodPill extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    food.name,
+                    LocalizedContent.rawName(context, food.name),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,

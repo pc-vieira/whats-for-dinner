@@ -5,6 +5,7 @@ import '../models/food.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
 import '../services/app_localizations.dart';
+import '../utils/localized_content.dart';
 import 'intelligent_recipe_finder_screen.dart';
 
 class ExpirationTrackerScreen extends StatefulWidget {
@@ -320,7 +321,10 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(food.name, style: const TextStyle(fontSize: 16)),
+                Text(
+                  LocalizedContent.rawName(context, food.name),
+                  style: const TextStyle(fontSize: 16),
+                ),
                 if (food.quantity != null && food.quantity! > 0)
                   Text(
                     '${food.quantity} ${context.tr(food.unit ?? '')}',

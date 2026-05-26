@@ -10,6 +10,7 @@ import '../services/auth_service.dart';
 import '../services/ingredient_scaler.dart';
 import '../logic/recipe_engine.dart';
 import '../services/app_localizations.dart';
+import '../utils/localized_content.dart';
 import 'cooking_started_screen.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
@@ -381,7 +382,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final Map<String, dynamic> recipe = widget.recipe;
-    final String title = recipe['title'] ?? context.tr('recipeDetail');
+    final String title = LocalizedContent.text(
+      context,
+      recipe,
+      'title',
+      fallback: context.tr('recipeDetail'),
+    );
     final Map<String, dynamic> recipeData = _analyzedRecipe ?? widget.recipe;
     final List<Map<String, dynamic>> allIngredients;
     final List<Map<String, dynamic>> missingAndLowToAddToShoppingList =
@@ -527,7 +533,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                       size: 16,
                     ),
                     const SizedBox(width: 4),
-                    const Text('Easy', style: TextStyle(color: Colors.grey)),
+                    Text(
+                      context.tr('easy'),
+                      style: const TextStyle(color: Colors.grey),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -601,6 +610,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               ) {
                 final Map<String, dynamic> ing = allIngredients[index];
                 final dynamic name = ing['name'] ?? '';
+                final String displayName = LocalizedContent.ingredientName(
+                  context,
+                  ing,
+                );
                 final dynamic originalQuantity = ing['quantity'] ?? '';
                 final dynamic unit = ing['unit'] ?? '';
                 final dynamic availableQuantityStr =
@@ -635,6 +648,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   context: context,
                   ing: ing,
                   name: name.toString(),
+                  displayName: displayName,
                   quantity: originalQuantity.toString(),
                   unit: unit.toString(),
                   status: status,
@@ -858,7 +872,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         await Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (BuildContext context) => CookingStartedScreen(
-              recipeName: widget.recipe['title'] ?? '',
+              recipeName: LocalizedContent.text(
+                context,
+                widget.recipe,
+                'title',
+              ),
               deductionResults: results,
               missingIngredients: missing,
               instructions: instructions,
@@ -981,6 +999,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     required BuildContext context,
     required Map<String, dynamic> ing,
     required String name,
+    required String displayName,
     required String quantity,
     required String unit,
     required String status,
@@ -1061,7 +1080,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  name,
+                  displayName,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
