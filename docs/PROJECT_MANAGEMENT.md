@@ -184,6 +184,10 @@ We achieved a significant milestone by reaching **60% code coverage**. Our testi
 
 ## Sprint 3
 
+### AI Prompts
+
+- **Quantity Monitor & Integration:** "Act as a Flutter developer. I want to implement the 'Quantity Monitor' feature (pantry item portion deductions, tracking initial totalQuantity, history logs/undo, and UAT widget tests) and integrate recent updates from main. Please merge and resolve conflicts in translations/firestore_service, ensuring pantry items with 0 quantity remain visible instead of being deleted, and update the respective automated tests."
+
 ## Sprint 4
 
 ## Final Release
