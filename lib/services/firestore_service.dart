@@ -80,10 +80,13 @@ class FirestoreService {
           existing.docs.first;
       final double existingQty =
           (doc.data()['quantity'] as num?)?.toDouble() ?? 0.0;
+      final double existingTotalQty =
+          (doc.data()['totalQuantity'] as num?)?.toDouble() ?? existingQty;
       final double newQty = (data['quantity'] as num?)?.toDouble() ?? 1.0;
 
       await doc.reference.update(<String, dynamic>{
         'quantity': existingQty + newQty,
+        'totalQuantity': existingTotalQty + newQty,
         'createdAt': FieldValue.serverTimestamp(),
       });
       return doc.reference;
@@ -524,11 +527,14 @@ class FirestoreService {
 
         final double currentQty =
             (match.data()['quantity'] as num?)?.toDouble() ?? 0.0;
+        final double currentTotalQty =
+            (match.data()['totalQuantity'] as num?)?.toDouble() ?? currentQty;
         final double remaining = currentQty - deductQty;
         final bool nowEmpty = remaining <= 0;
 
         await match.reference.update(<String, dynamic>{
           'quantity': remaining.clamp(0.0, double.infinity),
+          'totalQuantity': currentTotalQty,
         });
 
         bool addedToShoppingList = false;
@@ -556,11 +562,14 @@ class FirestoreService {
             matches.docs.first;
         final double currentQty =
             (doc.data()['quantity'] as num?)?.toDouble() ?? 0.0;
+        final double currentTotalQty =
+            (doc.data()['totalQuantity'] as num?)?.toDouble() ?? currentQty;
         final double remaining = currentQty - deductQty;
         final bool nowEmpty = remaining <= 0;
 
         await doc.reference.update(<String, dynamic>{
           'quantity': remaining.clamp(0.0, double.infinity),
+          'totalQuantity': currentTotalQty,
         });
 
         bool addedToShoppingList = false;
@@ -626,6 +635,8 @@ class FirestoreService {
 
       final double currentQty =
           (foodSnapshot.data()?['quantity'] as num?)?.toDouble() ?? 0.0;
+      final double currentTotalQty =
+          (foodSnapshot.data()?['totalQuantity'] as num?)?.toDouble() ?? currentQty;
       final double newQty = currentQty - amount;
 
       if (newQty < 0) {
@@ -635,6 +646,7 @@ class FirestoreService {
       // Update food item quantity
       transaction.update(foodRef, <String, dynamic>{
         'quantity': newQty,
+        'totalQuantity': currentTotalQty,
       });
 
       // Add consumption log
@@ -671,6 +683,8 @@ class FirestoreService {
 
       final double currentQty =
           (foodSnapshot.data()?['quantity'] as num?)?.toDouble() ?? 0.0;
+      final double currentTotalQty =
+          (foodSnapshot.data()?['totalQuantity'] as num?)?.toDouble() ?? currentQty;
       final double logAmount =
           (logSnapshot.data()?['amount'] as num?)?.toDouble() ?? 0.0;
 
@@ -679,6 +693,7 @@ class FirestoreService {
       // Update food item quantity
       transaction.update(foodRef, <String, dynamic>{
         'quantity': newQty,
+        'totalQuantity': currentTotalQty,
       });
 
       // Delete consumption log
