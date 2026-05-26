@@ -308,6 +308,8 @@ class Translations {
     'empty': 'Empty',
     'customAmount': 'Custom Amount...',
     'consumedLabel': 'Consumed {amount}',
+    'restock': 'Restock',
+    'restockLabel': 'Restocked {amount}',
     'undo': 'Undo',
     'warning': 'Warning',
     'lowQuantityWarning':
@@ -617,6 +619,8 @@ class Translations {
     'empty': 'Esvaziar',
     'customAmount': 'Quantidade Personalizada...',
     'consumedLabel': 'Consumido {amount}',
+    'restock': 'Reabastecer',
+    'restockLabel': 'Reabastecido {amount}',
     'undo': 'Desfazer',
     'warning': 'Aviso',
     'lowQuantityWarning':
@@ -923,6 +927,8 @@ class Translations {
     'empty': 'Очистити',
     'customAmount': 'Інша кількість...',
     'consumedLabel': 'Спожито {amount}',
+    'restock': 'Поповнити',
+    'restockLabel': 'Поповнено {amount}',
     'undo': 'Скасувати',
     'warning': 'Попередження',
     'lowQuantityWarning':

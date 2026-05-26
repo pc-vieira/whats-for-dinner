@@ -238,6 +238,97 @@ class FoodDetailScreen extends StatelessWidget {
     );
   }
 
+  void _showCustomRestockDialog(
+    BuildContext context,
+    String userId,
+    Food food,
+    FirestoreService firestoreService,
+  ) {
+    final TextEditingController amountController = TextEditingController();
+    final TextEditingController descController = TextEditingController(
+      text: 'Restock',
+    );
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext ctx) {
+        return AlertDialog(
+          title: Text(context.tr('restock')),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                TextFormField(
+                  key: const ValueKey<String>('custom_restock_input'),
+                  controller: amountController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: context.tr('quantity'),
+                    suffixText: context.tr(food.unit ?? 'units'),
+                  ),
+                  validator: (String? value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter an amount';
+                    }
+                    final double? val = double.tryParse(value);
+                    if (val == null || val <= 0) {
+                      return 'Please enter a valid positive number';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  key: const ValueKey<String>('custom_restock_description'),
+                  controller: descController,
+                  decoration: const InputDecoration(labelText: 'Description'),
+                ),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(context.tr('cancel')),
+            ),
+            ElevatedButton(
+              key: const ValueKey<String>('custom_restock_submit'),
+              onPressed: () async {
+                if (!formKey.currentState!.validate()) return;
+                final double amount = double.parse(amountController.text);
+                final String desc = descController.text.trim();
+
+                try {
+                  await firestoreService.restock(
+                    userId,
+                    food.id!,
+                    amount,
+                    desc,
+                  );
+                  if (context.mounted) {
+                    Navigator.pop(ctx);
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    Navigator.pop(ctx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Error: $e')),
+                    );
+                  }
+                }
+              },
+              child: Text(context.tr('apply')),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final FirestoreService firestoreService =
@@ -535,42 +626,86 @@ class FoodDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                // Custom Amount Button
+                // Custom Amount & Restock Buttons Row
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: InkWell(
-                    key: const ValueKey<String>('custom_amount_btn'),
-                    onTap: () => _showCustomDeductionDialog(
-                      context,
-                      userId,
-                      currentFood,
-                      firestoreService,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    child: CustomPaint(
-                      painter: DashedRectPainter(
-                        color: colorScheme.onSurface.withAlpha(50),
-                      ),
-                      child: Container(
-                        width: double.infinity,
-                        height: 54,
-                        alignment: Alignment.center,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            const Icon(Icons.calculate_outlined, size: 20),
-                            const SizedBox(width: 8),
-                            Text(
-                              context.tr('customAmount'),
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
+                  child: Row(
+                    children: <Widget>[
+                      // Custom Amount Button
+                      Expanded(
+                        child: InkWell(
+                          key: const ValueKey<String>('custom_amount_btn'),
+                          onTap: () => _showCustomDeductionDialog(
+                            context,
+                            userId,
+                            currentFood,
+                            firestoreService,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          child: CustomPaint(
+                            painter: DashedRectPainter(
+                              color: colorScheme.onSurface.withAlpha(50),
+                            ),
+                            child: Container(
+                              height: 54,
+                              alignment: Alignment.center,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: <Widget>[
+                                  const Icon(Icons.calculate_outlined, size: 20),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    context.tr('customAmount'),
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
+                      const SizedBox(width: 12),
+                      // Restock Button
+                      Expanded(
+                        child: InkWell(
+                          key: const ValueKey<String>('restock_btn'),
+                          onTap: () => _showCustomRestockDialog(
+                            context,
+                            userId,
+                            currentFood,
+                            firestoreService,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          child: CustomPaint(
+                            painter: DashedRectPainter(
+                              color: colorScheme.primary.withAlpha(100),
+                            ),
+                            child: Container(
+                              height: 54,
+                              alignment: Alignment.center,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: <Widget>[
+                                  Icon(Icons.add_shopping_cart, size: 20, color: colorScheme.primary),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    context.tr('restock'),
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: colorScheme.primary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 36),
@@ -640,6 +775,7 @@ class FoodDetailScreen extends StatelessWidget {
                             (logMap['amount'] as num?)?.toDouble() ?? 0.0;
                         final String description =
                             logMap['description'] as String? ?? 'Custom Log';
+                        final bool isRestock = logMap['isRestock'] as bool? ?? false;
 
                         DateTime timestamp = DateTime.now();
                         final dynamic rawTimestamp = logMap['timestamp'];
@@ -652,10 +788,12 @@ class FoodDetailScreen extends StatelessWidget {
                         final String formattedTime = _formatTimestamp(
                           timestamp,
                         );
+                        
+                        final double absAmount = amount.abs();
                         final String amountText =
-                            amount == amount.toInt()
-                                ? '${amount.toInt()}'
-                                : '$amount';
+                            absAmount == absAmount.toInt()
+                                ? '${absAmount.toInt()}'
+                                : '$absAmount';
 
                         return Container(
                           margin: const EdgeInsets.only(bottom: 12),
@@ -669,17 +807,17 @@ class FoodDetailScreen extends StatelessWidget {
                           ),
                           child: Row(
                             children: <Widget>[
-                              // Minus Icon
+                              // Icon
                               Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
                                   color: colorScheme.onSurface.withAlpha(10),
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(
-                                  Icons.remove,
+                                child: Icon(
+                                  isRestock ? Icons.add : Icons.remove,
                                   size: 18,
-                                  color: Colors.grey,
+                                  color: isRestock ? colorScheme.primary : Colors.grey,
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -689,7 +827,9 @@ class FoodDetailScreen extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
-                                      '${context.tr('consumedLabel').replaceAll('{amount}', '$amountText${context.tr(unit)}')} ($description)',
+                                      isRestock
+                                          ? '${context.tr('restockLabel').replaceAll('{amount}', '$amountText${context.tr(unit)}')} ($description)'
+                                          : '${context.tr('consumedLabel').replaceAll('{amount}', '$amountText${context.tr(unit)}')} ($description)',
                                       style: const TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.bold,

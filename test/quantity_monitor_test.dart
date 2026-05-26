@@ -221,4 +221,75 @@ void main() {
         .get();
     expect(doc.data()?['quantity'], 1000.0);
   });
+
+  testWidgets('Scenario: User restocks an ingredient and undoes it', (
+    WidgetTester tester,
+  ) async {
+    // Given I currently have "2 pieces of Tomatoes" in my digital pantry
+    final Food tomatoes = Food(
+      id: 'tomatoes_id',
+      name: 'Tomatoes',
+      description: 'Fresh Tomatoes',
+      quantity: 2,
+      totalQuantity: 2,
+      unit: 'items',
+      userId: 'test_user',
+    );
+    await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('tomatoes_id')
+        .set(tomatoes.toMap());
+
+    await tester.pumpWidget(createWidgetUnderTest(tomatoes));
+    await tester.pumpAndSettle();
+
+    // Verify initial stock
+    expect(find.text('2'), findsOneWidget);
+
+    // When I tap "Restock" button, enter "3" and submit
+    final Finder restockBtnFinder = find.byKey(const ValueKey<String>('restock_btn'));
+    await tester.ensureVisible(restockBtnFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(restockBtnFinder);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const ValueKey<String>('custom_restock_input')), '3');
+    await tester.enterText(find.byKey(const ValueKey<String>('custom_restock_description')), 'Bought fresh tomatoes');
+    await tester.tap(find.byKey(const ValueKey<String>('custom_restock_submit')));
+    await tester.pumpAndSettle();
+
+    // Then the stock of Tomatoes should update to "5" (2 + 3) and total quantity to "5"
+    expect(find.text('5'), findsOneWidget);
+    expect(find.text('of 5items total'), findsOneWidget);
+
+    // Verify database is updated
+    final doc = await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('tomatoes_id')
+        .get();
+    expect(doc.data()?['quantity'], 5.0);
+    expect(doc.data()?['totalQuantity'], 5.0);
+
+    // When I tap "Undo" on the restock activity
+    final Finder undoBtnFinder = find.byKey(const ValueKey<String>('undo_btn_0'));
+    await tester.ensureVisible(undoBtnFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(undoBtnFinder);
+    await tester.pumpAndSettle();
+
+    // Then the stock of Tomatoes should return to "2"
+    expect(find.text('2'), findsOneWidget);
+    final docUndone = await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('tomatoes_id')
+        .get();
+    expect(docUndone.data()?['quantity'], 2.0);
+    expect(docUndone.data()?['totalQuantity'], 2.0);
+  });
 }

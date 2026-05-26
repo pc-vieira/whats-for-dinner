@@ -685,6 +685,48 @@ class FirestoreService {
     });
   }
 
+  Future<void> restock(
+    String userId,
+    String foodId,
+    double amount,
+    String description,
+  ) async {
+    final DocumentReference<Map<String, dynamic>> foodRef =
+        _userFoods(userId).doc(foodId);
+
+    await _db.runTransaction((Transaction transaction) async {
+      final DocumentSnapshot<Map<String, dynamic>> foodSnapshot =
+          await transaction.get(foodRef);
+
+      if (!foodSnapshot.exists) {
+        throw Exception('Food item not found');
+      }
+
+      final double currentQty =
+          (foodSnapshot.data()?['quantity'] as num?)?.toDouble() ?? 0.0;
+      final double currentTotalQty =
+          (foodSnapshot.data()?['totalQuantity'] as num?)?.toDouble() ?? currentQty;
+      final double newQty = currentQty + amount;
+
+      // Update food item quantity and total quantity
+      transaction.update(foodRef, <String, dynamic>{
+        'quantity': newQty,
+        'totalQuantity': currentTotalQty + amount,
+      });
+
+      // Add consumption log (marked as restock)
+      final DocumentReference<Map<String, dynamic>> logRef =
+          foodRef.collection('consumption_logs').doc();
+
+      transaction.set(logRef, <String, dynamic>{
+        'amount': -amount, // Negative log amount to reverse it when undone
+        'timestamp': FieldValue.serverTimestamp(),
+        'description': description,
+        'isRestock': true,
+      });
+    });
+  }
+
   Future<void> undoConsumption(
     String userId,
     String foodId,
@@ -711,13 +753,16 @@ class FirestoreService {
           (foodSnapshot.data()?['totalQuantity'] as num?)?.toDouble() ?? currentQty;
       final double logAmount =
           (logSnapshot.data()?['amount'] as num?)?.toDouble() ?? 0.0;
+      final bool isRestock = logSnapshot.data()?['isRestock'] as bool? ?? false;
 
       final double newQty = currentQty + logAmount;
+      final double newTotalQty =
+          isRestock ? currentTotalQty + logAmount : currentTotalQty;
 
       // Update food item quantity
       transaction.update(foodRef, <String, dynamic>{
-        'quantity': newQty,
-        'totalQuantity': currentTotalQty,
+        'quantity': newQty.clamp(0.0, double.infinity),
+        'totalQuantity': newTotalQty.clamp(0.0, double.infinity),
       });
 
       // Delete consumption log
