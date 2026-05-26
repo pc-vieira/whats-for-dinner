@@ -165,7 +165,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           }
 
           final double qty = double.tryParse(parsed['quantity'] ?? '0') ?? 1.0;
-          pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qty;
+          final String unit = parsed['unit'] ?? '';
+          final double qtyBase = RecipeEngine.convertToBaseUnit(qty, unit);
+          pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qtyBase;
         }
       }
 

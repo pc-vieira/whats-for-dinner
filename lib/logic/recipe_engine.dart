@@ -48,6 +48,31 @@ class RecipeEngine {
         'Wheat': <String>['wheat', 'flour', 'bread', 'pasta', 'couscous'],
       };
 
+  /// Converts a quantity to a base unit (g or ml) for comparison/calculation.
+  /// If the unit is unrecognized, it returns the original quantity.
+  static double convertToBaseUnit(double quantity, String unit) {
+    final String u = unit.toLowerCase().trim();
+    if (u == 'kg' || u == 'kilogram' || u == 'kilograms') {
+      return quantity * 1000.0;
+    }
+    if (u == 'l' || u == 'liter' || u == 'liters' || u == 'litre' || u == 'litres') {
+      return quantity * 1000.0;
+    }
+    return quantity;
+  }
+
+  /// Converts a quantity from a base unit back to a specific target unit.
+  static double convertFromBaseUnit(double quantity, String targetUnit) {
+    final String u = targetUnit.toLowerCase().trim();
+    if (u == 'kg' || u == 'kilogram' || u == 'kilograms') {
+      return quantity / 1000.0;
+    }
+    if (u == 'l' || u == 'liter' || u == 'liters' || u == 'litre' || u == 'litres') {
+      return quantity / 1000.0;
+    }
+    return quantity;
+  }
+
   /// Parses an ingredient from various formats (String, Map, JSON-like String)
   static Map<String, String> parseIngredient(dynamic value) {
     final Map<String, String> result = <String, String>{
@@ -231,15 +256,18 @@ class RecipeEngine {
       final String nameLower = name.toLowerCase().trim();
       final double requiredQty =
           double.tryParse(ingredient['quantity'] ?? '') ?? 0.0;
+      final String unit = ingredient['unit'] ?? '';
+
+      final double requiredQtyBase = convertToBaseUnit(requiredQty, unit);
 
       bool found = false;
-      double availableQty = 0.0;
+      double availableQtyBase = 0.0;
 
       for (final MapEntry<String, double> entry in pantryQuantities.entries) {
         final String pantryName = entry.key;
         if (nameLower.contains(pantryName) || pantryName.contains(nameLower)) {
           found = true;
-          availableQty += entry.value;
+          availableQtyBase += entry.value;
           if (expiringPantryNames.contains(pantryName)) {
             expiringMatchCount++;
           }
@@ -247,12 +275,13 @@ class RecipeEngine {
       }
 
       if (found) {
-        final String displayAvailable = availableQty == availableQty.toInt()
-            ? availableQty.toInt().toString()
-            : availableQty.toString();
+        final double displayAvailableQty = convertFromBaseUnit(availableQtyBase, unit);
+        final String displayAvailable = displayAvailableQty == displayAvailableQty.toInt()
+            ? displayAvailableQty.toInt().toString()
+            : displayAvailableQty.toString();
         ingredient['availableQty'] = displayAvailable;
 
-        if (requiredQty > 0 && availableQty < requiredQty) {
+        if (requiredQtyBase > 0 && availableQtyBase < requiredQtyBase) {
           lowQuantityIngredients.add(ingredient);
         } else {
           matchingIngredients.add(ingredient);
@@ -320,7 +349,9 @@ class RecipeEngine {
         }
 
         final double qty = double.tryParse(parsed['quantity'] ?? '0') ?? 1.0;
-        pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qty;
+        final String unit = parsed['unit'] ?? '';
+        final double qtyBase = convertToBaseUnit(qty, unit);
+        pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qtyBase;
       }
     }
 

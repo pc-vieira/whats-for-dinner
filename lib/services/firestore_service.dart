@@ -520,10 +520,14 @@ class FirestoreService {
           continue;
         }
 
+        final String pantryUnit = match.data()['unit'] as String? ?? '';
         final double currentQty =
             (match.data()['quantity'] as num?)?.toDouble() ?? 0.0;
-        final double remaining = currentQty - deductQty;
-        final bool nowEmpty = remaining <= 0;
+        final double currentQtyBase = RecipeEngine.convertToBaseUnit(currentQty, pantryUnit);
+        final double deductQtyBase = RecipeEngine.convertToBaseUnit(deductQty, unit);
+        final double remainingBase = currentQtyBase - deductQtyBase;
+        final double remaining = RecipeEngine.convertFromBaseUnit(remainingBase, pantryUnit);
+        final bool nowEmpty = remainingBase <= 0;
 
         if (nowEmpty) {
           await match.reference.delete();
@@ -556,10 +560,14 @@ class FirestoreService {
       } else {
         final QueryDocumentSnapshot<Map<String, dynamic>> doc =
             matches.docs.first;
+        final String pantryUnit = doc.data()['unit'] as String? ?? '';
         final double currentQty =
             (doc.data()['quantity'] as num?)?.toDouble() ?? 0.0;
-        final double remaining = currentQty - deductQty;
-        final bool nowEmpty = remaining <= 0;
+        final double currentQtyBase = RecipeEngine.convertToBaseUnit(currentQty, pantryUnit);
+        final double deductQtyBase = RecipeEngine.convertToBaseUnit(deductQty, unit);
+        final double remainingBase = currentQtyBase - deductQtyBase;
+        final double remaining = RecipeEngine.convertFromBaseUnit(remainingBase, pantryUnit);
+        final bool nowEmpty = remainingBase <= 0;
 
         if (nowEmpty) {
           await doc.reference.delete();
