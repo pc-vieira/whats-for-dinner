@@ -51,7 +51,7 @@ For families and individuals looking to optimize their food management and who a
 - **Feature "Intelligent Recipe Finder":** A search engine that suggests meals based on avaliable ingredients, prioritizing items that are close to their expiration date.
 - **Feature "Missing Ingredient Analysis":** A comparison tool that checks chosen recipes against current inventory and highlights exactly what the user needs to buy.
 - **Feature "Automated Shopping List":** A dynamic list that automatically adds products when they are marked as "out of stock" or reach a minimum quantity threshold.
-- **Feature "Calorie & Nutrition Tracker":** A secondary module to log daily food intake and monitor caloric goals and basic nutritional macros.
+- **Feature "Calorie & Nutrition Tracker":** This feature was evaluated and omitted from the final release as it does not align with core product goals; it will not be part of the application.
 - **Feature "Quantity Monitor":** A real-time counter for individual items that updates as the user logs theis consumption
 - **Feature "Community Recipe Reviews":** A feedback system allowing users to rate recipes (1-5 stars) and leave comments regarding taste, difficulty, or potential ingredient substitutions.
 - **Feature "Alergie Safe Recipe Finder":** A tool that checks if the chosen recipes contain any of the allergens defined by the user and hides the ones that do.

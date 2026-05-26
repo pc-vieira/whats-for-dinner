@@ -202,9 +202,18 @@ We achieved a significant milestone by reaching **60% code coverage**. Our testi
   * **Profile Management:** Implemented a complete Edit Profile flow (username, profile picture, and password change) with dedicated unit, widget, and integration tests.
   * **Test Suite Growth:** Expanded the unit test suite significantly — adding 51 tests for notifications and translations alone — and all 409 tests pass cleanly.
 
-* **Do differently:**
+* **Did differently:**
   * Several bug fixes (recipe suggestions, unit conversions, ingredient deductions) were concentrated at the end of the sprint. Introducing stricter PBI acceptance criteria earlier would have surfaced these issues sooner.
   * The edit profile integration test was flaky due to widget-finder timing issues. We should adopt a more robust pattern for awaiting async state updates in tests.
+  * The Calorie Tracker feature was evaluated and deliberately omitted as it did not align with core product goals.
+
+* **Could have done differently:**
+  * **Earlier feature scoping decisions:** The Calorie Tracker was carried forward on the backlog across multiple sprints before being dropped. Conducting a formal cost-benefit analysis during Sprint 2 planning would have freed up capacity sooner for higher-priority items.
+  * **Dedicated code-review slots:** Most pull requests were reviewed in large batches at the end of the sprint, which led to rushed feedback. Scheduling shorter, more frequent review sessions throughout the week would improve code quality and reduce last-minute rework.
+  * **Test-first approach for bug fixes:** Several critical bugs (unit conversions, empty pantry edge cases) were discovered late and patched without corresponding regression tests being written first. Adopting a strict test-driven bugfix workflow — write the failing test, then fix — would have strengthened confidence in the corrections.
+  * **Documentation throughout the sprint:** Sprint documentation was largely written at the end rather than incrementally. Updating the `PROJECT_MANAGEMENT.md` and `CHANGELOG.md` alongside each merged PR would have reduced the documentation burden and improved accuracy.
+  * **User testing earlier in the cycle:** The user interviews were conducted after development was complete. Running lightweight usability sessions mid-sprint (e.g., with paper prototypes or early builds) would have caught UX issues like the edit-profile picture flow before they were fully implemented.
+
 
 ### Testing
 
