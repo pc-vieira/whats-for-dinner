@@ -18,6 +18,8 @@ class ShoppingListScreen extends StatefulWidget {
 }
 
 class _ShoppingListScreenState extends State<ShoppingListScreen> {
+  static const double _bottomNavigationClearance = 120;
+
   late final FirestoreService _firestoreService;
   late final AuthService _authService;
 
@@ -131,7 +133,13 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
               final List<String> categories = grouped.keys.toList()..sort();
 
               return ListView.builder(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  16,
+                  16,
+                  MediaQuery.paddingOf(context).bottom +
+                      _bottomNavigationClearance,
+                ),
                 itemCount: categories.length,
                 itemBuilder: (BuildContext context, int index) {
                   final String category = categories[index];
