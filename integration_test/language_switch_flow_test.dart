@@ -1,3 +1,4 @@
+// Acceptance test for PBI #138 — Language Switch (EN/PT/UK)
 // ignore_for_file: subtype_of_sealed_class
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

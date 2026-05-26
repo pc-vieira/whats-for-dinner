@@ -1,3 +1,4 @@
+// Acceptance test for PBI #88 — Amount of People Scaling
 // ignore_for_file: subtype_of_sealed_class
 
 import 'dart:async';
