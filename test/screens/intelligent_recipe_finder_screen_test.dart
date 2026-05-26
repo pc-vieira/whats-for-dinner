@@ -211,14 +211,17 @@ void main() {
       <String, dynamic>{
         'title': 'R1',
         'ingredients': <String>['I1'],
+        'matchingCount': 1,
       },
       <String, dynamic>{
         'title': 'R2',
         'ingredients': <String>['I2'],
+        'matchingCount': 1,
       },
       <String, dynamic>{
         'title': 'R3',
         'ingredients': <String>['I3'],
+        'matchingCount': 1,
       },
     ];
 
@@ -252,6 +255,7 @@ void main() {
       <String, dynamic>{
         'title': 'R1',
         'ingredients': <String>['I1'],
+        'matchingCount': 1,
       },
     ];
 
@@ -281,6 +285,7 @@ void main() {
       <String, dynamic>{
         'title': 'Expiring Recipe',
         'ingredients': <String>['Milk'],
+        'matchingCount': 1,
       },
     ];
     final List<String> expiring = <String>['Milk'];
@@ -305,6 +310,7 @@ void main() {
         <String, dynamic>{
           'title': 'Fresh Recipe',
           'ingredients': <String>['Bread'],
+          'matchingCount': 1,
         },
       ];
       final List<String> expiring = <String>['Milk'];
@@ -345,6 +351,7 @@ void main() {
         'ingredients': <String>['I1'],
         'prepTime': 45,
         'category': 'Lunch',
+        'matchingCount': 1,
       },
     ];
 
@@ -389,6 +396,7 @@ void main() {
       <String, dynamic>{
         // Missing title, prepTime, etc.
         'ingredients': <String>['I1'],
+        'matchingCount': 1,
       },
     ];
 
