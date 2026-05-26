@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 - **Push Notifications:** Real-time push notifications to warn users when food items are close to expiring or drop below minimum inventory thresholds.
 - **ML-Based Receipt Parsing:** Integrated a TFLite model and Naive Bayes classifier to identify product names, prices, and categories from scanned receipts.
 - **Multilingual Support:** Implemented app-wide translation capabilities, including localized OCR feedback and rating review messages.
+- **Quantity Monitor:** Real-time inventory counter that updates stock levels as the user logs consumption, enabling precise tracking of individual item quantities.
 
 ### Fixed
 - **Unit Conversions:** Enhanced pantry and recipe logic to properly handle unit equivalences (kg/g and L/ml) in startCooking deductions.

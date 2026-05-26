@@ -63,6 +63,7 @@ Coverage is measured via `scripts/coverage.sh`, which runs `flutter test --cover
 ### Sprint 3 Testing Highlights
 - **51 new tests** for notification scheduling and multilingual support.
 - **ML classifier unit tests** validating Naive Bayes and TFLite prediction accuracy.
+- **Quantity Monitor tests** verifying consumption logging, real-time stock deduction, and low-stock threshold triggers.
 - **3 integration tests** covering start-cooking, notification settings, and edit-profile flows.
 - **PBI traceability** added to all integration test files for requirements mapping.
 - **Android emulator** configured in CI for automated integration test execution.

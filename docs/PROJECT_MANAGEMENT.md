@@ -200,6 +200,7 @@ We achieved a significant milestone by reaching **60% code coverage**. Our testi
   * **ML Integration:** Integrated a **TFLite-backed Naive Bayes classifier** into the receipt scanning pipeline for automatic product categorisation.
   * **Multilingual Support:** Achieved full app-wide translation coverage, including localized OCR feedback and community review messages, with language-independent test keys.
   * **Profile Management:** Implemented a complete Edit Profile flow (username, profile picture, and password change) with dedicated unit, widget, and integration tests.
+  * **Quantity Monitor:** Delivered the real-time inventory counter that updates stock levels as the user logs consumption, closing a long-standing "Should Have" backlog item.
   * **Test Suite Growth:** Expanded the unit test suite significantly — adding 51 tests for notifications and translations alone — and all 409 tests pass cleanly.
 
 * **Did differently:**
@@ -255,6 +256,8 @@ We achieved a code coverage of **68.76%** this sprint, a solid improvement over 
 
 - **Bug Fixes – Recipe Suggestions & Unit Conversions:** "Act as a Flutter developer and debugging expert. The recipe suggestion engine has three bugs: 1. Recipes with zero pantry matches are not shown at all. 2. An empty pantry prevents any recipes from being suggested. 3. kg/g and L/ml are not treated as equivalent units when checking pantry availability. Please fix all three issues in the `FirestoreService.getSuggestedRecipes` method and the `startCooking` deduction logic, and add regression tests for each fix."
 
+- **Quantity Monitor:** "Act as a Flutter developer. I want to implement the 'Quantity Monitor' feature. 1. On the Food Detail screen, allow the user to log the exact amount consumed (e.g., '250g of Rice'). 2. Instantly deduct the logged amount from the current stock in Firestore. 3. If the remaining quantity drops below the item's minimum threshold, trigger a low-stock notification and automatically add the item to the Shopping List. 4. Write unit tests for the deduction logic and a widget test for the consumption input form."
+
 ## Final Release
 
 The final release of _"What's for dinner?"_ (v3) represents the culmination of four development sprints. The application delivers a comprehensive food management experience with the following capabilities:
@@ -275,6 +278,7 @@ The final release of _"What's for dinner?"_ (v3) represents the culmination of f
 | ML-Based Receipt Classification | Should Have | 3 |
 | Profile Editing & Customization | Should Have | 3 |
 | Multilingual Support (EN/PT) | Should Have | 3 |
+| Quantity Monitor | Should Have | 3 |
 | Light/Dark Theme | Could Have | 2–3 |
 
 ### Excluded Features
