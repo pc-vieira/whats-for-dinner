@@ -301,6 +301,10 @@ class Translations {
     'cannotStartMissing':
         'You cannot start a recipe with missing ingredients. Please add the missing items to your shopping list.',
     'addMissingItems': 'Add Missing Items',
+    'warning': 'Warning',
+    'lowQuantityWarning':
+        'Some ingredients have insufficient quantity. Do you want to proceed anyway?',
+    'proceed': 'Proceed',
   };
 
   static const Map<String, String> _pt = <String, String>{
@@ -598,6 +602,10 @@ class Translations {
     'cannotStartMissing':
         'Não pode começar uma receita com ingredientes em falta. Por favor, adicione os itens em falta à sua lista de compras.',
     'addMissingItems': 'Adicionar Itens em Falta',
+    'warning': 'Aviso',
+    'lowQuantityWarning':
+        'Alguns ingredientes têm quantidade insuficiente. Deseja prosseguir de qualquer forma?',
+    'proceed': 'Prosseguir',
   };
 
   static const Map<String, String> _uk = <String, String>{
@@ -892,5 +900,9 @@ class Translations {
     'cannotStartMissing':
         'Ви не можете почати готувати рецепт з відсутніми інгредієнтами. Будь ласка, додайте відсутні продукти до списку покупок.',
     'addMissingItems': 'Додати відсутні',
+    'warning': 'Попередження',
+    'lowQuantityWarning':
+        'Деякі інгредієнти мають недостатню кількість. Бажаєте все одно продовжити?',
+    'proceed': 'Продовжити',
   };
 }

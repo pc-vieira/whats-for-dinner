@@ -42,6 +42,44 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   Map<String, dynamic>? _analyzedRecipe;
   bool _isAnalyzing = false;
   bool _isCooking = false;
+  final Set<String> _shoppingListIngredientNames = <String>{};
+
+  Future<Set<String>> _fetchShoppingListIngredientNames() async {
+    final String? userId = _authService.currentUser?.uid;
+    if (userId == null) return <String>{};
+
+    try {
+      final QuerySnapshot<Map<String, dynamic>> snap = await _firestoreService
+          .shoppingListStream(userId)
+          .first;
+
+      final Set<String> shoppingListNames = <String>{};
+      for (final QueryDocumentSnapshot<Map<String, dynamic>> doc in snap.docs) {
+        final Map<String, dynamic> data = doc.data();
+        final String name = (data['name'] ?? '')
+            .toString()
+            .toLowerCase()
+            .trim();
+        if (name.isNotEmpty) {
+          shoppingListNames.add(name);
+        }
+      }
+      return shoppingListNames;
+    } catch (e) {
+      debugPrint('Error loading shopping list: $e');
+      return <String>{};
+    }
+  }
+
+  Future<void> _loadShoppingList() async {
+    final Set<String> names = await _fetchShoppingListIngredientNames();
+    if (mounted) {
+      setState(() {
+        _shoppingListIngredientNames.clear();
+        _shoppingListIngredientNames.addAll(names);
+      });
+    }
+  }
 
   @override
   void initState() {
@@ -49,6 +87,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     _numGuests = widget.numGuests;
     _firestoreService = widget.firestoreService ?? FirestoreService();
     _authService = widget.authService ?? AuthService();
+
+    _loadShoppingList();
 
     if (widget.recipe.containsKey('matchingIngredients')) {
       _analyzedRecipe = widget.recipe;
@@ -66,6 +106,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     });
 
     try {
+      final Set<String> shoppingListNames =
+          await _fetchShoppingListIngredientNames();
+
       final List<Map<String, dynamic>> pantryItems = await _firestoreService
           .foodsStream(userId)
           .first
@@ -91,9 +134,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         final Map<String, String> parsed = RecipeEngine.parseIngredient(data);
         final String name = (parsed['name'] ?? '').toLowerCase().trim();
         if (name.isNotEmpty) {
-          final double qty = double.tryParse(parsed['quantity'] ?? '0') ?? 1.0;
-          pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qty;
-
           final dynamic expRaw = data['expirationDate'];
           DateTime? expirationDate;
           if (expRaw is Timestamp) {
@@ -105,11 +145,29 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           }
 
           if (expirationDate != null) {
-            final int days = expirationDate.difference(now).inDays;
+            final DateTime expDateOnly = DateTime(
+              expirationDate.year,
+              expirationDate.month,
+              expirationDate.day,
+            );
+            final DateTime todayDateOnly = DateTime(
+              now.year,
+              now.month,
+              now.day,
+            );
+            if (expDateOnly.isBefore(todayDateOnly)) {
+              continue; // Skip expired pantry item
+            }
+            final int days = expDateOnly.difference(todayDateOnly).inDays;
             if (days >= 0 && days <= 3) {
               expiringPantryNames.add(name);
             }
           }
+
+          final double qty = double.tryParse(parsed['quantity'] ?? '0') ?? 1.0;
+          final String unit = parsed['unit'] ?? '';
+          final double qtyBase = RecipeEngine.convertToBaseUnit(qty, unit);
+          pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qtyBase;
         }
       }
 
@@ -123,6 +181,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       if (mounted) {
         setState(() {
           _analyzedRecipe = analyzed;
+          _shoppingListIngredientNames.clear();
+          _shoppingListIngredientNames.addAll(shoppingListNames);
           _isAnalyzing = false;
         });
       }
@@ -205,12 +265,43 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     }
   }
 
+  double _calculateQuantityToBuy(Map<String, dynamic> ing) {
+    final String originalQuantity = (ing['quantity'] ?? '').toString();
+    final String scaledQuantityStr = IngredientScaler.scaleQuantity(
+      originalQuantity,
+      _numGuests,
+    );
+    final double needed = double.tryParse(scaledQuantityStr) ?? 0.0;
+
+    final dynamic availableQuantityStr =
+        ing['availableQty'] ?? ing['availableQuantity'];
+    final double available =
+        double.tryParse(availableQuantityStr?.toString() ?? '0') ?? 0.0;
+
+    final double toBuy = needed - available;
+    if (toBuy <= 0) {
+      final double parsedScaled = double.tryParse(scaledQuantityStr) ?? 0.0;
+      return parsedScaled > 0
+          ? parsedScaled
+          : (double.tryParse(originalQuantity) ?? 1.0);
+    }
+    return toBuy;
+  }
+
+  dynamic _getFormattedQuantityToBuy(Map<String, dynamic> ing) {
+    final double qty = _calculateQuantityToBuy(ing);
+    if (qty == qty.toInt()) {
+      return qty.toInt();
+    }
+    return double.parse(qty.toStringAsFixed(2));
+  }
+
   Future<void> _addIngredientToShoppingList(Map<String, dynamic> ing) async {
     final String? userId = _authService.currentUser?.uid;
     if (userId == null) return;
 
     final String name = ing['name'] ?? 'Unknown';
-    final dynamic qty = ing['quantity'] ?? 1.0;
+    final dynamic qty = _getFormattedQuantityToBuy(ing);
     final String unit = ing['unit'] ?? '';
 
     try {
@@ -223,6 +314,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         'addedAt': FieldValue.serverTimestamp(),
       });
       if (mounted) {
+        setState(() {
+          _shoppingListIngredientNames.add(name.toLowerCase().trim());
+        });
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text('Added $name to shopping list')));
@@ -245,10 +339,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final List<Map<String, dynamic>> toAdd = missing.map((
       Map<String, dynamic> ing,
     ) {
+      final dynamic qty = _getFormattedQuantityToBuy(ing);
       return <String, dynamic>{
         'name': ing['name'],
-        'quantity': ing['quantity'],
-        'unit': ing['unit'],
+        'quantity': qty,
+        'unit': ing['unit'] ?? '',
         'category': 'Other',
         'status': 'Missing Ingredient',
       };
@@ -257,6 +352,17 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     try {
       await _firestoreService.addMultipleToShoppingList(userId, toAdd);
       if (mounted) {
+        setState(() {
+          for (final Map<String, dynamic> item in toAdd) {
+            final String name = (item['name'] ?? '')
+                .toString()
+                .toLowerCase()
+                .trim();
+            if (name.isNotEmpty) {
+              _shoppingListIngredientNames.add(name);
+            }
+          }
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Added ${toAdd.length} items to shopping list'),
@@ -278,6 +384,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final String title = recipe['title'] ?? context.tr('recipeDetail');
     final Map<String, dynamic> recipeData = _analyzedRecipe ?? widget.recipe;
     final List<Map<String, dynamic>> allIngredients;
+    final List<Map<String, dynamic>> missingAndLowToAddToShoppingList =
+        <Map<String, dynamic>>[];
     if (recipeData.containsKey('matchingIngredients')) {
       final List<Map<String, dynamic>> matching =
           List<Map<String, dynamic>>.from(recipeData['matchingIngredients']);
@@ -287,6 +395,25 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       final List<Map<String, dynamic>> missing =
           List<Map<String, dynamic>>.from(recipeData['missingIngredients']);
       allIngredients = <Map<String, dynamic>>[...matching, ...low, ...missing];
+
+      for (final Map<String, dynamic> item in low) {
+        final String name = (item['name'] ?? '')
+            .toString()
+            .toLowerCase()
+            .trim();
+        if (!_shoppingListIngredientNames.contains(name)) {
+          missingAndLowToAddToShoppingList.add(item);
+        }
+      }
+      for (final Map<String, dynamic> item in missing) {
+        final String name = (item['name'] ?? '')
+            .toString()
+            .toLowerCase()
+            .trim();
+        if (!_shoppingListIngredientNames.contains(name)) {
+          missingAndLowToAddToShoppingList.add(item);
+        }
+      }
     } else {
       final dynamic rawIngredients = recipeData['ingredients'];
       allIngredients = <Map<String, dynamic>>[];
@@ -446,19 +573,11 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                     ),
                     if (!_isAnalyzing &&
                         _analyzedRecipe != null &&
-                        (_analyzedRecipe!['missingIngredients'].isNotEmpty ||
-                            _analyzedRecipe!['lowQuantityIngredients']
-                                .isNotEmpty))
+                        missingAndLowToAddToShoppingList.isNotEmpty)
                       TextButton.icon(
-                        onPressed: () =>
-                            _addAllMissingToShoppingList(<Map<String, dynamic>>[
-                              ...List<Map<String, dynamic>>.from(
-                                _analyzedRecipe!['missingIngredients'],
-                              ),
-                              ...List<Map<String, dynamic>>.from(
-                                _analyzedRecipe!['lowQuantityIngredients'],
-                              ),
-                            ]),
+                        onPressed: () => _addAllMissingToShoppingList(
+                          missingAndLowToAddToShoppingList,
+                        ),
                         icon: const Icon(Icons.add_shopping_cart, size: 18),
                         label: Text(context.tr('addAllMissing')),
                         style: TextButton.styleFrom(
@@ -649,6 +768,33 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           );
         }
         return;
+      }
+
+      if (low.isNotEmpty) {
+        if (mounted) {
+          final bool? proceed = await showDialog<bool>(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                title: Text(context.tr('warning')),
+                content: Text(context.tr('lowQuantityWarning')),
+                actions: <Widget>[
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: Text(context.tr('cancel')),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: Text(context.tr('proceed')),
+                  ),
+                ],
+              );
+            },
+          );
+          if (proceed != true) {
+            return;
+          }
+        }
       }
 
       final List<Map<String, dynamic>> deductions = <Map<String, dynamic>>[];
@@ -845,14 +991,31 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final IconData icon;
     final Color backgroundColor;
 
+    final String nameLower = name.toLowerCase().trim();
+    final bool isInShoppingList = _shoppingListIngredientNames.contains(
+      nameLower,
+    );
+
     if (isMissing) {
-      color = Theme.of(context).colorScheme.error;
-      icon = Icons.cancel_outlined;
-      backgroundColor = color.withAlpha(20);
+      if (isInShoppingList) {
+        color = Theme.of(context).colorScheme.secondary;
+        icon = Icons.shopping_cart_checkout;
+        backgroundColor = color.withAlpha(20);
+      } else {
+        color = Theme.of(context).colorScheme.error;
+        icon = Icons.cancel_outlined;
+        backgroundColor = color.withAlpha(20);
+      }
     } else if (status == 'Low Quantity') {
-      color = Theme.of(context).colorScheme.tertiary;
-      icon = Icons.warning_amber_rounded;
-      backgroundColor = color.withAlpha(20);
+      if (isInShoppingList) {
+        color = Theme.of(context).colorScheme.secondary;
+        icon = Icons.shopping_cart_checkout;
+        backgroundColor = color.withAlpha(20);
+      } else {
+        color = Theme.of(context).colorScheme.tertiary;
+        icon = Icons.warning_amber_rounded;
+        backgroundColor = color.withAlpha(20);
+      }
     } else if (status == 'Analyzing...') {
       color = Colors.grey;
       icon = Icons.sync;
@@ -911,9 +1074,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   '$displayAvailable/$displayQuantity ${unit.isNotEmpty ? unit : ''}'
                       .trim(),
                   style: TextStyle(
-                    color: isMissing
+                    color: isMissing && !isInShoppingList
                         ? Theme.of(context).colorScheme.error
-                        : (status == 'Low Quantity'
+                        : (status == 'Low Quantity' && !isInShoppingList
                               ? Theme.of(context).colorScheme.tertiary
                               : Theme.of(context).colorScheme.secondary),
                     fontSize: 14,
@@ -932,6 +1095,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             child: Text(
               status == 'In Pantry'
                   ? context.tr('inPantry')
+                  : isInShoppingList
+                  ? context.tr('addedToShoppingList')
                   : status == 'Missing'
                   ? context.tr('missing')
                   : status == 'Low Quantity'
@@ -946,12 +1111,20 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ),
           ),
           if (isMissing || status == 'Low Quantity')
-            IconButton(
-              onPressed: () => _addIngredientToShoppingList(ing),
-              icon: const Icon(Icons.add_shopping_cart_outlined),
-              color: color,
-              tooltip: context.tr('addMissing'),
-            ),
+            isInShoppingList
+                ? Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Icon(
+                      Icons.shopping_cart_checkout,
+                      color: Theme.of(context).colorScheme.secondary,
+                    ),
+                  )
+                : IconButton(
+                    onPressed: () => _addIngredientToShoppingList(ing),
+                    icon: const Icon(Icons.add_shopping_cart_outlined),
+                    color: color,
+                    tooltip: context.tr('addMissing'),
+                  ),
         ],
       ),
     );

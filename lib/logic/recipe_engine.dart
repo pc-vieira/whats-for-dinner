@@ -48,6 +48,39 @@ class RecipeEngine {
         'Wheat': <String>['wheat', 'flour', 'bread', 'pasta', 'couscous'],
       };
 
+  /// Converts a quantity to a base unit (g or ml) for comparison/calculation.
+  /// If the unit is unrecognized, it returns the original quantity.
+  static double convertToBaseUnit(double quantity, String unit) {
+    final String u = unit.toLowerCase().trim();
+    if (u == 'kg' || u == 'kilogram' || u == 'kilograms') {
+      return quantity * 1000.0;
+    }
+    if (u == 'l' ||
+        u == 'liter' ||
+        u == 'liters' ||
+        u == 'litre' ||
+        u == 'litres') {
+      return quantity * 1000.0;
+    }
+    return quantity;
+  }
+
+  /// Converts a quantity from a base unit back to a specific target unit.
+  static double convertFromBaseUnit(double quantity, String targetUnit) {
+    final String u = targetUnit.toLowerCase().trim();
+    if (u == 'kg' || u == 'kilogram' || u == 'kilograms') {
+      return quantity / 1000.0;
+    }
+    if (u == 'l' ||
+        u == 'liter' ||
+        u == 'liters' ||
+        u == 'litre' ||
+        u == 'litres') {
+      return quantity / 1000.0;
+    }
+    return quantity;
+  }
+
   /// Parses an ingredient from various formats (String, Map, JSON-like String)
   static Map<String, String> parseIngredient(dynamic value) {
     final Map<String, String> result = <String, String>{
@@ -231,15 +264,18 @@ class RecipeEngine {
       final String nameLower = name.toLowerCase().trim();
       final double requiredQty =
           double.tryParse(ingredient['quantity'] ?? '') ?? 0.0;
+      final String unit = ingredient['unit'] ?? '';
+
+      final double requiredQtyBase = convertToBaseUnit(requiredQty, unit);
 
       bool found = false;
-      double availableQty = 0.0;
+      double availableQtyBase = 0.0;
 
       for (final MapEntry<String, double> entry in pantryQuantities.entries) {
         final String pantryName = entry.key;
         if (nameLower.contains(pantryName) || pantryName.contains(nameLower)) {
           found = true;
-          availableQty += entry.value;
+          availableQtyBase += entry.value;
           if (expiringPantryNames.contains(pantryName)) {
             expiringMatchCount++;
           }
@@ -247,12 +283,17 @@ class RecipeEngine {
       }
 
       if (found) {
-        final String displayAvailable = availableQty == availableQty.toInt()
-            ? availableQty.toInt().toString()
-            : availableQty.toString();
+        final double displayAvailableQty = convertFromBaseUnit(
+          availableQtyBase,
+          unit,
+        );
+        final String displayAvailable =
+            displayAvailableQty == displayAvailableQty.toInt()
+            ? displayAvailableQty.toInt().toString()
+            : displayAvailableQty.toString();
         ingredient['availableQty'] = displayAvailable;
 
-        if (requiredQty > 0 && availableQty < requiredQty) {
+        if (requiredQtyBase > 0 && availableQtyBase < requiredQtyBase) {
           lowQuantityIngredients.add(ingredient);
         } else {
           matchingIngredients.add(ingredient);
@@ -290,9 +331,6 @@ class RecipeEngine {
       final String name = (parsed['name'] ?? '').toLowerCase().trim();
 
       if (name.isNotEmpty) {
-        final double qty = double.tryParse(parsed['quantity'] ?? '0') ?? 1.0;
-        pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qty;
-
         // Check expiration
         final dynamic expRaw = data['expirationDate'];
         DateTime? expirationDate;
@@ -303,15 +341,27 @@ class RecipeEngine {
         }
 
         if (expirationDate != null) {
-          final int days = expirationDate.difference(now).inDays;
+          final DateTime expDateOnly = DateTime(
+            expirationDate.year,
+            expirationDate.month,
+            expirationDate.day,
+          );
+          final DateTime todayDateOnly = DateTime(now.year, now.month, now.day);
+          if (expDateOnly.isBefore(todayDateOnly)) {
+            continue; // Skip expired pantry item
+          }
+          final int days = expDateOnly.difference(todayDateOnly).inDays;
           if (days >= 0 && days <= 3) {
             expiringPantryNames.add(name);
           }
         }
+
+        final double qty = double.tryParse(parsed['quantity'] ?? '0') ?? 1.0;
+        final String unit = parsed['unit'] ?? '';
+        final double qtyBase = convertToBaseUnit(qty, unit);
+        pantryQuantities[name] = (pantryQuantities[name] ?? 0) + qtyBase;
       }
     }
-
-    if (pantryQuantities.isEmpty) return <Map<String, dynamic>>[];
 
     final List<Map<String, dynamic>> results = <Map<String, dynamic>>[];
 
@@ -326,10 +376,7 @@ class RecipeEngine {
 
       if (analyzed['isUnsafe'] == true) continue;
 
-      if ((analyzed['matchingIngredients'] as List<dynamic>).isNotEmpty ||
-          (analyzed['lowQuantityIngredients'] as List<dynamic>).isNotEmpty) {
-        results.add(analyzed);
-      }
+      results.add(analyzed);
     }
 
     // 3. Sort by priority: expiring items first, then total matching count

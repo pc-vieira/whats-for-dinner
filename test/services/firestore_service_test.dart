@@ -289,5 +289,68 @@ void main() {
       expect(snapshot.docs.first.data()['reviews'], isEmpty);
       expect(snapshot.docs.first.data()['averageRating'], 0.0);
     });
+
+    test('startCooking deducts ingredients with unit conversion', () async {
+      // 1. Add pantry item of 1 kg Beef
+      await firestoreService.addFood(userId, <String, dynamic>{
+        'name': 'Beef',
+        'quantity': 1.0,
+        'unit': 'kg',
+      });
+
+      // 2. Perform startCooking deduction of 200g Beef
+      final List<Map<String, dynamic>> deductions = <Map<String, dynamic>>[
+        <String, dynamic>{'name': 'Beef', 'quantity': 200.0, 'unit': 'g'},
+      ];
+
+      final List<Map<String, dynamic>> results = await firestoreService
+          .startCooking(userId, deductions);
+
+      expect(results.length, 1);
+      expect(results.first['name'], 'Beef');
+      expect(results.first['nowEmpty'], false);
+
+      // Verify pantry has 0.8 kg remaining
+      final QuerySnapshot<Map<String, dynamic>> pantry = await fakeFirestore
+          .collection('users')
+          .doc(userId)
+          .collection('foods')
+          .get();
+      expect(pantry.docs.length, 1);
+      expect(pantry.docs.first.data()['quantity'], 0.8);
+      expect(pantry.docs.first.data()['unit'], 'kg');
+    });
+
+    test(
+      'startCooking deletes pantry item when quantity is completely deducted',
+      () async {
+        // 1. Add pantry item of 500 ml Milk
+        await firestoreService.addFood(userId, <String, dynamic>{
+          'name': 'Milk',
+          'quantity': 500.0,
+          'unit': 'ml',
+        });
+
+        // 2. Perform startCooking deduction of 0.5 L Milk
+        final List<Map<String, dynamic>> deductions = <Map<String, dynamic>>[
+          <String, dynamic>{'name': 'Milk', 'quantity': 0.5, 'unit': 'L'},
+        ];
+
+        final List<Map<String, dynamic>> results = await firestoreService
+            .startCooking(userId, deductions);
+
+        expect(results.length, 1);
+        expect(results.first['name'], 'Milk');
+        expect(results.first['nowEmpty'], true);
+
+        // Verify pantry is empty
+        final QuerySnapshot<Map<String, dynamic>> pantry = await fakeFirestore
+            .collection('users')
+            .doc(userId)
+            .collection('foods')
+            .get();
+        expect(pantry.docs.length, 0);
+      },
+    );
   });
 }

@@ -112,27 +112,26 @@ class _IntelligentRecipeFinderScreenState
           .getExpiringIngredients(userId);
       final List<Map<String, dynamic>> expiringFoods = await _firestoreService
           .getExpiringFoods(userId, _notifyBeforeDays);
-      final QuerySnapshot<Map<String, dynamic>> recipesSnapshot =
-          await _firestoreService.recipes.get();
-      final List<Map<String, dynamic>> allRecipes = recipesSnapshot.docs.map((
-        QueryDocumentSnapshot<Map<String, dynamic>> doc,
-      ) {
-        final Map<String, dynamic> data = doc.data();
-        data['id'] = doc.id;
-        return data;
-      }).toList();
 
-      final Set<String?> suggestionIds = suggestions
-          .map((Map<String, dynamic> r) => r['id'] as String?)
-          .toSet();
-      final List<Map<String, dynamic>> otherRecipes = allRecipes
-          .where((Map<String, dynamic> r) => !suggestionIds.contains(r['id']))
+      final List<Map<String, dynamic>> bestMatches = suggestions
+          .where(
+            (Map<String, dynamic> r) =>
+                (r['matchingCount'] as int? ?? 0) > 0 ||
+                (r['lowQuantityCount'] as int? ?? 0) > 0,
+          )
+          .toList();
+      final List<Map<String, dynamic>> otherRecipes = suggestions
+          .where(
+            (Map<String, dynamic> r) =>
+                (r['matchingCount'] as int? ?? 0) == 0 &&
+                (r['lowQuantityCount'] as int? ?? 0) == 0,
+          )
           .toList();
 
       if (mounted) {
         setState(() {
-          _suggestions = suggestions;
-          _filteredSuggestions = suggestions;
+          _suggestions = bestMatches;
+          _filteredSuggestions = bestMatches;
           _otherRecipes = otherRecipes;
           _filteredOtherRecipes = otherRecipes;
           _expiringIngredients = expiringItems;
