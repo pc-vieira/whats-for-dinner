@@ -262,7 +262,7 @@ void main() {
 
     // Then the stock of Tomatoes should update to "5" (2 + 3) and total quantity to "5"
     expect(find.text('5'), findsOneWidget);
-    expect(find.text('of 5items total'), findsOneWidget);
+    expect(find.text('of 5pcs total'), findsOneWidget);
 
     // Verify database is updated
     final doc = await fakeDb
@@ -321,10 +321,10 @@ void main() {
     // Verify initial state
     expect(find.text('20'), findsOneWidget);
     
-    // Quick log button 1 should show -3items (since servingSize is 3)
-    expect(find.text('-3items'), findsOneWidget);
-    // Quick log button 2 should show -12items (since dinnerPrep is 12)
-    expect(find.text('-12items'), findsOneWidget);
+    // Quick log button 1 should show -3pcs (since servingSize is 3)
+    expect(find.text('-3pcs'), findsOneWidget);
+    // Quick log button 2 should show -12pcs (since dinnerPrep is 12)
+    expect(find.text('-12pcs'), findsOneWidget);
 
     // When I tap the first button (serving size)
     await tester.tap(find.byKey(const ValueKey<String>('quick_log_btn_1')));

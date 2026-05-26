@@ -31,22 +31,22 @@ class FoodDetailScreen extends StatelessWidget {
     if (days < 0) {
       return context.tr('expired');
     } else if (days == 0) {
-      return 'Expires today';
+      return context.tr('expiresToday');
     } else if (days == 1) {
-      return 'Expires tomorrow';
+      return context.tr('expiresTomorrow');
     } else if (days < 30) {
-      return 'Expires in $days days';
+      return context.tr('expiresInDays').replaceFirst('{days}', '$days');
     } else {
       final int months = (days / 30).round();
       if (months == 1) {
-        return 'Expires in 1 month';
+        return context.tr('expiresInMonth');
       } else {
-        return 'Expires in $months months';
+        return context.tr('expiresInMonths').replaceFirst('{months}', '$months');
       }
     }
   }
 
-  String _formatTimestamp(DateTime dateTime) {
+  String _formatTimestamp(BuildContext context, DateTime dateTime) {
     final DateTime now = DateTime.now();
     final DateTime today = DateTime(now.year, now.month, now.day);
     final DateTime yesterday = today.subtract(const Duration(days: 1));
@@ -56,9 +56,9 @@ class FoodDetailScreen extends StatelessWidget {
         '${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}';
 
     if (date == today) {
-      return 'Today, $timeStr';
+      return context.tr('todayAt').replaceFirst('{time}', timeStr);
     } else if (date == yesterday) {
-      return 'Yesterday, $timeStr';
+      return context.tr('yesterdayAt').replaceFirst('{time}', timeStr);
     } else {
       return '${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}, $timeStr';
     }
@@ -388,8 +388,8 @@ class FoodDetailScreen extends StatelessWidget {
         final String unit = currentFood.unit ?? 'units';
         final double quickAmount1;
         final double quickAmount2;
-        final String label1 = '1 Serving';
-        final String label2 = 'Dinner Prep';
+        final String label1 = context.tr('servingLabel');
+        final String label2 = context.tr('dinnerPrepLabel');
 
         if (currentFood.servingSize != null && currentFood.servingSize! > 0) {
           quickAmount1 = currentFood.servingSize!;
@@ -554,7 +554,7 @@ class FoodDetailScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 // Remaining Percentage Text
                 Text(
-                  '${(remainingPercentage * 100).toInt()}% Remaining',
+                  context.tr('remainingLabel').replaceFirst('{percentage}', '${(remainingPercentage * 100).toInt()}'),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
@@ -666,12 +666,16 @@ class FoodDetailScreen extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: <Widget>[
                                   const Icon(Icons.calculate_outlined, size: 20),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    context.tr('customAmount'),
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      context.tr('customAmount'),
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 ],
@@ -703,13 +707,17 @@ class FoodDetailScreen extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: <Widget>[
                                   Icon(Icons.add_shopping_cart, size: 20, color: colorScheme.primary),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    context.tr('restock'),
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: colorScheme.primary,
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      context.tr('restock'),
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: colorScheme.primary,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 ],
@@ -799,6 +807,7 @@ class FoodDetailScreen extends StatelessWidget {
                         }
 
                         final String formattedTime = _formatTimestamp(
+                          context,
                           timestamp,
                         );
                         
@@ -950,13 +959,13 @@ class FoodDetailScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Colors.red.withAlpha(100)),
         ),
-        child: const Column(
+        child: Column(
           children: <Widget>[
-            Icon(Icons.delete_outline, color: Colors.red, size: 20),
-            SizedBox(height: 4),
+            const Icon(Icons.delete_outline, color: Colors.red, size: 20),
+            const SizedBox(height: 4),
             Text(
-              'Empty',
-              style: TextStyle(
+              context.tr('empty'),
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
                 color: Colors.red,
