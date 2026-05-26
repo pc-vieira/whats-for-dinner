@@ -358,6 +358,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
               Row(
                 children: <Widget>[
                   Expanded(
