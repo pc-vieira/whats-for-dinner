@@ -382,5 +382,70 @@ void main() {
           (snapshot.docs.first.data()['quantity'] as num?) ?? 0;
       expect(mergedQty, 5);
     });
+
+    test('updateUserProfile and getUserProfile modify and retrieve user profile', () async {
+      await firestoreService.updateUserProfile(
+        userId,
+        displayName: 'John Doe',
+        photoURL: 'https://example.com/photo.jpg',
+      );
+
+      final Map<String, dynamic>? profile = await firestoreService.getUserProfile(userId);
+      expect(profile, isNotNull);
+      expect(profile?['displayName'], 'John Doe');
+      expect(profile?['photoURL'], 'https://example.com/photo.jpg');
+    });
+
+    test('setAutoRefill and autoRefillStream manage autoRefill status', () async {
+      await firestoreService.setAutoRefill(userId, true);
+      final Stream<bool> stream = firestoreService.autoRefillStream(userId);
+      final bool isEnabled = await stream.first;
+      expect(isEnabled, isTrue);
+    });
+
+    test('clearAllRecipes deletes all recipes', () async {
+      await firestoreService.addRecipe(<String, dynamic>{'title': 'R1'});
+      await firestoreService.addRecipe(<String, dynamic>{'title': 'R2'});
+
+      expect(await firestoreService.hasRecipes(), true);
+
+      await firestoreService.clearAllRecipes();
+
+      expect(await firestoreService.hasRecipes(), false);
+    });
+
+    test('updateFood updates food details and triggers auto-refill if quantity <= threshold', () async {
+      // 1. Enable autoRefill for user
+      await firestoreService.setAutoRefill(userId, true);
+
+      // 2. Add a food item
+      final DocumentReference<Map<String, dynamic>> foodRef = await firestoreService.addFood(userId, <String, dynamic>{
+        'name': 'Milk',
+        'quantity': 5.0,
+        'minThreshold': 2.0,
+        'unit': 'L',
+        'category': 'Dairy',
+      });
+
+      // 3. Update food item to lower quantity below threshold
+      await firestoreService.updateFood(userId, foodRef.id, <String, dynamic>{
+        'name': 'Milk',
+        'quantity': 1.0,
+        'minThreshold': 2.0,
+        'unit': 'L',
+        'category': 'Dairy',
+      });
+
+      // 4. Verify it was automatically added to shopping list
+      final QuerySnapshot<Map<String, dynamic>> shoppingList = await fakeFirestore
+          .collection('users')
+          .doc(userId)
+          .collection('shopping_list')
+          .get();
+
+      expect(shoppingList.docs.length, 1);
+      expect(shoppingList.docs.first.data()['name'], 'Milk');
+      expect(shoppingList.docs.first.data()['status'], 'Low Stock');
+    });
   });
 }
