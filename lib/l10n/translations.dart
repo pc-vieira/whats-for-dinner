@@ -309,6 +309,10 @@ class Translations {
     'customAmount': 'Custom Amount...',
     'consumedLabel': 'Consumed {amount}',
     'undo': 'Undo',
+    'warning': 'Warning',
+    'lowQuantityWarning':
+        'Some ingredients have insufficient quantity. Do you want to proceed anyway?',
+    'proceed': 'Proceed',
   };
 
   static const Map<String, String> _pt = <String, String>{
@@ -614,6 +618,10 @@ class Translations {
     'customAmount': 'Quantidade Personalizada...',
     'consumedLabel': 'Consumido {amount}',
     'undo': 'Desfazer',
+    'warning': 'Aviso',
+    'lowQuantityWarning':
+        'Alguns ingredientes têm quantidade insuficiente. Deseja prosseguir de qualquer forma?',
+    'proceed': 'Prosseguir',
   };
 
   static const Map<String, String> _uk = <String, String>{
@@ -916,5 +924,9 @@ class Translations {
     'customAmount': 'Інша кількість...',
     'consumedLabel': 'Спожито {amount}',
     'undo': 'Скасувати',
+    'warning': 'Попередження',
+    'lowQuantityWarning':
+        'Деякі інгредієнти мають недостатню кількість. Бажаєте все одно продовжити?',
+    'proceed': 'Продовжити',
   };
 }

@@ -1,3 +1,4 @@
+// Acceptance test for PBI #85 — Smart Inventory Management
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
