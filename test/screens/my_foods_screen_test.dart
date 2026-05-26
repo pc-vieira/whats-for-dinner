@@ -150,6 +150,39 @@ void main() {
       expect(find.text('No Date Bread'), findsOneWidget);
     });
 
+    testWidgets('deletes a food when swiped left', (
+      WidgetTester tester,
+    ) async {
+      final MockQuerySnapshot mockSnapshot = MockQuerySnapshot();
+      final MockQueryDocumentSnapshot mockDoc = MockQueryDocumentSnapshot();
+
+      when(() => mockDoc.id).thenReturn('id1');
+      when(() => mockDoc.data()).thenReturn(<String, dynamic>{
+        'name': 'Rice',
+        'quantity': 2,
+        'unit': 'kg',
+      });
+      when(
+        () => mockSnapshot.docs,
+      ).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[mockDoc]);
+      when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
+        (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
+      );
+      when(
+        () => mockFirestoreService.deleteFood(any<String>(), any<String>()),
+      ).thenAnswer((_) async {});
+
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpAndSettle();
+
+      await tester.drag(find.text('Rice'), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+
+      verify(() => mockFirestoreService.deleteFood('test_user', 'id1'))
+          .called(1);
+      expect(find.text('Food deleted'), findsOneWidget);
+    });
+
     testWidgets('navigates to AddFoodScreen when add button is pressed', (
       WidgetTester tester,
     ) async {
