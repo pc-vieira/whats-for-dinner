@@ -86,7 +86,7 @@ void main() {
         userAllergies: <String>[],
       );
 
-      expect(results.length, 1);
+      expect(results.length, 2);
       expect(results.first['title'], 'Omelette');
       expect(results.first['matchingCount'], 2);
     });
@@ -101,7 +101,8 @@ void main() {
         userAllergies: <String>['Peanuts'],
       );
 
-      expect(results, isEmpty);
+      expect(results.length, 1);
+      expect(results.first['title'], 'Omelette');
     });
 
     test('should prioritize recipes with expiring ingredients', () {
@@ -145,7 +146,7 @@ void main() {
       expect(results.first['expiringMatchCount'], 1);
     });
 
-    test('should return empty list when no recipes match', () {
+    test('should return all recipes even when no ingredients match', () {
       final List<Map<String, dynamic>> results = RecipeEngine.suggestRecipes(
         recipes: mockRecipes,
         pantryItems: <Map<String, String>>[
@@ -154,7 +155,147 @@ void main() {
         userAllergies: <String>[],
       );
 
-      expect(results, isEmpty);
+      expect(results.length, mockRecipes.length);
+      expect(
+        results.every(
+          (Map<String, dynamic> r) =>
+              r['matchingCount'] == 0 && r['lowQuantityCount'] == 0,
+        ),
+        isTrue,
+      );
+    });
+
+    test(
+      'should discard expired pantry items completely from recipe matching',
+      () {
+        final List<Map<String, dynamic>> results = RecipeEngine.suggestRecipes(
+          recipes: mockRecipes,
+          pantryItems: <Map<String, dynamic>>[
+            <String, dynamic>{
+              'name': 'Egg',
+              'quantity': '2',
+              'expirationDate': DateTime.now().subtract(
+                const Duration(days: 1),
+              ),
+            },
+            <String, dynamic>{
+              'name': 'Milk',
+              'quantity': '1',
+              'expirationDate': DateTime.now().add(const Duration(days: 10)),
+            },
+          ],
+          userAllergies: <String>[],
+        );
+
+        final Map<String, dynamic> omelette = results.firstWhere(
+          (Map<String, dynamic> r) => r['title'] == 'Omelette',
+        );
+        expect(omelette['matchingCount'], 1);
+        expect(
+          (omelette['missingIngredients'] as List<dynamic>).any(
+            (dynamic i) => i['name'] == 'Egg',
+          ),
+          isTrue,
+        );
+      },
+    );
+  });
+
+  group('RecipeEngine - unit equivalents', () {
+    test('should recognize kg/g equivalence', () {
+      final List<Map<String, Object>> recipes = <Map<String, Object>>[
+        <String, Object>{
+          'id': 'r1',
+          'title': 'Beef Stew',
+          'ingredients': <Map<String, String>>[
+            <String, String>{'name': 'Beef', 'quantity': '500', 'unit': 'g'},
+          ],
+        },
+      ];
+
+      final List<Map<String, dynamic>> pantry = <Map<String, dynamic>>[
+        <String, dynamic>{
+          'name': 'Beef',
+          'quantity': '1',
+          'unit': 'kg',
+          'expirationDate': DateTime.now().add(const Duration(days: 10)),
+        },
+      ];
+
+      final List<Map<String, dynamic>> results = RecipeEngine.suggestRecipes(
+        recipes: recipes,
+        pantryItems: pantry,
+        userAllergies: <String>[],
+      );
+
+      expect(results.first['matchingCount'], 1);
+      expect(results.first['lowQuantityCount'], 0);
+      final dynamic matchingIng = results.first['matchingIngredients'].first;
+      expect(matchingIng['availableQty'], '1000');
+    });
+
+    test('should recognize L/ml equivalence', () {
+      final List<Map<String, Object>> recipes = <Map<String, Object>>[
+        <String, Object>{
+          'id': 'r1',
+          'title': 'Milkshake',
+          'ingredients': <Map<String, String>>[
+            <String, String>{'name': 'Milk', 'quantity': '1.5', 'unit': 'L'},
+          ],
+        },
+      ];
+
+      final List<Map<String, dynamic>> pantry = <Map<String, dynamic>>[
+        <String, dynamic>{
+          'name': 'Milk',
+          'quantity': '2000',
+          'unit': 'ml',
+          'expirationDate': DateTime.now().add(const Duration(days: 10)),
+        },
+      ];
+
+      final List<Map<String, dynamic>> results = RecipeEngine.suggestRecipes(
+        recipes: recipes,
+        pantryItems: pantry,
+        userAllergies: <String>[],
+      );
+
+      expect(results.first['matchingCount'], 1);
+      expect(results.first['lowQuantityCount'], 0);
+      final dynamic matchingIng = results.first['matchingIngredients'].first;
+      expect(matchingIng['availableQty'], '2');
+    });
+
+    test('should detect low quantity across different units', () {
+      final List<Map<String, Object>> recipes = <Map<String, Object>>[
+        <String, Object>{
+          'id': 'r1',
+          'title': 'Beef Stew',
+          'ingredients': <Map<String, String>>[
+            <String, String>{'name': 'Beef', 'quantity': '1.5', 'unit': 'kg'},
+          ],
+        },
+      ];
+
+      final List<Map<String, dynamic>> pantry = <Map<String, dynamic>>[
+        <String, dynamic>{
+          'name': 'Beef',
+          'quantity': '800',
+          'unit': 'g',
+          'expirationDate': DateTime.now().add(const Duration(days: 10)),
+        },
+      ];
+
+      final List<Map<String, dynamic>> results = RecipeEngine.suggestRecipes(
+        recipes: recipes,
+        pantryItems: pantry,
+        userAllergies: <String>[],
+      );
+
+      expect(results.first['matchingCount'], 0);
+      expect(results.first['lowQuantityCount'], 1);
+      final dynamic lowQtyIng = results.first['lowQuantityIngredients'].first;
+      expect(lowQtyIng['availableQty'], '0.8');
     });
   });
 }

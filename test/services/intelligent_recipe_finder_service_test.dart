@@ -118,7 +118,7 @@ void main() {
     });
 
     test(
-      'getSuggestedRecipes returns empty when no pantry items match',
+      'getSuggestedRecipes returns all recipes even when no pantry items match',
       () async {
         await firestoreService.addFood(userId, <String, dynamic>{
           'name': 'Salt',
@@ -130,7 +130,8 @@ void main() {
 
         final List<Map<String, dynamic>> suggestions = await firestoreService
             .getSuggestedRecipes(userId);
-        expect(suggestions, isEmpty);
+        expect(suggestions.length, 1);
+        expect(suggestions.first['title'], 'Steak');
       },
     );
 
@@ -278,7 +279,8 @@ void main() {
 
       final List<Map<String, dynamic>> suggestions = await firestoreService
           .getSuggestedRecipes(userId);
-      expect(suggestions, isEmpty);
+      expect(suggestions.length, 1);
+      expect(suggestions.first['title'], 'Ghost Recipe');
     });
 
     test(
@@ -391,6 +393,40 @@ void main() {
             .getSuggestedRecipes(userId);
         expect(suggestions.length, 1);
         expect(suggestions.first['title'], 'Broken Recipe');
+      },
+    );
+
+    test(
+      'getSuggestedRecipes discards expired pantry items from suggestions matching',
+      () async {
+        final DateTime now = DateTime.now();
+
+        // Add expired Milk (expired yesterday)
+        await firestoreService.addFood(userId, <String, dynamic>{
+          'name': 'Milk',
+          'expirationDate': Timestamp.fromDate(
+            now.subtract(const Duration(days: 1)),
+          ),
+        });
+
+        await firestoreService.addRecipe(<String, dynamic>{
+          'title': 'Milk Recipe',
+          'ingredients': <String>['Milk'],
+        });
+
+        final List<Map<String, dynamic>> suggestions = await firestoreService
+            .getSuggestedRecipes(userId);
+
+        expect(suggestions.length, 1);
+        expect(suggestions.first['title'], 'Milk Recipe');
+        // Since Milk is expired, it should be treated as missing
+        expect(suggestions.first['matchingCount'], 0);
+        expect(
+          (suggestions.first['missingIngredients'] as List<dynamic>).any(
+            (dynamic i) => i['name'] == 'Milk',
+          ),
+          isTrue,
+        );
       },
     );
   });

@@ -294,7 +294,7 @@ void main() {
         'test@example.com',
       );
       await tester.enterText(find.byType(TextFormField).at(1), 'password123');
-      await tester.tap(find.byKey(const ValueKey('login_submit')));
+      await tester.tap(find.byKey(const ValueKey<String>('login_submit')));
 
       // Simulate successful login event
       authStateController.add(mockUser);
@@ -314,12 +314,12 @@ void main() {
       // 5. Navigate to Details
       // Scroll the recipe card into view
       await tester.dragUntilVisible(
-        find.byKey(const ValueKey('view_details')),
+        find.byKey(const ValueKey<String>('view_details')),
         find.byType(CustomScrollView),
         const Offset(0, -200),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('view_details')));
+      await tester.tap(find.byKey(const ValueKey<String>('view_details')));
       await tester.pumpAndSettle();
 
       // 6. Verify we are on Detail Screen and guests start at 1

@@ -273,6 +273,38 @@ class Translations {
     'extractingOcr': 'Extracting items with OCR',
     'leaveCommentHint':
         'Leave a comment about substitutions, taste, or difficulty...',
+    'expirationReminders': 'Expiration Reminders',
+    'expirationRemindersDesc': 'Get notified when items are about to expire',
+    'lowStockWarnings': 'Low Stock Warnings',
+    'lowStockWarningsDesc': 'Notify when pantry items are running low',
+    'pantryAlerts': 'PANTRY ALERTS',
+    'reminderTiming': 'REMINDER TIMING',
+    'notifyMeBefore': 'Notify me before expiration',
+    'mealPlanning': 'MEAL PLANNING',
+    'dailyMealReminder': 'Daily Meal Reminder',
+    'dailyMealReminderDesc': 'Remind me to plan dinner at 5:00 PM',
+    'shoppingListReminder': 'Shopping List Reminder',
+    'shoppingListReminderDesc': 'Remind me to review my list before shopping',
+    'dashboard': 'Dashboard',
+    'goodMorning': 'Good Morning',
+    'cookThisNow': 'Cook This Now',
+    'itemsExpiringSoonTitle': 'ITEMS EXPIRING SOON',
+    'expiringSummaryBanner':
+        '{count} items in your pantry will expire within the next {days} days.',
+    'viewAll': 'View All',
+    'findRecipes': 'Find Recipes',
+    'cookingInstructions': 'Cooking Instructions',
+    'ingredientsDeducted':
+        'Ingredients have been deducted from your digital pantry',
+    'noInstructionsAvailable': 'No instructions available for this recipe.',
+    'step': 'Step',
+    'cannotStartMissing':
+        'You cannot start a recipe with missing ingredients. Please add the missing items to your shopping list.',
+    'addMissingItems': 'Add Missing Items',
+    'warning': 'Warning',
+    'lowQuantityWarning':
+        'Some ingredients have insufficient quantity. Do you want to proceed anyway?',
+    'proceed': 'Proceed',
   };
 
   static const Map<String, String> _pt = <String, String>{
@@ -539,6 +571,41 @@ class Translations {
     'extractingOcr': 'A extrair itens com OCR',
     'leaveCommentHint':
         'Deixe um comentário sobre substituições, sabor ou dificuldade...',
+    'expirationReminders': 'Lembretes de Validade',
+    'expirationRemindersDesc':
+        'Receba notificações quando os alimentos estiverem prestes a expirar',
+    'lowStockWarnings': 'Avisos de Stock Baixo',
+    'lowStockWarningsDesc':
+        'Notifique-me quando os alimentos da despensa estiverem a acabar',
+    'pantryAlerts': 'ALERTAS DA DESPENSA',
+    'reminderTiming': 'MOMENTO DO LEMBRETE',
+    'notifyMeBefore': 'Notifique-me antes da expiração',
+    'mealPlanning': 'PLANEAMENTO DE REFEIÇÕES',
+    'dailyMealReminder': 'Lembrete Diário de Refeições',
+    'dailyMealReminderDesc': 'Lembre-me de planear o jantar às 17:00',
+    'shoppingListReminder': 'Lembrete da Lista de Compras',
+    'shoppingListReminderDesc':
+        'Lembre-me de rever a minha lista antes de ir às compras',
+    'dashboard': 'Painel',
+    'goodMorning': 'Bom Dia',
+    'cookThisNow': 'Cozinhe Isto Agora',
+    'itemsExpiringSoonTitle': 'ITENS A EXPIRAR EM BREVE',
+    'expiringSummaryBanner':
+        '{count} itens na sua despensa expirarão nos próximos {days} dias.',
+    'viewAll': 'Ver Tudo',
+    'findRecipes': 'Encontrar Receitas',
+    'cookingInstructions': 'Instruções de Preparação',
+    'ingredientsDeducted':
+        'Os ingredientes foram deduzidos da sua despensa digital',
+    'noInstructionsAvailable': 'Sem instruções disponíveis para esta receita.',
+    'step': 'Passo',
+    'cannotStartMissing':
+        'Não pode começar uma receita com ingredientes em falta. Por favor, adicione os itens em falta à sua lista de compras.',
+    'addMissingItems': 'Adicionar Itens em Falta',
+    'warning': 'Aviso',
+    'lowQuantityWarning':
+        'Alguns ingredientes têm quantidade insuficiente. Deseja prosseguir de qualquer forma?',
+    'proceed': 'Prosseguir',
   };
 
   static const Map<String, String> _uk = <String, String>{
@@ -805,5 +872,37 @@ class Translations {
     'noItemsFound': 'Товарів не знайдено. Спробуйте зробити чіткіше фото.',
     'extractingOcr': 'Вилучення товарів за допомогою OCR',
     'leaveCommentHint': 'Залиште коментар про заміни, смак або складність...',
+    'expirationReminders': 'Нагадування про термін придатності',
+    'expirationRemindersDesc':
+        'Отримувати сповіщення, коли продукти скоро закінчуються',
+    'lowStockWarnings': 'Попередження про низький запас',
+    'lowStockWarningsDesc': 'Сповіщати, коли запаси в коморі закінчуються',
+    'pantryAlerts': 'АЛЕРТИ КОМОРИ',
+    'reminderTiming': 'ЧАС НАГАДУВАННЯ',
+    'notifyMeBefore': 'Повідомити мене до закінчення терміну',
+    'mealPlanning': 'ПЛАНУВАННЯ ХАРЧУВАННЯ',
+    'dailyMealReminder': 'Щоденне нагадування про їжу',
+    'dailyMealReminderDesc': 'Нагадати спланувати вечерю о 17:00',
+    'shoppingListReminder': 'Нагадування про список покупок',
+    'shoppingListReminderDesc': 'Нагадати переглянути список перед покупками',
+    'dashboard': 'Панель',
+    'goodMorning': 'Доброго ранку',
+    'cookThisNow': 'Приготуйте це зараз',
+    'itemsExpiringSoonTitle': 'ПРОДУКТИ, ЩО СКОРО ЗАКІНЧУЮТЬСЯ',
+    'expiringSummaryBanner':
+        '{count} продуктів у вашій коморі закінчаться протягом наступних {days} днів.',
+    'viewAll': 'Переглянути все',
+    'findRecipes': 'Знайти рецепти',
+    'cookingInstructions': 'Інструкції з приготування',
+    'ingredientsDeducted': 'Інгредієнти було списано з вашої цифрової комори',
+    'noInstructionsAvailable': 'Для цього рецепту немає інструкцій.',
+    'step': 'Крок',
+    'cannotStartMissing':
+        'Ви не можете почати готувати рецепт з відсутніми інгредієнтами. Будь ласка, додайте відсутні продукти до списку покупок.',
+    'addMissingItems': 'Додати відсутні',
+    'warning': 'Попередження',
+    'lowQuantityWarning':
+        'Деякі інгредієнти мають недостатню кількість. Бажаєте все одно продовжити?',
+    'proceed': 'Продовжити',
   };
 }

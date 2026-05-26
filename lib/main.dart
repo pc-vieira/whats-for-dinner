@@ -340,7 +340,10 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
         authService: widget.authService,
         firestoreService: widget.firestoreService,
       ),
-      ProfileScreen(authService: widget.authService),
+      ProfileScreen(
+        authService: widget.authService,
+        firestoreService: widget.firestoreService,
+      ),
     ];
   }
 
@@ -658,8 +661,10 @@ class HomeScreen extends StatelessWidget {
                       );
                       return;
                     }
-
                     try {
+                      // Clear existing recipes to allow for updates to sample data
+                      await firestore.clearAllRecipes();
+
                       final List<Map<String, dynamic>> recipes =
                           RecipeData.getRecipes();
                       await firestore.addRecipes(recipes);

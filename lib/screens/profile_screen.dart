@@ -1,21 +1,127 @@
+import 'dart:io';
+import 'dart:convert';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
 import '../services/locale_provider.dart';
 import '../services/theme_provider.dart';
 import 'language_picker_screen.dart';
+import '../services/firestore_service.dart';
 import 'preferences_screen.dart';
+import 'edit_profile_screen.dart';
+import 'notifications_settings_screen.dart';
 
-class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, this.authService});
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key, this.authService, this.firestoreService});
   final AuthService? authService;
+  final FirestoreService? firestoreService;
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  Future<String?> _loadAvatarPhoto(User user) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? photoURL = prefs.getString('profile_pic_${user.uid}');
+    if (photoURL == null) {
+      try {
+        final Map<String, dynamic>? profile = await widget.firestoreService
+            ?.getUserProfile(user.uid);
+        if (profile != null && profile['photoURL'] != null) {
+          photoURL = profile['photoURL'] as String;
+          await prefs.setString('profile_pic_${user.uid}', photoURL);
+        }
+      } catch (e) {
+        debugPrint('Failed to load profile picture from database: $e');
+      }
+    }
+    return photoURL ?? user.photoURL;
+  }
+
+  Widget _buildAvatar(User? user, ColorScheme colorScheme) {
+    if (user == null) {
+      return Container(
+        width: 100,
+        height: 100,
+        decoration: BoxDecoration(
+          color: colorScheme.primary.withAlpha(30),
+          shape: BoxShape.circle,
+          border: Border.all(color: colorScheme.primary, width: 2),
+        ),
+        child: ClipOval(
+          child: Icon(Icons.person, size: 60, color: colorScheme.primary),
+        ),
+      );
+    }
+
+    return FutureBuilder<String?>(
+      future: _loadAvatarPhoto(user),
+      builder: (BuildContext context, AsyncSnapshot<String?> snapshot) {
+        Widget avatarContent;
+        final String? photoURL = snapshot.data;
+
+        if (photoURL != null && photoURL.isNotEmpty) {
+          if (photoURL.startsWith('data:image')) {
+            final String base64String = photoURL.split(',').last;
+            avatarContent = Image.memory(
+              base64Decode(base64String),
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+            );
+          } else if (photoURL.startsWith('http') ||
+              photoURL.startsWith('blob:')) {
+            avatarContent = Image.network(
+              photoURL,
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+            );
+          } else if (kIsWeb) {
+            avatarContent = Icon(
+              Icons.person,
+              size: 60,
+              color: colorScheme.primary,
+            );
+          } else {
+            avatarContent = Image.file(
+              File(photoURL),
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+            );
+          }
+        } else {
+          avatarContent = Icon(
+            Icons.person,
+            size: 60,
+            color: colorScheme.primary,
+          );
+        }
+
+        return Container(
+          width: 100,
+          height: 100,
+          decoration: BoxDecoration(
+            color: colorScheme.primary.withAlpha(30),
+            shape: BoxShape.circle,
+            border: Border.all(color: colorScheme.primary, width: 2),
+          ),
+          child: ClipOval(child: avatarContent),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final AuthService effectiveAuthService = authService ?? AuthService();
-    final User? user = effectiveAuthService.currentUser;
+    final AuthService effectiveAuthService =
+        widget.authService ?? AuthService();
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -32,65 +138,74 @@ class ProfileScreen extends StatelessWidget {
         child: Column(
           children: <Widget>[
             const SizedBox(height: 32),
-            Center(
-              child: Column(
-                children: <Widget>[
-                  Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      color: colorScheme.primary.withAlpha(30),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: colorScheme.primary, width: 2),
-                    ),
-                    child: Icon(
-                      Icons.person,
-                      size: 60,
-                      color: colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    user?.email ?? context.tr('userEmail'),
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.green.withAlpha(30),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      context.tr('premiumMember'),
-                      style: const TextStyle(
-                        color: Colors.green,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
+            // User Avatar & Name
+            StreamBuilder<User?>(
+              stream: effectiveAuthService.authStateChanges,
+              builder: (BuildContext context, AsyncSnapshot<User?> snapshot) {
+                // Also get current user as fallback since authStateChanges might not fire immediately
+                final User? user =
+                    snapshot.data ?? effectiveAuthService.currentUser;
+                final String displayName =
+                    user?.displayName != null && user!.displayName!.isNotEmpty
+                    ? user.displayName!
+                    : (user?.email ?? 'User Email');
+
+                return Center(
+                  child: Column(
+                    children: <Widget>[
+                      _buildAvatar(user, colorScheme),
+                      const SizedBox(height: 16),
+                      Text(
+                        displayName,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             ),
             const SizedBox(height: 48),
 
+            // Settings Sections
             _buildSection(context, context.tr('accountSettings'), <Widget>[
               _buildListTile(
                 context,
                 Icons.person_outline,
                 context.tr('editProfile'),
+                onTap: () async {
+                  final dynamic updated = await Navigator.push(
+                    context,
+                    MaterialPageRoute<dynamic>(
+                      builder: (BuildContext context) => EditProfileScreen(
+                        authService: effectiveAuthService,
+                        firestoreService:
+                            widget.firestoreService ?? FirestoreService(),
+                      ),
+                    ),
+                  );
+                  if (updated == true && mounted) {
+                    setState(() {});
+                  }
+                },
               ),
               _buildListTile(
                 context,
                 Icons.notifications_none,
                 context.tr('notifications'),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (BuildContext context) =>
+                          NotificationsSettingsScreen(
+                            authService: effectiveAuthService,
+                          ),
+                    ),
+                  );
+                },
               ),
             ]),
             const SizedBox(height: 24),

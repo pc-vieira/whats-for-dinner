@@ -38,7 +38,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('login_submit')));
+    await tester.tap(find.byKey(const ValueKey<String>('login_submit')));
     await tester.pumpAndSettle();
   }
 
@@ -53,7 +53,9 @@ void main() {
       await loginAsUser(tester);
 
       // 2. Find the first 'View Details' button and tap it
-      final Finder viewDetailsButton = find.byKey(const ValueKey('view_details'));
+      final Finder viewDetailsButton = find.byKey(
+        const ValueKey<String>('view_details'),
+      );
       if (viewDetailsButton.evaluate().isEmpty) {
         // No recipes available to test, abort gracefully
         return;
@@ -65,8 +67,9 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 1));
 
       // 3. Scroll down to Community Reviews section
-      final Finder communityReviews =
-          find.byKey(const ValueKey('community_reviews'));
+      final Finder communityReviews = find.byKey(
+        const ValueKey<String>('community_reviews'),
+      );
       if (communityReviews.evaluate().isEmpty) {
         // Recipe does not have community reviews enabled; test passes gracefully
         return;
@@ -99,8 +102,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // 6. Submit Review
-      final Finder submitButton =
-          find.byKey(const ValueKey('submit_review'));
+      final Finder submitButton = find.byKey(
+        const ValueKey<String>('submit_review'),
+      );
       if (submitButton.evaluate().isEmpty) {
         return;
       }

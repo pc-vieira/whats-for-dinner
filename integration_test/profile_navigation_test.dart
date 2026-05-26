@@ -32,7 +32,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).at(1), testPassword);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('login_submit')));
+    await tester.tap(find.byKey(const ValueKey<String>('login_submit')));
     await tester.pumpAndSettle();
   }
 

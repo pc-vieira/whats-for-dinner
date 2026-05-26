@@ -17,6 +17,14 @@ class MockUser extends Mock implements User {}
 class MockDocumentSnapshot extends Mock
     implements DocumentSnapshot<Map<String, dynamic>> {}
 
+// ignore: subtype_of_sealed_class
+class MockQuerySnapshot extends Mock
+    implements QuerySnapshot<Map<String, dynamic>> {}
+
+// ignore: subtype_of_sealed_class
+class MockQueryDocumentSnapshot extends Mock
+    implements QueryDocumentSnapshot<Map<String, dynamic>> {}
+
 void main() {
   late MockFirestoreService mockFirestoreService;
   late MockAuthService mockAuthService;
@@ -30,8 +38,13 @@ void main() {
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
     when(() => mockUser.uid).thenReturn('test_user');
     when(() => mockUser.displayName).thenReturn('Test Chef');
+    final MockQuerySnapshot emptySnapshot = MockQuerySnapshot();
+    when(() => emptySnapshot.docs).thenReturn(<MockQueryDocumentSnapshot>[]);
     when(() => mockFirestoreService.foodsStream(any())).thenAnswer(
-      (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(emptySnapshot),
+    );
+    when(() => mockFirestoreService.shoppingListStream(any())).thenAnswer(
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(emptySnapshot),
     );
     when(
       () => mockFirestoreService.getUserAllergiesStream(any()),
@@ -61,6 +74,8 @@ void main() {
     testWidgets('should display "No reviews yet" when reviews list is empty', (
       WidgetTester tester,
     ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1600));
+
       when(() => mockFirestoreService.getRecipeStream(any())).thenAnswer(
         (Invocation _) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(
           MockDocumentSnapshot(),
@@ -70,13 +85,20 @@ void main() {
       await tester.pumpWidget(createWidgetUnderTest(recipe));
       await tester.pumpAndSettle();
 
+      // Scroll down to reach reviews section below the start cooking button
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+      await tester.pumpAndSettle();
+
       expect(
         find.text('No reviews yet. Be the first to review!'),
         findsOneWidget,
       );
+      await tester.binding.setSurfaceSize(null);
     });
 
     testWidgets('should display existing reviews', (WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1600));
+
       final MockDocumentSnapshot mockDoc = MockDocumentSnapshot();
       when(() => mockDoc.data()).thenReturn(<String, dynamic>{
         'reviews': <Map<String, dynamic>>[
@@ -99,8 +121,13 @@ void main() {
       await tester.pumpWidget(createWidgetUnderTest(recipe));
       await tester.pumpAndSettle();
 
+      // Scroll down to reach reviews section below the start cooking button
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+      await tester.pumpAndSettle();
+
       expect(find.text('John Doe'), findsOneWidget);
       expect(find.text('Amazing!'), findsOneWidget);
+      await tester.binding.setSurfaceSize(null);
     });
 
     testWidgets('should allow submitting a review', (
@@ -129,9 +156,11 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Great recipe!');
       await tester.pump();
 
-      // Ensure the stars are visible (scroll if necessary)
+      // Scroll down to ensure reviews are reachable
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+      await tester.pumpAndSettle();
+
       final Finder starsFinder = find.byIcon(Icons.star_border).at(3);
-      await tester.ensureVisible(starsFinder);
       await tester.tap(starsFinder);
       await tester.pump();
 

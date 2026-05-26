@@ -38,7 +38,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('login_submit')));
+    await tester.tap(find.byKey(const ValueKey<String>('login_submit')));
     await tester.pumpAndSettle();
   }
 
@@ -52,8 +52,9 @@ void main() {
       await loginAsUser(tester);
 
       // Navigate to a recipe detail
-      final Finder viewDetailsButton =
-          find.byKey(const ValueKey('view_details'));
+      final Finder viewDetailsButton = find.byKey(
+        const ValueKey<String>('view_details'),
+      );
       if (viewDetailsButton.evaluate().isEmpty) {
         return;
       }
@@ -97,8 +98,9 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      final Finder submitButton =
-          find.byKey(const ValueKey('submit_review'));
+      final Finder submitButton = find.byKey(
+        const ValueKey<String>('submit_review'),
+      );
       if (submitButton.evaluate().isNotEmpty) {
         await tester.ensureVisible(submitButton);
         await tester.pumpAndSettle();
@@ -122,8 +124,9 @@ void main() {
 
       await loginAsUser(tester);
 
-      final Finder viewDetailsButton =
-          find.byKey(const ValueKey('view_details'));
+      final Finder viewDetailsButton = find.byKey(
+        const ValueKey<String>('view_details'),
+      );
       if (viewDetailsButton.evaluate().isEmpty) {
         return;
       }
@@ -171,8 +174,9 @@ void main() {
 
       await loginAsUser(tester);
 
-      final Finder viewDetailsButton =
-          find.byKey(const ValueKey('view_details'));
+      final Finder viewDetailsButton = find.byKey(
+        const ValueKey<String>('view_details'),
+      );
       if (viewDetailsButton.evaluate().isEmpty) {
         return;
       }

@@ -24,6 +24,9 @@ class MockQuerySnapshot extends Mock
 class MockQueryDocumentSnapshot extends Mock
     implements QueryDocumentSnapshot<Map<String, dynamic>> {}
 
+class MockDocumentSnapshot extends Mock
+    implements DocumentSnapshot<Map<String, dynamic>> {}
+
 void main() {
   late MockFirestoreService mockFirestoreService;
   late MockAuthService mockAuthService;
@@ -51,13 +54,36 @@ void main() {
       () => mockFirestoreService.getUserAllergiesStream(any()),
     ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
     when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
-      (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(
+        mockRecipesSnapshot,
+      ),
+    );
+    when(() => mockFirestoreService.shoppingListStream(any())).thenAnswer(
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(
+        mockRecipesSnapshot,
+      ),
     );
     when(() => mockFirestoreService.recipesStream()).thenAnswer(
       (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(
         mockRecipesSnapshot,
       ),
     );
+
+    final MockDocumentSnapshot mockPrefsSnapshot = MockDocumentSnapshot();
+    when(() => mockPrefsSnapshot.data()).thenReturn(<String, dynamic>{
+      'expirationReminders': false,
+      'notifyBeforeDays': 3,
+    });
+
+    when(() => mockFirestoreService.userPrefsStream(any<String>())).thenAnswer(
+      (_) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(
+        mockPrefsSnapshot,
+      ),
+    );
+
+    when(
+      () => mockFirestoreService.getExpiringFoods(any<String>(), any<int>()),
+    ).thenAnswer((_) async => <Map<String, dynamic>>[]);
   });
 
   Widget createWidgetUnderTest() {
@@ -126,18 +152,32 @@ void main() {
   testWidgets('should display expiring ingredients warning if present', (
     WidgetTester tester,
   ) async {
+    final DateTime expDate = DateTime.now().add(const Duration(days: 2));
     when(
       () => mockFirestoreService.getSuggestedRecipes(any<String>()),
     ).thenAnswer((_) async => <Map<String, dynamic>>[]);
     when(
       () => mockFirestoreService.getExpiringIngredients(any<String>()),
     ).thenAnswer((_) async => <String>['Milk']);
+    when(
+      () => mockFirestoreService.getExpiringFoods(any<String>(), any<int>()),
+    ).thenAnswer(
+      (_) async => <Map<String, dynamic>>[
+        <String, dynamic>{'name': 'Milk', 'expirationDate': expDate},
+      ],
+    );
 
     await tester.pumpWidget(createWidgetUnderTest());
     await tester.pumpAndSettle();
 
-    expect(find.text('SMART INGREDIENT MATCH'), findsOneWidget);
-    expect(find.textContaining('Milk'), findsOneWidget);
+    expect(find.text('ITEMS EXPIRING SOON'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is RichText && widget.text.toPlainText().contains('Milk'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('should display error message on failure', (
@@ -171,14 +211,17 @@ void main() {
       <String, dynamic>{
         'title': 'R1',
         'ingredients': <String>['I1'],
+        'matchingCount': 1,
       },
       <String, dynamic>{
         'title': 'R2',
         'ingredients': <String>['I2'],
+        'matchingCount': 1,
       },
       <String, dynamic>{
         'title': 'R3',
         'ingredients': <String>['I3'],
+        'matchingCount': 1,
       },
     ];
 
@@ -212,6 +255,7 @@ void main() {
       <String, dynamic>{
         'title': 'R1',
         'ingredients': <String>['I1'],
+        'matchingCount': 1,
       },
     ];
 
@@ -241,6 +285,7 @@ void main() {
       <String, dynamic>{
         'title': 'Expiring Recipe',
         'ingredients': <String>['Milk'],
+        'matchingCount': 1,
       },
     ];
     final List<String> expiring = <String>['Milk'];
@@ -265,6 +310,7 @@ void main() {
         <String, dynamic>{
           'title': 'Fresh Recipe',
           'ingredients': <String>['Bread'],
+          'matchingCount': 1,
         },
       ];
       final List<String> expiring = <String>['Milk'];
@@ -305,6 +351,7 @@ void main() {
         'ingredients': <String>['I1'],
         'prepTime': 45,
         'category': 'Lunch',
+        'matchingCount': 1,
       },
     ];
 
@@ -349,6 +396,7 @@ void main() {
       <String, dynamic>{
         // Missing title, prepTime, etc.
         'ingredients': <String>['I1'],
+        'matchingCount': 1,
       },
     ];
 

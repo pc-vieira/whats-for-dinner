@@ -73,6 +73,22 @@ void main() {
         mockRecipesSnapshot,
       ),
     );
+
+    final MockDocumentSnapshot mockPrefsSnapshot = MockDocumentSnapshot();
+    when(() => mockPrefsSnapshot.data()).thenReturn(<String, dynamic>{
+      'expirationReminders': false,
+      'notifyBeforeDays': 3,
+    });
+
+    when(() => mockFirestoreService.userPrefsStream(any<String>())).thenAnswer(
+      (_) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(
+        mockPrefsSnapshot,
+      ),
+    );
+
+    when(
+      () => mockFirestoreService.getExpiringFoods(any<String>(), any<int>()),
+    ).thenAnswer((_) async => <Map<String, dynamic>>[]);
   });
 
   Widget buildMainNav() {
@@ -157,19 +173,12 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('SMART INGREDIENT MATCH'), findsOneWidget);
       expect(find.text('USE FIRST'), findsOneWidget);
-      expect(
-        find.text('Perfect for using up items expiring soon!'),
-        findsOneWidget,
-      );
     });
   });
 
   group('ProfileScreen UI', () {
-    testWidgets('displays account sections and premium status', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('displays account sections', (WidgetTester tester) async {
       await tester.pumpWidget(
         MultiProvider(
           providers: <ChangeNotifierProvider<dynamic>>[
@@ -189,7 +198,7 @@ void main() {
 
       expect(find.text('Account Settings'), findsOneWidget);
       expect(find.text('Preferences'), findsOneWidget);
-      expect(find.text('Premium Member'), findsOneWidget);
+      expect(find.text('Premium Member'), findsNothing);
       expect(find.text('Dietary Preferences'), findsOneWidget);
     });
   });

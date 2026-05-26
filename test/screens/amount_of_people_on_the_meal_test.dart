@@ -165,6 +165,13 @@ void main() {
       ),
     );
     when(
+      () => mockFirestoreService.shoppingListStream(any<String>()),
+    ).thenAnswer(
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(
+        mockRecipesSnapshot,
+      ),
+    );
+    when(
       () => mockFirestoreService.getUserAllergiesStream(any<String>()),
     ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
     when(() => mockFirestoreService.recipesStream()).thenAnswer(
@@ -172,6 +179,22 @@ void main() {
         mockRecipesSnapshot,
       ),
     );
+
+    final MockDocumentSnapshot mockPrefsSnapshot = MockDocumentSnapshot();
+    when(() => mockPrefsSnapshot.data()).thenReturn(<String, dynamic>{
+      'expirationReminders': false,
+      'notifyBeforeDays': 3,
+    });
+
+    when(() => mockFirestoreService.userPrefsStream(any<String>())).thenAnswer(
+      (_) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(
+        mockPrefsSnapshot,
+      ),
+    );
+
+    when(
+      () => mockFirestoreService.getExpiringFoods(any<String>(), any<int>()),
+    ).thenAnswer((_) async => <Map<String, dynamic>>[]);
   });
 
   Widget createWidgetUnderTest() {

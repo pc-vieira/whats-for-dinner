@@ -4,8 +4,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/app_localizations.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
-
+import '../services/notification_service.dart';
 import 'recipe_detail_screen.dart';
+import 'notifications_settings_screen.dart';
+import 'expiration_tracker_screen.dart';
+import '../utils/expiration_formatter.dart';
 
 class IntelligentRecipeFinderScreen extends StatefulWidget {
   const IntelligentRecipeFinderScreen({
@@ -31,13 +34,22 @@ class _IntelligentRecipeFinderScreenState
   List<Map<String, dynamic>> _otherRecipes = <Map<String, dynamic>>[];
   List<Map<String, dynamic>> _filteredOtherRecipes = <Map<String, dynamic>>[];
   List<String> _expiringIngredients = <String>[];
+  List<Map<String, dynamic>> _expiringFoods = <Map<String, dynamic>>[];
   bool _isLoading = true;
   String? _error;
   String? _errorKey;
   final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _foodsSubscription;
   StreamSubscription<List<String>>? _allergiesSubscription;
   StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? _recipesSubscription;
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>?
+  _prefsSubscription;
+
+  bool _expirationRemindersEnabled = false;
+  int _notifyBeforeDays = 3;
+  bool _hasTriggeredNotification = false;
 
   @override
   void initState() {
@@ -57,6 +69,27 @@ class _IntelligentRecipeFinderScreenState
       _recipesSubscription = _firestoreService.recipesStream().listen(
         (_) => _loadSuggestions(),
       );
+      _prefsSubscription = _firestoreService.userPrefsStream(userId).listen((
+        DocumentSnapshot<Map<String, dynamic>> doc,
+      ) {
+        if (mounted) {
+          final Map<String, dynamic> data = doc.data() ?? <String, dynamic>{};
+          final bool newReminders =
+              data['expirationReminders'] as bool? ?? false;
+          final int newDays = (data['notifyBeforeDays'] as num?)?.toInt() ?? 3;
+
+          // If toggled ON, reset trigger flag to show immediate notification
+          if (newReminders && !_expirationRemindersEnabled) {
+            _hasTriggeredNotification = false;
+          }
+
+          setState(() {
+            _expirationRemindersEnabled = newReminders;
+            _notifyBeforeDays = newDays;
+          });
+          _loadSuggestions();
+        }
+      });
     }
   }
 
@@ -77,32 +110,36 @@ class _IntelligentRecipeFinderScreenState
           .getSuggestedRecipes(userId);
       final List<String> expiringItems = await _firestoreService
           .getExpiringIngredients(userId);
-      final QuerySnapshot<Map<String, dynamic>> recipesSnapshot =
-          await _firestoreService.recipes.get();
-      final List<Map<String, dynamic>> allRecipes = recipesSnapshot.docs.map((
-        QueryDocumentSnapshot<Map<String, dynamic>> doc,
-      ) {
-        final Map<String, dynamic> data = doc.data();
-        data['id'] = doc.id;
-        return data;
-      }).toList();
+      final List<Map<String, dynamic>> expiringFoods = await _firestoreService
+          .getExpiringFoods(userId, _notifyBeforeDays);
 
-      final Set<String?> suggestionIds = suggestions
-          .map((Map<String, dynamic> r) => r['id'] as String?)
-          .toSet();
-      final List<Map<String, dynamic>> otherRecipes = allRecipes
-          .where((Map<String, dynamic> r) => !suggestionIds.contains(r['id']))
+      final List<Map<String, dynamic>> bestMatches = suggestions
+          .where(
+            (Map<String, dynamic> r) =>
+                (r['matchingCount'] as int? ?? 0) > 0 ||
+                (r['lowQuantityCount'] as int? ?? 0) > 0,
+          )
+          .toList();
+      final List<Map<String, dynamic>> otherRecipes = suggestions
+          .where(
+            (Map<String, dynamic> r) =>
+                (r['matchingCount'] as int? ?? 0) == 0 &&
+                (r['lowQuantityCount'] as int? ?? 0) == 0,
+          )
           .toList();
 
       if (mounted) {
         setState(() {
-          _suggestions = suggestions;
-          _filteredSuggestions = suggestions;
+          _suggestions = bestMatches;
+          _filteredSuggestions = bestMatches;
           _otherRecipes = otherRecipes;
           _filteredOtherRecipes = otherRecipes;
           _expiringIngredients = expiringItems;
+          _expiringFoods = expiringFoods;
           _isLoading = false;
         });
+
+        _checkAndTriggerPushNotification(userId);
       }
     } catch (e) {
       if (mounted) {
@@ -112,6 +149,37 @@ class _IntelligentRecipeFinderScreenState
           _error = 'Error loading suggestions: $e';
         });
       }
+    }
+  }
+
+  void _checkAndTriggerPushNotification(String userId) {
+    if (_expirationRemindersEnabled &&
+        _expiringFoods.isNotEmpty &&
+        !_hasTriggeredNotification) {
+      _hasTriggeredNotification = true;
+
+      final String bodyText = _expiringFoods.length == 1
+          ? '${_expiringFoods.first['name']} is expiring soon!'
+          : '${_expiringFoods.first['name']} and ${_expiringFoods.length - 1} other items are expiring soon!';
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        NotificationService.show(
+          context,
+          title: 'Expiring Items Alert',
+          body: bodyText,
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (BuildContext context) => ExpirationTrackerScreen(
+                  firestoreService: _firestoreService,
+                  authService: _authService,
+                ),
+              ),
+            );
+          },
+        );
+      });
     }
   }
 
@@ -145,12 +213,18 @@ class _IntelligentRecipeFinderScreenState
     });
   }
 
+  String _formatExpirationDays(dynamic expirationDate) {
+    return ExpirationFormatter.formatExpirationDays(expirationDate);
+  }
+
   @override
   void dispose() {
     _foodsSubscription?.cancel();
     _allergiesSubscription?.cancel();
     _recipesSubscription?.cancel();
+    _prefsSubscription?.cancel();
     _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
   }
 
@@ -175,7 +249,10 @@ class _IntelligentRecipeFinderScreenState
   }
 
   Widget _buildContent() {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final String email = _authService.currentUser?.email ?? '';
+    final String displayName = email.isNotEmpty
+        ? email.split('@').first
+        : 'Chef';
 
     return RepaintBoundary(
       child: CustomScrollView(
@@ -186,22 +263,23 @@ class _IntelligentRecipeFinderScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  // Header
+                  // Header with user name greeting and notification bell
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              context.tr('smartCooking'),
+                              'Hello $displayName,',
                               style: TextStyle(
                                 color: Colors.grey.shade400,
                                 fontSize: 16,
                               ),
                             ),
-                            Text(
-                              context.tr('recipeFinder'),
+                            const Text(
+                              "What's for dinner?",
                               style: TextStyle(
                                 fontSize: 32,
                                 fontWeight: FontWeight.bold,
@@ -211,15 +289,55 @@ class _IntelligentRecipeFinderScreenState
                           ],
                         ),
                       ),
-                      Container(
-                        decoration: BoxDecoration(
-                          color: colorScheme.surfaceContainerHighest,
-                          shape: BoxShape.circle,
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Icons.search),
-                          onPressed: () {},
-                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          IconButton(
+                            icon: const Icon(Icons.refresh),
+                            tooltip: 'Refresh Recipes',
+                            onPressed: () {
+                              setState(() {
+                                _isLoading = true;
+                              });
+                              _loadSuggestions();
+                            },
+                          ),
+                          IconButton(
+                            key: const ValueKey<String>(
+                              'bell_notification_icon',
+                            ),
+                            icon: Stack(
+                              children: <Widget>[
+                                const Icon(Icons.notifications_none, size: 28),
+                                if (_expiringFoods.isNotEmpty &&
+                                    _expirationRemindersEnabled)
+                                  Positioned(
+                                    right: 2,
+                                    top: 2,
+                                    child: Container(
+                                      width: 10,
+                                      height: 10,
+                                      decoration: const BoxDecoration(
+                                        color: Colors.red,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (BuildContext context) =>
+                                      NotificationsSettingsScreen(
+                                        authService: _authService,
+                                      ),
+                                ),
+                              ).then((_) => _loadSuggestions());
+                            },
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -228,6 +346,7 @@ class _IntelligentRecipeFinderScreenState
                   // Search Bar
                   TextField(
                     controller: _searchController,
+                    focusNode: _searchFocusNode,
                     onChanged: _filterRecipes,
                     decoration: InputDecoration(
                       hintText: context.tr('searchByIngredient'),
@@ -245,34 +364,40 @@ class _IntelligentRecipeFinderScreenState
                   ),
                   const SizedBox(height: 24),
 
-                  if (_expiringIngredients.isNotEmpty) ...<Widget>[
+                  // "ITEMS EXPIRING SOON" Banner
+                  if (_expiringFoods.isNotEmpty) ...<Widget>[
                     Container(
+                      key: const ValueKey<String>('expiring_soon_banner'),
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: colorScheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: colorScheme.primary.withValues(alpha: 0.3),
-                        ),
+                        color: Colors.orange.shade800,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: Colors.orange.shade800.withAlpha(80),
+                            blurRadius: 12,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Row(
                             children: <Widget>[
-                              Icon(
-                                Icons.psychology,
-                                color: colorScheme.primary,
-                                size: 20,
+                              const Icon(
+                                Icons.warning_amber_rounded,
+                                color: Colors.white,
+                                size: 24,
                               ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  context.tr('smartIngredientMatch'),
-                                  style: TextStyle(
-                                    color: colorScheme.primary,
+                                  context.tr('itemsExpiringSoonTitle'),
+                                  style: const TextStyle(
+                                    color: Colors.white,
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 12,
+                                    fontSize: 14,
                                     letterSpacing: 1.2,
                                   ),
                                 ),
@@ -281,31 +406,155 @@ class _IntelligentRecipeFinderScreenState
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            context.tr('prioritizedRecipes'),
-                            style: TextStyle(fontSize: 15, height: 1.4),
+                            context
+                                .tr('expiringSummaryBanner')
+                                .replaceAll(
+                                  '{count}',
+                                  _expiringFoods.length.toString(),
+                                )
+                                .replaceAll(
+                                  '{days}',
+                                  _notifyBeforeDays.toString(),
+                                ),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              height: 1.4,
+                            ),
                           ),
                           const SizedBox(height: 16),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: _expiringIngredients
-                                .map(
-                                  (String name) => _buildPill(
-                                    '$name ${context.tr('expiresSoon')}',
-                                    true,
+                          // Bullet point list of expiring items
+                          ..._expiringFoods.map((Map<String, dynamic> food) {
+                            final String formattedDays = _formatExpirationDays(
+                              food['expirationDate'],
+                            );
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 6),
+                                    child: Icon(
+                                      Icons.fiber_manual_record,
+                                      color: Colors.white,
+                                      size: 6,
+                                    ),
                                   ),
-                                )
-                                .toList(),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: RichText(
+                                      text: TextSpan(
+                                        text: '${food['name']} ',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 14,
+                                        ),
+                                        children: <TextSpan>[
+                                          TextSpan(
+                                            text: '($formattedDays)',
+                                            style: TextStyle(
+                                              color: Colors.orange.shade200,
+                                              fontWeight: FontWeight.normal,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                          const SizedBox(height: 20),
+                          // Banner buttons row
+                          Row(
+                            children: <Widget>[
+                              Expanded(
+                                child: ElevatedButton(
+                                  key: const ValueKey<String>(
+                                    'banner_view_all_button',
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.white,
+                                    foregroundColor: Colors.orange.shade800,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    elevation: 0,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute<void>(
+                                        builder: (BuildContext context) =>
+                                            ExpirationTrackerScreen(
+                                              firestoreService:
+                                                  _firestoreService,
+                                              authService: _authService,
+                                            ),
+                                      ),
+                                    );
+                                  },
+                                  child: Text(
+                                    context.tr('viewAll'),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: OutlinedButton(
+                                  key: const ValueKey<String>(
+                                    'banner_find_recipes_button',
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.white,
+                                    side: const BorderSide(
+                                      color: Colors.white,
+                                      width: 1.5,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    _searchFocusNode.requestFocus();
+                                  },
+                                  child: Text(
+                                    context.tr('findRecipes'),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 32),
                   ],
+
                   // Best Matches Section
                   Text(
                     context.tr('bestMatches'),
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -381,30 +630,6 @@ class _IntelligentRecipeFinderScreenState
       ),
     );
   }
-
-  Widget _buildPill(String text, bool isWarning) {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
-    final Color color = isWarning ? colorScheme.tertiary : colorScheme.primary;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          text,
-          style: TextStyle(
-            color: color,
-            fontSize: 13,
-            fontWeight: isWarning ? FontWeight.bold : FontWeight.normal,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class RecipeCard extends StatelessWidget {
@@ -426,7 +651,6 @@ class RecipeCard extends StatelessWidget {
     final List<dynamic> ingredients =
         recipe['ingredients'] as List<dynamic>? ?? <dynamic>[];
 
-    // Determine if recipe uses any expiring ingredients
     final bool hasExpiring = ingredients.any(
       (dynamic ing) => expiringIngredients.any(
         (String exp) =>
@@ -449,7 +673,6 @@ class RecipeCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          // Premium Rounded Image
           Padding(
             padding: const EdgeInsets.all(12),
             child: RepaintBoundary(
@@ -469,8 +692,10 @@ class RecipeCard extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
                   child: Image.network(
-                    recipe['imageUrl'] ??
-                        'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                    (recipe['imageUrl'] != null &&
+                            recipe['imageUrl'].toString().isNotEmpty)
+                        ? recipe['imageUrl']
+                        : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
                     fit: BoxFit.cover,
                     loadingBuilder:
                         (
@@ -513,7 +738,6 @@ class RecipeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                // Priority Badge & Tags
                 Row(
                   children: <Widget>[
                     if (hasExpiring)
@@ -538,7 +762,7 @@ class RecipeCard extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           child: Text(
                             context.tr('useFirst'),
-                            style: TextStyle(
+                            style: const TextStyle(
                               color: Colors.black,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
@@ -605,7 +829,6 @@ class RecipeCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                // Title
                 Text(
                   recipe['title'] ?? context.tr('unknownRecipe'),
                   style: const TextStyle(
@@ -616,7 +839,6 @@ class RecipeCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
 
-                // Description / Subtitle
                 Text(
                   hasExpiring
                       ? context.tr('perfectForExpiring')
@@ -633,7 +855,6 @@ class RecipeCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
 
-                // Action Button
                 InkWell(
                   onTap: () {
                     Navigator.push<void>(

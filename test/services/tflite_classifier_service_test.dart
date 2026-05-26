@@ -12,13 +12,15 @@ class FakeInterpreter extends Mock implements Interpreter {
 
   @override
   void run(Object input, Object output) {
-    if (input is List) {
+    if (input is List<dynamic>) {
       lastInput = input
-          .map((dynamic e) => (e as List).cast<int>().toList())
+          .map((dynamic e) => (e as List<dynamic>).cast<int>().toList())
           .toList();
     }
-    if (output is List && output.isNotEmpty && output[0] is List) {
-      final List inner = output[0] as List;
+    if (output is List<dynamic> &&
+        output.isNotEmpty &&
+        output[0] is List<dynamic>) {
+      final List<dynamic> inner = output[0] as List<dynamic>;
       if (inner.isNotEmpty) {
         inner[0] = mockOutput;
       }

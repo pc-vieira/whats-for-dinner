@@ -32,6 +32,32 @@ class FirestoreService {
     }, SetOptions(merge: true));
   }
 
+  Future<void> updateUserProfile(
+    String userId, {
+    String? displayName,
+    String? photoURL,
+  }) {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    if (displayName != null) {
+      data['displayName'] = displayName;
+    }
+    if (photoURL != null) {
+      data['photoURL'] = photoURL;
+    }
+    return _db
+        .collection('users')
+        .doc(userId)
+        .set(data, SetOptions(merge: true));
+  }
+
+  Future<Map<String, dynamic>?> getUserProfile(String userId) async {
+    final DocumentSnapshot<Map<String, dynamic>> snapshot = await _db
+        .collection('users')
+        .doc(userId)
+        .get();
+    return snapshot.data();
+  }
+
   CollectionReference<Map<String, dynamic>> get recipes {
     return _db.collection('recipes');
   }
@@ -233,8 +259,6 @@ class FirestoreService {
       return data;
     }).toList();
 
-    if (pantryItems.isEmpty) return <Map<String, dynamic>>[];
-
     // 2. Fetch user's allergies for filtering
     final DocumentSnapshot<Map<String, dynamic>> userSnapshot = await _db
         .collection('users')
@@ -355,5 +379,243 @@ class FirestoreService {
       });
     }
     await batch.commit();
+  }
+
+  Future<void> clearAllRecipes() async {
+    final QuerySnapshot<Map<String, dynamic>> snapshot = await recipes.get();
+    final WriteBatch batch = _db.batch();
+    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+        in snapshot.docs) {
+      batch.delete(doc.reference);
+    }
+    await batch.commit();
+  }
+
+  Stream<DocumentSnapshot<Map<String, dynamic>>> userPrefsStream(
+    String userId,
+  ) {
+    return _db.collection('users').doc(userId).snapshots();
+  }
+
+  Future<void> updateNotificationSettings(
+    String userId,
+    Map<String, dynamic> settings,
+  ) {
+    return _db
+        .collection('users')
+        .doc(userId)
+        .set(settings, SetOptions(merge: true));
+  }
+
+  Future<List<Map<String, dynamic>>> getExpiringFoods(
+    String userId,
+    int daysThreshold,
+  ) async {
+    final QuerySnapshot<Map<String, dynamic>> userFoodsSnapshot =
+        await _userFoods(userId).get();
+    final List<Map<String, dynamic>> expiringFoods = <Map<String, dynamic>>[];
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+
+    for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+        in userFoodsSnapshot.docs) {
+      final Map<String, dynamic> data = doc.data();
+      data['id'] = doc.id;
+
+      // Check expiration
+      final dynamic expRaw = data['expirationDate'];
+      DateTime? expirationDate;
+      if (expRaw is Timestamp) {
+        expirationDate = expRaw.toDate();
+      } else if (expRaw is DateTime) {
+        expirationDate = expRaw;
+      } else if (expRaw is String) {
+        expirationDate = DateTime.tryParse(expRaw);
+      }
+
+      if (expirationDate != null) {
+        final DateTime exp = DateTime(
+          expirationDate.year,
+          expirationDate.month,
+          expirationDate.day,
+        );
+        final int days = exp.difference(today).inDays;
+        if (days >= 0 && days <= daysThreshold) {
+          expiringFoods.add(data);
+        }
+      }
+    }
+
+    expiringFoods.sort((Map<String, dynamic> a, Map<String, dynamic> b) {
+      final dynamic expA = a['expirationDate'];
+      final dynamic expB = b['expirationDate'];
+      final DateTime? dateA = expA is Timestamp
+          ? expA.toDate()
+          : (expA is DateTime
+                ? expA
+                : (expA is String ? DateTime.tryParse(expA) : null));
+      final DateTime? dateB = expB is Timestamp
+          ? expB.toDate()
+          : (expB is DateTime
+                ? expB
+                : (expB is String ? DateTime.tryParse(expB) : null));
+      if (dateA == null && dateB == null) return 0;
+      if (dateA == null) return 1;
+      if (dateB == null) return -1;
+      return dateA.compareTo(dateB);
+    });
+
+    return expiringFoods;
+  }
+
+  /// Deducts ingredient quantities from the pantry when a user starts cooking.
+  /// Returns a list of result maps for each deduction with keys:
+  ///   name, deductedQty, unit, nowEmpty, addedToShoppingList
+  Future<List<Map<String, dynamic>>> startCooking(
+    String userId,
+    List<Map<String, dynamic>> deductions,
+  ) async {
+    final List<Map<String, dynamic>> results = <Map<String, dynamic>>[];
+
+    // Check auto-refill preference
+    final DocumentSnapshot<Map<String, dynamic>> userDoc = await _db
+        .collection('users')
+        .doc(userId)
+        .get();
+    final bool autoRefill = userDoc.data()?['autoRefill'] as bool? ?? false;
+
+    for (final Map<String, dynamic> deduction in deductions) {
+      final String name = (deduction['name'] as String? ?? '').trim();
+      final double deductQty =
+          (deduction['quantity'] as num?)?.toDouble() ?? 0.0;
+      final String unit = deduction['unit'] as String? ?? '';
+
+      if (name.isEmpty || deductQty <= 0) continue;
+
+      // Find pantry document(s) matching this ingredient name
+      final QuerySnapshot<Map<String, dynamic>> matches = await _userFoods(
+        userId,
+      ).where('name', isEqualTo: name).limit(1).get();
+
+      if (matches.docs.isEmpty) {
+        // Try case-insensitive fallback: fetch all and match
+        final QuerySnapshot<Map<String, dynamic>> allFoods = await _userFoods(
+          userId,
+        ).get();
+        QueryDocumentSnapshot<Map<String, dynamic>>? match;
+        for (final QueryDocumentSnapshot<Map<String, dynamic>> doc
+            in allFoods.docs) {
+          final String docName = (doc.data()['name'] as String? ?? '')
+              .trim()
+              .toLowerCase();
+          final String nameLower = name.toLowerCase();
+          if (docName.contains(nameLower) || nameLower.contains(docName)) {
+            match = doc;
+            break;
+          }
+        }
+
+        if (match == null) {
+          // Missing ingredient — skip
+          continue;
+        }
+
+        final String pantryUnit = match.data()['unit'] as String? ?? '';
+        final double currentQty =
+            (match.data()['quantity'] as num?)?.toDouble() ?? 0.0;
+        final double currentQtyBase = RecipeEngine.convertToBaseUnit(
+          currentQty,
+          pantryUnit,
+        );
+        final double deductQtyBase = RecipeEngine.convertToBaseUnit(
+          deductQty,
+          unit,
+        );
+        final double remainingBase = currentQtyBase - deductQtyBase;
+        final double remaining = RecipeEngine.convertFromBaseUnit(
+          remainingBase,
+          pantryUnit,
+        );
+        final bool nowEmpty = remainingBase <= 0;
+
+        if (nowEmpty) {
+          await match.reference.delete();
+        } else {
+          await match.reference.update(<String, dynamic>{
+            'quantity': remaining,
+          });
+        }
+
+        bool addedToShoppingList = false;
+        if (nowEmpty && autoRefill) {
+          await addToShoppingList(userId, <String, dynamic>{
+            'name': name,
+            'category': match.data()['category'] ?? 'General',
+            'quantity': deductQty,
+            'unit': unit,
+            'status': 'Auto-Refill',
+            'addedAt': FieldValue.serverTimestamp(),
+          });
+          addedToShoppingList = true;
+        }
+
+        results.add(<String, dynamic>{
+          'name': name,
+          'deductedQty': deductQty,
+          'unit': unit,
+          'nowEmpty': nowEmpty,
+          'addedToShoppingList': addedToShoppingList,
+        });
+      } else {
+        final QueryDocumentSnapshot<Map<String, dynamic>> doc =
+            matches.docs.first;
+        final String pantryUnit = doc.data()['unit'] as String? ?? '';
+        final double currentQty =
+            (doc.data()['quantity'] as num?)?.toDouble() ?? 0.0;
+        final double currentQtyBase = RecipeEngine.convertToBaseUnit(
+          currentQty,
+          pantryUnit,
+        );
+        final double deductQtyBase = RecipeEngine.convertToBaseUnit(
+          deductQty,
+          unit,
+        );
+        final double remainingBase = currentQtyBase - deductQtyBase;
+        final double remaining = RecipeEngine.convertFromBaseUnit(
+          remainingBase,
+          pantryUnit,
+        );
+        final bool nowEmpty = remainingBase <= 0;
+
+        if (nowEmpty) {
+          await doc.reference.delete();
+        } else {
+          await doc.reference.update(<String, dynamic>{'quantity': remaining});
+        }
+
+        bool addedToShoppingList = false;
+        if (nowEmpty && autoRefill) {
+          await addToShoppingList(userId, <String, dynamic>{
+            'name': name,
+            'category': doc.data()['category'] ?? 'General',
+            'quantity': deductQty,
+            'unit': unit,
+            'status': 'Auto-Refill',
+            'addedAt': FieldValue.serverTimestamp(),
+          });
+          addedToShoppingList = true;
+        }
+
+        results.add(<String, dynamic>{
+          'name': name,
+          'deductedQty': deductQty,
+          'unit': unit,
+          'nowEmpty': nowEmpty,
+          'addedToShoppingList': addedToShoppingList,
+        });
+      }
+    }
+
+    return results;
   }
 }
