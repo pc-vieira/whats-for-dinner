@@ -42,6 +42,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   bool _hasInitializedReviewForm = false;
   Map<String, dynamic>? _analyzedRecipe;
   bool _isAnalyzing = false;
+  int _calorieGoal = 2000;
 
   @override
   void initState() {
@@ -51,11 +52,21 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     _authService = widget.authService ?? AuthService();
     _nutritionService = widget.nutritionService ?? NutritionService();
 
+    _loadCalorieGoal();
     if (widget.recipe.containsKey('matchingIngredients')) {
       _analyzedRecipe = widget.recipe;
     } else {
       _performAnalysis();
     }
+  }
+
+  Future<void> _loadCalorieGoal() async {
+    final String? userId = _authService.currentUser?.uid;
+    if (userId == null) return;
+    try {
+      final int goal = await _nutritionService.getCalorieGoal(userId);
+      if (mounted) setState(() => _calorieGoal = goal);
+    } catch (_) {}
   }
 
   Future<void> _performAnalysis() async {
@@ -284,10 +295,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final Map<String, dynamic> recipe = widget.recipe;
     final String title = recipe['title'] ?? 'Meal';
     final String category = recipe['category'] ?? 'General';
-    final int calories = (recipe['calories'] as int?) ?? 0;
-    final int protein = (recipe['protein'] as int?) ?? 0;
-    final int carbs = (recipe['carbs'] as int?) ?? 0;
-    final int fat = (recipe['fat'] as int?) ?? 0;
+    final int calories = (recipe['calories'] as num?)?.toInt() ?? 0;
+    final int protein = (recipe['protein'] as num?)?.toInt() ?? 0;
+    final int carbs = (recipe['carbs'] as num?)?.toInt() ?? 0;
+    final int fat = (recipe['fat'] as num?)?.toInt() ?? 0;
 
     setState(() {
       _isLoggingMeal = true;
@@ -333,15 +344,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   }
 
   Widget _buildNutritionSection(ColorScheme colorScheme) {
-    final int? calories = widget.recipe['calories'] as int?;
-    final int? protein = widget.recipe['protein'] as int?;
-    final int? carbs = widget.recipe['carbs'] as int?;
-    final int? fat = widget.recipe['fat'] as int?;
+    final int calories = (widget.recipe['calories'] as num?)?.toInt() ?? 0;
+    final int protein = (widget.recipe['protein'] as num?)?.toInt() ?? 0;
+    final int carbs = (widget.recipe['carbs'] as num?)?.toInt() ?? 0;
+    final int fat = (widget.recipe['fat'] as num?)?.toInt() ?? 0;
 
-    // If no nutrition data is available, do not show the section
-    if (calories == null) return const SizedBox.shrink();
-
-    final double progress = (calories / 2000).clamp(0.0, 1.0);
+    final double progress = (calories / _calorieGoal).clamp(0.0, 1.0);
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 16),
@@ -525,8 +533,6 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   }
 
   Widget _buildLogMealButton(ColorScheme colorScheme) {
-    final int? calories = widget.recipe['calories'] as int?;
-    if (calories == null) return const SizedBox.shrink();
 
     return SizedBox(
       width: double.infinity,

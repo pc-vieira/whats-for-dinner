@@ -273,6 +273,26 @@ class Translations {
     'extractingOcr': 'Extracting items with OCR',
     'leaveCommentHint':
         'Leave a comment about substitutions, taste, or difficulty...',
+    // nutrition_tracking
+    'dailyNutrition': 'Daily Nutrition',
+    'nutritionPerServing': 'Nutrition per serving',
+    'totalCalories': 'TOTAL CALORIES',
+    'protein': 'Protein',
+    'carbs': 'Carbs',
+    'fat': 'Fat',
+    'logMealCook': 'Log Meal & Cook',
+    'mealsLogged': 'Meals Logged',
+    'remaining': 'remaining',
+    'kcal': 'kcal',
+    'mealLogged': 'Meal logged successfully!',
+    'noMealsLogged': 'No meals logged yet today',
+    'today': 'Today',
+    'breakfast': 'Breakfast',
+    'lunch': 'Lunch',
+    'dinner': 'Dinner',
+    'snack': 'Snack',
+    'justAdded': 'Just Added',
+    'editCalorieGoal': 'Edit Daily Calorie Goal',
   };
 
   static const Map<String, String> _pt = <String, String>{
@@ -539,6 +559,26 @@ class Translations {
     'extractingOcr': 'A extrair itens com OCR',
     'leaveCommentHint':
         'Deixe um comentário sobre substituições, sabor ou dificuldade...',
+    // nutrition_tracking
+    'dailyNutrition': 'Nutrição Diária',
+    'nutritionPerServing': 'Nutrição por porção',
+    'totalCalories': 'CALORIAS TOTAIS',
+    'protein': 'Proteína',
+    'carbs': 'Carboidratos',
+    'fat': 'Gordura',
+    'logMealCook': 'Registar Refeição e Cozinhar',
+    'mealsLogged': 'Refeições Registadas',
+    'remaining': 'restante',
+    'kcal': 'kcal',
+    'mealLogged': 'Refeição registada com sucesso!',
+    'noMealsLogged': 'Nenhuma refeição registada hoje',
+    'today': 'Hoje',
+    'breakfast': 'Pequeno-almoço',
+    'lunch': 'Almoço',
+    'dinner': 'Jantar',
+    'snack': 'Lanche',
+    'justAdded': 'Adicionado Agora',
+    'editCalorieGoal': 'Editar Objetivo Calórico Diário',
   };
 
   static const Map<String, String> _uk = <String, String>{
@@ -805,5 +845,25 @@ class Translations {
     'noItemsFound': 'Товарів не знайдено. Спробуйте зробити чіткіше фото.',
     'extractingOcr': 'Вилучення товарів за допомогою OCR',
     'leaveCommentHint': 'Залиште коментар про заміни, смак або складність...',
+    // nutrition_tracking
+    'dailyNutrition': 'Щоденне харчування',
+    'nutritionPerServing': 'Харчування на порцію',
+    'totalCalories': 'ЗАГАЛЬНІ КАЛОРІЇ',
+    'protein': 'Білок',
+    'carbs': 'Вуглеводи',
+    'fat': 'Жири',
+    'logMealCook': 'Записати страву та приготувати',
+    'mealsLogged': 'Записані страви',
+    'remaining': 'залишилось',
+    'kcal': 'ккал',
+    'mealLogged': 'Страву успішно записано!',
+    'noMealsLogged': 'Сьогодні ще немає записаних страв',
+    'today': 'Сьогодні',
+    'breakfast': 'Сніданок',
+    'lunch': 'Обід',
+    'dinner': 'Вечеря',
+    'snack': 'Перекус',
+    'justAdded': 'Щойно додано',
+    'editCalorieGoal': 'Змінити денну норму калорій',
   };
 }
