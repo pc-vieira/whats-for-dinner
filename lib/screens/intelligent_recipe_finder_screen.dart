@@ -114,14 +114,18 @@ class _IntelligentRecipeFinderScreenState
           .getExpiringFoods(userId, _notifyBeforeDays);
 
       final List<Map<String, dynamic>> bestMatches = suggestions
-          .where((Map<String, dynamic> r) =>
-              (r['matchingCount'] as int? ?? 0) > 0 ||
-              (r['lowQuantityCount'] as int? ?? 0) > 0)
+          .where(
+            (Map<String, dynamic> r) =>
+                (r['matchingCount'] as int? ?? 0) > 0 ||
+                (r['lowQuantityCount'] as int? ?? 0) > 0,
+          )
           .toList();
       final List<Map<String, dynamic>> otherRecipes = suggestions
-          .where((Map<String, dynamic> r) =>
-              (r['matchingCount'] as int? ?? 0) == 0 &&
-              (r['lowQuantityCount'] as int? ?? 0) == 0)
+          .where(
+            (Map<String, dynamic> r) =>
+                (r['matchingCount'] as int? ?? 0) == 0 &&
+                (r['lowQuantityCount'] as int? ?? 0) == 0,
+          )
           .toList();
 
       if (mounted) {

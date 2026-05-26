@@ -55,7 +55,11 @@ class RecipeEngine {
     if (u == 'kg' || u == 'kilogram' || u == 'kilograms') {
       return quantity * 1000.0;
     }
-    if (u == 'l' || u == 'liter' || u == 'liters' || u == 'litre' || u == 'litres') {
+    if (u == 'l' ||
+        u == 'liter' ||
+        u == 'liters' ||
+        u == 'litre' ||
+        u == 'litres') {
       return quantity * 1000.0;
     }
     return quantity;
@@ -67,7 +71,11 @@ class RecipeEngine {
     if (u == 'kg' || u == 'kilogram' || u == 'kilograms') {
       return quantity / 1000.0;
     }
-    if (u == 'l' || u == 'liter' || u == 'liters' || u == 'litre' || u == 'litres') {
+    if (u == 'l' ||
+        u == 'liter' ||
+        u == 'liters' ||
+        u == 'litre' ||
+        u == 'litres') {
       return quantity / 1000.0;
     }
     return quantity;
@@ -275,8 +283,12 @@ class RecipeEngine {
       }
 
       if (found) {
-        final double displayAvailableQty = convertFromBaseUnit(availableQtyBase, unit);
-        final String displayAvailable = displayAvailableQty == displayAvailableQty.toInt()
+        final double displayAvailableQty = convertFromBaseUnit(
+          availableQtyBase,
+          unit,
+        );
+        final String displayAvailable =
+            displayAvailableQty == displayAvailableQty.toInt()
             ? displayAvailableQty.toInt().toString()
             : displayAvailableQty.toString();
         ingredient['availableQty'] = displayAvailable;
@@ -334,11 +346,7 @@ class RecipeEngine {
             expirationDate.month,
             expirationDate.day,
           );
-          final DateTime todayDateOnly = DateTime(
-            now.year,
-            now.month,
-            now.day,
-          );
+          final DateTime todayDateOnly = DateTime(now.year, now.month, now.day);
           if (expDateOnly.isBefore(todayDateOnly)) {
             continue; // Skip expired pantry item
           }

@@ -523,10 +523,19 @@ class FirestoreService {
         final String pantryUnit = match.data()['unit'] as String? ?? '';
         final double currentQty =
             (match.data()['quantity'] as num?)?.toDouble() ?? 0.0;
-        final double currentQtyBase = RecipeEngine.convertToBaseUnit(currentQty, pantryUnit);
-        final double deductQtyBase = RecipeEngine.convertToBaseUnit(deductQty, unit);
+        final double currentQtyBase = RecipeEngine.convertToBaseUnit(
+          currentQty,
+          pantryUnit,
+        );
+        final double deductQtyBase = RecipeEngine.convertToBaseUnit(
+          deductQty,
+          unit,
+        );
         final double remainingBase = currentQtyBase - deductQtyBase;
-        final double remaining = RecipeEngine.convertFromBaseUnit(remainingBase, pantryUnit);
+        final double remaining = RecipeEngine.convertFromBaseUnit(
+          remainingBase,
+          pantryUnit,
+        );
         final bool nowEmpty = remainingBase <= 0;
 
         if (nowEmpty) {
@@ -563,10 +572,19 @@ class FirestoreService {
         final String pantryUnit = doc.data()['unit'] as String? ?? '';
         final double currentQty =
             (doc.data()['quantity'] as num?)?.toDouble() ?? 0.0;
-        final double currentQtyBase = RecipeEngine.convertToBaseUnit(currentQty, pantryUnit);
-        final double deductQtyBase = RecipeEngine.convertToBaseUnit(deductQty, unit);
+        final double currentQtyBase = RecipeEngine.convertToBaseUnit(
+          currentQty,
+          pantryUnit,
+        );
+        final double deductQtyBase = RecipeEngine.convertToBaseUnit(
+          deductQty,
+          unit,
+        );
         final double remainingBase = currentQtyBase - deductQtyBase;
-        final double remaining = RecipeEngine.convertFromBaseUnit(remainingBase, pantryUnit);
+        final double remaining = RecipeEngine.convertFromBaseUnit(
+          remainingBase,
+          pantryUnit,
+        );
         final bool nowEmpty = remainingBase <= 0;
 
         if (nowEmpty) {

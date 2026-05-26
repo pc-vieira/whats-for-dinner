@@ -288,7 +288,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     currentPassword: currentPassword,
                     newPassword: newPassword,
                   );
-                  if (mounted) {
+                  if (outerContext.mounted) {
                     ScaffoldMessenger.of(outerContext).showSnackBar(
                       const SnackBar(
                         content: Text('Password changed successfully'),
@@ -296,7 +296,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     );
                   }
                 } catch (e) {
-                  if (mounted) {
+                  if (outerContext.mounted) {
                     ScaffoldMessenger.of(outerContext).showSnackBar(
                       SnackBar(content: Text('Failed to change password: $e')),
                     );

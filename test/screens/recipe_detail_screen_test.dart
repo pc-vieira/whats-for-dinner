@@ -520,4 +520,92 @@ void main() {
       await tester.binding.setSurfaceSize(null);
     },
   );
+
+  testWidgets(
+    'tapping Start Cooking when ingredients are low shows warning dialog',
+    (WidgetTester tester) async {
+      // 1 guest. Needed: 5. Available: 2. This is low quantity!
+      final Map<String, dynamic> recipe = <String, dynamic>{
+        'id': 'recipe1',
+        'title': 'Test Recipe',
+        'ingredients': <Map<String, dynamic>>[
+          <String, dynamic>{'name': 'Milk', 'quantity': 5.0, 'unit': 'l'},
+        ],
+        'instructions': <String>['Mix everything.'],
+      };
+
+      final MockDocumentSnapshot mockDoc = MockDocumentSnapshot();
+      when(() => mockDoc.data()).thenReturn(<String, dynamic>{});
+      when(() => mockFirestoreService.getRecipeStream('recipe1')).thenAnswer(
+        (_) => Stream<DocumentSnapshot<Map<String, dynamic>>>.value(mockDoc),
+      );
+
+      final MockQuerySnapshot mockFoodsSnapshot = MockQuerySnapshot();
+      final MockQueryDocumentSnapshot foodDoc = MockQueryDocumentSnapshot();
+      when(() => foodDoc.id).thenReturn('food_milk');
+      when(() => foodDoc.data()).thenReturn(<String, dynamic>{
+        'name': 'Milk',
+        'quantity': 2.0,
+        'unit': 'l',
+      });
+      when(
+        () => mockFoodsSnapshot.docs,
+      ).thenReturn(<MockQueryDocumentSnapshot>[foodDoc]);
+
+      when(() => mockFirestoreService.foodsStream(any())).thenAnswer(
+        (Invocation _) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(
+          mockFoodsSnapshot,
+        ),
+      );
+      when(
+        () => mockFirestoreService.getUserAllergiesStream(any()),
+      ).thenAnswer((Invocation _) => Stream<List<String>>.value(<String>[]));
+
+      when(
+        () => mockFirestoreService.startCooking(any(), any()),
+      ).thenAnswer((_) async => <Map<String, dynamic>>[]);
+
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      await tester.pumpWidget(createWidgetUnderTest(recipe));
+      await tester.pumpAndSettle();
+
+      // Find and tap Start Cooking button
+      final Finder startCookingButton = find.text('Start Cooking');
+      expect(startCookingButton, findsOneWidget);
+      await tester.tap(startCookingButton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Verify the warning dialog is shown
+      expect(find.text('Warning'), findsOneWidget);
+      expect(
+        find.text(
+          'Some ingredients have insufficient quantity. Do you want to proceed anyway?',
+        ),
+        findsOneWidget,
+      );
+
+      // Tap Cancel
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      // Verify dialog is dismissed, startCooking was NOT called
+      expect(find.text('Warning'), findsNothing);
+      verifyNever(() => mockFirestoreService.startCooking(any(), any()));
+
+      // Tap Start Cooking again
+      await tester.tap(startCookingButton);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      // Tap Proceed
+      await tester.tap(find.text('Proceed'));
+      await tester.pumpAndSettle();
+
+      // Verify startCooking was called
+      verify(() => mockFirestoreService.startCooking(any(), any())).called(1);
+
+      await tester.binding.setSurfaceSize(null);
+    },
+  );
 }

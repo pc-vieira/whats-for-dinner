@@ -396,28 +396,38 @@ void main() {
       },
     );
 
-    test('getSuggestedRecipes discards expired pantry items from suggestions matching', () async {
-      final DateTime now = DateTime.now();
+    test(
+      'getSuggestedRecipes discards expired pantry items from suggestions matching',
+      () async {
+        final DateTime now = DateTime.now();
 
-      // Add expired Milk (expired yesterday)
-      await firestoreService.addFood(userId, <String, dynamic>{
-        'name': 'Milk',
-        'expirationDate': Timestamp.fromDate(now.subtract(const Duration(days: 1))),
-      });
+        // Add expired Milk (expired yesterday)
+        await firestoreService.addFood(userId, <String, dynamic>{
+          'name': 'Milk',
+          'expirationDate': Timestamp.fromDate(
+            now.subtract(const Duration(days: 1)),
+          ),
+        });
 
-      await firestoreService.addRecipe(<String, dynamic>{
-        'title': 'Milk Recipe',
-        'ingredients': <String>['Milk'],
-      });
+        await firestoreService.addRecipe(<String, dynamic>{
+          'title': 'Milk Recipe',
+          'ingredients': <String>['Milk'],
+        });
 
-      final List<Map<String, dynamic>> suggestions = await firestoreService
-          .getSuggestedRecipes(userId);
+        final List<Map<String, dynamic>> suggestions = await firestoreService
+            .getSuggestedRecipes(userId);
 
-      expect(suggestions.length, 1);
-      expect(suggestions.first['title'], 'Milk Recipe');
-      // Since Milk is expired, it should be treated as missing
-      expect(suggestions.first['matchingCount'], 0);
-      expect((suggestions.first['missingIngredients'] as List<dynamic>).any((i) => i['name'] == 'Milk'), isTrue);
-    });
+        expect(suggestions.length, 1);
+        expect(suggestions.first['title'], 'Milk Recipe');
+        // Since Milk is expired, it should be treated as missing
+        expect(suggestions.first['matchingCount'], 0);
+        expect(
+          (suggestions.first['missingIngredients'] as List<dynamic>).any(
+            (dynamic i) => i['name'] == 'Milk',
+          ),
+          isTrue,
+        );
+      },
+    );
   });
 }

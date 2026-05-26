@@ -770,6 +770,33 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         return;
       }
 
+      if (low.isNotEmpty) {
+        if (mounted) {
+          final bool? proceed = await showDialog<bool>(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                title: Text(context.tr('warning')),
+                content: Text(context.tr('lowQuantityWarning')),
+                actions: <Widget>[
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: Text(context.tr('cancel')),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: Text(context.tr('proceed')),
+                  ),
+                ],
+              );
+            },
+          );
+          if (proceed != true) {
+            return;
+          }
+        }
+      }
+
       final List<Map<String, dynamic>> deductions = <Map<String, dynamic>>[];
       for (final Map<String, dynamic> ing in <Map<String, dynamic>>[
         ...matching,

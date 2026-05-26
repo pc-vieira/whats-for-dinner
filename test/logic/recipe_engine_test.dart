@@ -165,35 +165,40 @@ void main() {
       );
     });
 
-    test('should discard expired pantry items completely from recipe matching', () {
-      final List<Map<String, dynamic>> results = RecipeEngine.suggestRecipes(
-        recipes: mockRecipes,
-        pantryItems: <Map<String, dynamic>>[
-          <String, dynamic>{
-            'name': 'Egg',
-            'quantity': '2',
-            'expirationDate': DateTime.now().subtract(const Duration(days: 1)),
-          },
-          <String, dynamic>{
-            'name': 'Milk',
-            'quantity': '1',
-            'expirationDate': DateTime.now().add(const Duration(days: 10)),
-          },
-        ],
-        userAllergies: <String>[],
-      );
+    test(
+      'should discard expired pantry items completely from recipe matching',
+      () {
+        final List<Map<String, dynamic>> results = RecipeEngine.suggestRecipes(
+          recipes: mockRecipes,
+          pantryItems: <Map<String, dynamic>>[
+            <String, dynamic>{
+              'name': 'Egg',
+              'quantity': '2',
+              'expirationDate': DateTime.now().subtract(
+                const Duration(days: 1),
+              ),
+            },
+            <String, dynamic>{
+              'name': 'Milk',
+              'quantity': '1',
+              'expirationDate': DateTime.now().add(const Duration(days: 10)),
+            },
+          ],
+          userAllergies: <String>[],
+        );
 
-      final Map<String, dynamic> omelette = results.firstWhere(
-        (Map<String, dynamic> r) => r['title'] == 'Omelette',
-      );
-      expect(omelette['matchingCount'], 1);
-      expect(
-        (omelette['missingIngredients'] as List<dynamic>).any(
-          (dynamic i) => i['name'] == 'Egg',
-        ),
-        isTrue,
-      );
-    });
+        final Map<String, dynamic> omelette = results.firstWhere(
+          (Map<String, dynamic> r) => r['title'] == 'Omelette',
+        );
+        expect(omelette['matchingCount'], 1);
+        expect(
+          (omelette['missingIngredients'] as List<dynamic>).any(
+            (dynamic i) => i['name'] == 'Egg',
+          ),
+          isTrue,
+        );
+      },
+    );
   });
 
   group('RecipeEngine - unit equivalents', () {
