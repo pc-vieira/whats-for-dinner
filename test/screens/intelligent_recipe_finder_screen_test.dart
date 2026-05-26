@@ -54,7 +54,14 @@ void main() {
       () => mockFirestoreService.getUserAllergiesStream(any()),
     ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
     when(() => mockFirestoreService.foodsStream(any<String>())).thenAnswer(
-      (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(
+        mockRecipesSnapshot,
+      ),
+    );
+    when(() => mockFirestoreService.shoppingListStream(any())).thenAnswer(
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(
+        mockRecipesSnapshot,
+      ),
     );
     when(() => mockFirestoreService.recipesStream()).thenAnswer(
       (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(

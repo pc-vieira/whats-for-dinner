@@ -17,6 +17,14 @@ class MockUser extends Mock implements User {}
 class MockDocumentSnapshot extends Mock
     implements DocumentSnapshot<Map<String, dynamic>> {}
 
+// ignore: subtype_of_sealed_class
+class MockQuerySnapshot extends Mock
+    implements QuerySnapshot<Map<String, dynamic>> {}
+
+// ignore: subtype_of_sealed_class
+class MockQueryDocumentSnapshot extends Mock
+    implements QueryDocumentSnapshot<Map<String, dynamic>> {}
+
 void main() {
   late MockFirestoreService mockFirestoreService;
   late MockAuthService mockAuthService;
@@ -30,8 +38,13 @@ void main() {
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
     when(() => mockUser.uid).thenReturn('test_user');
     when(() => mockUser.displayName).thenReturn('Test Chef');
+    final MockQuerySnapshot emptySnapshot = MockQuerySnapshot();
+    when(() => emptySnapshot.docs).thenReturn(<MockQueryDocumentSnapshot>[]);
     when(() => mockFirestoreService.foodsStream(any())).thenAnswer(
-      (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(emptySnapshot),
+    );
+    when(() => mockFirestoreService.shoppingListStream(any())).thenAnswer(
+      (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(emptySnapshot),
     );
     when(
       () => mockFirestoreService.getUserAllergiesStream(any()),
