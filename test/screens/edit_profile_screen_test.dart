@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:whats_for_dinner/screens/edit_profile_screen.dart';
 import 'package:whats_for_dinner/screens/profile_screen.dart';
 import 'package:whats_for_dinner/services/theme_provider.dart';
+import 'package:whats_for_dinner/services/locale_provider.dart';
 import '../mocks.dart';
 
 void main() {
@@ -126,8 +127,15 @@ void main() {
 
       // Build profile screen simulating opening the app
       await tester.pumpWidget(
-        ChangeNotifierProvider<ThemeProvider>(
-          create: (_) => ThemeProvider(mockPrefs),
+        MultiProvider(
+          providers: <ChangeNotifierProvider<dynamic>>[
+            ChangeNotifierProvider<ThemeProvider>(
+              create: (_) => ThemeProvider(mockPrefs),
+            ),
+            ChangeNotifierProvider<LocaleProvider>(
+              create: (_) => LocaleProvider(mockPrefs),
+            ),
+          ],
           child: MaterialApp(
             home: ProfileScreen(
               authService: mockAuthService,
