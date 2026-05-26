@@ -527,13 +527,9 @@ class FirestoreService {
         final double remaining = currentQty - deductQty;
         final bool nowEmpty = remaining <= 0;
 
-        if (nowEmpty) {
-          await match.reference.delete();
-        } else {
-          await match.reference.update(<String, dynamic>{
-            'quantity': remaining,
-          });
-        }
+        await match.reference.update(<String, dynamic>{
+          'quantity': remaining.clamp(0.0, double.infinity),
+        });
 
         bool addedToShoppingList = false;
         if (nowEmpty && autoRefill) {
@@ -563,11 +559,9 @@ class FirestoreService {
         final double remaining = currentQty - deductQty;
         final bool nowEmpty = remaining <= 0;
 
-        if (nowEmpty) {
-          await doc.reference.delete();
-        } else {
-          await doc.reference.update(<String, dynamic>{'quantity': remaining});
-        }
+        await doc.reference.update(<String, dynamic>{
+          'quantity': remaining.clamp(0.0, double.infinity),
+        });
 
         bool addedToShoppingList = false;
         if (nowEmpty && autoRefill) {
@@ -593,5 +587,102 @@ class FirestoreService {
     }
 
     return results;
+  }
+
+  Stream<DocumentSnapshot<Map<String, dynamic>>> foodStream(
+    String userId,
+    String foodId,
+  ) {
+    return _userFoods(userId).doc(foodId).snapshots();
+  }
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> consumptionLogsStream(
+    String userId,
+    String foodId,
+  ) {
+    return _userFoods(userId)
+        .doc(foodId)
+        .collection('consumption_logs')
+        .orderBy('timestamp', descending: true)
+        .snapshots();
+  }
+
+  Future<void> logConsumption(
+    String userId,
+    String foodId,
+    double amount,
+    String description,
+  ) async {
+    final DocumentReference<Map<String, dynamic>> foodRef =
+        _userFoods(userId).doc(foodId);
+
+    await _db.runTransaction((Transaction transaction) async {
+      final DocumentSnapshot<Map<String, dynamic>> foodSnapshot =
+          await transaction.get(foodRef);
+
+      if (!foodSnapshot.exists) {
+        throw Exception('Food item not found');
+      }
+
+      final double currentQty =
+          (foodSnapshot.data()?['quantity'] as num?)?.toDouble() ?? 0.0;
+      final double newQty = currentQty - amount;
+
+      if (newQty < 0) {
+        throw Exception('Not enough stock');
+      }
+
+      // Update food item quantity
+      transaction.update(foodRef, <String, dynamic>{
+        'quantity': newQty,
+      });
+
+      // Add consumption log
+      final DocumentReference<Map<String, dynamic>> logRef =
+          foodRef.collection('consumption_logs').doc();
+
+      transaction.set(logRef, <String, dynamic>{
+        'amount': amount,
+        'timestamp': FieldValue.serverTimestamp(),
+        'description': description,
+      });
+    });
+  }
+
+  Future<void> undoConsumption(
+    String userId,
+    String foodId,
+    String logId,
+  ) async {
+    final DocumentReference<Map<String, dynamic>> foodRef =
+        _userFoods(userId).doc(foodId);
+    final DocumentReference<Map<String, dynamic>> logRef =
+        foodRef.collection('consumption_logs').doc(logId);
+
+    await _db.runTransaction((Transaction transaction) async {
+      final DocumentSnapshot<Map<String, dynamic>> foodSnapshot =
+          await transaction.get(foodRef);
+      final DocumentSnapshot<Map<String, dynamic>> logSnapshot =
+          await transaction.get(logRef);
+
+      if (!foodSnapshot.exists || !logSnapshot.exists) {
+        throw Exception('Food item or log not found');
+      }
+
+      final double currentQty =
+          (foodSnapshot.data()?['quantity'] as num?)?.toDouble() ?? 0.0;
+      final double logAmount =
+          (logSnapshot.data()?['amount'] as num?)?.toDouble() ?? 0.0;
+
+      final double newQty = currentQty + logAmount;
+
+      // Update food item quantity
+      transaction.update(foodRef, <String, dynamic>{
+        'quantity': newQty,
+      });
+
+      // Delete consumption log
+      transaction.delete(logRef);
+    });
   }
 }

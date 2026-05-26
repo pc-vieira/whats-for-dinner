@@ -1,0 +1,224 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:whats_for_dinner/models/food.dart';
+import 'package:whats_for_dinner/screens/food_detail_screen.dart';
+import 'package:whats_for_dinner/services/auth_service.dart';
+import 'package:whats_for_dinner/services/firestore_service.dart';
+
+class MockAuthService extends Mock implements AuthService {}
+
+class MockUser extends Mock implements User {}
+
+void main() {
+  late FakeFirebaseFirestore fakeDb;
+  late FirestoreService firestoreService;
+  late MockAuthService mockAuthService;
+  late MockUser mockUser;
+
+  setUp(() {
+    fakeDb = FakeFirebaseFirestore();
+    firestoreService = FirestoreService(db: fakeDb);
+    mockAuthService = MockAuthService();
+    mockUser = MockUser();
+
+    when(() => mockAuthService.currentUser).thenReturn(mockUser);
+    when(() => mockUser.uid).thenReturn('test_user');
+  });
+
+  Widget createWidgetUnderTest(Food food) {
+    return MaterialApp(
+      theme: ThemeData(useMaterial3: false),
+      home: FoodDetailScreen(
+        food: food,
+        firestoreService: firestoreService,
+        authService: mockAuthService,
+      ),
+    );
+  }
+
+  testWidgets('Scenario: User deducts a portion of an ingredient', (
+    WidgetTester tester,
+  ) async {
+    // Given I currently have "1000g of Rice" logged in my digital pantry
+    final Food rice = Food(
+      id: 'rice_id',
+      name: 'Rice',
+      description: 'White Rice',
+      quantity: 1000,
+      totalQuantity: 1000,
+      unit: 'g',
+      userId: 'test_user',
+    );
+    await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('rice_id')
+        .set(rice.toMap());
+
+    await tester.pumpWidget(createWidgetUnderTest(rice));
+    await tester.pumpAndSettle();
+
+    // Verify initial state shows 1000g
+    expect(find.text('1000'), findsOneWidget);
+    expect(find.text('of 1000g total'), findsOneWidget);
+
+    // When I manually log that I consumed "250g"
+    await tester.tap(find.byKey(const ValueKey<String>('quick_log_btn_2')));
+    await tester.pumpAndSettle();
+
+    // Then the Quantity Monitor should instantly update the remaining stock of Rice to "750g"
+    expect(find.text('750'), findsOneWidget);
+    expect(find.text('of 1000g total'), findsOneWidget);
+
+    // Verify database is updated
+    final doc = await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('rice_id')
+        .get();
+    expect(doc.data()?['quantity'], 750.0);
+  });
+
+  testWidgets('Scenario: User deducts the exact amount available', (
+    WidgetTester tester,
+  ) async {
+    // Given I currently have "500ml of Milk" logged in my digital pantry
+    final Food milk = Food(
+      id: 'milk_id',
+      name: 'Milk',
+      description: 'Whole Milk',
+      quantity: 500,
+      totalQuantity: 500,
+      unit: 'ml',
+      userId: 'test_user',
+    );
+    await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('milk_id')
+        .set(milk.toMap());
+
+    await tester.pumpWidget(createWidgetUnderTest(milk));
+    await tester.pumpAndSettle();
+
+    // When I log that I used "500ml" (clicking the Empty button)
+    await tester.tap(find.byKey(const ValueKey<String>('quick_log_btn_empty')));
+    await tester.pumpAndSettle();
+
+    // Then the stock of Milk should show "0ml"
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('of 500ml total'), findsOneWidget);
+
+    // And the item should remain visible in the pantry with zero quantity
+    final doc = await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('milk_id')
+        .get();
+    expect(doc.exists, isTrue);
+    expect(doc.data()?['quantity'], 0.0);
+  });
+
+  testWidgets('Scenario: User tries to deduct more than available', (
+    WidgetTester tester,
+  ) async {
+    // Given I currently have "3 eggs" logged in my digital pantry
+    final Food eggs = Food(
+      id: 'eggs_id',
+      name: 'Eggs',
+      description: 'Brown Eggs',
+      quantity: 3,
+      totalQuantity: 3,
+      unit: 'items',
+      userId: 'test_user',
+    );
+    await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('eggs_id')
+        .set(eggs.toMap());
+
+    await tester.pumpWidget(createWidgetUnderTest(eggs));
+    await tester.pumpAndSettle();
+
+    // When I try to log that I used "5 eggs"
+    // Since eggs unit is 'items', quick log 2 is "-5"
+    await tester.tap(find.byKey(const ValueKey<String>('quick_log_btn_2')));
+    await tester.pumpAndSettle();
+
+    // Then the system should show an error "Not enough stock"
+    expect(
+      find.byKey(const ValueKey<String>('error_snackbar')),
+      findsOneWidget,
+    );
+    expect(find.text('Not enough stock'), findsOneWidget);
+
+    // And the quantity of eggs should remain "3"
+    expect(find.text('3'), findsOneWidget);
+    final doc = await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('eggs_id')
+        .get();
+    expect(doc.data()?['quantity'], 3.0);
+  });
+
+  testWidgets('Scenario: User undoes a recent deduction', (
+    WidgetTester tester,
+  ) async {
+    // Given I logged a consumption of "250g of Rice" moments ago (initially had 1000g)
+    final Food rice = Food(
+      id: 'rice_id',
+      name: 'Rice',
+      description: 'White Rice',
+      quantity: 1000,
+      totalQuantity: 1000,
+      unit: 'g',
+      userId: 'test_user',
+    );
+    await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('rice_id')
+        .set(rice.toMap());
+
+    await tester.pumpWidget(createWidgetUnderTest(rice));
+    await tester.pumpAndSettle();
+
+    // Log the 250g consumption
+    await tester.tap(find.byKey(const ValueKey<String>('quick_log_btn_2')));
+    await tester.pumpAndSettle();
+
+    // Verify stock is 750g
+    expect(find.text('750'), findsOneWidget);
+
+    // Scroll undo button into view
+    final Finder undoBtnFinder = find.byKey(const ValueKey<String>('undo_btn_0'));
+    await tester.ensureVisible(undoBtnFinder);
+    await tester.pumpAndSettle();
+
+    // When I tap "Undo" on the recent activity
+    await tester.tap(undoBtnFinder);
+    await tester.pumpAndSettle();
+
+    // Then the stock of Rice should return to "1000g"
+    expect(find.text('1000'), findsOneWidget);
+    final doc = await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('rice_id')
+        .get();
+    expect(doc.data()?['quantity'], 1000.0);
+  });
+}

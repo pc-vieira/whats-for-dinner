@@ -221,6 +221,8 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                               color: color,
                               icon: icon,
                               status: status,
+                              firestoreService: _firestoreService,
+                              authService: _authService,
                             );
                           },
                         ),
@@ -272,11 +274,15 @@ class FoodPill extends StatelessWidget {
     required this.color,
     required this.icon,
     required this.status,
+    this.firestoreService,
+    this.authService,
   });
   final Food food;
   final Color color;
   final IconData icon;
   final String status;
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
 
   @override
   Widget build(BuildContext context) {
@@ -287,7 +293,11 @@ class FoodPill extends StatelessWidget {
         Navigator.push<void>(
           context,
           MaterialPageRoute<void>(
-            builder: (BuildContext context) => FoodDetailScreen(food: food),
+            builder: (BuildContext context) => FoodDetailScreen(
+              food: food,
+              firestoreService: firestoreService,
+              authService: authService,
+            ),
           ),
         );
       },

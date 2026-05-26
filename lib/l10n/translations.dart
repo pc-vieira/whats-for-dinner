@@ -135,6 +135,7 @@ class Translations {
     'days': ' days',
     'delete': 'Delete',
     'units': 'units',
+    'pantryItem': 'Pantry Item',
     // food_detail_screen
     'itemDetails': 'Item Details',
     'noDescription': 'No description provided.',
@@ -301,6 +302,13 @@ class Translations {
     'cannotStartMissing':
         'You cannot start a recipe with missing ingredients. Please add the missing items to your shopping list.',
     'addMissingItems': 'Add Missing Items',
+    'notEnoughStock': 'Not enough stock',
+    'logConsumption': 'Log Consumption',
+    'recentHistory': 'Recent History',
+    'empty': 'Empty',
+    'customAmount': 'Custom Amount...',
+    'consumedLabel': 'Consumed {amount}',
+    'undo': 'Undo',
   };
 
   static const Map<String, String> _pt = <String, String>{
@@ -430,6 +438,7 @@ class Translations {
     'days': ' dias',
     'delete': 'Eliminar',
     'units': 'unidades',
+    'pantryItem': 'Item da Despensa',
     // food_detail_screen
     'itemDetails': 'Detalhes do Item',
     'noDescription': 'Nenhuma descrição fornecida.',
@@ -598,6 +607,13 @@ class Translations {
     'cannotStartMissing':
         'Não pode começar uma receita com ingredientes em falta. Por favor, adicione os itens em falta à sua lista de compras.',
     'addMissingItems': 'Adicionar Itens em Falta',
+    'notEnoughStock': 'Stock insuficiente',
+    'logConsumption': 'Registar Consumo',
+    'recentHistory': 'Histórico Recente',
+    'empty': 'Esvaziar',
+    'customAmount': 'Quantidade Personalizada...',
+    'consumedLabel': 'Consumido {amount}',
+    'undo': 'Desfazer',
   };
 
   static const Map<String, String> _uk = <String, String>{
@@ -728,6 +744,7 @@ class Translations {
     'days': ' дн.',
     'delete': 'Видалити',
     'units': 'одиниць',
+    'pantryItem': 'Елемент комори',
     // food_detail_screen
     'itemDetails': 'Деталі продукту',
     'noDescription': 'Опису немає.',
@@ -892,5 +909,12 @@ class Translations {
     'cannotStartMissing':
         'Ви не можете почати готувати рецепт з відсутніми інгредієнтами. Будь ласка, додайте відсутні продукти до списку покупок.',
     'addMissingItems': 'Додати відсутні',
+    'notEnoughStock': 'Недостатньо запасів',
+    'logConsumption': 'Зареєструвати споживання',
+    'recentHistory': 'Остання історія',
+    'empty': 'Очистити',
+    'customAmount': 'Інша кількість...',
+    'consumedLabel': 'Спожито {amount}',
+    'undo': 'Скасувати',
   };
 }
