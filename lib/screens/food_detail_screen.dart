@@ -1,8 +1,5 @@
-import 'dart:convert';
-import 'dart:io';
 import 'dart:ui';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../models/food.dart';
 import '../services/firestore_service.dart';
@@ -41,7 +38,9 @@ class FoodDetailScreen extends StatelessWidget {
       if (months == 1) {
         return context.tr('expiresInMonth');
       } else {
-        return context.tr('expiresInMonths').replaceFirst('{months}', '$months');
+        return context
+            .tr('expiresInMonths')
+            .replaceFirst('{months}', '$months');
       }
     }
   }
@@ -61,76 +60,6 @@ class FoodDetailScreen extends StatelessWidget {
       return context.tr('yesterdayAt').replaceFirst('{time}', timeStr);
     } else {
       return '${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}, $timeStr';
-    }
-  }
-
-  Future<void> _deductStock(
-    BuildContext context,
-    String userId,
-    Food food,
-    double amount,
-    String description,
-    FirestoreService firestoreService,
-  ) async {
-    final double currentQty = food.quantity ?? 0.0;
-    if (amount > currentQty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          key: const ValueKey<String>('error_snackbar'),
-          content: Text(context.tr('notEnoughStock')),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
-    try {
-      await firestoreService.logConsumption(
-        userId,
-        food.id!,
-        amount,
-        description,
-      );
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
-      }
-    }
-  }
-
-  Future<void> _emptyStock(
-    BuildContext context,
-    String userId,
-    Food food,
-    FirestoreService firestoreService,
-  ) async {
-    final double currentQty = food.quantity ?? 0.0;
-    if (currentQty <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          key: const ValueKey<String>('error_snackbar'),
-          content: Text(context.tr('notEnoughStock')),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
-    try {
-      await firestoreService.logConsumption(
-        userId,
-        food.id!,
-        currentQty,
-        'Empty',
-      );
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
-      }
     }
   }
 
@@ -202,9 +131,9 @@ class FoodDetailScreen extends StatelessWidget {
                 } catch (e) {
                   if (ctx.mounted) {
                     Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Error: $e')),
-                    );
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text('Error: $e')));
                   }
                 }
               },
@@ -246,9 +175,9 @@ class FoodDetailScreen extends StatelessWidget {
                 } catch (e) {
                   if (context.mounted) {
                     Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Error: $e')),
-                    );
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text('Error: $e')));
                   }
                 }
               },
@@ -328,9 +257,9 @@ class FoodDetailScreen extends StatelessWidget {
                 } catch (e) {
                   if (ctx.mounted) {
                     Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Error: $e')),
-                    );
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text('Error: $e')));
                   }
                 }
               },
@@ -359,9 +288,9 @@ class FoodDetailScreen extends StatelessWidget {
                 } catch (e) {
                   if (context.mounted) {
                     Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Error: $e')),
-                    );
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text('Error: $e')));
                   }
                 }
               },
@@ -390,634 +319,490 @@ class FoodDetailScreen extends StatelessWidget {
 
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       stream: firestoreService.foodStream(userId, food.id!),
-      builder: (
-        BuildContext context,
-        AsyncSnapshot<DocumentSnapshot<Map<String, dynamic>>> foodSnapshot,
-      ) {
-        if (foodSnapshot.hasError) {
-          return Scaffold(
-            appBar: AppBar(title: Text(context.tr('itemDetails'))),
-            body: Center(child: Text('Error: ${foodSnapshot.error}')),
-          );
-        }
+      builder:
+          (
+            BuildContext context,
+            AsyncSnapshot<DocumentSnapshot<Map<String, dynamic>>> foodSnapshot,
+          ) {
+            if (foodSnapshot.hasError) {
+              return Scaffold(
+                appBar: AppBar(title: Text(context.tr('itemDetails'))),
+                body: Center(child: Text('Error: ${foodSnapshot.error}')),
+              );
+            }
 
-        if (foodSnapshot.connectionState == ConnectionState.waiting) {
-          return Scaffold(
-            appBar: AppBar(title: Text(context.tr('itemDetails'))),
-            body: const Center(child: CircularProgressIndicator()),
-          );
-        }
+            if (foodSnapshot.connectionState == ConnectionState.waiting) {
+              return Scaffold(
+                appBar: AppBar(title: Text(context.tr('itemDetails'))),
+                body: const Center(child: CircularProgressIndicator()),
+              );
+            }
 
-        final Map<String, dynamic>? data = foodSnapshot.data?.data();
-        if (data == null) {
-          return Scaffold(
-            appBar: AppBar(title: Text(context.tr('itemDetails'))),
-            body: const Center(child: Text('Food item not found')),
-          );
-        }
+            final Map<String, dynamic>? data = foodSnapshot.data?.data();
+            if (data == null) {
+              WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+                if (context.mounted) {
+                  Navigator.of(context).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(context.tr('itemDeleted'))),
+                  );
+                }
+              });
+              return Scaffold(
+                appBar: AppBar(title: Text(context.tr('pantryItem'))),
+                body: const Center(child: CircularProgressIndicator()),
+              );
+            }
 
-        final Food currentFood = Food.fromMap(food.id!, data);
+            final Food currentFood = Food.fromMap(food.id!, data);
 
-        // Calculate expiration message and percentage
-        final String expMsg = _getExpirationMessage(
-          context,
-          currentFood.expirationDate,
-        );
-        final double qty = currentFood.quantity ?? 0.0;
-        final double totalQty = currentFood.totalQuantity ?? qty;
-        final double remainingPercentage =
-            (totalQty > 0) ? (qty / totalQty).clamp(0.0, 1.0) : 0.0;
+            // Calculate expiration message
+            final String expMsg = _getExpirationMessage(
+              context,
+              currentFood.expirationDate,
+            );
+            final double qty = currentFood.quantity ?? 0.0;
+            final String unit = currentFood.unit ?? 'units';
 
-        // Quick log button properties
-        final String unit = currentFood.unit ?? 'units';
-        final double quickAmount1;
-        final double quickAmount2;
-        final String label1 = context.tr('servingLabel');
-        final String label2 = context.tr('dinnerPrepLabel');
-
-        if (currentFood.servingSize != null && currentFood.servingSize! > 0) {
-          quickAmount1 = currentFood.servingSize!;
-        } else if (unit == 'g' ||
-            unit == 'kg' ||
-            unit == 'ml' ||
-            unit == 'L' ||
-            unit == 'oz' ||
-            unit == 'lb') {
-          quickAmount1 = 50.0;
-        } else {
-          quickAmount1 = 1.0;
-        }
-
-        if (currentFood.dinnerPrep != null && currentFood.dinnerPrep! > 0) {
-          quickAmount2 = currentFood.dinnerPrep!;
-        } else if (unit == 'g' ||
-            unit == 'kg' ||
-            unit == 'ml' ||
-            unit == 'L' ||
-            unit == 'oz' ||
-            unit == 'lb') {
-          quickAmount2 = 250.0;
-        } else {
-          quickAmount2 = 5.0;
-        }
-
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(context.tr('pantryItem')),
-            centerTitle: true,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => Navigator.pop(context),
-            ),
-            actions: <Widget>[
-              IconButton(
-                key: const ValueKey<String>('edit_food_button'),
-                icon: const Icon(Icons.edit_outlined),
-                onPressed: () {
-                  Navigator.push<bool>(
-                    context,
-                    MaterialPageRoute<bool>(
-                      builder: (BuildContext context) => AddFoodScreen(
-                        foodToEdit: currentFood,
-                        firestoreService: firestoreService,
-                        authService: authService,
-                      ),
-                    ),
-                  ).then((bool? result) {
-                    if (result == true && context.mounted) {
-                      // Handled by StreamBuilder automatically
-                    }
-                  });
-                },
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline, color: Colors.red),
-                onPressed: () => _showDeleteConfirmation(
-                  context,
-                  firestoreService,
-                  authService,
-                  currentFood,
+            return Scaffold(
+              appBar: AppBar(
+                title: Text(context.tr('pantryItem')),
+                centerTitle: true,
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => Navigator.pop(context),
                 ),
-              ),
-            ],
-          ),
-          body: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                const SizedBox(height: 16),
-                // Item Name
-                Text(
-                  currentFood.name,
-                  style: const TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
+                actions: <Widget>[
+                  IconButton(
+                    key: const ValueKey<String>('edit_food_button'),
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: () {
+                      Navigator.push<bool>(
+                        context,
+                        MaterialPageRoute<bool>(
+                          builder: (BuildContext context) => AddFoodScreen(
+                            foodToEdit: currentFood,
+                            firestoreService: firestoreService,
+                            authService: authService,
+                          ),
+                        ),
+                      ).then((bool? result) {
+                        if (result == true && context.mounted) {
+                          // Handled by StreamBuilder automatically
+                        }
+                      });
+                    },
                   ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 4),
-                // Expiration Subtitle
-                Text(
-                  expMsg,
-                  style: TextStyle(fontSize: 16, color: Colors.grey.shade500),
-                ),
-                if (currentFood.description.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                    child: Text(
-                      currentFood.description,
-                      style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
-                      textAlign: TextAlign.center,
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline, color: Colors.red),
+                    onPressed: () => _showDeleteConfirmation(
+                      context,
+                      firestoreService,
+                      authService,
+                      currentFood,
                     ),
                   ),
                 ],
-                const SizedBox(height: 32),
+              ),
+              body: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    const SizedBox(height: 16),
+                    // Item Name
+                    Text(
+                      currentFood.name,
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 4),
+                    // Expiration Subtitle
+                    Text(
+                      expMsg,
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.grey.shade500,
+                      ),
+                    ),
+                    if (currentFood.description.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 8),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                        child: Text(
+                          currentFood.description,
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey.shade600,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 32),
 
-                // Circular Progress Ring
-                Center(
-                  child: SizedBox(
-                    width: 220,
-                    height: 220,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: <Widget>[
-                        SizedBox(
-                          width: 200,
-                          height: 200,
-                          child: CircularProgressIndicator(
-                            value: remainingPercentage,
-                            strokeWidth: 12,
-                            backgroundColor: colorScheme.primary.withAlpha(25),
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              colorScheme.primary,
-                            ),
+                    // Premium Quantity Card
+                    Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 24,
+                          horizontal: 36,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary.withAlpha(15),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: colorScheme.primary.withAlpha(30),
+                            width: 1.5,
                           ),
                         ),
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
                           children: <Widget>[
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.baseline,
-                              textBaseline: TextBaseline.alphabetic,
-                              children: <Widget>[
-                                Text(
-                                  qty == qty.toInt()
-                                      ? '${qty.toInt()}'
-                                      : '$qty',
-                                  style: const TextStyle(
-                                    fontSize: 48,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(width: 2),
-                                Text(
-                                  context.tr(unit),
-                                  style: const TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
                             Text(
-                              'of ${totalQty == totalQty.toInt() ? totalQty.toInt() : totalQty}${context.tr(unit)} total',
+                              qty == qty.toInt() ? '${qty.toInt()}' : '$qty',
                               style: TextStyle(
-                                color: Colors.grey.shade500,
-                                fontSize: 14,
+                                fontSize: 64,
+                                fontWeight: FontWeight.bold,
+                                color: colorScheme.primary,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              context.tr(unit),
+                              style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                                color: colorScheme.primary.withAlpha(180),
                               ),
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                // Remaining Percentage Text
-                Text(
-                  context.tr('remainingLabel').replaceFirst('{percentage}', '${(remainingPercentage * 100).toInt()}'),
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: colorScheme.primary,
-                  ),
-                ),
-                const SizedBox(height: 36),
-
-                // Log Consumption Section
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      context.tr('logConsumption'),
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 16),
+                    const SizedBox(height: 36),
 
-                // Quick buttons Row
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: Row(
-                    children: <Widget>[
-                      // Button 1
-                      Expanded(
-                        child: _buildQuickLogButton(
-                          context: context,
-                          key: 'quick_log_btn_1',
-                          title:
-                              '-${quickAmount1 == quickAmount1.toInt() ? quickAmount1.toInt() : quickAmount1}${context.tr(unit)}',
-                          subtitle: label1,
-                          onTap: () => _deductStock(
-                            context,
-                            userId,
-                            currentFood,
-                            quickAmount1,
-                            label1,
-                            firestoreService,
+                    // Log Consumption Section
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          context.tr('logConsumption'),
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      // Button 2
-                      Expanded(
-                        child: _buildQuickLogButton(
-                          context: context,
-                          key: 'quick_log_btn_2',
-                          title:
-                              '-${quickAmount2 == quickAmount2.toInt() ? quickAmount2.toInt() : quickAmount2}${context.tr(unit)}',
-                          subtitle: label2,
-                          onTap: () => _deductStock(
-                            context,
-                            userId,
-                            currentFood,
-                            quickAmount2,
-                            label2,
-                            firestoreService,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      // Empty Button
-                      Expanded(
-                        child: _buildEmptyLogButton(
-                          context: context,
-                          onTap: () => _emptyStock(
-                            context,
-                            userId,
-                            currentFood,
-                            firestoreService,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
+                    ),
+                    const SizedBox(height: 16),
 
-                // Custom Amount & Restock Buttons Row
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: Row(
-                    children: <Widget>[
-                      // Custom Amount Button
-                      Expanded(
-                        child: InkWell(
-                          key: const ValueKey<String>('custom_amount_btn'),
-                          onTap: () => _showCustomDeductionDialog(
-                            context,
-                            userId,
-                            currentFood,
-                            firestoreService,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                          child: CustomPaint(
-                            painter: DashedRectPainter(
-                              color: colorScheme.onSurface.withAlpha(50),
-                            ),
-                            child: Container(
-                              height: 54,
-                              alignment: Alignment.center,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: <Widget>[
-                                  const Icon(Icons.calculate_outlined, size: 20),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      context.tr('customAmount'),
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
+                    // Custom Amount & Restock Buttons Row
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Row(
+                        children: <Widget>[
+                          // Custom Amount Button
+                          Expanded(
+                            child: InkWell(
+                              key: const ValueKey<String>('custom_amount_btn'),
+                              onTap: () => _showCustomDeductionDialog(
+                                context,
+                                userId,
+                                currentFood,
+                                firestoreService,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              child: CustomPaint(
+                                painter: DashedRectPainter(
+                                  color: colorScheme.onSurface.withAlpha(50),
+                                ),
+                                child: Container(
+                                  height: 54,
+                                  alignment: Alignment.center,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: <Widget>[
+                                      const Icon(
+                                        Icons.calculate_outlined,
+                                        size: 20,
                                       ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          context.tr('customAmount'),
+                                          style: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      // Restock Button
-                      Expanded(
-                        child: InkWell(
-                          key: const ValueKey<String>('restock_btn'),
-                          onTap: () => _showCustomRestockDialog(
-                            context,
-                            userId,
-                            currentFood,
-                            firestoreService,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                          child: CustomPaint(
-                            painter: DashedRectPainter(
-                              color: colorScheme.primary.withAlpha(100),
-                            ),
-                            child: Container(
-                              height: 54,
-                              alignment: Alignment.center,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: <Widget>[
-                                  Icon(Icons.add_shopping_cart, size: 20, color: colorScheme.primary),
-                                  const SizedBox(width: 6),
-                                  Flexible(
-                                    child: Text(
-                                      context.tr('restock'),
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w600,
+                          const SizedBox(width: 12),
+                          // Restock Button
+                          Expanded(
+                            child: InkWell(
+                              key: const ValueKey<String>('restock_btn'),
+                              onTap: () => _showCustomRestockDialog(
+                                context,
+                                userId,
+                                currentFood,
+                                firestoreService,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              child: CustomPaint(
+                                painter: DashedRectPainter(
+                                  color: colorScheme.primary.withAlpha(100),
+                                ),
+                                child: Container(
+                                  height: 54,
+                                  alignment: Alignment.center,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: <Widget>[
+                                      Icon(
+                                        Icons.add_shopping_cart,
+                                        size: 20,
                                         color: colorScheme.primary,
                                       ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          context.tr('restock'),
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            color: colorScheme.primary,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 36),
-
-                // Recent History Section
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      context.tr('recentHistory'),
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
+                        ],
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 12),
+                    const SizedBox(height: 36),
 
-                // History Logs List
-                StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                  stream: firestoreService.consumptionLogsStream(
-                    userId,
-                    currentFood.id!,
-                  ),
-                  builder: (
-                    BuildContext context,
-                    AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>>
-                        logsSnapshot,
-                  ) {
-                    if (logsSnapshot.hasError) {
-                      return const Center(child: Text('Error loading history'));
-                    }
-                    if (logsSnapshot.connectionState ==
-                        ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-
-                    final List<QueryDocumentSnapshot<Map<String, dynamic>>>
-                        docs = logsSnapshot.data?.docs ?? <QueryDocumentSnapshot<Map<String, dynamic>>>[];
-
-                    if (docs.isEmpty) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 24.0),
-                        child: Center(
-                          child: Text(
-                            'No recent logs available',
-                            style: TextStyle(color: Colors.grey.shade500),
+                    // Recent History Section
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          context.tr('recentHistory'),
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                      );
-                    }
+                      ),
+                    ),
+                    const SizedBox(height: 12),
 
-                    return ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                      itemCount: docs.length,
-                      itemBuilder: (BuildContext context, int index) {
-                        final QueryDocumentSnapshot<Map<String, dynamic>> doc =
-                            docs[index];
-                        final Map<String, dynamic> logMap = doc.data();
-                        final String logId = doc.id;
+                    // History Logs List
+                    StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                      stream: firestoreService.consumptionLogsStream(
+                        userId,
+                        currentFood.id!,
+                      ),
+                      builder:
+                          (
+                            BuildContext context,
+                            AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>>
+                            logsSnapshot,
+                          ) {
+                            if (logsSnapshot.hasError) {
+                              return const Center(
+                                child: Text('Error loading history'),
+                              );
+                            }
+                            if (logsSnapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const Center(
+                                child: CircularProgressIndicator(),
+                              );
+                            }
 
-                        final double amount =
-                            (logMap['amount'] as num?)?.toDouble() ?? 0.0;
-                        final String description =
-                            logMap['description'] as String? ?? 'Custom Log';
-                        final bool isRestock = logMap['isRestock'] as bool? ?? false;
+                            final List<
+                              QueryDocumentSnapshot<Map<String, dynamic>>
+                            >
+                            docs =
+                                logsSnapshot.data?.docs ??
+                                <QueryDocumentSnapshot<Map<String, dynamic>>>[];
 
-                        DateTime timestamp = DateTime.now();
-                        final dynamic rawTimestamp = logMap['timestamp'];
-                        if (rawTimestamp is Timestamp) {
-                          timestamp = rawTimestamp.toDate();
-                        } else if (rawTimestamp is String) {
-                          timestamp = DateTime.parse(rawTimestamp);
-                        }
-
-                        final String formattedTime = _formatTimestamp(
-                          context,
-                          timestamp,
-                        );
-                        
-                        final double absAmount = amount.abs();
-                        final String amountText =
-                            absAmount == absAmount.toInt()
-                                ? '${absAmount.toInt()}'
-                                : '$absAmount';
-
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: colorScheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: colorScheme.onSurface.withAlpha(5),
-                            ),
-                          ),
-                          child: Row(
-                            children: <Widget>[
-                              // Icon
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: colorScheme.onSurface.withAlpha(10),
-                                  shape: BoxShape.circle,
+                            if (docs.isEmpty) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 24.0,
                                 ),
-                                child: Icon(
-                                  isRestock ? Icons.add : Icons.remove,
-                                  size: 18,
-                                  color: isRestock ? colorScheme.primary : Colors.grey,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              // Log details
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      isRestock
-                                          ? '${context.tr('restockLabel').replaceAll('{amount}', '$amountText${context.tr(unit)}')} ($description)'
-                                          : '${context.tr('consumedLabel').replaceAll('{amount}', '$amountText${context.tr(unit)}')} ($description)',
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                child: Center(
+                                  child: Text(
+                                    'No recent logs available',
+                                    style: TextStyle(
+                                      color: Colors.grey.shade500,
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      formattedTime,
-                                      style: TextStyle(
-                                        color: Colors.grey.shade500,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
                                 ),
+                              );
+                            }
+
+                            return ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20.0,
                               ),
-                              // Undo button
-                              TextButton(
-                                key: ValueKey<String>('undo_btn_$index'),
-                                onPressed: () async {
-                                  try {
-                                    await firestoreService.undoConsumption(
-                                      userId,
-                                      currentFood.id!,
-                                      logId,
-                                    );
-                                  } catch (e) {
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                            SnackBar(
-                                              content: Text('Error: $e'),
+                              itemCount: docs.length,
+                              itemBuilder: (BuildContext context, int index) {
+                                final QueryDocumentSnapshot<
+                                  Map<String, dynamic>
+                                >
+                                doc = docs[index];
+                                final Map<String, dynamic> logMap = doc.data();
+                                final String logId = doc.id;
+
+                                final double amount =
+                                    (logMap['amount'] as num?)?.toDouble() ??
+                                    0.0;
+                                final String description =
+                                    logMap['description'] as String? ??
+                                    'Custom Log';
+                                final bool isRestock =
+                                    logMap['isRestock'] as bool? ?? false;
+
+                                DateTime timestamp = DateTime.now();
+                                final dynamic rawTimestamp =
+                                    logMap['timestamp'];
+                                if (rawTimestamp is Timestamp) {
+                                  timestamp = rawTimestamp.toDate();
+                                } else if (rawTimestamp is String) {
+                                  timestamp = DateTime.parse(rawTimestamp);
+                                }
+
+                                final String formattedTime = _formatTimestamp(
+                                  context,
+                                  timestamp,
+                                );
+
+                                final double absAmount = amount.abs();
+                                final String amountText =
+                                    absAmount == absAmount.toInt()
+                                    ? '${absAmount.toInt()}'
+                                    : '$absAmount';
+
+                                return Container(
+                                  margin: const EdgeInsets.only(bottom: 12),
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.surfaceContainerHighest,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: colorScheme.onSurface.withAlpha(5),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: <Widget>[
+                                      // Icon
+                                      Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: colorScheme.onSurface
+                                              .withAlpha(10),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Icon(
+                                          isRestock ? Icons.add : Icons.remove,
+                                          size: 18,
+                                          color: isRestock
+                                              ? colorScheme.primary
+                                              : Colors.grey,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      // Log details
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: <Widget>[
+                                            Text(
+                                              isRestock
+                                                  ? '${context.tr('restockLabel').replaceAll('{amount}', '$amountText${context.tr(unit)}')} ($description)'
+                                                  : '${context.tr('consumedLabel').replaceAll('{amount}', '$amountText${context.tr(unit)}')} ($description)',
+                                              style: const TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                             ),
-                                          );
-                                    }
-                                  }
-                                },
-                                child: Text(context.tr('undo')),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    );
-                  },
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              formattedTime,
+                                              style: TextStyle(
+                                                color: Colors.grey.shade500,
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      // Undo button
+                                      TextButton(
+                                        key: ValueKey<String>(
+                                          'undo_btn_$index',
+                                        ),
+                                        onPressed: () async {
+                                          try {
+                                            await firestoreService
+                                                .undoConsumption(
+                                                  userId,
+                                                  currentFood.id!,
+                                                  logId,
+                                                );
+                                          } catch (e) {
+                                            if (context.mounted) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text('Error: $e'),
+                                                ),
+                                              );
+                                            }
+                                          }
+                                        },
+                                        child: Text(context.tr('undo')),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                    ),
+                    const SizedBox(height: 36),
+                  ],
                 ),
-                const SizedBox(height: 36),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildQuickLogButton({
-    required BuildContext context,
-    required String key,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    final ColorScheme colorScheme = Theme.of(context).colorScheme;
-
-    return InkWell(
-      key: ValueKey<String>(key),
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colorScheme.onSurface.withAlpha(10)),
-        ),
-        child: Column(
-          children: <Widget>[
-            Text(
-              title,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              subtitle,
-              style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyLogButton({
-    required BuildContext context,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      key: const ValueKey<String>('quick_log_btn_empty'),
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-        decoration: BoxDecoration(
-          color: Colors.red.withAlpha(20),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.red.withAlpha(100)),
-        ),
-        child: Column(
-          children: <Widget>[
-            const Icon(Icons.delete_outline, color: Colors.red, size: 20),
-            const SizedBox(height: 4),
-            Text(
-              context.tr('empty'),
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.red,
               ),
-            ),
-          ],
-        ),
-      ),
+            );
+          },
     );
   }
 
@@ -1080,10 +865,12 @@ class DashedRectPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     final Path path = Path()
-      ..addRRect(RRect.fromRectAndRadius(
-        Rect.fromLTWH(0, 0, size.width, size.height),
-        Radius.circular(radius),
-      ));
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0, 0, size.width, size.height),
+          Radius.circular(radius),
+        ),
+      );
 
     final Path dashedPath = Path();
     final double dashWidth = 6.0;

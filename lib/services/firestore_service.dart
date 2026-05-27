@@ -542,11 +542,14 @@ class FirestoreService {
           pantryUnit,
         );
         final bool nowEmpty = remainingBase <= 0;
-
-        await match.reference.update(<String, dynamic>{
-          'quantity': remaining.clamp(0.0, double.infinity),
-          'totalQuantity': currentTotalQty,
-        });
+        if (remainingBase <= 0) {
+          await match.reference.delete();
+        } else {
+          await match.reference.update(<String, dynamic>{
+            'quantity': remaining,
+            'totalQuantity': currentTotalQty,
+          });
+        }
 
         bool addedToShoppingList = false;
         if (nowEmpty && autoRefill) {
@@ -590,11 +593,14 @@ class FirestoreService {
           pantryUnit,
         );
         final bool nowEmpty = remainingBase <= 0;
-
-        await doc.reference.update(<String, dynamic>{
-          'quantity': remaining.clamp(0.0, double.infinity),
-          'totalQuantity': currentTotalQty,
-        });
+        if (remainingBase <= 0) {
+          await doc.reference.delete();
+        } else {
+          await doc.reference.update(<String, dynamic>{
+            'quantity': remaining,
+            'totalQuantity': currentTotalQty,
+          });
+        }
 
         bool addedToShoppingList = false;
         if (nowEmpty && autoRefill) {
@@ -646,8 +652,9 @@ class FirestoreService {
     double amount,
     String description,
   ) async {
-    final DocumentReference<Map<String, dynamic>> foodRef =
-        _userFoods(userId).doc(foodId);
+    final DocumentReference<Map<String, dynamic>> foodRef = _userFoods(
+      userId,
+    ).doc(foodId);
 
     await _db.runTransaction((Transaction transaction) async {
       final DocumentSnapshot<Map<String, dynamic>> foodSnapshot =
@@ -660,28 +667,34 @@ class FirestoreService {
       final double currentQty =
           (foodSnapshot.data()?['quantity'] as num?)?.toDouble() ?? 0.0;
       final double currentTotalQty =
-          (foodSnapshot.data()?['totalQuantity'] as num?)?.toDouble() ?? currentQty;
+          (foodSnapshot.data()?['totalQuantity'] as num?)?.toDouble() ??
+          currentQty;
       final double newQty = currentQty - amount;
 
       if (newQty < 0) {
         throw Exception('Not enough stock');
       }
 
-      // Update food item quantity
-      transaction.update(foodRef, <String, dynamic>{
-        'quantity': newQty,
-        'totalQuantity': currentTotalQty,
-      });
+      if (newQty == 0) {
+        transaction.delete(foodRef);
+      } else {
+        // Update food item quantity
+        transaction.update(foodRef, <String, dynamic>{
+          'quantity': newQty,
+          'totalQuantity': currentTotalQty,
+        });
 
-      // Add consumption log
-      final DocumentReference<Map<String, dynamic>> logRef =
-          foodRef.collection('consumption_logs').doc();
+        // Add consumption log
+        final DocumentReference<Map<String, dynamic>> logRef = foodRef
+            .collection('consumption_logs')
+            .doc();
 
-      transaction.set(logRef, <String, dynamic>{
-        'amount': amount,
-        'timestamp': FieldValue.serverTimestamp(),
-        'description': description,
-      });
+        transaction.set(logRef, <String, dynamic>{
+          'amount': amount,
+          'timestamp': FieldValue.serverTimestamp(),
+          'description': description,
+        });
+      }
     });
   }
 
@@ -691,8 +704,9 @@ class FirestoreService {
     double amount,
     String description,
   ) async {
-    final DocumentReference<Map<String, dynamic>> foodRef =
-        _userFoods(userId).doc(foodId);
+    final DocumentReference<Map<String, dynamic>> foodRef = _userFoods(
+      userId,
+    ).doc(foodId);
 
     await _db.runTransaction((Transaction transaction) async {
       final DocumentSnapshot<Map<String, dynamic>> foodSnapshot =
@@ -705,7 +719,8 @@ class FirestoreService {
       final double currentQty =
           (foodSnapshot.data()?['quantity'] as num?)?.toDouble() ?? 0.0;
       final double currentTotalQty =
-          (foodSnapshot.data()?['totalQuantity'] as num?)?.toDouble() ?? currentQty;
+          (foodSnapshot.data()?['totalQuantity'] as num?)?.toDouble() ??
+          currentQty;
       final double newQty = currentQty + amount;
 
       // Update food item quantity and total quantity
@@ -715,8 +730,9 @@ class FirestoreService {
       });
 
       // Add consumption log (marked as restock)
-      final DocumentReference<Map<String, dynamic>> logRef =
-          foodRef.collection('consumption_logs').doc();
+      final DocumentReference<Map<String, dynamic>> logRef = foodRef
+          .collection('consumption_logs')
+          .doc();
 
       transaction.set(logRef, <String, dynamic>{
         'amount': -amount, // Negative log amount to reverse it when undone
@@ -732,10 +748,12 @@ class FirestoreService {
     String foodId,
     String logId,
   ) async {
-    final DocumentReference<Map<String, dynamic>> foodRef =
-        _userFoods(userId).doc(foodId);
-    final DocumentReference<Map<String, dynamic>> logRef =
-        foodRef.collection('consumption_logs').doc(logId);
+    final DocumentReference<Map<String, dynamic>> foodRef = _userFoods(
+      userId,
+    ).doc(foodId);
+    final DocumentReference<Map<String, dynamic>> logRef = foodRef
+        .collection('consumption_logs')
+        .doc(logId);
 
     await _db.runTransaction((Transaction transaction) async {
       final DocumentSnapshot<Map<String, dynamic>> foodSnapshot =
@@ -750,14 +768,16 @@ class FirestoreService {
       final double currentQty =
           (foodSnapshot.data()?['quantity'] as num?)?.toDouble() ?? 0.0;
       final double currentTotalQty =
-          (foodSnapshot.data()?['totalQuantity'] as num?)?.toDouble() ?? currentQty;
+          (foodSnapshot.data()?['totalQuantity'] as num?)?.toDouble() ??
+          currentQty;
       final double logAmount =
           (logSnapshot.data()?['amount'] as num?)?.toDouble() ?? 0.0;
       final bool isRestock = logSnapshot.data()?['isRestock'] as bool? ?? false;
 
       final double newQty = currentQty + logAmount;
-      final double newTotalQty =
-          isRestock ? currentTotalQty + logAmount : currentTotalQty;
+      final double newTotalQty = isRestock
+          ? currentTotalQty + logAmount
+          : currentTotalQty;
 
       // Update food item quantity
       transaction.update(foodRef, <String, dynamic>{
@@ -771,8 +791,9 @@ class FirestoreService {
   }
 
   Future<void> resetTotalQuantity(String userId, String foodId) async {
-    final DocumentReference<Map<String, dynamic>> foodRef =
-        _userFoods(userId).doc(foodId);
+    final DocumentReference<Map<String, dynamic>> foodRef = _userFoods(
+      userId,
+    ).doc(foodId);
 
     await _db.runTransaction((Transaction transaction) async {
       final DocumentSnapshot<Map<String, dynamic>> foodSnapshot =

@@ -180,7 +180,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     final double quantity = double.tryParse(_quantityController.text) ?? 1.0;
     final double? servingSize = double.tryParse(_servingSizeController.text);
     final double? dinnerPrep = double.tryParse(_dinnerPrepController.text);
- 
+
     final Food food = Food(
       id: widget.foodToEdit?.id,
       name: _nameController.text.trim(),

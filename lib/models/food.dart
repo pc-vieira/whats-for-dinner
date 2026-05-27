@@ -48,7 +48,9 @@ class Food {
       createdAt: createdAt,
       expirationDate: expirationDate,
       quantity: (map['quantity'] as num?)?.toDouble(),
-      totalQuantity: (map['totalQuantity'] as num?)?.toDouble() ?? (map['quantity'] as num?)?.toDouble(),
+      totalQuantity:
+          (map['totalQuantity'] as num?)?.toDouble() ??
+          (map['quantity'] as num?)?.toDouble(),
       unit: map['unit'] as String?,
       minThreshold: (map['minThreshold'] as num?)?.toDouble(),
       category: map['category'] as String?,

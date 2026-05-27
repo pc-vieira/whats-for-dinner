@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -105,7 +106,35 @@ void main() {
           .doc('1')
           .set(food.toMap());
 
-      await tester.pumpWidget(createWidgetUnderTest(food));
+      // Use a Navigator so that Navigator.pop works after auto-deletion
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(useMaterial3: false),
+          home: Builder(
+            builder: (BuildContext context) => Scaffold(
+              body: ElevatedButton(
+                key: const ValueKey<String>('go_to_detail'),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (BuildContext context) => FoodDetailScreen(
+                        food: food,
+                        firestoreService: firestoreService,
+                        authService: mockAuthService,
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('Go'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      // Navigate to the detail screen
+      await tester.tap(find.byKey(const ValueKey<String>('go_to_detail')));
       await tester.pumpAndSettle();
 
       await tester.tap(
@@ -120,7 +149,7 @@ void main() {
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
 
-      final doc = await fakeDb
+      final DocumentSnapshot<Map<String, dynamic>> doc = await fakeDb
           .collection('users')
           .doc('test_user')
           .collection('foods')

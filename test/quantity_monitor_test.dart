@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -39,7 +40,7 @@ void main() {
     );
   }
 
-  testWidgets('Scenario: User deducts a portion of an ingredient', (
+  testWidgets('Scenario: User deducts a portion via custom amount', (
     WidgetTester tester,
   ) async {
     // Given I currently have "1000g of Rice" logged in my digital pantry
@@ -64,18 +65,30 @@ void main() {
 
     // Verify initial state shows 1000g
     expect(find.text('1000'), findsOneWidget);
-    expect(find.text('of 1000g total'), findsOneWidget);
 
-    // When I manually log that I consumed "250g"
-    await tester.tap(find.byKey(const ValueKey<String>('quick_log_btn_2')));
+    // When I manually log that I consumed "250g" via custom amount dialog
+    final Finder customBtnFinder = find.byKey(
+      const ValueKey<String>('custom_amount_btn'),
+    );
+    await tester.ensureVisible(customBtnFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(customBtnFinder);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('custom_amount_input')),
+      '250',
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('custom_amount_submit')),
+    );
     await tester.pumpAndSettle();
 
     // Then the Quantity Monitor should instantly update the remaining stock of Rice to "750g"
     expect(find.text('750'), findsOneWidget);
-    expect(find.text('of 1000g total'), findsOneWidget);
 
     // Verify database is updated
-    final doc = await fakeDb
+    final DocumentSnapshot<Map<String, dynamic>> doc = await fakeDb
         .collection('users')
         .doc('test_user')
         .collection('foods')
@@ -84,47 +97,57 @@ void main() {
     expect(doc.data()?['quantity'], 750.0);
   });
 
-  testWidgets('Scenario: User deducts the exact amount available', (
-    WidgetTester tester,
-  ) async {
-    // Given I currently have "500ml of Milk" logged in my digital pantry
-    final Food milk = Food(
-      id: 'milk_id',
-      name: 'Milk',
-      description: 'Whole Milk',
-      quantity: 500,
-      totalQuantity: 500,
-      unit: 'ml',
-      userId: 'test_user',
-    );
-    await fakeDb
-        .collection('users')
-        .doc('test_user')
-        .collection('foods')
-        .doc('milk_id')
-        .set(milk.toMap());
+  testWidgets(
+    'Scenario: User deducts the exact amount — item is auto-removed',
+    (WidgetTester tester) async {
+      // Given I currently have "500ml of Milk" logged in my digital pantry
+      final Food milk = Food(
+        id: 'milk_id',
+        name: 'Milk',
+        description: 'Whole Milk',
+        quantity: 500,
+        totalQuantity: 500,
+        unit: 'ml',
+        userId: 'test_user',
+      );
+      await fakeDb
+          .collection('users')
+          .doc('test_user')
+          .collection('foods')
+          .doc('milk_id')
+          .set(milk.toMap());
 
-    await tester.pumpWidget(createWidgetUnderTest(milk));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(createWidgetUnderTest(milk));
+      await tester.pumpAndSettle();
 
-    // When I log that I used "500ml" (clicking the Empty button)
-    await tester.tap(find.byKey(const ValueKey<String>('quick_log_btn_empty')));
-    await tester.pumpAndSettle();
+      // When I log that I used "500ml" via custom amount dialog
+      final Finder customBtnFinder = find.byKey(
+        const ValueKey<String>('custom_amount_btn'),
+      );
+      await tester.ensureVisible(customBtnFinder);
+      await tester.pumpAndSettle();
+      await tester.tap(customBtnFinder);
+      await tester.pumpAndSettle();
 
-    // Then the stock of Milk should show "0ml"
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('of 500ml total'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('custom_amount_input')),
+        '500',
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('custom_amount_submit')),
+      );
+      await tester.pumpAndSettle();
 
-    // And the item should remain visible in the pantry with zero quantity
-    final doc = await fakeDb
-        .collection('users')
-        .doc('test_user')
-        .collection('foods')
-        .doc('milk_id')
-        .get();
-    expect(doc.exists, isTrue);
-    expect(doc.data()?['quantity'], 0.0);
-  });
+      // Then the item should be deleted from the database
+      final DocumentSnapshot<Map<String, dynamic>> doc = await fakeDb
+          .collection('users')
+          .doc('test_user')
+          .collection('foods')
+          .doc('milk_id')
+          .get();
+      expect(doc.exists, isFalse);
+    },
+  );
 
   testWidgets('Scenario: User tries to deduct more than available', (
     WidgetTester tester,
@@ -149,9 +172,22 @@ void main() {
     await tester.pumpWidget(createWidgetUnderTest(eggs));
     await tester.pumpAndSettle();
 
-    // When I try to log that I used "5 eggs"
-    // Since eggs unit is 'items', quick log 2 is "-5"
-    await tester.tap(find.byKey(const ValueKey<String>('quick_log_btn_2')));
+    // When I try to log that I used "5 eggs" via custom amount dialog
+    final Finder customBtnFinder = find.byKey(
+      const ValueKey<String>('custom_amount_btn'),
+    );
+    await tester.ensureVisible(customBtnFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(customBtnFinder);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('custom_amount_input')),
+      '5',
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('custom_amount_submit')),
+    );
     await tester.pumpAndSettle();
 
     // Then the system should show an error "Not enough stock"
@@ -163,7 +199,7 @@ void main() {
 
     // And the quantity of eggs should remain "3"
     expect(find.text('3'), findsOneWidget);
-    final doc = await fakeDb
+    final DocumentSnapshot<Map<String, dynamic>> doc = await fakeDb
         .collection('users')
         .doc('test_user')
         .collection('foods')
@@ -195,15 +231,31 @@ void main() {
     await tester.pumpWidget(createWidgetUnderTest(rice));
     await tester.pumpAndSettle();
 
-    // Log the 250g consumption
-    await tester.tap(find.byKey(const ValueKey<String>('quick_log_btn_2')));
+    // Log 250g via custom amount dialog
+    final Finder customBtnFinder = find.byKey(
+      const ValueKey<String>('custom_amount_btn'),
+    );
+    await tester.ensureVisible(customBtnFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(customBtnFinder);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('custom_amount_input')),
+      '250',
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('custom_amount_submit')),
+    );
     await tester.pumpAndSettle();
 
     // Verify stock is 750g
     expect(find.text('750'), findsOneWidget);
 
     // Scroll undo button into view
-    final Finder undoBtnFinder = find.byKey(const ValueKey<String>('undo_btn_0'));
+    final Finder undoBtnFinder = find.byKey(
+      const ValueKey<String>('undo_btn_0'),
+    );
     await tester.ensureVisible(undoBtnFinder);
     await tester.pumpAndSettle();
 
@@ -213,7 +265,7 @@ void main() {
 
     // Then the stock of Rice should return to "1000g"
     expect(find.text('1000'), findsOneWidget);
-    final doc = await fakeDb
+    final DocumentSnapshot<Map<String, dynamic>> doc = await fakeDb
         .collection('users')
         .doc('test_user')
         .collection('foods')
@@ -249,23 +301,32 @@ void main() {
     expect(find.text('2'), findsOneWidget);
 
     // When I tap "Restock" button, enter "3" and submit
-    final Finder restockBtnFinder = find.byKey(const ValueKey<String>('restock_btn'));
+    final Finder restockBtnFinder = find.byKey(
+      const ValueKey<String>('restock_btn'),
+    );
     await tester.ensureVisible(restockBtnFinder);
     await tester.pumpAndSettle();
     await tester.tap(restockBtnFinder);
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byKey(const ValueKey<String>('custom_restock_input')), '3');
-    await tester.enterText(find.byKey(const ValueKey<String>('custom_restock_description')), 'Bought fresh tomatoes');
-    await tester.tap(find.byKey(const ValueKey<String>('custom_restock_submit')));
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('custom_restock_input')),
+      '3',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('custom_restock_description')),
+      'Bought fresh tomatoes',
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('custom_restock_submit')),
+    );
     await tester.pumpAndSettle();
 
-    // Then the stock of Tomatoes should update to "5" (2 + 3) and total quantity to "5"
+    // Then the stock of Tomatoes should update to "5" (2 + 3)
     expect(find.text('5'), findsOneWidget);
-    expect(find.text('of 5un. total'), findsOneWidget);
 
     // Verify database is updated
-    final doc = await fakeDb
+    final DocumentSnapshot<Map<String, dynamic>> doc = await fakeDb
         .collection('users')
         .doc('test_user')
         .collection('foods')
@@ -275,7 +336,9 @@ void main() {
     expect(doc.data()?['totalQuantity'], 5.0);
 
     // When I tap "Undo" on the restock activity
-    final Finder undoBtnFinder = find.byKey(const ValueKey<String>('undo_btn_0'));
+    final Finder undoBtnFinder = find.byKey(
+      const ValueKey<String>('undo_btn_0'),
+    );
     await tester.ensureVisible(undoBtnFinder);
     await tester.pumpAndSettle();
     await tester.tap(undoBtnFinder);
@@ -283,7 +346,7 @@ void main() {
 
     // Then the stock of Tomatoes should return to "2"
     expect(find.text('2'), findsOneWidget);
-    final docUndone = await fakeDb
+    final DocumentSnapshot<Map<String, dynamic>> docUndone = await fakeDb
         .collection('users')
         .doc('test_user')
         .collection('foods')
@@ -293,20 +356,18 @@ void main() {
     expect(docUndone.data()?['totalQuantity'], 2.0);
   });
 
-  testWidgets('Scenario: User uses custom serving and prep sizes', (
+  testWidgets('Scenario: User deducts via custom amount with description', (
     WidgetTester tester,
   ) async {
-    // Given I have a food item with servingSize: 3 and dinnerPrep: 12
+    // Given I have a food item with 20 items
     final Food customFood = Food(
       id: 'custom_food_id',
       name: 'Custom Food',
-      description: 'Test Food with custom sizes',
+      description: 'Test Food',
       quantity: 20,
       totalQuantity: 20,
       unit: 'items',
       userId: 'test_user',
-      servingSize: 3.0,
-      dinnerPrep: 12.0,
     );
     await fakeDb
         .collection('users')
@@ -320,34 +381,40 @@ void main() {
 
     // Verify initial state
     expect(find.text('20'), findsOneWidget);
-    
-    // Quick log button 1 should show -3un. (since servingSize is 3)
-    expect(find.text('-3un.'), findsOneWidget);
-    // Quick log button 2 should show -12un. (since dinnerPrep is 12)
-    expect(find.text('-12un.'), findsOneWidget);
 
-    // When I tap the first button (serving size)
-    await tester.tap(find.byKey(const ValueKey<String>('quick_log_btn_1')));
+    // When I deduct 5 items via the custom amount dialog
+    final Finder customBtnFinder = find.byKey(
+      const ValueKey<String>('custom_amount_btn'),
+    );
+    await tester.ensureVisible(customBtnFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(customBtnFinder);
     await tester.pumpAndSettle();
 
-    // Then stock should decrease by 3 (from 20 to 17)
-    expect(find.text('17'), findsOneWidget);
-
-    // When I tap the second button (dinner prep size)
-    await tester.tap(find.byKey(const ValueKey<String>('quick_log_btn_2')));
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('custom_amount_input')),
+      '5',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('custom_amount_description')),
+      'Used for cooking',
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('custom_amount_submit')),
+    );
     await tester.pumpAndSettle();
 
-    // Then stock should decrease by 12 (from 17 to 5)
-    expect(find.text('5'), findsOneWidget);
+    // Then stock should decrease by 5 (from 20 to 15)
+    expect(find.text('15'), findsOneWidget);
 
     // Verify database updates
-    final doc = await fakeDb
+    final DocumentSnapshot<Map<String, dynamic>> doc = await fakeDb
         .collection('users')
         .doc('test_user')
         .collection('foods')
         .doc('custom_food_id')
         .get();
-    expect(doc.data()?['quantity'], 5.0);
+    expect(doc.data()?['quantity'], 15.0);
   });
 
   testWidgets('Scenario: User resets total quantity to current quantity', (
@@ -373,27 +440,27 @@ void main() {
     await tester.pumpWidget(createWidgetUnderTest(rice));
     await tester.pumpAndSettle();
 
-    // Verify initial stock of 2 and total of 10
+    // Verify initial stock of 2
     expect(find.text('2'), findsOneWidget);
-    expect(find.text('of 10un. total'), findsOneWidget);
 
     // When I tap "Custom Amount..." to open the deduction dialog
-    final Finder customBtnFinder = find.byKey(const ValueKey<String>('custom_amount_btn'));
+    final Finder customBtnFinder = find.byKey(
+      const ValueKey<String>('custom_amount_btn'),
+    );
     await tester.ensureVisible(customBtnFinder);
     await tester.pumpAndSettle();
     await tester.tap(customBtnFinder);
     await tester.pumpAndSettle();
 
     // And tap the "Reset Total" button inside the dialog
-    final Finder resetBtnFinder = find.byKey(const ValueKey<String>('reset_total_btn'));
+    final Finder resetBtnFinder = find.byKey(
+      const ValueKey<String>('reset_total_btn'),
+    );
     await tester.tap(resetBtnFinder);
     await tester.pumpAndSettle();
 
-    // Then the total quantity should update to match the current quantity (2)
-    expect(find.text('of 2un. total'), findsOneWidget);
-
     // Verify database updates
-    final doc = await fakeDb
+    final DocumentSnapshot<Map<String, dynamic>> doc = await fakeDb
         .collection('users')
         .doc('test_user')
         .collection('foods')
