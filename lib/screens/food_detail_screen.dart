@@ -343,9 +343,6 @@ class FoodDetailScreen extends StatelessWidget {
               WidgetsBinding.instance.addPostFrameCallback((Duration _) {
                 if (context.mounted) {
                   Navigator.of(context).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(context.tr('itemDeleted'))),
-                  );
                 }
               });
               return Scaffold(
@@ -830,9 +827,6 @@ class FoodDetailScreen extends StatelessWidget {
                 if (context.mounted) {
                   Navigator.pop(ctx); // Close dialog
                   Navigator.pop(context); // Go back to list
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(context.tr('itemDeleted'))),
-                  );
                 }
               }
             },
@@ -848,7 +842,7 @@ class FoodDetailScreen extends StatelessWidget {
 }
 
 class DashedRectPainter extends CustomPainter {
-  DashedRectPainter({
+  const DashedRectPainter({
     required this.color,
     this.strokeWidth = 1.0,
     this.radius = 12.0,

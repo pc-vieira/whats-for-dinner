@@ -188,9 +188,8 @@ We achieved a significant milestone by reaching **60% code coverage**. Our testi
 **Release Target:** [v3](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v3
 
 ### Sprint Planning & Progress
-* **Beginning of Sprint:** *(board screenshot to be added)*
 
-* **End of Sprint:** *(board screenshot to be added)*
+* **End of Sprint:** ![Sprint 3 End Board](board/sprint3end.png)
 
 ### Sprint Retrospective
 
@@ -201,7 +200,9 @@ We achieved a significant milestone by reaching **60% code coverage**. Our testi
   * **Multilingual Support:** Achieved full app-wide translation coverage, including localized OCR feedback and community review messages, with language-independent test keys.
   * **Profile Management:** Implemented a complete Edit Profile flow (username, profile picture, and password change) with dedicated unit, widget, and integration tests.
   * **Quantity Monitor:** Delivered the real-time inventory counter that updates stock levels as the user logs consumption, closing a long-standing "Should Have" backlog item.
-  * **Test Suite Growth:** Expanded the unit test suite significantly — adding 51 tests for notifications and translations alone — and all 409 tests pass cleanly.
+  * **Test Suite Growth:** Expanded the unit test suite significantly — adding 51 tests for notifications and translations alone.
+  * **Auto-Deletion on Zero Stock:** Refactored the Quantity Monitor logic to automatically delete pantry items when their stock reaches zero, keeping the pantry clean. Removed the circular progress ring and quick-log buttons from the detail screen for a cleaner UI.
+  * **Swipe-to-Delete on Pantry List:** Preserved the swipe-to-delete gesture on the pantry list while passing Firestore/Auth services through the widget tree, enabling the detail screen to work without global singletons.
 
 * **Did differently:**
   * Several bug fixes (recipe suggestions, unit conversions, ingredient deductions) were concentrated at the end of the sprint. Introducing stricter PBI acceptance criteria earlier would have surfaced these issues sooner.
@@ -218,7 +219,7 @@ We achieved a significant milestone by reaching **60% code coverage**. Our testi
 
 ### Testing
 
-We achieved a code coverage of **68.76%** this sprint, a solid improvement over the Sprint 2 milestone of 60%. Our strategy expanded across all testing layers.
+We achieved a code coverage of **68.76%** this sprint (later reaching **81.71%** post-sprint), a solid improvement over the Sprint 2 milestone of 60%. Our strategy expanded across all testing layers.
 
 #### Unit & Widget Testing
 * **Notification Tests:** Verified notification scheduling logic and preference toggling, covering both the enabled and disabled states.
@@ -258,6 +259,8 @@ We achieved a code coverage of **68.76%** this sprint, a solid improvement over 
 
 - **Quantity Monitor Feature:** "Act as a Flutter developer. I want to implement the 'Quantity Monitor' feature for the pantry. Add portion deduction with `logConsumption` transactions tracking `quantity` and `totalQuantity`, a restock dialog, customizable `servingSize` and `dinnerPrep` per food item, a reset total button, and undo logic for both consumption and restock logs. Fix UI bugs (overlapping cards, text overflow) and localization gaps in Portuguese and Ukrainian, abbreviating long unit names and normalizing to lowercase. Merge updates from main resolving conflicts in translations and firestore_service. Add 31 unit and integration tests using `FakeFirebaseFirestore` covering all transaction types, streams, and error paths."
 
+- **Auto-Delete on Zero Stock & UI Simplification:** "Act as a Flutter developer. When a pantry item's quantity reaches 0 after a deduction, automatically delete the document from Firestore instead of keeping it with quantity 0. Update `logConsumption` and `startCooking` to use `transaction.delete()` when the new quantity is 0. Also simplify the food detail screen: remove the circular progress ring, quick-log buttons (serving/dinner prep), and empty stock button — keep only the quantity number, custom deduction dialog, and restock dialog. Update all widget and unit tests to reflect the deletion behavior and simplified UI."
+
 ## Final Release
 
 The final release of _"What's for dinner?"_ (v3) represents the culmination of four development sprints. The application delivers a comprehensive food management experience with the following capabilities:
@@ -287,9 +290,9 @@ The final release of _"What's for dinner?"_ (v3) represents the culmination of f
 | Calorie & Nutrition Tracker | Could Have | After evaluation during Sprint 3, the team concluded this feature does not align with the application's core value proposition of inventory management and recipe discovery. It was deliberately excluded from the final release and will not be implemented. |
 
 ### Quality Summary
-- **Test suite:** 409 tests (unit, widget, and integration) — all passing.
-- **Code coverage:** 68.76% line coverage.
-- **Static analysis:** Clean `flutter analyze` output with only minor Firestore mock warnings in test files.
+- **Test suite:** 578 tests (unit, widget, and integration) — all passing across 56 test files.
+- **Code coverage:** 81.71% line coverage (4614 lines hit out of 5647).
+- **Static analysis:** Clean `flutter analyze` — zero issues found.
 - **CI/CD:** Fully automated pipeline with formatting, linting, testing, SonarQube analysis, and release APK generation.
 
 ### User Research

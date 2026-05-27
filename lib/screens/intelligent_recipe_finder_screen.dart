@@ -5,6 +5,7 @@ import '../services/app_localizations.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 import '../services/notification_service.dart';
+import '../services/recipe_data.dart';
 import 'recipe_detail_screen.dart';
 import 'notifications_settings_screen.dart';
 import 'expiration_tracker_screen.dart';
@@ -315,10 +316,18 @@ class _IntelligentRecipeFinderScreenState
                           IconButton(
                             icon: const Icon(Icons.refresh),
                             tooltip: 'Refresh Recipes',
-                            onPressed: () {
+                            onPressed: () async {
                               setState(() {
                                 _isLoading = true;
                               });
+                              try {
+                                await _firestoreService.clearAllRecipes();
+                                final List<Map<String, dynamic>> recipes =
+                                    RecipeData.getRecipes();
+                                await _firestoreService.addRecipes(recipes);
+                              } catch (e) {
+                                debugPrint('Error re-seeding recipes: $e');
+                              }
                               _loadSuggestions();
                             },
                           ),

@@ -695,10 +695,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> {
             ),
           ),
           const SizedBox(width: 32),
-          const Opacity(
-            opacity: 0,
-            child: IconButton(onPressed: null, icon: Icon(Icons.photo_library)),
-          ),
+          const SizedBox(width: 48),
         ],
       ),
     );

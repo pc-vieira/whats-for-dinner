@@ -113,7 +113,6 @@ void main() {
       verify(
         () => mockFirestoreService.deleteFood('test_user', 'id1'),
       ).called(1);
-      expect(find.text('Food deleted'), findsOneWidget);
     });
   });
 }

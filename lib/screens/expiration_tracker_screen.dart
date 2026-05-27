@@ -348,11 +348,6 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
               final String? userId = _authService.currentUser?.uid;
               if (userId != null && food.id != null) {
                 await _firestoreService.deleteFood(userId, food.id!);
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(context.tr('foodDeleted'))),
-                  );
-                }
               }
             },
           ),

@@ -139,42 +139,44 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
 
               final List<String> categories = grouped.keys.toList()..sort();
 
-              return ListView.builder(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  16,
-                  16,
-                  MediaQuery.paddingOf(context).bottom +
-                      _bottomNavigationClearance,
-                ),
-                itemCount: categories.length,
-                itemBuilder: (BuildContext context, int index) {
-                  final String category = categories[index];
-                  final List<QueryDocumentSnapshot<Map<String, dynamic>>>
-                  items = grouped[category]!;
+              return RepaintBoundary(
+                child: ListView.builder(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    16,
+                    16,
+                    MediaQuery.paddingOf(context).bottom +
+                        _bottomNavigationClearance,
+                  ),
+                  itemCount: categories.length,
+                  itemBuilder: (BuildContext context, int index) {
+                    final String category = categories[index];
+                    final List<QueryDocumentSnapshot<Map<String, dynamic>>>
+                    items = grouped[category]!;
 
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(
-                          context.tr(category),
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.grey,
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Text(
+                            context.tr(category),
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.grey,
+                            ),
                           ),
                         ),
-                      ),
-                      ...items.map(
-                        (QueryDocumentSnapshot<Map<String, dynamic>> item) =>
-                            _buildShoppingItem(item, userId),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-                  );
-                },
+                        ...items.map(
+                          (QueryDocumentSnapshot<Map<String, dynamic>> item) =>
+                              _buildShoppingItem(item, userId),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                    );
+                  },
+                ),
               );
             },
       ),

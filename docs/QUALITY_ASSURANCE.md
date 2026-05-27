@@ -57,13 +57,15 @@ We track code coverage across sprints to ensure continuous quality improvement:
 | Sprint 1 | ~80 | ~40% | Service layer, API mocks, model serialization |
 | Sprint 2 | ~200 | 60% | Widget tests, recipe review flow, guest count |
 | Sprint 3 | 409 | **68.76%** | Notifications, translations, ML classifier, edit profile, OCR |
+| Sprint 3 (Post) | 578 | **81.71%** | Auto-delete on zero stock, UI simplification, swipe-to-delete pantry |
 
 Coverage is measured via `scripts/coverage.sh`, which runs `flutter test --coverage` and generates LCOV reports.
 
 ### Sprint 3 Testing Highlights
 - **51 new tests** for notification scheduling and multilingual support.
 - **ML classifier unit tests** validating Naive Bayes and TFLite prediction accuracy.
-- **Quantity Monitor tests** verifying consumption logging, real-time stock deduction, and low-stock threshold triggers.
+- **Quantity Monitor tests** verifying consumption logging, real-time stock deduction, low-stock threshold triggers, **auto-deletion on zero stock**, and the **simplified detail UI** (removed circular progress ring, quick-log buttons).
+- **31 additional tests** covering the Food Detail Screen, Firestore Service, and Quantity Monitor database interactions — including transaction atomicity, restock undo, consumption undo, stream emissions, and edge cases (non-existent items, clamping).
 - **3 integration tests** covering start-cooking, notification settings, and edit-profile flows.
 - **PBI traceability** added to all integration test files for requirements mapping.
 - **Android emulator** configured in CI for automated integration test execution.

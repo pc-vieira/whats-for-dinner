@@ -213,9 +213,6 @@ class _NotificationsSettingsScreenState
                         max: 7.0,
                         divisions: 6,
                         onChanged: (double val) {
-                          setState(() {
-                            // Optimistic UI update before write
-                          });
                           _updateSetting('notifyBeforeDays', val.toInt());
                         },
                       ),
