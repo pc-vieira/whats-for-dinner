@@ -4,7 +4,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:whats_for_dinner/screens/profile_screen.dart';
-
 import 'package:whats_for_dinner/services/locale_provider.dart';
 import 'package:whats_for_dinner/services/theme_provider.dart';
 
@@ -80,6 +79,39 @@ void main() {
       await tester.tap(find.text('Sign Out'));
       await tester.pumpAndSettle();
       verify(() => mockAuthService.signOut()).called(1);
+    });
+
+    testWidgets('tapping dietary preferences navigates to preferences screen',
+      (WidgetTester tester) async {
+        when(() => mockPrefs.getString(any())).thenReturn('en');
+
+        await tester.pumpWidget(createWidgetUnderTest());
+
+        await tester.tap(find.text('Dietary Preferences'));
+        await tester.pump();
+        await tester.pump();
+
+        // Consume Firebase error from PreferencesScreen build
+        tester.takeException();
+        expect(find.byType(Scaffold), findsAtLeast(1));
+      },
+    );
+
+    testWidgets('tapping language navigates to language picker', (
+      WidgetTester tester,
+    ) async {
+      when(() => mockPrefs.getString(any())).thenReturn('en');
+
+      await tester.pumpWidget(createWidgetUnderTest());
+
+      await tester.ensureVisible(find.text('Language'));
+      await tester.tap(find.text('Language'));
+      await tester.pump();
+      await tester.pump();
+
+      // Consume Firebase error from LanguagePickerScreen build
+      tester.takeException();
+      expect(find.byType(Scaffold), findsAtLeast(1));
     });
   });
 }

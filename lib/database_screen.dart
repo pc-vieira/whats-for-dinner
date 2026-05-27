@@ -7,17 +7,26 @@ import 'screens/recipe_detail_screen.dart';
 import 'services/app_localizations.dart';
 
 class DatabaseScreen extends StatelessWidget {
-  const DatabaseScreen({super.key});
+  const DatabaseScreen({
+    super.key,
+    this.firestoreService,
+    this.authService,
+  });
+
+  final FirestoreService? firestoreService;
+  final AuthServiceInterface? authService;
 
   @override
   Widget build(BuildContext context) {
-    final String? userId = AuthService().currentUser?.uid;
+    final AuthServiceInterface auth = authService ?? AuthService();
+    final FirestoreService firestore = firestoreService ?? FirestoreService();
+    final String? userId = auth.currentUser?.uid;
 
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('recipes'))),
       body: StreamBuilder<List<String>>(
         stream: userId != null
-            ? FirestoreService().getUserAllergiesStream(userId)
+            ? firestore.getUserAllergiesStream(userId)
             : Stream<List<String>>.value(<String>[]),
         builder: (BuildContext context, AsyncSnapshot<List<String>> allergiesSnapshot) {
           if (allergiesSnapshot.hasError) {
@@ -37,10 +46,7 @@ class DatabaseScreen extends StatelessWidget {
               allergiesSnapshot.data ?? <String>[];
 
           return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-            stream: FirebaseFirestore.instance
-                .collection('recipes')
-                .orderBy('title')
-                .snapshots(),
+            stream: firestore.recipesStream(),
             builder:
                 (
                   BuildContext context,
@@ -105,10 +111,14 @@ class DatabaseScreen extends StatelessWidget {
                           );
                       recipe['id'] = doc.id;
                       final dynamic category = recipe['category'] != null
-                          ? recipe['category']['name'] ?? recipe['category']
+                          ? recipe['category'] is Map
+                              ? recipe['category']['name'] ?? recipe['category']
+                              : recipe['category']
                           : context.tr('uncategorized');
                       final dynamic author = recipe['author'] != null
-                          ? recipe['author']['name'] ?? recipe['author']
+                          ? recipe['author'] is Map
+                              ? recipe['author']['name'] ?? recipe['author']
+                              : recipe['author']
                           : context.tr('unknownUser');
                       final String prepTime = recipe['prepTime'] != null
                           ? '${recipe['prepTime']} mins'

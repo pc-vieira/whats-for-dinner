@@ -34,7 +34,9 @@ class _CameraScreenState extends State<CameraScreen> {
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (widget.cameras.isNotEmpty) {
+      _controller.dispose();
+    }
     super.dispose();
   }
 
