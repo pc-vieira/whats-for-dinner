@@ -141,26 +141,63 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                         );
                       }
 
+                      // Pre-compute status data for each food
                       final DateTime now = DateTime.now();
-                      final List<Food> expired = <Food>[];
-                      final List<Food> expiringSoon = <Food>[];
-                      final List<Food> fresh = <Food>[];
-                      final List<Food> noDate = <Food>[];
-
-                      for (final Food food in foods) {
+                      _FoodStatusData computeStatusForFood(Food food) {
                         if (food.expirationDate == null) {
-                          noDate.add(food);
-                          continue;
+                          return _FoodStatusData(
+                            Colors.grey,
+                            Icons.help_outline,
+                            '--',
+                          );
                         }
                         final int daysDiff = food.expirationDate!
                             .difference(now)
                             .inDays;
                         if (daysDiff < 0) {
-                          expired.add(food);
+                          return _FoodStatusData(
+                            Colors.redAccent,
+                            Icons.cancel_outlined,
+                            context.tr('expired'),
+                          );
                         } else if (daysDiff <= 3) {
-                          expiringSoon.add(food);
+                          return _FoodStatusData(
+                            colorScheme.tertiary,
+                            Icons.warning_amber_rounded,
+                            '$daysDiff${context.tr('days')}',
+                          );
                         } else {
-                          fresh.add(food);
+                          return _FoodStatusData(
+                            colorScheme.secondary,
+                            Icons.check_circle_outline,
+                            '$daysDiff${context.tr('days')}',
+                          );
+                        }
+                      }
+
+                      final List<Food> expired = <Food>[];
+                      final List<Food> expiringSoon = <Food>[];
+                      final List<Food> fresh = <Food>[];
+                      final List<Food> noDate = <Food>[];
+                      final Map<String, _FoodStatusData> statusCache =
+                          <String, _FoodStatusData>{};
+
+                      for (final Food food in foods) {
+                        statusCache[food.id ?? food.name] =
+                            computeStatusForFood(food);
+                        if (food.expirationDate == null) {
+                          noDate.add(food);
+                        } else {
+                          final int daysDiff = food.expirationDate!
+                              .difference(now)
+                              .inDays;
+                          if (daysDiff < 0) {
+                            expired.add(food);
+                          } else if (daysDiff <= 3) {
+                            expiringSoon.add(food);
+                          } else {
+                            fresh.add(food);
+                          }
                         }
                       }
 
@@ -193,29 +230,13 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                               return _buildSectionHeader(item);
                             }
                             final Food f = item as Food;
-                            Color color;
-                            IconData icon;
-                            String status;
-
-                            if (expiringSoon.contains(f)) {
-                              color = colorScheme.tertiary;
-                              icon = Icons.warning_amber_rounded;
-                              status =
-                                  '${f.expirationDate!.difference(now).inDays}${context.tr('days')}';
-                            } else if (fresh.contains(f)) {
-                              color = colorScheme.secondary;
-                              icon = Icons.check_circle_outline;
-                              status =
-                                  '${f.expirationDate!.difference(now).inDays}${context.tr('days')}';
-                            } else if (expired.contains(f)) {
-                              color = Colors.redAccent;
-                              icon = Icons.cancel_outlined;
-                              status = context.tr('expired');
-                            } else {
-                              color = Colors.grey;
-                              icon = Icons.help_outline;
-                              status = '--';
-                            }
+                            final _FoodStatusData data =
+                                statusCache[f.id ?? f.name] ??
+                                _FoodStatusData(
+                                  Colors.grey,
+                                  Icons.help_outline,
+                                  '--',
+                                );
 
                             return Dismissible(
                               key: ValueKey<String>('food_${f.id ?? f.name}'),
@@ -227,9 +248,9 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                                   _deleteFood(userId, f),
                               child: FoodPill(
                                 food: f,
-                                color: color,
-                                icon: icon,
-                                status: status,
+                                color: data.color,
+                                icon: data.icon,
+                                status: data.status,
                                 firestoreService: _firestoreService,
                                 authService: _authService,
                               ),
@@ -269,41 +290,29 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
         ),
       ),
     );
-    if (result == true && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.tr('foodSaved'))));
-    }
+    if (result == true && context.mounted) {}
   }
 
   Future<bool> _deleteFood(String userId, Food food) async {
     final String? foodId = food.id;
     if (foodId == null) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.tr('foodIdMissing'))));
-      }
       return false;
     }
 
     try {
       await _firestoreService.deleteFood(userId, foodId);
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.tr('foodDeleted'))));
-      }
       return true;
     } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${context.tr('error')}: $error')),
-        );
-      }
       return false;
     }
   }
+}
+
+class _FoodStatusData {
+  _FoodStatusData(this.color, this.icon, this.status);
+  final Color color;
+  final IconData icon;
+  final String status;
 }
 
 class _SwipeDeleteBackground extends StatelessWidget {

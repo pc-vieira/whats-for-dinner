@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:camera/camera.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,6 +34,20 @@ List<CameraDescription> cameras = <CameraDescription>[];
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  final FirestoreService initFirestore = FirestoreService();
+  try {
+    final QuerySnapshot<Map<String, dynamic>> snapshot = await initFirestore
+        .recipes
+        .get();
+    if (snapshot.docs.isEmpty) {
+      final List<Map<String, dynamic>> recipes = RecipeData.getRecipes();
+      await initFirestore.addRecipes(recipes);
+    }
+  } catch (e) {
+    debugPrint('Error auto-seeding recipes: $e');
+  }
+
   final SharedPreferences prefs = await SharedPreferences.getInstance();
   final ThemeProvider themeProvider = ThemeProvider(prefs);
   final LocaleProvider localeProvider = LocaleProvider(prefs);
@@ -210,11 +225,10 @@ class MyApp extends StatelessWidget {
             ),
             builder: (BuildContext context, Widget? child) {
               return Consumer<ThemeProvider>(
-                builder: (BuildContext context, ThemeProvider tp, Widget? _) {
+                builder: (_, ThemeProvider tp, _) {
                   return AnimatedTheme(
                     data: tp.isDarkMode ? _darkTheme : _lightTheme,
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeInOut,
+                    duration: const Duration(milliseconds: 150),
                     child: child!,
                   );
                 },
@@ -652,20 +666,8 @@ class HomeScreen extends StatelessWidget {
                   ),
                   onPressed: () async {
                     final FirestoreService firestore = FirestoreService();
-                    final bool hasData = await firestore.hasRecipes();
-                    if (hasData) {
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(context.tr('dbAlreadyHasRecipes')),
-                        ),
-                      );
-                      return;
-                    }
                     try {
-                      // Clear existing recipes to allow for updates to sample data
                       await firestore.clearAllRecipes();
-
                       final List<Map<String, dynamic>> recipes =
                           RecipeData.getRecipes();
                       await firestore.addRecipes(recipes);

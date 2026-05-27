@@ -3,7 +3,7 @@
 This document records the management activities of the _"What's for dinner?"_ project, including backlog management, release management, and detailed logs for each sprint.
 
 * **Backlog management:** Product backlog and Sprint backlog in a [Github Projects board](https://github.com/orgs/LEIC-ES-2025-26-2LEIC09/projects/1/views/1);
-* **Release management:** [v0](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v0-prototype), [v1](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v1), [v2](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v2), v3, ...;
+* **Release management:** [v0](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v0-prototype), [v1](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v1), [v2](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v2), [v3](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v3);
 
 ---
 
@@ -184,10 +184,116 @@ We achieved a significant milestone by reaching **60% code coverage**. Our testi
 
 ## Sprint 3
 
+**Dates:** 13/05/2026 to 26/05/2026
+**Release Target:** [v3](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v3
+
+### Sprint Planning & Progress
+
+* **End of Sprint:** ![Sprint 3 End Board](board/sprint3end.png)
+
+### Sprint Retrospective
+
+* **Did well:**
+  * **Feature Completion:** Delivered all planned "Should Have" features: the **Missing Ingredient Analysis** tool and its automated **Shopping List** integration are fully operational.
+  * **Push Notifications:** Successfully activated push notifications to alert users about expiring food items, fulfilling a multi-sprint goal.
+  * **ML Integration:** Integrated a **TFLite-backed Naive Bayes classifier** into the receipt scanning pipeline for automatic product categorisation.
+  * **Multilingual Support:** Achieved full app-wide translation coverage, including localized OCR feedback and community review messages, with language-independent test keys.
+  * **Profile Management:** Implemented a complete Edit Profile flow (username, profile picture, and password change) with dedicated unit, widget, and integration tests.
+  * **Quantity Monitor:** Delivered the real-time inventory counter that updates stock levels as the user logs consumption, closing a long-standing "Should Have" backlog item.
+  * **Test Suite Growth:** Expanded the unit test suite significantly — adding 51 tests for notifications and translations alone.
+  * **Auto-Deletion on Zero Stock:** Refactored the Quantity Monitor logic to automatically delete pantry items when their stock reaches zero, keeping the pantry clean. Removed the circular progress ring and quick-log buttons from the detail screen for a cleaner UI.
+  * **Swipe-to-Delete on Pantry List:** Preserved the swipe-to-delete gesture on the pantry list while passing Firestore/Auth services through the widget tree, enabling the detail screen to work without global singletons.
+
+* **Did differently:**
+  * Several bug fixes (recipe suggestions, unit conversions, ingredient deductions) were concentrated at the end of the sprint. Introducing stricter PBI acceptance criteria earlier would have surfaced these issues sooner.
+  * The edit profile integration test was flaky due to widget-finder timing issues. We should adopt a more robust pattern for awaiting async state updates in tests.
+  * The Calorie Tracker feature was evaluated and deliberately omitted as it did not align with core product goals.
+
+* **Could have done differently:**
+  * **Earlier feature scoping decisions:** The Calorie Tracker was carried forward on the backlog across multiple sprints before being dropped. Conducting a formal cost-benefit analysis during Sprint 2 planning would have freed up capacity sooner for higher-priority items.
+  * **Dedicated code-review slots:** Most pull requests were reviewed in large batches at the end of the sprint, which led to rushed feedback. Scheduling shorter, more frequent review sessions throughout the week would improve code quality and reduce last-minute rework.
+  * **Test-first approach for bug fixes:** Several critical bugs (unit conversions, empty pantry edge cases) were discovered late and patched without corresponding regression tests being written first. Adopting a strict test-driven bugfix workflow — write the failing test, then fix — would have strengthened confidence in the corrections.
+  * **Documentation throughout the sprint:** Sprint documentation was largely written at the end rather than incrementally. Updating the `PROJECT_MANAGEMENT.md` and `CHANGELOG.md` alongside each merged PR would have reduced the documentation burden and improved accuracy.
+  * **User testing earlier in the cycle:** The user interviews were conducted after development was complete. Running lightweight usability sessions mid-sprint (e.g., with paper prototypes or early builds) would have caught UX issues like the edit-profile picture flow before they were fully implemented.
+
+
+### Testing
+
+We achieved a code coverage of **68.76%** this sprint (later reaching **81.71%** post-sprint), a solid improvement over the Sprint 2 milestone of 60%. Our strategy expanded across all testing layers.
+
+#### Unit & Widget Testing
+* **Notification Tests:** Verified notification scheduling logic and preference toggling, covering both the enabled and disabled states.
+* **Translation & Localisation Tests:** Confirmed that all localised strings render correctly in both supported languages and that language-independent keys are used in tests.
+* **ML Classifier Tests:** Unit-tested the `NaiveBayesClassifier` service to verify category predictions against labelled product samples.
+* **OCR Service Tests:** Tested `OcrService.extractLines` for correct text extraction, trimming, Unicode preservation (accented characters, emojis), and graceful exception handling.
+* **Ingredient Scaler Tests:** Validated the `IngredientScaler` logic that adjusts recipe quantities per guest count, including unit-equivalent conversions (kg/g, L/ml).
+* **Edit Profile Tests:** Widget tests for all `EditProfileScreen` scenarios (display name update, password change, cancel), plus additional edge cases for photo loading failures.
+* **Shopping List Screen Tests:** Verified list rendering, item deletion, and the add-to-cart flow in isolation.
+* **Theme Integration Tests:** Confirmed that theme toggling does not reset the navigation stack and that all custom widgets adapt their styling correctly.
+
+#### Integration Testing
+* **Start Cooking Flow:** End-to-end test verifying that starting a recipe correctly deducts pantry quantities, respects unit equivalences, and blocks cooking when key ingredients are insufficient.
+* **Notification Settings Flow:** Tested the complete preference toggle cycle — enabling notifications, triggering a pantry state change, and verifying the notification is dispatched.
+* **Edit Profile Flow:** Integration test covering the full journey from opening the profile screen, editing the display name, confirming the change, and verifying the UI reflects the updated value.
+
+#### Known Bugs & Issues
+1. **Edit Profile Widget Finder:** One widget test (`EditProfileScreen - Scenario: User successfully updates display name`) is intermittently flaky due to a Navigator history assertion in certain test harness configurations.
+2. **Profile Screen Tap Warning:** The "Sign Out" button tap in `profile_screen_test.dart` produces an off-screen offset warning in headless test environments.
+3. **Sealed Class Warnings:** Several Firestore mock classes trigger `subtype_of_sealed_class` warnings that are suppressed with `// ignore` annotations rather than resolved structurally.
+
 ### AI Prompts
+
+- **Missing Ingredient Analysis:** "Act as a Flutter developer. I want to implement the 'Missing Ingredient Analysis' feature. Given a selected recipe and the current user pantry from Firestore, display a breakdown of ingredients into three categories: Available (green), Low Quantity (orange), and Missing (red). Include a responsive search bar to filter the recipe list. Provide the complete widget and service code."
+
+- **Automated Shopping List Integration:** "Act as a Flutter developer. I want to integrate the shopping list with the recipe detail screen. When a user taps 'Add missing to Shopping List', the system should automatically add all missing or low-quantity ingredients from the current recipe to the Firestore shopping list collection. Include unit tests and an integration test for the complete flow."
+
+- **ML Classifier for Receipt Parsing:** "Act as a Flutter/ML developer. I want to integrate a TFLite model and a Naive Bayes text classifier into the receipt scanning pipeline. The classifier should take raw OCR text lines as input and output a predicted category (e.g., Dairy, Meat, Vegetable). Provide the service class, the Dart model loading code, the unit tests for the classifier, and the conditional import stub to prevent web build failures."
+
+- **Push Notifications Implementation:** "Act as a Flutter developer. I want to implement push notifications for the 'What's for dinner?' app. 1. Use `flutter_local_notifications` to trigger notifications when a pantry item's quantity drops below its minimum threshold or its expiration date is within 3 days. 2. Create a `NotificationService` class that can be toggled on/off from the Preferences screen. 3. Write 51 unit and integration tests for the service and the settings toggle. 4. Ensure notifications work both in foreground and background."
+
+- **Profile Editing Feature:** "Act as a Flutter developer. I want to implement a full Edit Profile screen. 1. Allow the user to update their `displayName` and profile picture (from gallery or camera). 2. Implement a Change Password flow with current-password verification and a confirmation field. 3. Persist changes to Firebase Auth and Firestore. 4. Add unit tests for each validation scenario and an integration test for the end-to-end flow."
+
+- **Multilingual & Language Switch:** "Act as a Flutter developer. I want to add language switching support to the app. 1. Implement a `LanguageProvider` using `ChangeNotifier`. 2. Create `.arb` localisation files for English and Portuguese. 3. Update the `ScanReceiptScreen` and `RecipeReviewScreen` to use localised strings. 4. Add a language selector in the Preferences screen. 5. Use language-independent test keys so widget tests pass regardless of the active locale."
+
+- **Bug Fixes – Recipe Suggestions & Unit Conversions:** "Act as a Flutter developer and debugging expert. The recipe suggestion engine has three bugs: 1. Recipes with zero pantry matches are not shown at all. 2. An empty pantry prevents any recipes from being suggested. 3. kg/g and L/ml are not treated as equivalent units when checking pantry availability. Please fix all three issues in the `FirestoreService.getSuggestedRecipes` method and the `startCooking` deduction logic, and add regression tests for each fix."
 
 - **Quantity Monitor Feature:** "Act as a Flutter developer. I want to implement the 'Quantity Monitor' feature for the pantry. Add portion deduction with `logConsumption` transactions tracking `quantity` and `totalQuantity`, a restock dialog, customizable `servingSize` and `dinnerPrep` per food item, a reset total button, and undo logic for both consumption and restock logs. Fix UI bugs (overlapping cards, text overflow) and localization gaps in Portuguese and Ukrainian, abbreviating long unit names and normalizing to lowercase. Merge updates from main resolving conflicts in translations and firestore_service. Add 31 unit and integration tests using `FakeFirebaseFirestore` covering all transaction types, streams, and error paths."
 
-## Sprint 4
+- **Auto-Delete on Zero Stock & UI Simplification:** "Act as a Flutter developer. When a pantry item's quantity reaches 0 after a deduction, automatically delete the document from Firestore instead of keeping it with quantity 0. Update `logConsumption` and `startCooking` to use `transaction.delete()` when the new quantity is 0. Also simplify the food detail screen: remove the circular progress ring, quick-log buttons (serving/dinner prep), and empty stock button — keep only the quantity number, custom deduction dialog, and restock dialog. Update all widget and unit tests to reflect the deletion behavior and simplified UI."
 
 ## Final Release
+
+The final release of _"What's for dinner?"_ (v3) represents the culmination of four development sprints. The application delivers a comprehensive food management experience with the following capabilities:
+
+### Delivered Features
+| Feature | Priority | Sprint |
+|---------|----------|--------|
+| Smart Inventory Management | Must Have | 0–1 |
+| Barcode & OCR Scanning | Should Have | 0–1 |
+| Expiration Date Tracking | Must Have | 1 |
+| Intelligent Recipe Finder | Must Have | 1 |
+| Allergy Safe Recipe Finder | Must Have | 1 |
+| Community Recipe Reviews | Could Have | 2 |
+| Amount of People on the Meal | Could Have | 2 |
+| Missing Ingredient Analysis | Should Have | 3 |
+| Automated Shopping List | Could Have | 3 |
+| Push Notifications | Should Have | 3 |
+| ML-Based Receipt Classification | Should Have | 3 |
+| Profile Editing & Customization | Should Have | 3 |
+| Multilingual Support (EN/PT) | Should Have | 3 |
+| Quantity Monitor | Should Have | 3 |
+| Light/Dark Theme | Could Have | 2–3 |
+
+### Excluded Features
+| Feature | Priority | Reason |
+|---------|----------|--------|
+| Calorie & Nutrition Tracker | Could Have | After evaluation during Sprint 3, the team concluded this feature does not align with the application's core value proposition of inventory management and recipe discovery. It was deliberately excluded from the final release and will not be implemented. |
+
+### Quality Summary
+- **Test suite:** 578 tests (unit, widget, and integration) — all passing across 56 test files.
+- **Code coverage:** 81.71% line coverage (4614 lines hit out of 5647).
+- **Static analysis:** Clean `flutter analyze` — zero issues found.
+- **CI/CD:** Fully automated pipeline with formatting, linting, testing, SonarQube analysis, and release APK generation.
+
+### User Research
+Structured user interviews were conducted post-release to gather qualitative feedback. The interview guide and two transcribed sessions are documented in [INTERVIEWS.md](INTERVIEWS.md).

@@ -67,7 +67,7 @@ class _NotificationOverlayState extends State<_NotificationOverlay>
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 400),
+      duration: const Duration(milliseconds: 200),
       vsync: this,
     );
 
@@ -79,7 +79,7 @@ class _NotificationOverlayState extends State<_NotificationOverlay>
     _controller.forward();
 
     // Start auto-dismiss timer
-    _dismissTimer = Timer(const Duration(seconds: 4), () {
+    _dismissTimer = Timer(const Duration(seconds: 2), () {
       _dismiss();
     });
   }

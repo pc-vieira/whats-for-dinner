@@ -392,17 +392,54 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     final List<Map<String, dynamic>> allIngredients;
     final List<Map<String, dynamic>> missingAndLowToAddToShoppingList =
         <Map<String, dynamic>>[];
-    if (recipeData.containsKey('matchingIngredients')) {
-      final List<Map<String, dynamic>> matching =
-          List<Map<String, dynamic>>.from(recipeData['matchingIngredients']);
-      final List<Map<String, dynamic>> low = List<Map<String, dynamic>>.from(
-        recipeData['lowQuantityIngredients'],
-      );
-      final List<Map<String, dynamic>> missing =
-          List<Map<String, dynamic>>.from(recipeData['missingIngredients']);
-      allIngredients = <Map<String, dynamic>>[...matching, ...low, ...missing];
 
-      for (final Map<String, dynamic> item in low) {
+    final Map<String, String> rawQuantityByName = <String, String>{};
+    final dynamic rawIngs = recipeData['ingredients'];
+    if (rawIngs is List) {
+      for (final dynamic item in rawIngs) {
+        final Map<String, String> parsed = RecipeEngine.parseIngredient(item);
+        final String rawName = (parsed['name'] ?? '').toLowerCase().trim();
+        if (rawName.isNotEmpty && (parsed['quantity'] ?? '').isNotEmpty) {
+          rawQuantityByName[rawName] = parsed['quantity'] ?? '';
+        }
+      }
+    }
+
+    if (recipeData.containsKey('matchingIngredients')) {
+      final List<Map<String, dynamic>> matchingIngredients =
+          List<Map<String, dynamic>>.from(recipeData['matchingIngredients']);
+      final List<Map<String, dynamic>> lowQuantityIngredients =
+          List<Map<String, dynamic>>.from(recipeData['lowQuantityIngredients']);
+      final List<Map<String, dynamic>> missingIngredients =
+          List<Map<String, dynamic>>.from(recipeData['missingIngredients']);
+
+      for (final List<Map<String, dynamic>> list
+          in <List<Map<String, dynamic>>>[
+            matchingIngredients,
+            lowQuantityIngredients,
+            missingIngredients,
+          ]) {
+        for (final Map<String, dynamic> ing in list) {
+          if ((ing['quantity'] ?? '').toString().isEmpty) {
+            final String key = (ing['name'] ?? '')
+                .toString()
+                .toLowerCase()
+                .trim();
+            final String? qty = rawQuantityByName[key];
+            if (qty != null) {
+              ing['quantity'] = qty;
+            }
+          }
+        }
+      }
+
+      allIngredients = <Map<String, dynamic>>[
+        ...matchingIngredients,
+        ...lowQuantityIngredients,
+        ...missingIngredients,
+      ];
+
+      for (final Map<String, dynamic> item in lowQuantityIngredients) {
         final String name = (item['name'] ?? '')
             .toString()
             .toLowerCase()
@@ -411,7 +448,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           missingAndLowToAddToShoppingList.add(item);
         }
       }
-      for (final Map<String, dynamic> item in missing) {
+      for (final Map<String, dynamic> item in missingIngredients) {
         final String name = (item['name'] ?? '')
             .toString()
             .toLowerCase()
@@ -614,13 +651,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   context,
                   ing,
                 );
-                final dynamic originalQuantity = ing['quantity'] ?? '';
+                final String ingredientQuantity = (ing['quantity'] ?? '')
+                    .toString();
                 final dynamic unit = ing['unit'] ?? '';
                 final dynamic availableQuantityStr =
                     ing['availableQty'] ?? ing['availableQuantity'];
 
                 final String scaledQuantityStr = IngredientScaler.scaleQuantity(
-                  originalQuantity,
+                  ingredientQuantity,
                   _numGuests,
                 );
 
@@ -649,7 +687,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   ing: ing,
                   name: name.toString(),
                   displayName: displayName,
-                  quantity: originalQuantity.toString(),
+                  quantity: scaledQuantityStr,
                   unit: unit.toString(),
                   status: status,
                   isMissing: isMissing,
@@ -1006,6 +1044,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     required bool isMissing,
     String? availableQuantity,
   }) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
     final Color color;
     final IconData icon;
     final Color backgroundColor;
@@ -1017,21 +1056,21 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
     if (isMissing) {
       if (isInShoppingList) {
-        color = Theme.of(context).colorScheme.secondary;
+        color = colors.secondary;
         icon = Icons.shopping_cart_checkout;
         backgroundColor = color.withAlpha(20);
       } else {
-        color = Theme.of(context).colorScheme.error;
+        color = colors.error;
         icon = Icons.cancel_outlined;
         backgroundColor = color.withAlpha(20);
       }
     } else if (status == 'Low Quantity') {
       if (isInShoppingList) {
-        color = Theme.of(context).colorScheme.secondary;
+        color = colors.secondary;
         icon = Icons.shopping_cart_checkout;
         backgroundColor = color.withAlpha(20);
       } else {
-        color = Theme.of(context).colorScheme.tertiary;
+        color = colors.tertiary;
         icon = Icons.warning_amber_rounded;
         backgroundColor = color.withAlpha(20);
       }
@@ -1040,15 +1079,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       icon = Icons.sync;
       backgroundColor = color.withAlpha(20);
     } else {
-      color = Theme.of(context).colorScheme.secondary;
+      color = colors.secondary;
       icon = Icons.check_circle_outline;
       backgroundColor = color.withAlpha(20);
     }
 
-    final String displayQuantity = IngredientScaler.scaleQuantity(
-      quantity,
-      _numGuests,
-    );
+    final String displayQuantity = quantity;
 
     final double available =
         double.tryParse(availableQuantity?.toString() ?? '0') ?? 0.0;
@@ -1056,95 +1092,101 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         ? available.toInt().toString()
         : available.toString();
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withAlpha(30), width: 1),
-      ),
-      child: Row(
-        children: <Widget>[
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: backgroundColor,
-              shape: BoxShape.circle,
+    final String quantityText = displayQuantity.isNotEmpty
+        ? '$displayAvailable/$displayQuantity ${unit.isNotEmpty ? unit : ''}'
+              .trim()
+        : '$displayAvailable ${unit.isNotEmpty ? unit : ''}'.trim();
+
+    return RepaintBoundary(
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withAlpha(30), width: 1),
+        ),
+        child: Row(
+          children: <Widget>[
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: backgroundColor,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: color, size: 20),
             ),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  displayName,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    displayName,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '$displayAvailable/$displayQuantity ${unit.isNotEmpty ? unit : ''}'
-                      .trim(),
-                  style: TextStyle(
-                    color: isMissing && !isInShoppingList
-                        ? Theme.of(context).colorScheme.error
-                        : (status == 'Low Quantity' && !isInShoppingList
-                              ? Theme.of(context).colorScheme.tertiary
-                              : Theme.of(context).colorScheme.secondary),
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
+                  const SizedBox(height: 4),
+                  Text(
+                    quantityText,
+                    style: TextStyle(
+                      color: isMissing && !isInShoppingList
+                          ? colors.error
+                          : (status == 'Low Quantity' && !isInShoppingList
+                                ? colors.tertiary
+                                : colors.secondary),
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: backgroundColor,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              status == 'In Pantry'
-                  ? context.tr('inPantry')
-                  : isInShoppingList
-                  ? context.tr('addedToShoppingList')
-                  : status == 'Missing'
-                  ? context.tr('missing')
-                  : status == 'Low Quantity'
-                  ? context.tr('lowQuantity')
-                  : status,
-              style: TextStyle(
-                color: color,
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 0.2,
+                ],
               ),
             ),
-          ),
-          if (isMissing || status == 'Low Quantity')
-            isInShoppingList
-                ? Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Icon(
-                      Icons.shopping_cart_checkout,
-                      color: Theme.of(context).colorScheme.secondary,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: backgroundColor,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                status == 'In Pantry'
+                    ? context.tr('inPantry')
+                    : isInShoppingList
+                    ? context.tr('addedToShoppingList')
+                    : status == 'Missing'
+                    ? context.tr('missing')
+                    : status == 'Low Quantity'
+                    ? context.tr('lowQuantity')
+                    : status,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ),
+            if (isMissing || status == 'Low Quantity')
+              isInShoppingList
+                  ? Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Icon(
+                        Icons.shopping_cart_checkout,
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
+                    )
+                  : IconButton(
+                      onPressed: () => _addIngredientToShoppingList(ing),
+                      icon: const Icon(Icons.add_shopping_cart_outlined),
+                      color: color,
+                      tooltip: context.tr('addMissing'),
                     ),
-                  )
-                : IconButton(
-                    onPressed: () => _addIngredientToShoppingList(ing),
-                    icon: const Icon(Icons.add_shopping_cart_outlined),
-                    color: color,
-                    tooltip: context.tr('addMissing'),
-                  ),
-        ],
+          ],
+        ),
       ),
     );
   }
