@@ -5,7 +5,9 @@ class LocaleProvider extends ChangeNotifier {
   LocaleProvider(this._prefs) {
     final String? savedValue = _prefs?.getString(_localePrefKey);
     final String saved = savedValue ?? '';
-    _locale = saved.isNotEmpty ? Locale(saved) : _deviceLocale();
+    _locale = saved.isNotEmpty && supportedCodes.contains(saved)
+        ? Locale(saved)
+        : _deviceLocale();
   }
 
   LocaleProvider.unpersisted() : _prefs = null {

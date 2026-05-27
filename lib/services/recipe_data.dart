@@ -5,6 +5,10 @@ class RecipeData {
   sampleRecipes = <Map<String, dynamic>>[
     <String, dynamic>{
       'title': 'Beef Pho',
+      'titleTranslations': <String, String>{
+        'pt': 'Pho de Carne',
+        'uk': 'Фо з яловичиною',
+      },
       'category': 'Beef',
       'author': 'Global Chef',
       'prepTime': 45,
@@ -33,6 +37,10 @@ class RecipeData {
     },
     <String, dynamic>{
       'title': 'Beef Mandi',
+      'titleTranslations': <String, String>{
+        'pt': 'Mandi de Carne',
+        'uk': 'Манді з яловичиною',
+      },
       'category': 'Beef',
       'author': 'Global Chef',
       'prepTime': 120,
@@ -53,6 +61,10 @@ class RecipeData {
     },
     <String, dynamic>{
       'title': 'Beef Asado',
+      'titleTranslations': <String, String>{
+        'pt': 'Asado de Carne',
+        'uk': 'Асадо з яловичиною',
+      },
       'category': 'Beef',
       'author': 'Chef Juan',
       'prepTime': 60,
@@ -73,6 +85,10 @@ class RecipeData {
     },
     <String, dynamic>{
       'title': 'Beef Lo Mein',
+      'titleTranslations': <String, String>{
+        'pt': 'Lo Mein de Carne',
+        'uk': 'Ло мейн з яловичиною',
+      },
       'category': 'Beef',
       'author': 'Asian Kitchen',
       'prepTime': 30,
@@ -97,6 +113,10 @@ class RecipeData {
     },
     <String, dynamic>{
       'title': 'Beef Rendang',
+      'titleTranslations': <String, String>{
+        'pt': 'Rendang de Carne',
+        'uk': 'Ренданг з яловичиною',
+      },
       'category': 'Beef',
       'author': 'Indo Chef',
       'prepTime': 90,

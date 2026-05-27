@@ -80,10 +80,13 @@ class FirestoreService {
           existing.docs.first;
       final double existingQty =
           (doc.data()['quantity'] as num?)?.toDouble() ?? 0.0;
+      final double existingTotalQty =
+          (doc.data()['totalQuantity'] as num?)?.toDouble() ?? existingQty;
       final double newQty = (data['quantity'] as num?)?.toDouble() ?? 1.0;
 
       await doc.reference.update(<String, dynamic>{
         'quantity': existingQty + newQty,
+        'totalQuantity': existingTotalQty + newQty,
         'createdAt': FieldValue.serverTimestamp(),
       });
       return doc.reference;
@@ -523,6 +526,8 @@ class FirestoreService {
         final String pantryUnit = match.data()['unit'] as String? ?? '';
         final double currentQty =
             (match.data()['quantity'] as num?)?.toDouble() ?? 0.0;
+        final double currentTotalQty =
+            (match.data()['totalQuantity'] as num?)?.toDouble() ?? currentQty;
         final double currentQtyBase = RecipeEngine.convertToBaseUnit(
           currentQty,
           pantryUnit,
@@ -537,12 +542,12 @@ class FirestoreService {
           pantryUnit,
         );
         final bool nowEmpty = remainingBase <= 0;
-
-        if (nowEmpty) {
+        if (remainingBase <= 0) {
           await match.reference.delete();
         } else {
           await match.reference.update(<String, dynamic>{
             'quantity': remaining,
+            'totalQuantity': currentTotalQty,
           });
         }
 
@@ -572,6 +577,8 @@ class FirestoreService {
         final String pantryUnit = doc.data()['unit'] as String? ?? '';
         final double currentQty =
             (doc.data()['quantity'] as num?)?.toDouble() ?? 0.0;
+        final double currentTotalQty =
+            (doc.data()['totalQuantity'] as num?)?.toDouble() ?? currentQty;
         final double currentQtyBase = RecipeEngine.convertToBaseUnit(
           currentQty,
           pantryUnit,
@@ -586,11 +593,13 @@ class FirestoreService {
           pantryUnit,
         );
         final bool nowEmpty = remainingBase <= 0;
-
-        if (nowEmpty) {
+        if (remainingBase <= 0) {
           await doc.reference.delete();
         } else {
-          await doc.reference.update(<String, dynamic>{'quantity': remaining});
+          await doc.reference.update(<String, dynamic>{
+            'quantity': remaining,
+            'totalQuantity': currentTotalQty,
+          });
         }
 
         bool addedToShoppingList = false;
@@ -617,5 +626,189 @@ class FirestoreService {
     }
 
     return results;
+  }
+
+  Stream<DocumentSnapshot<Map<String, dynamic>>> foodStream(
+    String userId,
+    String foodId,
+  ) {
+    return _userFoods(userId).doc(foodId).snapshots();
+  }
+
+  Stream<QuerySnapshot<Map<String, dynamic>>> consumptionLogsStream(
+    String userId,
+    String foodId,
+  ) {
+    return _userFoods(userId)
+        .doc(foodId)
+        .collection('consumption_logs')
+        .orderBy('timestamp', descending: true)
+        .snapshots();
+  }
+
+  Future<void> logConsumption(
+    String userId,
+    String foodId,
+    double amount,
+    String description,
+  ) async {
+    final DocumentReference<Map<String, dynamic>> foodRef = _userFoods(
+      userId,
+    ).doc(foodId);
+
+    await _db.runTransaction((Transaction transaction) async {
+      final DocumentSnapshot<Map<String, dynamic>> foodSnapshot =
+          await transaction.get(foodRef);
+
+      if (!foodSnapshot.exists) {
+        throw Exception('Food item not found');
+      }
+
+      final double currentQty =
+          (foodSnapshot.data()?['quantity'] as num?)?.toDouble() ?? 0.0;
+      final double currentTotalQty =
+          (foodSnapshot.data()?['totalQuantity'] as num?)?.toDouble() ??
+          currentQty;
+      final double newQty = currentQty - amount;
+
+      if (newQty < 0) {
+        throw Exception('Not enough stock');
+      }
+
+      if (newQty == 0) {
+        transaction.delete(foodRef);
+      } else {
+        // Update food item quantity
+        transaction.update(foodRef, <String, dynamic>{
+          'quantity': newQty,
+          'totalQuantity': currentTotalQty,
+        });
+
+        // Add consumption log
+        final DocumentReference<Map<String, dynamic>> logRef = foodRef
+            .collection('consumption_logs')
+            .doc();
+
+        transaction.set(logRef, <String, dynamic>{
+          'amount': amount,
+          'timestamp': FieldValue.serverTimestamp(),
+          'description': description,
+        });
+      }
+    });
+  }
+
+  Future<void> restock(
+    String userId,
+    String foodId,
+    double amount,
+    String description,
+  ) async {
+    final DocumentReference<Map<String, dynamic>> foodRef = _userFoods(
+      userId,
+    ).doc(foodId);
+
+    await _db.runTransaction((Transaction transaction) async {
+      final DocumentSnapshot<Map<String, dynamic>> foodSnapshot =
+          await transaction.get(foodRef);
+
+      if (!foodSnapshot.exists) {
+        throw Exception('Food item not found');
+      }
+
+      final double currentQty =
+          (foodSnapshot.data()?['quantity'] as num?)?.toDouble() ?? 0.0;
+      final double currentTotalQty =
+          (foodSnapshot.data()?['totalQuantity'] as num?)?.toDouble() ??
+          currentQty;
+      final double newQty = currentQty + amount;
+
+      // Update food item quantity and total quantity
+      transaction.update(foodRef, <String, dynamic>{
+        'quantity': newQty,
+        'totalQuantity': currentTotalQty + amount,
+      });
+
+      // Add consumption log (marked as restock)
+      final DocumentReference<Map<String, dynamic>> logRef = foodRef
+          .collection('consumption_logs')
+          .doc();
+
+      transaction.set(logRef, <String, dynamic>{
+        'amount': -amount, // Negative log amount to reverse it when undone
+        'timestamp': FieldValue.serverTimestamp(),
+        'description': description,
+        'isRestock': true,
+      });
+    });
+  }
+
+  Future<void> undoConsumption(
+    String userId,
+    String foodId,
+    String logId,
+  ) async {
+    final DocumentReference<Map<String, dynamic>> foodRef = _userFoods(
+      userId,
+    ).doc(foodId);
+    final DocumentReference<Map<String, dynamic>> logRef = foodRef
+        .collection('consumption_logs')
+        .doc(logId);
+
+    await _db.runTransaction((Transaction transaction) async {
+      final DocumentSnapshot<Map<String, dynamic>> foodSnapshot =
+          await transaction.get(foodRef);
+      final DocumentSnapshot<Map<String, dynamic>> logSnapshot =
+          await transaction.get(logRef);
+
+      if (!foodSnapshot.exists || !logSnapshot.exists) {
+        throw Exception('Food item or log not found');
+      }
+
+      final double currentQty =
+          (foodSnapshot.data()?['quantity'] as num?)?.toDouble() ?? 0.0;
+      final double currentTotalQty =
+          (foodSnapshot.data()?['totalQuantity'] as num?)?.toDouble() ??
+          currentQty;
+      final double logAmount =
+          (logSnapshot.data()?['amount'] as num?)?.toDouble() ?? 0.0;
+      final bool isRestock = logSnapshot.data()?['isRestock'] as bool? ?? false;
+
+      final double newQty = currentQty + logAmount;
+      final double newTotalQty = isRestock
+          ? currentTotalQty + logAmount
+          : currentTotalQty;
+
+      // Update food item quantity
+      transaction.update(foodRef, <String, dynamic>{
+        'quantity': newQty.clamp(0.0, double.infinity),
+        'totalQuantity': newTotalQty.clamp(0.0, double.infinity),
+      });
+
+      // Delete consumption log
+      transaction.delete(logRef);
+    });
+  }
+
+  Future<void> resetTotalQuantity(String userId, String foodId) async {
+    final DocumentReference<Map<String, dynamic>> foodRef = _userFoods(
+      userId,
+    ).doc(foodId);
+
+    await _db.runTransaction((Transaction transaction) async {
+      final DocumentSnapshot<Map<String, dynamic>> foodSnapshot =
+          await transaction.get(foodRef);
+
+      if (!foodSnapshot.exists) {
+        throw Exception('Food item not found');
+      }
+
+      final double currentQty =
+          (foodSnapshot.data()?['quantity'] as num?)?.toDouble() ?? 0.0;
+
+      transaction.update(foodRef, <String, dynamic>{
+        'totalQuantity': currentQty,
+      });
+    });
   }
 }

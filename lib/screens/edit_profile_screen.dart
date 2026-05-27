@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
 import '../services/camera_service.dart';
 import '../services/firestore_service.dart';
+import '../services/app_localizations.dart';
 import '../camera_screen.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -101,9 +102,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to pick image: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${context.tr('failedToPickImage')}: $e')),
+        );
       }
     }
   }
@@ -117,7 +118,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             children: <Widget>[
               ListTile(
                 leading: const Icon(Icons.camera_alt),
-                title: const Text('Take a photo'),
+                title: Text(context.tr('takePhoto')),
                 onTap: () {
                   Navigator.pop(context);
                   _pickImage(true);
@@ -125,7 +126,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library),
-                title: const Text('Choose from gallery'),
+                title: Text(context.tr('chooseFromGallery')),
                 onTap: () {
                   Navigator.pop(context);
                   _pickImage(false);
@@ -141,7 +142,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Future<void> _saveProfile() async {
     if (_nameController.text.trim().isEmpty) {
       setState(() {
-        _nameError = 'Display name is required';
+        _nameError = context.tr('displayNameRequired');
       });
       return;
     } else {
@@ -182,16 +183,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Profile updated successfully')),
+            SnackBar(content: Text(context.tr('profileUpdatedSuccessfully'))),
           );
           Navigator.pop(context, true); // Return true indicating update
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to update profile: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${context.tr('failedToUpdateProfile')}: $e')),
+        );
       }
     } finally {
       if (mounted) {
@@ -219,7 +220,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       context: outerContext,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Change Password'),
+          title: Text(context.tr('changePassword')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -228,22 +229,24 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   key: const ValueKey<String>('current_password_field'),
                   controller: currentPasswordController,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Current Password',
+                  decoration: InputDecoration(
+                    labelText: context.tr('currentPassword'),
                   ),
                 ),
                 TextField(
                   key: const ValueKey<String>('new_password_field'),
                   controller: newPasswordController,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: 'New Password'),
+                  decoration: InputDecoration(
+                    labelText: context.tr('newPassword'),
+                  ),
                 ),
                 TextField(
                   key: const ValueKey<String>('confirm_password_field'),
                   controller: confirmPasswordController,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Confirm New Password',
+                  decoration: InputDecoration(
+                    labelText: context.tr('confirmNewPassword'),
                   ),
                 ),
               ],
@@ -252,7 +255,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
+              child: Text(context.tr('cancel')),
             ),
             ElevatedButton(
               key: const ValueKey<String>('save_password_button'),
@@ -265,14 +268,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     newPassword.isEmpty ||
                     confirmPassword.isEmpty) {
                   ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    const SnackBar(content: Text('All fields are required')),
+                    SnackBar(content: Text(context.tr('allFieldsRequired'))),
                   );
                   return;
                 }
 
                 if (newPassword != confirmPassword) {
                   ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    const SnackBar(content: Text('New passwords do not match')),
+                    SnackBar(
+                      content: Text(context.tr('newPasswordsDoNotMatch')),
+                    ),
                   );
                   return;
                 }
@@ -290,15 +295,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   );
                   if (outerContext.mounted) {
                     ScaffoldMessenger.of(outerContext).showSnackBar(
-                      const SnackBar(
-                        content: Text('Password changed successfully'),
+                      SnackBar(
+                        content: Text(
+                          outerContext.tr('passwordChangedSuccessfully'),
+                        ),
                       ),
                     );
                   }
                 } catch (e) {
                   if (outerContext.mounted) {
                     ScaffoldMessenger.of(outerContext).showSnackBar(
-                      SnackBar(content: Text('Failed to change password: $e')),
+                      SnackBar(
+                        content: Text(
+                          '${outerContext.tr('failedToChangePassword')}: $e',
+                        ),
+                      ),
                     );
                   }
                 } finally {
@@ -309,7 +320,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   }
                 }
               },
-              child: const Text('Save'),
+              child: Text(context.tr('save')),
             ),
           ],
         );
@@ -402,7 +413,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit Profile')),
+      appBar: AppBar(title: Text(context.tr('editProfile'))),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
@@ -415,7 +426,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               TextField(
                 controller: _nameController,
                 decoration: InputDecoration(
-                  labelText: 'Username',
+                  labelText: context.tr('username'),
                   prefixIcon: const Icon(Icons.person_outline),
                   errorText: _nameError,
                 ),
@@ -424,7 +435,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               TextButton(
                 key: const ValueKey<String>('change_password_button'),
                 onPressed: _showChangePasswordDialog,
-                child: const Text('Change Password'),
+                child: Text(context.tr('changePassword')),
               ),
               const SizedBox(height: 20),
               SizedBox(
@@ -444,9 +455,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text(
-                          'Save',
-                          style: TextStyle(
+                      : Text(
+                          context.tr('save'),
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),

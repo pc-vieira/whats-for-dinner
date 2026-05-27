@@ -110,5 +110,149 @@ void main() {
       // 10 examples total
       expect(c.hasSufficientData, true);
     });
+
+    test('classify uses threshold to decide food vs noise', () {
+      final NaiveBayesClassifier c = NaiveBayesClassifier();
+      c.train('milk', true);
+      c.train('bread', true);
+      c.train('total', false);
+      c.train('cash', false);
+
+      expect(c.classify('milk'), isTrue);
+      expect(c.classify('total'), isFalse);
+      expect(c.classify('milk', threshold: 0.0), isTrue);
+      expect(c.classify('milk', threshold: 1.0), isFalse);
+    });
+
+    test('detects ALL_CAPS structural feature', () {
+      final NaiveBayesClassifier c = NaiveBayesClassifier();
+      // Train food on all-caps text
+      c.train('MILK', true);
+      c.train('BREAD', true);
+      c.train('CHICKEN', true);
+      c.train('total', false);
+      c.train('cash', false);
+
+      // ALL_CAPS text should be recognized (even if unseen word)
+      final double probAllCaps = c.foodProbability('SALE');
+      final double probNormal = c.foodProbability('sale');
+
+      expect(probAllCaps, greaterThan(probNormal));
+    });
+
+    test('collectCorrections extracts delta from seeded classifier', () {
+      final NaiveBayesClassifier seeded = NaiveBayesClassifier.seeded(
+        foodKeywords: <String>{'milk', 'bread'},
+        noiseVocabulary: <String>{'total'},
+        noiseLabels: <String>{},
+      );
+
+      // Create a user-trained version by adding corrections on top
+      final NaiveBayesClassifier trained = NaiveBayesClassifier.seeded(
+        foodKeywords: <String>{'milk', 'bread'},
+        noiseVocabulary: <String>{'total'},
+        noiseLabels: <String>{},
+      );
+      trained.train('cheese', true);
+      trained.train('eggs', true);
+      trained.train('cash', false);
+
+      final List<Map<String, dynamic>> corrections = trained.collectCorrections(
+        seeded,
+      );
+
+      // Should include a meta entry and feature deltas
+      expect(corrections, isNotEmpty);
+      expect(
+        corrections.any((Map<String, dynamic> c) => c['meta'] == true),
+        isTrue,
+      );
+    });
+
+    test('collectCorrections returns empty list when no deltas', () {
+      final NaiveBayesClassifier seeded = NaiveBayesClassifier.seeded(
+        foodKeywords: <String>{'milk'},
+        noiseVocabulary: <String>{'total'},
+        noiseLabels: <String>{},
+      );
+      final NaiveBayesClassifier trained = NaiveBayesClassifier.seeded(
+        foodKeywords: <String>{'milk'},
+        noiseVocabulary: <String>{'total'},
+        noiseLabels: <String>{},
+      );
+
+      final List<Map<String, dynamic>> corrections = trained.collectCorrections(
+        seeded,
+      );
+
+      expect(corrections, isEmpty);
+    });
+
+    test('applyCorrections replays deltas on seeded classifier', () {
+      final NaiveBayesClassifier seeded = NaiveBayesClassifier.seeded(
+        foodKeywords: <String>{'milk'},
+        noiseVocabulary: <String>{'total'},
+        noiseLabels: <String>{},
+      );
+
+      // Create corrections by training on a different instance
+      final NaiveBayesClassifier donor = NaiveBayesClassifier.seeded(
+        foodKeywords: <String>{'milk'},
+        noiseVocabulary: <String>{'total'},
+        noiseLabels: <String>{},
+      );
+      donor.train('cheese', true);
+      donor.train('cash', false);
+      final List<Map<String, dynamic>> corrections = donor.collectCorrections(
+        seeded,
+      );
+
+      // Apply corrections onto a fresh seeded classifier
+      final NaiveBayesClassifier restored = NaiveBayesClassifier.seeded(
+        foodKeywords: <String>{'milk'},
+        noiseVocabulary: <String>{'total'},
+        noiseLabels: <String>{},
+      );
+      restored.applyCorrections(corrections);
+
+      // Should behave like the donor
+      expect(restored.foodProbability('cheese'), greaterThan(0.5));
+      expect(restored.foodProbability('cash'), lessThan(0.5));
+    });
+
+    test('applyCorrections handles empty corrections list', () {
+      final NaiveBayesClassifier c = NaiveBayesClassifier.seeded(
+        foodKeywords: <String>{'milk'},
+        noiseVocabulary: <String>{'total'},
+        noiseLabels: <String>{},
+      );
+
+      // Should not crash
+      c.applyCorrections(<Map<String, dynamic>>[]);
+
+      expect(c.foodProbability('milk'), greaterThan(0.5));
+    });
+
+    test('collectCorrections caps noise deltas at 2 per feature', () {
+      final NaiveBayesClassifier seeded = NaiveBayesClassifier();
+      final NaiveBayesClassifier trained = NaiveBayesClassifier();
+
+      // Train noise on a word (produces features like its tokens and n-grams)
+      for (int i = 0; i < 10; i++) {
+        trained.train('zzz', false);
+      }
+
+      final List<Map<String, dynamic>> corrections = trained.collectCorrections(
+        seeded,
+      );
+
+      // Feature-level noise deltas should be ≤ 2 (clamped);
+      // meta entry has its own cap at 20, skip it
+      for (final Map<String, dynamic> c in corrections) {
+        if (c['meta'] != true && c['nd'] != null && c['nd'] is int) {
+          expect(c['nd'] as int, lessThanOrEqualTo(2));
+        }
+      }
+    });
   });
 }

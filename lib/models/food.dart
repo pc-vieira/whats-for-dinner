@@ -10,9 +10,12 @@ class Food {
     DateTime? createdAt,
     this.expirationDate,
     this.quantity,
+    this.totalQuantity,
     this.unit,
     this.minThreshold,
     this.category,
+    this.servingSize,
+    this.dinnerPrep,
   }) : createdAt = createdAt ?? DateTime.now();
 
   factory Food.fromMap(String docId, Map<String, dynamic> map) {
@@ -45,9 +48,14 @@ class Food {
       createdAt: createdAt,
       expirationDate: expirationDate,
       quantity: (map['quantity'] as num?)?.toDouble(),
+      totalQuantity:
+          (map['totalQuantity'] as num?)?.toDouble() ??
+          (map['quantity'] as num?)?.toDouble(),
       unit: map['unit'] as String?,
       minThreshold: (map['minThreshold'] as num?)?.toDouble(),
       category: map['category'] as String?,
+      servingSize: (map['servingSize'] as num?)?.toDouble(),
+      dinnerPrep: (map['dinnerPrep'] as num?)?.toDouble(),
     );
   }
   final String? id;
@@ -58,9 +66,12 @@ class Food {
   final DateTime createdAt;
   final DateTime? expirationDate;
   final double? quantity;
+  final double? totalQuantity;
   final String? unit;
   final double? minThreshold;
   final String? category;
+  final double? servingSize;
+  final double? dinnerPrep;
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
@@ -71,9 +82,12 @@ class Food {
       'createdAt': createdAt.toIso8601String(),
       'expirationDate': expirationDate?.toIso8601String(),
       'quantity': quantity,
+      'totalQuantity': totalQuantity ?? quantity,
       'unit': unit,
       'minThreshold': minThreshold,
       'category': category,
+      'servingSize': servingSize,
+      'dinnerPrep': dinnerPrep,
     };
   }
 
@@ -86,9 +100,12 @@ class Food {
     DateTime? createdAt,
     DateTime? expirationDate,
     double? quantity,
+    double? totalQuantity,
     String? unit,
     double? minThreshold,
     String? category,
+    double? servingSize,
+    double? dinnerPrep,
   }) {
     return Food(
       id: id ?? this.id,
@@ -99,9 +116,12 @@ class Food {
       createdAt: createdAt ?? this.createdAt,
       expirationDate: expirationDate ?? this.expirationDate,
       quantity: quantity ?? this.quantity,
+      totalQuantity: totalQuantity ?? this.totalQuantity,
       unit: unit ?? this.unit,
       minThreshold: minThreshold ?? this.minThreshold,
       category: category ?? this.category,
+      servingSize: servingSize ?? this.servingSize,
+      dinnerPrep: dinnerPrep ?? this.dinnerPrep,
     );
   }
 }

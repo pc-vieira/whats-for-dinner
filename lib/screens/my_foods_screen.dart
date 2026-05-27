@@ -5,6 +5,7 @@ import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 import 'add_food_screen.dart';
 import '../services/app_localizations.dart';
+import '../utils/localized_content.dart';
 
 import 'food_detail_screen.dart';
 
@@ -216,11 +217,22 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
                               status = '--';
                             }
 
-                            return FoodPill(
-                              food: f,
-                              color: color,
-                              icon: icon,
-                              status: status,
+                            return Dismissible(
+                              key: ValueKey<String>('food_${f.id ?? f.name}'),
+                              direction: DismissDirection.endToStart,
+                              background: const SizedBox.shrink(),
+                              secondaryBackground:
+                                  const _SwipeDeleteBackground(),
+                              confirmDismiss: (DismissDirection direction) =>
+                                  _deleteFood(userId, f),
+                              child: FoodPill(
+                                food: f,
+                                color: color,
+                                icon: icon,
+                                status: status,
+                                firestoreService: _firestoreService,
+                                authService: _authService,
+                              ),
                             );
                           },
                         ),
@@ -263,6 +275,61 @@ class _MyFoodsScreenState extends State<MyFoodsScreen> {
       ).showSnackBar(SnackBar(content: Text(context.tr('foodSaved'))));
     }
   }
+
+  Future<bool> _deleteFood(String userId, Food food) async {
+    final String? foodId = food.id;
+    if (foodId == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.tr('foodIdMissing'))));
+      }
+      return false;
+    }
+
+    try {
+      await _firestoreService.deleteFood(userId, foodId);
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.tr('foodDeleted'))));
+      }
+      return true;
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${context.tr('error')}: $error')),
+        );
+      }
+      return false;
+    }
+  }
+}
+
+class _SwipeDeleteBackground extends StatelessWidget {
+  const _SwipeDeleteBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      decoration: BoxDecoration(
+        color: Colors.redAccent,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      alignment: Alignment.centerRight,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0.85, end: 1),
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOutBack,
+        builder: (BuildContext context, double scale, Widget? child) {
+          return Transform.scale(scale: scale, child: child);
+        },
+        child: const Icon(Icons.delete_outline, color: Colors.white, size: 30),
+      ),
+    );
+  }
 }
 
 class FoodPill extends StatelessWidget {
@@ -272,11 +339,15 @@ class FoodPill extends StatelessWidget {
     required this.color,
     required this.icon,
     required this.status,
+    this.firestoreService,
+    this.authService,
   });
   final Food food;
   final Color color;
   final IconData icon;
   final String status;
+  final FirestoreService? firestoreService;
+  final AuthService? authService;
 
   @override
   Widget build(BuildContext context) {
@@ -287,7 +358,11 @@ class FoodPill extends StatelessWidget {
         Navigator.push<void>(
           context,
           MaterialPageRoute<void>(
-            builder: (BuildContext context) => FoodDetailScreen(food: food),
+            builder: (BuildContext context) => FoodDetailScreen(
+              food: food,
+              firestoreService: firestoreService,
+              authService: authService,
+            ),
           ),
         );
       },
@@ -315,7 +390,7 @@ class FoodPill extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    food.name,
+                    LocalizedContent.rawName(context, food.name),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,

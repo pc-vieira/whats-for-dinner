@@ -97,6 +97,45 @@ void main() {
     expect(find.text('Auto-Refill: ON'), findsOneWidget);
   });
 
+  testWidgets('ShoppingListScreen leaves bottom space for navigation chrome', (
+    WidgetTester tester,
+  ) async {
+    final MockQuerySnapshot mockSnapshot = MockQuerySnapshot();
+    final MockQueryDocumentSnapshot mockDoc = MockQueryDocumentSnapshot();
+
+    when(() => mockDoc.data()).thenReturn(<String, dynamic>{
+      'name': 'Milk',
+      'category': 'Dairy',
+      'quantity': 1.0,
+      'unit': 'L',
+    });
+    when(() => mockDoc.id).thenReturn('doc-id');
+    when(
+      () => mockSnapshot.docs,
+    ).thenReturn(<MockQueryDocumentSnapshot>[mockDoc]);
+
+    when(() => mockFirestoreService.shoppingListStream(any())).thenAnswer(
+      (Invocation _) =>
+          Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(useMaterial3: false),
+        home: ShoppingListScreen(
+          firestoreService: mockFirestoreService,
+          authService: mockAuthService,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final ListView listView = tester.widget<ListView>(find.byType(ListView));
+    final EdgeInsets padding = listView.padding! as EdgeInsets;
+
+    expect(padding.bottom, greaterThanOrEqualTo(120));
+  });
+
   testWidgets('Manual add dialog works', (WidgetTester tester) async {
     when(() => mockFirestoreService.shoppingListStream(any())).thenAnswer(
       (Invocation _) =>
@@ -114,8 +153,10 @@ void main() {
     );
     await tester.pump();
 
-    // Click FAB
-    await tester.tap(find.byType(FloatingActionButton));
+    // Click Add Item button (now in AppBar)
+    await tester.tap(
+      find.byKey(const ValueKey<String>('add_shopping_item_button')),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Add Item'), findsOneWidget);

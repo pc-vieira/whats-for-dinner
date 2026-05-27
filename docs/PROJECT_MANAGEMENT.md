@@ -185,7 +185,7 @@ We achieved a significant milestone by reaching **60% code coverage**. Our testi
 ## Sprint 3
 
 **Dates:** 13/05/2026 to 26/05/2026
-**Release Target:** [v3](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v3)
+**Release Target:** [v3](https://github.com/LEIC-ES-2025-26-2LEIC09/2LEIC09T1/releases/tag/v3
 
 ### Sprint Planning & Progress
 * **Beginning of Sprint:** *(board screenshot to be added)*
@@ -256,7 +256,7 @@ We achieved a code coverage of **68.76%** this sprint, a solid improvement over 
 
 - **Bug Fixes – Recipe Suggestions & Unit Conversions:** "Act as a Flutter developer and debugging expert. The recipe suggestion engine has three bugs: 1. Recipes with zero pantry matches are not shown at all. 2. An empty pantry prevents any recipes from being suggested. 3. kg/g and L/ml are not treated as equivalent units when checking pantry availability. Please fix all three issues in the `FirestoreService.getSuggestedRecipes` method and the `startCooking` deduction logic, and add regression tests for each fix."
 
-- **Quantity Monitor:** "Act as a Flutter developer. I want to implement the 'Quantity Monitor' feature. 1. On the Food Detail screen, allow the user to log the exact amount consumed (e.g., '250g of Rice'). 2. Instantly deduct the logged amount from the current stock in Firestore. 3. If the remaining quantity drops below the item's minimum threshold, trigger a low-stock notification and automatically add the item to the Shopping List. 4. Write unit tests for the deduction logic and a widget test for the consumption input form."
+- **Quantity Monitor Feature:** "Act as a Flutter developer. I want to implement the 'Quantity Monitor' feature for the pantry. Add portion deduction with `logConsumption` transactions tracking `quantity` and `totalQuantity`, a restock dialog, customizable `servingSize` and `dinnerPrep` per food item, a reset total button, and undo logic for both consumption and restock logs. Fix UI bugs (overlapping cards, text overflow) and localization gaps in Portuguese and Ukrainian, abbreviating long unit names and normalizing to lowercase. Merge updates from main resolving conflicts in translations and firestore_service. Add 31 unit and integration tests using `FakeFirebaseFirestore` covering all transaction types, streams, and error paths."
 
 ## Final Release
 

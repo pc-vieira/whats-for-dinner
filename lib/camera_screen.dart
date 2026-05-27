@@ -16,7 +16,6 @@ class CameraScreen extends StatefulWidget {
 class _CameraScreenState extends State<CameraScreen> {
   late CameraController _controller;
   Future<void>? _initializeControllerFuture;
-  bool _isRecording = false;
 
   @override
   void initState() {
@@ -34,7 +33,9 @@ class _CameraScreenState extends State<CameraScreen> {
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (widget.cameras.isNotEmpty) {
+      _controller.dispose();
+    }
     super.dispose();
   }
 
@@ -66,37 +67,6 @@ class _CameraScreenState extends State<CameraScreen> {
     }
   }
 
-  Future<void> _toggleVideoRecording() async {
-    if (_initializeControllerFuture == null) return;
-    try {
-      if (_isRecording) {
-        final XFile file = await _controller.stopVideoRecording();
-        setState(() {
-          _isRecording = false;
-        });
-        if (!mounted) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Video saved to ${file.path}')));
-      } else {
-        await _controller.startVideoRecording();
-        setState(() {
-          _isRecording = true;
-        });
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Started recording video...')),
-        );
-      }
-    } catch (e) {
-      debugPrint(e.toString());
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error with video recording: $e')));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     if (widget.cameras.isEmpty) {
@@ -116,19 +86,6 @@ class _CameraScreenState extends State<CameraScreen> {
             return Stack(
               children: <Widget>[
                 Positioned.fill(child: CameraPreview(_controller)),
-                if (_isRecording)
-                  Positioned(
-                    top: 20,
-                    right: 20,
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
-                        shape: BoxShape.circle,
-                      ),
-                      width: 20,
-                      height: 20,
-                    ),
-                  ),
               ],
             );
           } else {
@@ -138,26 +95,11 @@ class _CameraScreenState extends State<CameraScreen> {
         },
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      floatingActionButton: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: <Widget>[
-          FloatingActionButton(
-            heroTag: 'btn_photo',
-            onPressed: _isRecording ? null : _takePicture,
-            tooltip: context.tr('takePhoto'),
-            backgroundColor: _isRecording ? Colors.grey : null,
-            child: const Icon(Icons.camera_alt),
-          ),
-          FloatingActionButton(
-            heroTag: 'btn_video',
-            onPressed: _toggleVideoRecording,
-            tooltip: _isRecording
-                ? context.tr('stopRecording')
-                : context.tr('startRecording'),
-            backgroundColor: _isRecording ? Colors.red : null,
-            child: Icon(_isRecording ? Icons.stop : Icons.videocam),
-          ),
-        ],
+      floatingActionButton: FloatingActionButton(
+        heroTag: 'btn_photo',
+        onPressed: _takePicture,
+        tooltip: context.tr('takePhoto'),
+        child: const Icon(Icons.camera_alt),
       ),
     );
   }
