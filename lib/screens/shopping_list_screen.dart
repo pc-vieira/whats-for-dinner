@@ -19,6 +19,8 @@ class ShoppingListScreen extends StatefulWidget {
 }
 
 class _ShoppingListScreenState extends State<ShoppingListScreen> {
+  static const double _bottomNavigationClearance = 120;
+
   late final FirestoreService _firestoreService;
   late final AuthService _authService;
 
@@ -65,6 +67,12 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                 ],
               );
             },
+          ),
+          IconButton(
+            key: const ValueKey<String>('add_shopping_item_button'),
+            icon: const Icon(Icons.add),
+            tooltip: context.tr('addItem'),
+            onPressed: () => _showAddItemDialog(context, userId),
           ),
           IconButton(
             icon: const Icon(Icons.delete_sweep_outlined),
@@ -132,7 +140,13 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
               final List<String> categories = grouped.keys.toList()..sort();
 
               return ListView.builder(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  16,
+                  16,
+                  MediaQuery.paddingOf(context).bottom +
+                      _bottomNavigationClearance,
+                ),
                 itemCount: categories.length,
                 itemBuilder: (BuildContext context, int index) {
                   final String category = categories[index];
@@ -163,10 +177,6 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
                 },
               );
             },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showAddItemDialog(context, userId),
-        child: const Icon(Icons.add),
       ),
     );
   }
@@ -290,79 +300,126 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
       text: '1',
     );
     String category = 'Other';
+    String unit = 'items';
+
+    const List<String> units = <String>[
+      'items',
+      'g',
+      'kg',
+      'ml',
+      'L',
+      'cups',
+      'tbsp',
+      'tsp',
+      'oz',
+      'lb',
+      'slices',
+      'pieces',
+      'cans',
+      'packs',
+    ];
 
     showDialog(
       context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(context.tr('addItem')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            TextField(
-              controller: nameController,
-              decoration: InputDecoration(labelText: context.tr('itemName')),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: TextField(
-                    controller: qtyController,
-                    decoration: InputDecoration(labelText: context.tr('qty')),
-                    keyboardType: TextInputType.number,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    isExpanded: true,
-                    initialValue: category,
-                    items:
-                        <String>[
-                              'Dairy',
-                              'Grains',
-                              'Vegetables',
-                              'Meat',
-                              'Fruits',
-                              'Other',
-                            ]
-                            .map(
-                              (String c) => DropdownMenuItem<String>(
-                                value: c,
-                                child: Text(context.tr(c)),
-                              ),
-                            )
-                            .toList(),
-                    onChanged: (String? val) => category = val ?? 'Other',
-                    decoration: InputDecoration(
-                      labelText: context.tr('category'),
+      builder: (BuildContext ctx) => StatefulBuilder(
+        builder: (BuildContext ctx, StateSetter setDialogState) => AlertDialog(
+          title: Text(context.tr('addItem')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              TextField(
+                controller: nameController,
+                autofocus: true,
+                decoration: InputDecoration(labelText: context.tr('itemName')),
+              ),
+              const SizedBox(height: 12),
+              // Quantity + Unit row
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    flex: 2,
+                    child: TextField(
+                      controller: qtyController,
+                      decoration: InputDecoration(labelText: context.tr('qty')),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 3,
+                    child: DropdownButtonFormField<String>(
+                      key: ValueKey<String>(unit),
+                      isExpanded: true,
+                      initialValue: unit,
+                      items: units
+                          .map(
+                            (String u) => DropdownMenuItem<String>(
+                              value: u,
+                              child: Text(context.tr(u)),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (String? val) =>
+                          setDialogState(() => unit = val ?? 'items'),
+                      decoration: InputDecoration(
+                        labelText: context.tr('unit'),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // Category row
+              DropdownButtonFormField<String>(
+                key: ValueKey<String>(category),
+                isExpanded: true,
+                initialValue: category,
+                items:
+                    <String>[
+                          'Dairy',
+                          'Grains',
+                          'Vegetables',
+                          'Meat',
+                          'Fruits',
+                          'Other',
+                        ]
+                        .map(
+                          (String c) => DropdownMenuItem<String>(
+                            value: c,
+                            child: Text(context.tr(c)),
+                          ),
+                        )
+                        .toList(),
+                onChanged: (String? val) =>
+                    setDialogState(() => category = val ?? 'Other'),
+                decoration: InputDecoration(labelText: context.tr('category')),
+              ),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(context.tr('cancel')),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                if (nameController.text.isNotEmpty) {
+                  _firestoreService.addToShoppingList(userId, <String, dynamic>{
+                    'name': nameController.text.trim(),
+                    'quantity': double.tryParse(qtyController.text) ?? 1.0,
+                    'unit': unit,
+                    'category': category,
+                    'addedAt': FieldValue.serverTimestamp(),
+                  });
+                  Navigator.pop(ctx);
+                }
+              },
+              child: Text(context.tr('add')),
             ),
           ],
         ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(context.tr('cancel')),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (nameController.text.isNotEmpty) {
-                _firestoreService.addToShoppingList(userId, <String, dynamic>{
-                  'name': nameController.text.trim(),
-                  'quantity': double.tryParse(qtyController.text) ?? 1.0,
-                  'category': category,
-                  'addedAt': FieldValue.serverTimestamp(),
-                });
-                Navigator.pop(ctx);
-              }
-            },
-            child: Text(context.tr('add')),
-          ),
-        ],
       ),
     );
   }

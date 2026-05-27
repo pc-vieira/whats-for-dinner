@@ -71,8 +71,10 @@ void main() {
     expect(find.text('Milk'), findsOneWidget);
     expect(find.text('Low Stock'), findsOneWidget);
 
-    // 4. Manual Add
-    await tester.tap(find.byType(FloatingActionButton));
+    // 4. Manual Add (button now in AppBar)
+    await tester.tap(
+      find.byKey(const ValueKey<String>('add_shopping_item_button')),
+    );
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField).first, 'Eggs');
