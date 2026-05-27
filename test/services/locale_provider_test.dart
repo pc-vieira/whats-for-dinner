@@ -16,16 +16,12 @@ void main() {
           WidgetsBinding.instance.platformDispatcher.locale.languageCode;
       expect(
         provider.locale.languageCode,
-        LocaleProvider.supportedCodes.contains(deviceCode)
-            ? deviceCode
-            : 'en',
+        LocaleProvider.supportedCodes.contains(deviceCode) ? deviceCode : 'en',
       );
     });
 
     test('loads saved locale from preferences', () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        'locale': 'pt',
-      });
+      SharedPreferences.setMockInitialValues(<String, Object>{'locale': 'pt'});
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final LocaleProvider provider = LocaleProvider(prefs);
 
@@ -33,9 +29,7 @@ void main() {
     });
 
     test('falls back to en for unsupported saved locale', () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        'locale': 'fr',
-      });
+      SharedPreferences.setMockInitialValues(<String, Object>{'locale': 'fr'});
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final LocaleProvider provider = LocaleProvider(prefs);
 
@@ -49,9 +43,7 @@ void main() {
           WidgetsBinding.instance.platformDispatcher.locale.languageCode;
       expect(
         provider.locale.languageCode,
-        LocaleProvider.supportedCodes.contains(deviceCode)
-            ? deviceCode
-            : 'en',
+        LocaleProvider.supportedCodes.contains(deviceCode) ? deviceCode : 'en',
       );
     });
 

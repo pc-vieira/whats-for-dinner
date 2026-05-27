@@ -5,9 +5,7 @@ import 'package:whats_for_dinner/widgets/scanned_item_card.dart';
 
 Widget wrapScannedItemCard(ScannedItemCard card) {
   return MaterialApp(
-    home: Scaffold(
-      body: SingleChildScrollView(child: card),
-    ),
+    home: Scaffold(body: SingleChildScrollView(child: card)),
   );
 }
 

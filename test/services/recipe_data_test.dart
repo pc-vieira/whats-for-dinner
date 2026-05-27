@@ -54,8 +54,10 @@ void main() {
 
     test('recipes contain variety of categories', () {
       final List<Map<String, dynamic>> recipes = RecipeData.getRecipes();
-      expect(recipes.any((Map<String, dynamic> r) => r['category'] == 'Beef'),
-          isTrue);
+      expect(
+        recipes.any((Map<String, dynamic> r) => r['category'] == 'Beef'),
+        isTrue,
+      );
     });
   });
 }

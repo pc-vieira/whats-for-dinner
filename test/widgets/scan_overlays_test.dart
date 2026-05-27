@@ -11,15 +11,15 @@ void main() {
       expect(painter.shouldRepaint(other), false);
     });
 
-    testWidgets('paints viewfinder overlay on canvas', (WidgetTester tester) async {
+    testWidgets('paints viewfinder overlay on canvas', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: SizedBox(
             width: 400,
             height: 400,
-            child: CustomPaint(
-              painter: const ViewfinderPainter(),
-            ),
+            child: CustomPaint(painter: const ViewfinderPainter()),
           ),
         ),
       );
@@ -78,9 +78,7 @@ void main() {
           home: SizedBox(
             width: 400,
             height: 500,
-            child: CustomPaint(
-              painter: const ReceiptViewfinderPainter(),
-            ),
+            child: CustomPaint(painter: const ReceiptViewfinderPainter()),
           ),
         ),
       );

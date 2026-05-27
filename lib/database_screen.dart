@@ -7,11 +7,7 @@ import 'screens/recipe_detail_screen.dart';
 import 'services/app_localizations.dart';
 
 class DatabaseScreen extends StatelessWidget {
-  const DatabaseScreen({
-    super.key,
-    this.firestoreService,
-    this.authService,
-  });
+  const DatabaseScreen({super.key, this.firestoreService, this.authService});
 
   final FirestoreService? firestoreService;
   final AuthServiceInterface? authService;
@@ -112,13 +108,14 @@ class DatabaseScreen extends StatelessWidget {
                       recipe['id'] = doc.id;
                       final dynamic category = recipe['category'] != null
                           ? recipe['category'] is Map
-                              ? recipe['category']['name'] ?? recipe['category']
-                              : recipe['category']
+                                ? recipe['category']['name'] ??
+                                      recipe['category']
+                                : recipe['category']
                           : context.tr('uncategorized');
                       final dynamic author = recipe['author'] != null
                           ? recipe['author'] is Map
-                              ? recipe['author']['name'] ?? recipe['author']
-                              : recipe['author']
+                                ? recipe['author']['name'] ?? recipe['author']
+                                : recipe['author']
                           : context.tr('unknownUser');
                       final String prepTime = recipe['prepTime'] != null
                           ? '${recipe['prepTime']} mins'

@@ -20,7 +20,8 @@ class FakeCameraPlatform extends CameraPlatform {
   final bool shouldFailStopVideoRecording;
 
   @override
-  Future<List<CameraDescription>> availableCameras() async => <CameraDescription>[
+  Future<List<CameraDescription>> availableCameras() async =>
+      <CameraDescription>[
         CameraDescription(
           name: 'back',
           lensDirection: CameraLensDirection.back,
@@ -33,8 +34,7 @@ class FakeCameraPlatform extends CameraPlatform {
     CameraDescription cameraDescription,
     ResolutionPreset? resolutionPreset, {
     bool enableAudio = false,
-  }) async =>
-      0;
+  }) async => 0;
 
   @override
   Stream<CameraInitializedEvent> onCameraInitialized(int cameraId) async* {
@@ -58,7 +58,10 @@ class FakeCameraPlatform extends CameraPlatform {
   }
 
   @override
-  Future<void> startVideoRecording(int cameraId, {Duration? maxVideoDuration}) async {
+  Future<void> startVideoRecording(
+    int cameraId, {
+    Duration? maxVideoDuration,
+  }) async {
     if (shouldFailStartVideoRecording) {
       throw CameraException('FAIL', 'Simulated error');
     }
@@ -76,7 +79,10 @@ class FakeCameraPlatform extends CameraPlatform {
   Future<void> dispose(int cameraId) async {}
 
   @override
-  Future<void> initializeCamera(int cameraId, {ImageFormatGroup imageFormatGroup = ImageFormatGroup.unknown}) async {}
+  Future<void> initializeCamera(
+    int cameraId, {
+    ImageFormatGroup imageFormatGroup = ImageFormatGroup.unknown,
+  }) async {}
 
   @override
   Stream<CameraErrorEvent> onCameraError(int cameraId) async* {
@@ -122,7 +128,9 @@ class FakeCameraPlatform extends CameraPlatform {
   Future<void> prepareForVideoRecording() async {}
 
   @override
-  Future<void> setDescriptionWhileRecording(CameraDescription description) async {}
+  Future<void> setDescriptionWhileRecording(
+    CameraDescription description,
+  ) async {}
 
   @override
   Stream<DeviceOrientationChangedEvent> onDeviceOrientationChanged() =>
@@ -224,9 +232,7 @@ void main() {
       expect(find.textContaining('Error taking picture'), findsOneWidget);
     });
 
-    testWidgets('start and stop video recording', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('start and stop video recording', (WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(useMaterial3: false),

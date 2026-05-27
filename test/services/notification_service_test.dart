@@ -8,9 +8,7 @@ class MockCallback extends Mock {
 }
 
 Widget buildTestApp() {
-  return const MaterialApp(
-    home: SizedBox(),
-  );
+  return const MaterialApp(home: SizedBox());
 }
 
 extension on WidgetTester {

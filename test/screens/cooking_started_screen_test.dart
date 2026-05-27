@@ -109,7 +109,9 @@ void main() {
     testWidgets('hides deducted section when list is empty', (
       WidgetTester tester,
     ) async {
-      await tester.pumpWidget(createWidget(deductionResults: <Map<String, dynamic>>[]));
+      await tester.pumpWidget(
+        createWidget(deductionResults: <Map<String, dynamic>>[]),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text('Deducted from Pantry'), findsNothing);
@@ -119,16 +121,8 @@ void main() {
       WidgetTester tester,
     ) async {
       final List<Map<String, dynamic>> missing = <Map<String, dynamic>>[
-        <String, dynamic>{
-          'name': 'Eggs',
-          'quantity': 3,
-          'unit': 'pcs',
-        },
-        <String, dynamic>{
-          'name': 'Butter',
-          'quantity': 100,
-          'unit': 'g',
-        },
+        <String, dynamic>{'name': 'Eggs', 'quantity': 3, 'unit': 'pcs'},
+        <String, dynamic>{'name': 'Butter', 'quantity': 100, 'unit': 'g'},
       ];
 
       await tester.pumpWidget(createWidget(missingIngredients: missing));
@@ -152,76 +146,79 @@ void main() {
       expect(find.text('Missing'), findsNothing);
     });
 
-    testWidgets('shows auto-refill banner when items have addedToShoppingList', (
-      WidgetTester tester,
-    ) async {
-      final List<Map<String, dynamic>> deductions = <Map<String, dynamic>>[
-        <String, dynamic>{
-          'name': 'Milk',
-          'deductedQty': 1,
-          'unit': 'L',
-          'nowEmpty': true,
-          'addedToShoppingList': true,
-        },
-      ];
+    testWidgets(
+      'shows auto-refill banner when items have addedToShoppingList',
+      (WidgetTester tester) async {
+        final List<Map<String, dynamic>> deductions = <Map<String, dynamic>>[
+          <String, dynamic>{
+            'name': 'Milk',
+            'deductedQty': 1,
+            'unit': 'L',
+            'nowEmpty': true,
+            'addedToShoppingList': true,
+          },
+        ];
 
-      await tester.pumpWidget(createWidget(deductionResults: deductions));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createWidget(deductionResults: deductions));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Added to Shopping List'), findsOneWidget);
-      expect(
-        find.textContaining('was added to your shopping list'),
-        findsOneWidget,
-      );
-    });
+        expect(find.text('Added to Shopping List'), findsOneWidget);
+        expect(
+          find.textContaining('was added to your shopping list'),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('hides auto-refill banner when no items have addedToShoppingList', (
-      WidgetTester tester,
-    ) async {
-      final List<Map<String, dynamic>> deductions = <Map<String, dynamic>>[
-        <String, dynamic>{
-          'name': 'Milk',
-          'deductedQty': 1,
-          'unit': 'L',
-          'nowEmpty': true,
-          'addedToShoppingList': false,
-        },
-      ];
+    testWidgets(
+      'hides auto-refill banner when no items have addedToShoppingList',
+      (WidgetTester tester) async {
+        final List<Map<String, dynamic>> deductions = <Map<String, dynamic>>[
+          <String, dynamic>{
+            'name': 'Milk',
+            'deductedQty': 1,
+            'unit': 'L',
+            'nowEmpty': true,
+            'addedToShoppingList': false,
+          },
+        ];
 
-      await tester.pumpWidget(createWidget(deductionResults: deductions));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createWidget(deductionResults: deductions));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Added to Shopping List'), findsNothing);
-    });
+        expect(find.text('Added to Shopping List'), findsNothing);
+      },
+    );
 
-    testWidgets('shows cooking instructions in expansion tile when instructions provided', (
-      WidgetTester tester,
-    ) async {
-      final List<String> instructions = <String>[
-        'Preheat the oven to 180°C',
-        'Mix flour and sugar in a bowl',
-        'Bake for 30 minutes',
-      ];
+    testWidgets(
+      'shows cooking instructions in expansion tile when instructions provided',
+      (WidgetTester tester) async {
+        final List<String> instructions = <String>[
+          'Preheat the oven to 180°C',
+          'Mix flour and sugar in a bowl',
+          'Bake for 30 minutes',
+        ];
 
-      await tester.pumpWidget(createWidget(instructions: instructions));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createWidget(instructions: instructions));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Cooking Instructions'), findsOneWidget);
-      expect(
-        find.text('No instructions available for this recipe.'),
-        findsNothing,
-      );
+        expect(find.text('Cooking Instructions'), findsOneWidget);
+        expect(
+          find.text('No instructions available for this recipe.'),
+          findsNothing,
+        );
 
-      await tester.tap(find.text('Cooking Instructions'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Cooking Instructions'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('1'), findsOneWidget);
-      expect(find.text('Preheat the oven to 180°C'), findsOneWidget);
-      expect(find.text('2'), findsOneWidget);
-      expect(find.text('Mix flour and sugar in a bowl'), findsOneWidget);
-      expect(find.text('3'), findsOneWidget);
-      expect(find.text('Bake for 30 minutes'), findsOneWidget);
-    });
+        expect(find.text('1'), findsOneWidget);
+        expect(find.text('Preheat the oven to 180°C'), findsOneWidget);
+        expect(find.text('2'), findsOneWidget);
+        expect(find.text('Mix flour and sugar in a bowl'), findsOneWidget);
+        expect(find.text('3'), findsOneWidget);
+        expect(find.text('Bake for 30 minutes'), findsOneWidget);
+      },
+    );
 
     testWidgets('shows "no instructions available" when instructions is null', (
       WidgetTester tester,
@@ -236,24 +233,21 @@ void main() {
       expect(find.text('Cooking Instructions'), findsNothing);
     });
 
-    testWidgets('shows "no instructions available" when instructions is empty', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(
-        createWidget(instructions: <String>[]),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'shows "no instructions available" when instructions is empty',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(createWidget(instructions: <String>[]));
+        await tester.pumpAndSettle();
 
-      expect(
-        find.text('No instructions available for this recipe.'),
-        findsOneWidget,
-      );
-      expect(find.text('Cooking Instructions'), findsNothing);
-    });
+        expect(
+          find.text('No instructions available for this recipe.'),
+          findsOneWidget,
+        );
+        expect(find.text('Cooking Instructions'), findsNothing);
+      },
+    );
 
-    testWidgets('Done button pops the screen', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('Done button pops the screen', (WidgetTester tester) async {
       await tester.pumpWidget(createWidget());
       await tester.pumpAndSettle();
 

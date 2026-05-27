@@ -67,31 +67,36 @@ void main() {
   }
 
   group('DatabaseScreen', () {
-    testWidgets('shows no safe recipes when collection is empty and user is null', (
-      WidgetTester tester,
-    ) async {
-      when(() => mockAuthService.currentUser).thenReturn(null);
+    testWidgets(
+      'shows no safe recipes when collection is empty and user is null',
+      (WidgetTester tester) async {
+        when(() => mockAuthService.currentUser).thenReturn(null);
 
-      await tester.pumpWidget(buildScreen());
-      await tester.pump();
-      await tester.pump();
+        await tester.pumpWidget(buildScreen());
+        await tester.pump();
+        await tester.pump();
 
-      expect(find.text('No safe recipes found for your allergies.'), findsOneWidget);
-    });
+        expect(
+          find.text('No safe recipes found for your allergies.'),
+          findsOneWidget,
+        );
+      },
+    );
 
-    testWidgets('shows recipe title when user is not logged in and recipes exist', (
-      WidgetTester tester,
-    ) async {
-      when(() => mockAuthService.currentUser).thenReturn(null);
+    testWidgets(
+      'shows recipe title when user is not logged in and recipes exist',
+      (WidgetTester tester) async {
+        when(() => mockAuthService.currentUser).thenReturn(null);
 
-      await firestoreService.addRecipe(sampleRecipe(title: 'Chicken Curry'));
+        await firestoreService.addRecipe(sampleRecipe(title: 'Chicken Curry'));
 
-      await tester.pumpWidget(buildScreen());
-      await tester.pump();
-      await tester.pump();
+        await tester.pumpWidget(buildScreen());
+        await tester.pump();
+        await tester.pump();
 
-      expect(find.text('Chicken Curry'), findsOneWidget);
-    });
+        expect(find.text('Chicken Curry'), findsOneWidget);
+      },
+    );
 
     testWidgets('shows all recipes when user has no allergies', (
       WidgetTester tester,
@@ -119,17 +124,23 @@ void main() {
       when(() => mockAuthService.currentUser).thenReturn(mockUser);
 
       await fakeFirestore.collection('users').doc('test-user').set(
-        <String, dynamic>{'allergies': <String>['Peanuts']},
+        <String, dynamic>{
+          'allergies': <String>['Peanuts'],
+        },
       );
 
-      await firestoreService.addRecipe(sampleRecipe(
-        title: 'Chicken Rice',
-        ingredients: <String>['Chicken', 'Rice'],
-      ));
-      await firestoreService.addRecipe(sampleRecipe(
-        title: 'Peanut Toast',
-        ingredients: <String>['Peanut Butter', 'Bread'],
-      ));
+      await firestoreService.addRecipe(
+        sampleRecipe(
+          title: 'Chicken Rice',
+          ingredients: <String>['Chicken', 'Rice'],
+        ),
+      );
+      await firestoreService.addRecipe(
+        sampleRecipe(
+          title: 'Peanut Toast',
+          ingredients: <String>['Peanut Butter', 'Bread'],
+        ),
+      );
 
       await tester.pumpWidget(buildScreen());
       await tester.pump();
@@ -146,48 +157,50 @@ void main() {
       expect(find.text('Chicken Rice'), findsOneWidget);
     });
 
-    testWidgets('shows recipe card with title, category, prep time, author and rating', (
-      WidgetTester tester,
-    ) async {
-      when(() => mockAuthService.currentUser).thenReturn(null);
+    testWidgets(
+      'shows recipe card with title, category, prep time, author and rating',
+      (WidgetTester tester) async {
+        when(() => mockAuthService.currentUser).thenReturn(null);
 
-      await firestoreService.addRecipe(
-        sampleRecipe(
-          title: 'Test Recipe',
-          prepTime: 30,
-          author: 'Chef John',
-          rating: 4.5,
-          reviewCount: 3,
-        ),
-      );
+        await firestoreService.addRecipe(
+          sampleRecipe(
+            title: 'Test Recipe',
+            prepTime: 30,
+            author: 'Chef John',
+            rating: 4.5,
+            reviewCount: 3,
+          ),
+        );
 
-      await tester.pumpWidget(buildScreen());
-      await tester.pump();
-      await tester.pump();
+        await tester.pumpWidget(buildScreen());
+        await tester.pump();
+        await tester.pump();
 
-      expect(find.text('Test Recipe'), findsOneWidget);
-      expect(find.textContaining('30 mins'), findsOneWidget);
-      expect(find.textContaining('Chef John'), findsOneWidget);
-      expect(find.textContaining('4.5'), findsOneWidget);
-      expect(find.textContaining('3'), findsOneWidget);
-    });
+        expect(find.text('Test Recipe'), findsOneWidget);
+        expect(find.textContaining('30 mins'), findsOneWidget);
+        expect(find.textContaining('Chef John'), findsOneWidget);
+        expect(find.textContaining('4.5'), findsOneWidget);
+        expect(find.textContaining('3'), findsOneWidget);
+      },
+    );
 
-    testWidgets('shows uncategorized and unknown author fallbacks when fields are null', (
-      WidgetTester tester,
-    ) async {
-      when(() => mockAuthService.currentUser).thenReturn(null);
+    testWidgets(
+      'shows uncategorized and unknown author fallbacks when fields are null',
+      (WidgetTester tester) async {
+        when(() => mockAuthService.currentUser).thenReturn(null);
 
-      await fakeFirestore.collection('recipes').add(<String, dynamic>{
-        'title': 'Simple Dish',
-        'ingredients': <String>['Salt'],
-      });
+        await fakeFirestore.collection('recipes').add(<String, dynamic>{
+          'title': 'Simple Dish',
+          'ingredients': <String>['Salt'],
+        });
 
-      await tester.pumpWidget(buildScreen());
-      await tester.pump();
-      await tester.pump();
+        await tester.pumpWidget(buildScreen());
+        await tester.pump();
+        await tester.pump();
 
-      expect(find.text('Simple Dish'), findsOneWidget);
-    });
+        expect(find.text('Simple Dish'), findsOneWidget);
+      },
+    );
 
     testWidgets('shows no ratings text when recipe has no reviews', (
       WidgetTester tester,
@@ -243,9 +256,9 @@ void main() {
       ).thenAnswer(
         (_) => Stream<List<String>>.error(Exception('Firestore error')),
       );
-      when(() => mockFirestoreService.recipesStream()).thenAnswer(
-        (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
-      );
+      when(
+        () => mockFirestoreService.recipesStream(),
+      ).thenAnswer((_) => Stream<QuerySnapshot<Map<String, dynamic>>>.empty());
 
       await tester.pumpWidget(buildScreen(fs: mockFirestoreService));
       await tester.pump();
@@ -258,10 +271,9 @@ void main() {
       WidgetTester tester,
     ) async {
       when(() => mockAuthService.currentUser).thenReturn(mockUser);
-      when(() => mockFirestoreService.getUserAllergiesStream('test-user'))
-          .thenAnswer(
-        (_) => Stream<List<String>>.value(<String>[]),
-      );
+      when(
+        () => mockFirestoreService.getUserAllergiesStream('test-user'),
+      ).thenAnswer((_) => Stream<List<String>>.value(<String>[]));
       when(() => mockFirestoreService.recipesStream()).thenAnswer(
         (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.error(
           Exception('Recipes error'),

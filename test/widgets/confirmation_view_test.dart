@@ -309,7 +309,9 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byKey(const ValueKey<String>('add_to_pantry_button')));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('add_to_pantry_button')),
+      );
       expect(addToPantryCalled, isTrue);
     });
 

@@ -89,8 +89,9 @@ void main() {
     test('getFoodsStream delegates to FirestoreService.foodsStream', () {
       final Stream<QuerySnapshot<Map<String, dynamic>>> testStream =
           Stream<QuerySnapshot<Map<String, dynamic>>>.empty();
-      when(() => mockFirestoreService.foodsStream(userId))
-          .thenAnswer((_) => testStream);
+      when(
+        () => mockFirestoreService.foodsStream(userId),
+      ).thenAnswer((_) => testStream);
 
       final Stream<QuerySnapshot<Map<String, dynamic>>> result =
           inventoryService.getFoodsStream(userId);
@@ -109,9 +110,9 @@ void main() {
         // no quantity field
       });
 
-      when(() => mockSnapshot.docs).thenReturn(
-        <QueryDocumentSnapshot<Map<String, dynamic>>>[mockDoc],
-      );
+      when(
+        () => mockSnapshot.docs,
+      ).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[mockDoc]);
       when(() => mockFirestoreService.foodsStream(userId)).thenAnswer(
         (_) => Stream<QuerySnapshot<Map<String, dynamic>>>.value(mockSnapshot),
       );

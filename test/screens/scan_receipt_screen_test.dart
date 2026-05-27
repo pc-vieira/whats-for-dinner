@@ -68,9 +68,9 @@ void main() {
 
     final MockCollectionReference mockRecipesRef = MockCollectionReference();
     final MockQuerySnapshot mockSnapshot = MockQuerySnapshot();
-    when(() => mockSnapshot.docs).thenReturn(
-      <QueryDocumentSnapshot<Map<String, dynamic>>>[],
-    );
+    when(
+      () => mockSnapshot.docs,
+    ).thenReturn(<QueryDocumentSnapshot<Map<String, dynamic>>>[]);
     when(() => mockFirestoreService.recipes).thenReturn(mockRecipesRef);
     when(() => mockRecipesRef.get()).thenAnswer((_) async => mockSnapshot);
 

@@ -35,9 +35,7 @@ void main() {
     testWidgets('shows check icon on selected language', (
       WidgetTester tester,
     ) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        'locale': 'pt',
-      });
+      SharedPreferences.setMockInitialValues(<String, Object>{'locale': 'pt'});
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       final LocaleProvider localeProvider = LocaleProvider(prefs);
 

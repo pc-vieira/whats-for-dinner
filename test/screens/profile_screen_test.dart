@@ -81,21 +81,21 @@ void main() {
       verify(() => mockAuthService.signOut()).called(1);
     });
 
-    testWidgets('tapping dietary preferences navigates to preferences screen',
-      (WidgetTester tester) async {
-        when(() => mockPrefs.getString(any())).thenReturn('en');
+    testWidgets('tapping dietary preferences navigates to preferences screen', (
+      WidgetTester tester,
+    ) async {
+      when(() => mockPrefs.getString(any())).thenReturn('en');
 
-        await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pumpWidget(createWidgetUnderTest());
 
-        await tester.tap(find.text('Dietary Preferences'));
-        await tester.pump();
-        await tester.pump();
+      await tester.tap(find.text('Dietary Preferences'));
+      await tester.pump();
+      await tester.pump();
 
-        // Consume Firebase error from PreferencesScreen build
-        tester.takeException();
-        expect(find.byType(Scaffold), findsAtLeast(1));
-      },
-    );
+      // Consume Firebase error from PreferencesScreen build
+      tester.takeException();
+      expect(find.byType(Scaffold), findsAtLeast(1));
+    });
 
     testWidgets('tapping language navigates to language picker', (
       WidgetTester tester,

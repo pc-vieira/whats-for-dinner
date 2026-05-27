@@ -157,13 +157,16 @@ void main() {
       trained.train('eggs', true);
       trained.train('cash', false);
 
-      final List<Map<String, dynamic>> corrections =
-          trained.collectCorrections(seeded);
+      final List<Map<String, dynamic>> corrections = trained.collectCorrections(
+        seeded,
+      );
 
       // Should include a meta entry and feature deltas
       expect(corrections, isNotEmpty);
-      expect(corrections.any((Map<String, dynamic> c) => c['meta'] == true),
-          isTrue);
+      expect(
+        corrections.any((Map<String, dynamic> c) => c['meta'] == true),
+        isTrue,
+      );
     });
 
     test('collectCorrections returns empty list when no deltas', () {
@@ -178,8 +181,9 @@ void main() {
         noiseLabels: <String>{},
       );
 
-      final List<Map<String, dynamic>> corrections =
-          trained.collectCorrections(seeded);
+      final List<Map<String, dynamic>> corrections = trained.collectCorrections(
+        seeded,
+      );
 
       expect(corrections, isEmpty);
     });
@@ -199,8 +203,9 @@ void main() {
       );
       donor.train('cheese', true);
       donor.train('cash', false);
-      final List<Map<String, dynamic>> corrections =
-          donor.collectCorrections(seeded);
+      final List<Map<String, dynamic>> corrections = donor.collectCorrections(
+        seeded,
+      );
 
       // Apply corrections onto a fresh seeded classifier
       final NaiveBayesClassifier restored = NaiveBayesClassifier.seeded(
@@ -237,8 +242,9 @@ void main() {
         trained.train('zzz', false);
       }
 
-      final List<Map<String, dynamic>> corrections =
-          trained.collectCorrections(seeded);
+      final List<Map<String, dynamic>> corrections = trained.collectCorrections(
+        seeded,
+      );
 
       // Feature-level noise deltas should be ≤ 2 (clamped);
       // meta entry has its own cap at 20, skip it

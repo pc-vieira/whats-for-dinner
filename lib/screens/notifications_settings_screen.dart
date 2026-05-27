@@ -44,8 +44,8 @@ class _NotificationsSettingsScreenState
       // Special action: if Expiration Reminders is toggled ON, check for expiring items and trigger notification
       if (key == 'expirationReminders' && value == true) {
         // We need to retrieve the current days threshold first, which we can get from Firestore
-        final Map<String, dynamic>? data =
-            await _firestoreService.getUserProfile(userId);
+        final Map<String, dynamic>? data = await _firestoreService
+            .getUserProfile(userId);
         final int threshold = data?['notifyBeforeDays'] as int? ?? 3;
         await _checkAndTriggerNotification(userId, threshold);
       }

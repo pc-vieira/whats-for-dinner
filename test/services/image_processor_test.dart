@@ -82,20 +82,23 @@ void main() {
       expect(decoded.height, 50);
     });
 
-    test('cropImage returns original path if decoding fails (invalid image data)', () async {
-      final File emptyFile = File('${tempDir.path}/empty.png')
-        ..writeAsBytesSync(<int>[1, 2, 3, 4, 5, 6, 7, 8]);
+    test(
+      'cropImage returns original path if decoding fails (invalid image data)',
+      () async {
+        final File emptyFile = File('${tempDir.path}/empty.png')
+          ..writeAsBytesSync(<int>[1, 2, 3, 4, 5, 6, 7, 8]);
 
-      final ImageProcessor processor = ImageProcessor();
-      final String croppedPath = await processor.cropImage(
-        emptyFile.path,
-        0.0,
-        0.0,
-        1.0,
-        1.0,
-      );
+        final ImageProcessor processor = ImageProcessor();
+        final String croppedPath = await processor.cropImage(
+          emptyFile.path,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+        );
 
-      expect(croppedPath, emptyFile.path);
-    });
+        expect(croppedPath, emptyFile.path);
+      },
+    );
   });
 }

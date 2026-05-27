@@ -32,7 +32,7 @@ void main() {
   late MockUser mockUser;
   late FakeFirebaseFirestore fakeFirestore;
   late StreamController<DocumentSnapshot<Map<String, dynamic>>>
-      streamController;
+  streamController;
 
   setUpAll(() {
     registerFallbackValue(<String, dynamic>{});
@@ -43,9 +43,8 @@ void main() {
     mockAuthService = MockAuthService();
     mockUser = MockUser();
     fakeFirestore = FakeFirebaseFirestore();
-    streamController = StreamController<
-      DocumentSnapshot<Map<String, dynamic>>
-    >();
+    streamController =
+        StreamController<DocumentSnapshot<Map<String, dynamic>>>();
 
     when(() => mockAuthService.currentUser).thenReturn(mockUser);
     when(() => mockUser.uid).thenReturn('test_user');
@@ -84,41 +83,35 @@ void main() {
   }
 
   group('NotificationsSettingsScreen', () {
-    testWidgets(
-      'renders sign in message when user is null',
-      (WidgetTester tester) async {
-        when(() => mockAuthService.currentUser).thenReturn(null);
+    testWidgets('renders sign in message when user is null', (
+      WidgetTester tester,
+    ) async {
+      when(() => mockAuthService.currentUser).thenReturn(null);
 
-        await tester.pumpWidget(createWidgetUnderTest());
-        await tester.pump();
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pump();
 
-        expect(
-          find.text('Please sign in to get suggestions'),
-          findsOneWidget,
-        );
-      },
-    );
+      expect(find.text('Please sign in to get suggestions'), findsOneWidget);
+    });
 
-    testWidgets(
-      'renders loading indicator when stream is in waiting state',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(createWidgetUnderTest());
-        await tester.pump();
+    testWidgets('renders loading indicator when stream is in waiting state', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(createWidgetUnderTest());
+      await tester.pump();
 
-        expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      },
-    );
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
 
-    testWidgets(
-      'renders error message when stream has error',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(createWidgetUnderTest());
-        streamController.addError(Exception('Test error'));
-        await tester.pump();
+    testWidgets('renders error message when stream has error', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(createWidgetUnderTest());
+      streamController.addError(Exception('Test error'));
+      await tester.pump();
 
-        expect(find.textContaining('Error:'), findsOneWidget);
-      },
-    );
+      expect(find.textContaining('Error:'), findsOneWidget);
+    });
 
     testWidgets(
       'renders expiration reminder toggle and low stock warning toggle',
@@ -145,26 +138,23 @@ void main() {
       },
     );
 
-    testWidgets(
-      'renders slider for notify days',
-      (WidgetTester tester) async {
-        final Map<String, dynamic> fakeData = <String, dynamic>{
-          'expirationReminders': false,
-          'lowStockWarnings': false,
-          'notifyBeforeDays': 3,
-        };
-        final FakeDocumentSnapshot fakeDoc = FakeDocumentSnapshot(fakeData);
+    testWidgets('renders slider for notify days', (WidgetTester tester) async {
+      final Map<String, dynamic> fakeData = <String, dynamic>{
+        'expirationReminders': false,
+        'lowStockWarnings': false,
+        'notifyBeforeDays': 3,
+      };
+      final FakeDocumentSnapshot fakeDoc = FakeDocumentSnapshot(fakeData);
 
-        await tester.pumpWidget(createWidgetUnderTest());
-        streamController.add(fakeDoc);
-        await tester.pump();
+      await tester.pumpWidget(createWidgetUnderTest());
+      streamController.add(fakeDoc);
+      await tester.pump();
 
-        expect(
-          find.byKey(const ValueKey<String>('slider_notify_days')),
-          findsOneWidget,
-        );
-      },
-    );
+      expect(
+        find.byKey(const ValueKey<String>('slider_notify_days')),
+        findsOneWidget,
+      );
+    });
 
     testWidgets(
       'toggling expiration reminder calls updateNotificationSettings',
@@ -198,81 +188,76 @@ void main() {
       },
     );
 
-    testWidgets(
-      'toggling low stock warning calls updateNotificationSettings',
-      (WidgetTester tester) async {
-        final Map<String, dynamic> fakeData = <String, dynamic>{
-          'expirationReminders': false,
-          'lowStockWarnings': false,
-          'notifyBeforeDays': 3,
-        };
-        final FakeDocumentSnapshot fakeDoc = FakeDocumentSnapshot(fakeData);
+    testWidgets('toggling low stock warning calls updateNotificationSettings', (
+      WidgetTester tester,
+    ) async {
+      final Map<String, dynamic> fakeData = <String, dynamic>{
+        'expirationReminders': false,
+        'lowStockWarnings': false,
+        'notifyBeforeDays': 3,
+      };
+      final FakeDocumentSnapshot fakeDoc = FakeDocumentSnapshot(fakeData);
 
-        await tester.pumpWidget(createWidgetUnderTest());
-        streamController.add(fakeDoc);
-        await tester.pump();
+      await tester.pumpWidget(createWidgetUnderTest());
+      streamController.add(fakeDoc);
+      await tester.pump();
 
-        await tester.tap(
-          find.byKey(const ValueKey<String>('toggle_low_stock_warnings')),
-        );
-        await tester.pump();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('toggle_low_stock_warnings')),
+      );
+      await tester.pump();
 
-        verify(
-          () => mockFirestoreService.updateNotificationSettings(
-            'test_user',
-            <String, dynamic>{'lowStockWarnings': true},
-          ),
-        ).called(1);
-      },
-    );
+      verify(
+        () => mockFirestoreService.updateNotificationSettings(
+          'test_user',
+          <String, dynamic>{'lowStockWarnings': true},
+        ),
+      ).called(1);
+    });
 
-    testWidgets(
-      'changing slider calls updateNotificationSettings',
-      (WidgetTester tester) async {
-        final Map<String, dynamic> fakeData = <String, dynamic>{
-          'expirationReminders': false,
-          'lowStockWarnings': false,
-          'notifyBeforeDays': 3,
-        };
-        final FakeDocumentSnapshot fakeDoc = FakeDocumentSnapshot(fakeData);
+    testWidgets('changing slider calls updateNotificationSettings', (
+      WidgetTester tester,
+    ) async {
+      final Map<String, dynamic> fakeData = <String, dynamic>{
+        'expirationReminders': false,
+        'lowStockWarnings': false,
+        'notifyBeforeDays': 3,
+      };
+      final FakeDocumentSnapshot fakeDoc = FakeDocumentSnapshot(fakeData);
 
-        await tester.pumpWidget(createWidgetUnderTest());
-        streamController.add(fakeDoc);
-        await tester.pump();
+      await tester.pumpWidget(createWidgetUnderTest());
+      streamController.add(fakeDoc);
+      await tester.pump();
 
-        final Finder slider = find.byKey(
-          const ValueKey<String>('slider_notify_days'),
-        );
-        await tester.drag(slider, const Offset(100, 0));
-        await tester.pump();
+      final Finder slider = find.byKey(
+        const ValueKey<String>('slider_notify_days'),
+      );
+      await tester.drag(slider, const Offset(100, 0));
+      await tester.pump();
 
-        verify(
-          () => mockFirestoreService.updateNotificationSettings(
-            'test_user',
-            any<Map<String, dynamic>>(),
-          ),
-        ).called(2);
-      },
-    );
+      verify(
+        () => mockFirestoreService.updateNotificationSettings(
+          'test_user',
+          any<Map<String, dynamic>>(),
+        ),
+      ).called(2);
+    });
 
-    testWidgets(
-      'section headers are rendered',
-      (WidgetTester tester) async {
-        final Map<String, dynamic> fakeData = <String, dynamic>{
-          'expirationReminders': false,
-          'lowStockWarnings': false,
-          'notifyBeforeDays': 3,
-        };
-        final FakeDocumentSnapshot fakeDoc = FakeDocumentSnapshot(fakeData);
+    testWidgets('section headers are rendered', (WidgetTester tester) async {
+      final Map<String, dynamic> fakeData = <String, dynamic>{
+        'expirationReminders': false,
+        'lowStockWarnings': false,
+        'notifyBeforeDays': 3,
+      };
+      final FakeDocumentSnapshot fakeDoc = FakeDocumentSnapshot(fakeData);
 
-        await tester.pumpWidget(createWidgetUnderTest());
-        streamController.add(fakeDoc);
-        await tester.pump();
+      await tester.pumpWidget(createWidgetUnderTest());
+      streamController.add(fakeDoc);
+      await tester.pump();
 
-        expect(find.text('PANTRY ALERTS'), findsOneWidget);
-        expect(find.text('REMINDER TIMING'), findsOneWidget);
-      },
-    );
+      expect(find.text('PANTRY ALERTS'), findsOneWidget);
+      expect(find.text('REMINDER TIMING'), findsOneWidget);
+    });
 
     testWidgets(
       '_checkAndTriggerNotification flow when expiration is enabled',
