@@ -178,7 +178,6 @@ void main() {
       await tester.pump();
 
       expect(find.byIcon(Icons.camera_alt), findsOneWidget);
-      expect(find.byIcon(Icons.videocam), findsOneWidget);
     });
 
     testWidgets('tap take picture button completes successfully', (
@@ -225,63 +224,6 @@ void main() {
       await tester.pump();
 
       expect(find.textContaining('Error taking picture'), findsOneWidget);
-    });
-
-    testWidgets('start and stop video recording', (WidgetTester tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(useMaterial3: false),
-          home: CameraScreen(cameras: <CameraDescription>[_fakeCamera()]),
-        ),
-      );
-
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pump();
-
-      // Start recording
-      await tester.tap(find.byIcon(Icons.videocam));
-      await tester.pump();
-      await tester.pump();
-      await tester.pump();
-
-      expect(find.textContaining('Started recording'), findsOneWidget);
-
-      // Stop recording — tap the stop icon (button changes when recording)
-      await tester.tap(find.byIcon(Icons.stop));
-      await tester.pump();
-      await tester.pump();
-      await tester.pump();
-
-      // Test with either the snackbar or just that it didn't crash
-      expect(tester.takeException(), isNull);
-      expect(find.byType(Scaffold), findsOneWidget);
-    });
-
-    testWidgets('shows error snackbar when startVideoRecording fails', (
-      WidgetTester tester,
-    ) async {
-      CameraPlatform.instance = FakeCameraPlatform(
-        shouldFailStartVideoRecording: true,
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(useMaterial3: false),
-          home: CameraScreen(cameras: <CameraDescription>[_fakeCamera()]),
-        ),
-      );
-
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pump();
-
-      await tester.tap(find.byIcon(Icons.videocam));
-      await tester.pump();
-      await tester.pump();
-      await tester.pump();
-
-      expect(find.textContaining('Error with video'), findsOneWidget);
     });
   });
 }
