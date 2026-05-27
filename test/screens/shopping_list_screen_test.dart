@@ -153,8 +153,10 @@ void main() {
     );
     await tester.pump();
 
-    // Click FAB
-    await tester.tap(find.byType(FloatingActionButton));
+    // Click Add Item button (now in AppBar)
+    await tester.tap(
+      find.byKey(const ValueKey<String>('add_shopping_item_button')),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Add Item'), findsOneWidget);
