@@ -191,6 +191,28 @@ class FoodDetailScreen extends StatelessWidget {
               onPressed: () => Navigator.pop(ctx),
               child: Text(context.tr('cancel')),
             ),
+            TextButton(
+              key: const ValueKey<String>('reset_total_btn'),
+              onPressed: () async {
+                try {
+                  await firestoreService.resetTotalQuantity(userId, food.id!);
+                  if (ctx.mounted) {
+                    Navigator.pop(ctx);
+                  }
+                } catch (e) {
+                  if (ctx.mounted) {
+                    Navigator.pop(ctx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Error: $e')),
+                    );
+                  }
+                }
+              },
+              child: Text(
+                context.tr('resetTotal'),
+                style: const TextStyle(color: Colors.red),
+              ),
+            ),
             ElevatedButton(
               key: const ValueKey<String>('custom_amount_submit'),
               onPressed: () async {
@@ -294,6 +316,28 @@ class FoodDetailScreen extends StatelessWidget {
             TextButton(
               onPressed: () => Navigator.pop(ctx),
               child: Text(context.tr('cancel')),
+            ),
+            TextButton(
+              key: const ValueKey<String>('reset_total_btn'),
+              onPressed: () async {
+                try {
+                  await firestoreService.resetTotalQuantity(userId, food.id!);
+                  if (ctx.mounted) {
+                    Navigator.pop(ctx);
+                  }
+                } catch (e) {
+                  if (ctx.mounted) {
+                    Navigator.pop(ctx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Error: $e')),
+                    );
+                  }
+                }
+              },
+              child: Text(
+                context.tr('resetTotal'),
+                style: const TextStyle(color: Colors.red),
+              ),
             ),
             ElevatedButton(
               key: const ValueKey<String>('custom_restock_submit'),

@@ -769,4 +769,25 @@ class FirestoreService {
       transaction.delete(logRef);
     });
   }
+
+  Future<void> resetTotalQuantity(String userId, String foodId) async {
+    final DocumentReference<Map<String, dynamic>> foodRef =
+        _userFoods(userId).doc(foodId);
+
+    await _db.runTransaction((Transaction transaction) async {
+      final DocumentSnapshot<Map<String, dynamic>> foodSnapshot =
+          await transaction.get(foodRef);
+
+      if (!foodSnapshot.exists) {
+        throw Exception('Food item not found');
+      }
+
+      final double currentQty =
+          (foodSnapshot.data()?['quantity'] as num?)?.toDouble() ?? 0.0;
+
+      transaction.update(foodRef, <String, dynamic>{
+        'totalQuantity': currentQty,
+      });
+    });
+  }
 }

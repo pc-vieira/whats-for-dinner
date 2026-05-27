@@ -262,7 +262,7 @@ void main() {
 
     // Then the stock of Tomatoes should update to "5" (2 + 3) and total quantity to "5"
     expect(find.text('5'), findsOneWidget);
-    expect(find.text('of 5pcs total'), findsOneWidget);
+    expect(find.text('of 5un. total'), findsOneWidget);
 
     // Verify database is updated
     final doc = await fakeDb
@@ -321,10 +321,10 @@ void main() {
     // Verify initial state
     expect(find.text('20'), findsOneWidget);
     
-    // Quick log button 1 should show -3pcs (since servingSize is 3)
-    expect(find.text('-3pcs'), findsOneWidget);
-    // Quick log button 2 should show -12pcs (since dinnerPrep is 12)
-    expect(find.text('-12pcs'), findsOneWidget);
+    // Quick log button 1 should show -3un. (since servingSize is 3)
+    expect(find.text('-3un.'), findsOneWidget);
+    // Quick log button 2 should show -12un. (since dinnerPrep is 12)
+    expect(find.text('-12un.'), findsOneWidget);
 
     // When I tap the first button (serving size)
     await tester.tap(find.byKey(const ValueKey<String>('quick_log_btn_1')));
@@ -348,5 +348,57 @@ void main() {
         .doc('custom_food_id')
         .get();
     expect(doc.data()?['quantity'], 5.0);
+  });
+
+  testWidgets('Scenario: User resets total quantity to current quantity', (
+    WidgetTester tester,
+  ) async {
+    // Given I have a food item with quantity 2 and totalQuantity 10
+    final Food rice = Food(
+      id: 'rice_id',
+      name: 'Rice',
+      description: 'White Rice',
+      quantity: 2,
+      totalQuantity: 10,
+      unit: 'items',
+      userId: 'test_user',
+    );
+    await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('rice_id')
+        .set(rice.toMap());
+
+    await tester.pumpWidget(createWidgetUnderTest(rice));
+    await tester.pumpAndSettle();
+
+    // Verify initial stock of 2 and total of 10
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('of 10un. total'), findsOneWidget);
+
+    // When I tap "Custom Amount..." to open the deduction dialog
+    final Finder customBtnFinder = find.byKey(const ValueKey<String>('custom_amount_btn'));
+    await tester.ensureVisible(customBtnFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(customBtnFinder);
+    await tester.pumpAndSettle();
+
+    // And tap the "Reset Total" button inside the dialog
+    final Finder resetBtnFinder = find.byKey(const ValueKey<String>('reset_total_btn'));
+    await tester.tap(resetBtnFinder);
+    await tester.pumpAndSettle();
+
+    // Then the total quantity should update to match the current quantity (2)
+    expect(find.text('of 2un. total'), findsOneWidget);
+
+    // Verify database updates
+    final doc = await fakeDb
+        .collection('users')
+        .doc('test_user')
+        .collection('foods')
+        .doc('rice_id')
+        .get();
+    expect(doc.data()?['totalQuantity'], 2.0);
   });
 }
