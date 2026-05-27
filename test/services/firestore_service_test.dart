@@ -318,34 +318,34 @@ void main() {
       expect(pantry.docs.first.data()['unit'], 'kg');
     });
 
-    test(
-      'startCooking deletes pantry item when quantity is completely deducted',
-      () async {
-        await firestoreService.addFood(userId, <String, dynamic>{
-          'name': 'Milk',
-          'quantity': 500.0,
-          'unit': 'ml',
-        });
+    test('startCooking deletes pantry item when completely deducted', () async {
+      // 1. Add pantry item of 500 ml Milk
+      await firestoreService.addFood(userId, <String, dynamic>{
+        'name': 'Milk',
+        'quantity': 500.0,
+        'unit': 'ml',
+      });
 
-        final List<Map<String, dynamic>> deductions = <Map<String, dynamic>>[
-          <String, dynamic>{'name': 'Milk', 'quantity': 0.5, 'unit': 'L'},
-        ];
+      // 2. Perform startCooking deduction of 0.5 L Milk
+      final List<Map<String, dynamic>> deductions = <Map<String, dynamic>>[
+        <String, dynamic>{'name': 'Milk', 'quantity': 0.5, 'unit': 'L'},
+      ];
 
-        final List<Map<String, dynamic>> results = await firestoreService
-            .startCooking(userId, deductions);
+      final List<Map<String, dynamic>> results = await firestoreService
+          .startCooking(userId, deductions);
 
-        expect(results.length, 1);
-        expect(results.first['name'], 'Milk');
-        expect(results.first['nowEmpty'], true);
+      expect(results.length, 1);
+      expect(results.first['name'], 'Milk');
+      expect(results.first['nowEmpty'], true);
 
-        final QuerySnapshot<Map<String, dynamic>> pantry = await fakeFirestore
-            .collection('users')
-            .doc(userId)
-            .collection('foods')
-            .get();
-        expect(pantry.docs.length, 0);
-      },
-    );
+      // Verify pantry item has been deleted
+      final QuerySnapshot<Map<String, dynamic>> pantry = await fakeFirestore
+          .collection('users')
+          .doc(userId)
+          .collection('foods')
+          .get();
+      expect(pantry.docs.length, 0);
+    });
 
     test('addFood handles empty name', () async {
       await firestoreService.addFood(userId, <String, dynamic>{

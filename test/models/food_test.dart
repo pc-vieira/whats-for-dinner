@@ -101,5 +101,111 @@ void main() {
       expect(updatedFood.userId, food.userId);
       expect(updatedFood.createdAt, food.createdAt);
     });
+
+    test(
+      'should parse totalQuantity, servingSize, and dinnerPrep from map',
+      () {
+        final Map<String, dynamic> customMap =
+            Map<String, dynamic>.from(foodMap)..addAll(<String, dynamic>{
+              'quantity': 10.0,
+              'totalQuantity': 15.0,
+              'servingSize': 1.5,
+              'dinnerPrep': 2.5,
+            });
+
+        final Food food = Food.fromMap('id123', customMap);
+
+        expect(food.quantity, 10.0);
+        expect(food.totalQuantity, 15.0);
+        expect(food.servingSize, 1.5);
+        expect(food.dinnerPrep, 2.5);
+      },
+    );
+
+    test(
+      'should fallback totalQuantity to quantity in fromMap if totalQuantity is missing',
+      () {
+        final Map<String, dynamic> customMap = Map<String, dynamic>.from(
+          foodMap,
+        )..addAll(<String, dynamic>{'quantity': 10.0});
+
+        final Food food = Food.fromMap('id123', customMap);
+
+        expect(food.quantity, 10.0);
+        expect(food.totalQuantity, 10.0);
+      },
+    );
+
+    test(
+      'should serialize totalQuantity, servingSize, and dinnerPrep to map correctly',
+      () {
+        final Food food = Food(
+          id: 'id123',
+          name: 'Pizza',
+          description: 'Cheesy pizza',
+          quantity: 10.0,
+          totalQuantity: 15.0,
+          servingSize: 1.5,
+          dinnerPrep: 2.5,
+          createdAt: now,
+        );
+
+        final Map<String, dynamic> map = food.toMap();
+
+        expect(map['quantity'], 10.0);
+        expect(map['totalQuantity'], 15.0);
+        expect(map['servingSize'], 1.5);
+        expect(map['dinnerPrep'], 2.5);
+      },
+    );
+
+    test(
+      'should fallback totalQuantity to quantity in toMap if totalQuantity is null',
+      () {
+        final Food food = Food(
+          id: 'id123',
+          name: 'Pizza',
+          description: 'Cheesy pizza',
+          quantity: 10.0,
+          totalQuantity: null,
+          createdAt: now,
+        );
+
+        final Map<String, dynamic> map = food.toMap();
+
+        expect(map['quantity'], 10.0);
+        expect(map['totalQuantity'], 10.0);
+      },
+    );
+
+    test('should copyWith servingSize and dinnerPrep correctly', () {
+      final Food food = Food(
+        id: 'id123',
+        name: 'Salad',
+        description: 'Green salad',
+        servingSize: 1.0,
+        dinnerPrep: 2.0,
+      );
+
+      final Food updatedFood = food.copyWith(servingSize: 1.5, dinnerPrep: 2.5);
+
+      expect(updatedFood.servingSize, 1.5);
+      expect(updatedFood.dinnerPrep, 2.5);
+    });
+
+    test('should copyWith totalQuantity correctly', () {
+      final Food food = Food(
+        id: 'id123',
+        name: 'Salad',
+        description: 'Green salad',
+        quantity: 5.0,
+        totalQuantity: 10.0,
+      );
+
+      final Food updatedFood = food.copyWith(totalQuantity: 12.0);
+
+      expect(updatedFood.totalQuantity, 12.0);
+      expect(updatedFood.quantity, 5.0);
+    });
   });
 }
