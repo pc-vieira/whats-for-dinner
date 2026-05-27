@@ -186,7 +186,7 @@ We achieved a significant milestone by reaching **60% code coverage**. Our testi
 
 ### AI Prompts
 
-- **Quantity Monitor & Integration:** "Act as a Flutter developer. I want to implement the 'Quantity Monitor' feature (pantry item portion deductions, tracking initial totalQuantity, history logs/undo, and UAT widget tests) and integrate recent updates from main. Please merge and resolve conflicts in translations/firestore_service, ensuring pantry items with 0 quantity remain visible instead of being deleted, and update the respective automated tests."
+- **Quantity Monitor Feature:** "Act as a Flutter developer. I want to implement the 'Quantity Monitor' feature for the pantry. Add portion deduction with `logConsumption` transactions tracking `quantity` and `totalQuantity`, a restock dialog, customizable `servingSize` and `dinnerPrep` per food item, a reset total button, and undo logic for both consumption and restock logs. Fix UI bugs (overlapping cards, text overflow) and localization gaps in Portuguese and Ukrainian, abbreviating long unit names and normalizing to lowercase. Merge updates from main resolving conflicts in translations and firestore_service. Add 31 unit and integration tests using `FakeFirebaseFirestore` covering all transaction types, streams, and error paths."
 
 ## Sprint 4
 
