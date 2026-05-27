@@ -5,6 +5,7 @@ import 'services/firestore_service.dart';
 import 'logic/recipe_engine.dart';
 import 'screens/recipe_detail_screen.dart';
 import 'services/app_localizations.dart';
+import 'utils/localized_content.dart';
 
 class DatabaseScreen extends StatelessWidget {
   const DatabaseScreen({super.key, this.firestoreService, this.authService});
@@ -107,10 +108,14 @@ class DatabaseScreen extends StatelessWidget {
                           );
                       recipe['id'] = doc.id;
                       final dynamic category = recipe['category'] != null
-                          ? recipe['category'] is Map
-                                ? recipe['category']['name'] ??
-                                      recipe['category']
-                                : recipe['category']
+                          ? LocalizedContent.rawName(
+                              context,
+                              (recipe['category'] is Map
+                                      ? (recipe['category']['name'] ??
+                                            recipe['category'])
+                                      : recipe['category'])
+                                  .toString(),
+                            )
                           : context.tr('uncategorized');
                       final dynamic author = recipe['author'] != null
                           ? recipe['author'] is Map
@@ -148,7 +153,14 @@ class DatabaseScreen extends StatelessWidget {
                             leading: const CircleAvatar(
                               child: Icon(Icons.restaurant),
                             ),
-                            title: Text(recipe['title'] ?? 'No Title'),
+                            title: Text(
+                              LocalizedContent.text(
+                                context,
+                                recipe,
+                                'title',
+                                fallback: context.tr('unknownRecipe'),
+                              ),
+                            ),
                             subtitle: Text(
                               '${context.tr('category')} $category • Prep: $prepTime\nRating: $ratingText\nBy: $author',
                             ),

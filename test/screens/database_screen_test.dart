@@ -256,9 +256,9 @@ void main() {
       ).thenAnswer(
         (_) => Stream<List<String>>.error(Exception('Firestore error')),
       );
-      when(
-        () => mockFirestoreService.recipesStream(),
-      ).thenAnswer((_) => Stream<QuerySnapshot<Map<String, dynamic>>>.empty());
+      when(() => mockFirestoreService.recipesStream()).thenAnswer(
+        (_) => const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
+      );
 
       await tester.pumpWidget(buildScreen(fs: mockFirestoreService));
       await tester.pump();

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'firebase_options.dart';
+import 'l10n/translations.dart';
 import 'services/app_localizations.dart';
 import 'services/locale_provider.dart';
 import 'camera_screen.dart';
@@ -185,7 +186,7 @@ class MyApp extends StatelessWidget {
         builder: (BuildContext context, LocaleProvider lp, Widget? _) {
           return MaterialApp(
             navigatorKey: navigatorKey,
-            title: "What's For Dinner",
+            title: Translations.tr(lp.locale.languageCode, 'appTitle'),
             debugShowCheckedModeBanner: false,
             locale: lp.locale,
             supportedLocales: const <Locale>[
@@ -385,7 +386,7 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
             // Centered Scan Button (Replaces FAB)
             Semantics(
               button: true,
-              label: 'Scan Food',
+              label: context.tr('scanFood'),
               child: InkWell(
                 onTap: () {
                   setState(() {
@@ -520,7 +521,7 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: const Text("What's For Dinner"),
+        title: Text(context.tr('appTitle')),
         actions: <Widget>[
           IconButton(
             icon: const Icon(Icons.logout),

@@ -9,6 +9,7 @@ import 'recipe_detail_screen.dart';
 import 'notifications_settings_screen.dart';
 import 'expiration_tracker_screen.dart';
 import '../utils/expiration_formatter.dart';
+import '../utils/localized_content.dart';
 
 class IntelligentRecipeFinderScreen extends StatefulWidget {
   const IntelligentRecipeFinderScreen({
@@ -193,13 +194,28 @@ class _IntelligentRecipeFinderScreenState
     }
 
     bool matches(Map<String, dynamic> recipe, String q) {
-      final String title = (recipe['title'] ?? '').toLowerCase();
+      final String title = (recipe['title'] ?? '').toString().toLowerCase();
+      final String localizedTitle = LocalizedContent.text(
+        context,
+        recipe,
+        'title',
+      ).toLowerCase();
       final List<dynamic> ingredients =
           recipe['ingredients'] as List<dynamic>? ?? <dynamic>[];
-      final bool matchesTitle = title.contains(q.toLowerCase());
-      final bool matchesIngredients = ingredients.any(
-        (dynamic ing) => ing.toString().toLowerCase().contains(q.toLowerCase()),
-      );
+      final String queryLower = q.toLowerCase();
+      final bool matchesTitle =
+          title.contains(queryLower) || localizedTitle.contains(queryLower);
+      final bool matchesIngredients = ingredients.any((dynamic ing) {
+        final String rawIngredient = ing.toString().toLowerCase();
+        final String localizedIngredient = ing is Map
+            ? LocalizedContent.ingredientName(
+                context,
+                Map<String, dynamic>.from(ing),
+              ).toLowerCase()
+            : rawIngredient;
+        return rawIngredient.contains(queryLower) ||
+            localizedIngredient.contains(queryLower);
+      });
       return matchesTitle || matchesIngredients;
     }
 
@@ -249,10 +265,12 @@ class _IntelligentRecipeFinderScreenState
   }
 
   Widget _buildContent() {
-    final String email = _authService.currentUser?.email ?? '';
-    final String displayName = email.isNotEmpty
-        ? email.split('@').first
-        : 'Chef';
+    final String displayName =
+        _authService.currentUser?.displayName?.trim().isNotEmpty ?? false
+        ? _authService.currentUser!.displayName!.trim()
+        : ((_authService.currentUser?.email ?? '').isNotEmpty
+              ? _authService.currentUser!.email!.split('@').first
+              : context.tr('chef'));
 
     return RepaintBoundary(
       child: CustomScrollView(
@@ -272,15 +290,17 @@ class _IntelligentRecipeFinderScreenState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              'Hello $displayName,',
+                              context
+                                  .tr('helloUser')
+                                  .replaceAll('{name}', displayName),
                               style: TextStyle(
                                 color: Colors.grey.shade400,
                                 fontSize: 16,
                               ),
                             ),
-                            const Text(
-                              "What's for dinner?",
-                              style: TextStyle(
+                            Text(
+                              context.tr('whatsForDinnerPrompt'),
+                              style: const TextStyle(
                                 fontSize: 32,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: -0.5,
@@ -446,7 +466,8 @@ class _IntelligentRecipeFinderScreenState
                                   Expanded(
                                     child: RichText(
                                       text: TextSpan(
-                                        text: '${food['name']} ',
+                                        text:
+                                            '${LocalizedContent.rawName(context, (food['name'] ?? '').toString())} ',
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.bold,
@@ -799,7 +820,10 @@ class RecipeCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Flexible(
                             child: Text(
-                              recipe['category'] ?? 'Main',
+                              LocalizedContent.rawName(
+                                context,
+                                (recipe['category'] ?? 'Main').toString(),
+                              ),
                               style: TextStyle(
                                 color: Colors.grey.shade500,
                                 fontSize: 13,
@@ -830,7 +854,12 @@ class RecipeCard extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 Text(
-                  recipe['title'] ?? context.tr('unknownRecipe'),
+                  LocalizedContent.text(
+                    context,
+                    recipe,
+                    'title',
+                    fallback: context.tr('unknownRecipe'),
+                  ),
                   style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,

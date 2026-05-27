@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 import '../services/app_localizations.dart';
+import '../utils/localized_content.dart';
 
 class ShoppingListScreen extends StatefulWidget {
   const ShoppingListScreen({
@@ -205,7 +206,10 @@ class _ShoppingListScreenState extends State<ShoppingListScreen> {
             ),
           ),
           title: Text(
-            data['name'] ?? 'Unknown',
+            LocalizedContent.rawName(
+              context,
+              (data['name'] ?? 'Unknown').toString(),
+            ),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           subtitle: Text(

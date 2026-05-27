@@ -1,7 +1,6 @@
 // ignore_for_file: subtype_of_sealed_class
 import 'dart:async';
 import 'dart:math' show Point;
-import 'package:camera/camera.dart';
 import 'package:camera_platform_interface/camera_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,7 +21,7 @@ class FakeCameraPlatform extends CameraPlatform {
   @override
   Future<List<CameraDescription>> availableCameras() async =>
       <CameraDescription>[
-        CameraDescription(
+        const CameraDescription(
           name: 'back',
           lensDirection: CameraLensDirection.back,
           sensorOrientation: 90,
@@ -94,10 +93,6 @@ class FakeCameraPlatform extends CameraPlatform {
       const Stream<CameraClosingEvent>.empty();
 
   @override
-  Stream<CameraImageData> onStreamed(int cameraId) =>
-      const Stream<CameraImageData>.empty();
-
-  @override
   Future<void> setFlashMode(int cameraId, FlashMode mode) async {}
 
   @override
@@ -161,7 +156,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(useMaterial3: false),
-          home: CameraScreen(cameras: <CameraDescription>[]),
+          home: const CameraScreen(cameras: <CameraDescription>[]),
         ),
       );
 

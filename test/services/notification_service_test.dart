@@ -27,17 +27,19 @@ void main() {
       expect(() => NotificationService.dismiss(), returnsNormally);
     });
 
-    testWidgets('show then dismiss removes the overlay', (tester) async {
-      final onTap = MockCallback();
+    testWidgets('show then dismiss removes the overlay', (
+      WidgetTester tester,
+    ) async {
+      final MockCallback onTap = MockCallback();
 
       await tester.pumpWidget(buildTestApp());
-      final context = tester.getAnyContext();
+      final BuildContext context = tester.getAnyContext();
 
       NotificationService.show(
         context,
         title: 'Test Title',
         body: 'Test Body',
-        onTap: onTap,
+        onTap: onTap.call,
       );
 
       await tester.pump();
@@ -54,17 +56,19 @@ void main() {
       expect(find.text('Test Body'), findsNothing);
     });
 
-    testWidgets('show displays title and body text', (tester) async {
-      final onTap = MockCallback();
+    testWidgets('show displays title and body text', (
+      WidgetTester tester,
+    ) async {
+      final MockCallback onTap = MockCallback();
 
       await tester.pumpWidget(buildTestApp());
-      final context = tester.getAnyContext();
+      final BuildContext context = tester.getAnyContext();
 
       NotificationService.show(
         context,
         title: 'Notification Title',
         body: 'Notification Body',
-        onTap: onTap,
+        onTap: onTap.call,
       );
 
       await tester.pump();
@@ -74,17 +78,19 @@ void main() {
       expect(find.text('Notification Body'), findsOneWidget);
     });
 
-    testWidgets('tapping notification calls onTap', (tester) async {
-      final onTap = MockCallback();
+    testWidgets('tapping notification calls onTap', (
+      WidgetTester tester,
+    ) async {
+      final MockCallback onTap = MockCallback();
 
       await tester.pumpWidget(buildTestApp());
-      final context = tester.getAnyContext();
+      final BuildContext context = tester.getAnyContext();
 
       NotificationService.show(
         context,
         title: 'Title',
         body: 'Body',
-        onTap: onTap,
+        onTap: onTap.call,
       );
 
       await tester.pump();
@@ -97,17 +103,19 @@ void main() {
       verify(() => onTap()).called(1);
     });
 
-    testWidgets('notification auto-dismisses after timeout', (tester) async {
-      final onTap = MockCallback();
+    testWidgets('notification auto-dismisses after timeout', (
+      WidgetTester tester,
+    ) async {
+      final MockCallback onTap = MockCallback();
 
       await tester.pumpWidget(buildTestApp());
-      final context = tester.getAnyContext();
+      final BuildContext context = tester.getAnyContext();
 
       NotificationService.show(
         context,
         title: 'Auto Dismiss',
         body: 'Will disappear',
-        onTap: onTap,
+        onTap: onTap.call,
       );
 
       await tester.pump();
@@ -123,17 +131,19 @@ void main() {
       expect(find.text('Will disappear'), findsNothing);
     });
 
-    testWidgets('notification overlay has expected structure', (tester) async {
-      final onTap = MockCallback();
+    testWidgets('notification overlay has expected structure', (
+      WidgetTester tester,
+    ) async {
+      final MockCallback onTap = MockCallback();
 
       await tester.pumpWidget(buildTestApp());
-      final context = tester.getAnyContext();
+      final BuildContext context = tester.getAnyContext();
 
       NotificationService.show(
         context,
         title: 'Structure Title',
         body: 'Structure Body',
-        onTap: onTap,
+        onTap: onTap.call,
       );
 
       await tester.pump();

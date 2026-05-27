@@ -436,7 +436,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.camera_alt));
       await tester.pumpAndSettle();
 
-      expect(find.text('Take a photo'), findsOneWidget);
+      expect(find.text('Take Photo'), findsOneWidget);
       expect(find.text('Choose from gallery'), findsOneWidget);
     });
 
@@ -453,7 +453,7 @@ void main() {
         await tester.tap(find.byIcon(Icons.camera_alt));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Take a photo'));
+        await tester.tap(find.text('Take Photo'));
         await tester.pumpAndSettle();
 
         expect(find.textContaining('Failed to pick image:'), findsOneWidget);
@@ -479,7 +479,7 @@ void main() {
         await tester.tap(find.byIcon(Icons.camera_alt));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Take a photo'));
+        await tester.tap(find.text('Take Photo'));
         await tester.pumpAndSettle();
 
         expect(find.byType(CameraScreen), findsOneWidget);

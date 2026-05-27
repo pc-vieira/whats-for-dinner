@@ -1,23 +1,19 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_firestore_platform_interface/cloud_firestore_platform_interface.dart';
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:whats_for_dinner/screens/notifications_settings_screen.dart';
-import 'package:whats_for_dinner/services/auth_service.dart';
-import 'package:whats_for_dinner/services/firestore_service.dart';
 
 import '../mocks.dart';
 
 // ignore: subtype_of_sealed_class
 class FakeDocumentSnapshot extends Fake
     implements DocumentSnapshot<Map<String, dynamic>> {
-  final Map<String, dynamic>? _data;
   FakeDocumentSnapshot(this._data);
+  final Map<String, dynamic>? _data;
 
   @override
   Map<String, dynamic>? data() => _data;
@@ -30,7 +26,7 @@ void main() {
   late MockFirestoreService mockFirestoreService;
   late MockAuthService mockAuthService;
   late MockUser mockUser;
-  late FakeFirebaseFirestore fakeFirestore;
+
   late StreamController<DocumentSnapshot<Map<String, dynamic>>>
   streamController;
 
@@ -42,7 +38,7 @@ void main() {
     mockFirestoreService = MockFirestoreService();
     mockAuthService = MockAuthService();
     mockUser = MockUser();
-    fakeFirestore = FakeFirebaseFirestore();
+
     streamController =
         StreamController<DocumentSnapshot<Map<String, dynamic>>>();
 

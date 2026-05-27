@@ -4,15 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:whats_for_dinner/screens/scan_receipt_screen.dart';
-import 'package:whats_for_dinner/services/auth_service.dart';
-import 'package:whats_for_dinner/services/firestore_service.dart';
 import 'package:whats_for_dinner/services/receipt_parser_service.dart';
-import 'package:whats_for_dinner/services/naive_bayes_classifier.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:whats_for_dinner/services/theme_provider.dart';
-import 'package:provider/provider.dart';
 import '../mocks.dart';
 
 void main() {
@@ -108,7 +103,7 @@ void main() {
     );
   });
 
-  ReceiptParserService _parserWithClassifier() {
+  ReceiptParserService parserWithClassifier() {
     return ReceiptParserService.withClassifier();
   }
 
@@ -119,7 +114,7 @@ void main() {
       MaterialApp(
         theme: ThemeData(useMaterial3: false),
         home: ScanReceiptScreen(
-          parserService: _parserWithClassifier(),
+          parserService: parserWithClassifier(),
           firestoreService: mockFirestoreService,
           authService: mockAuthService,
         ),
@@ -139,7 +134,7 @@ void main() {
       MaterialApp(
         theme: ThemeData(useMaterial3: false),
         home: ScanReceiptScreen(
-          parserService: _parserWithClassifier(),
+          parserService: parserWithClassifier(),
           firestoreService: mockFirestoreService,
           authService: mockAuthService,
         ),
@@ -159,7 +154,7 @@ void main() {
       MaterialApp(
         theme: ThemeData(useMaterial3: false),
         home: ScanReceiptScreen(
-          parserService: _parserWithClassifier(),
+          parserService: parserWithClassifier(),
           firestoreService: mockFirestoreService,
           authService: mockAuthService,
         ),
@@ -188,7 +183,7 @@ void main() {
       MaterialApp(
         theme: ThemeData(useMaterial3: false),
         home: ScanReceiptScreen(
-          parserService: _parserWithClassifier(),
+          parserService: parserWithClassifier(),
           firestoreService: mockFirestoreService,
           authService: mockAuthService,
         ),
@@ -208,7 +203,7 @@ void main() {
       MaterialApp(
         theme: ThemeData(useMaterial3: false),
         home: ScanReceiptScreen(
-          parserService: _parserWithClassifier(),
+          parserService: parserWithClassifier(),
           firestoreService: mockFirestoreService,
           authService: mockAuthService,
         ),
@@ -236,7 +231,7 @@ void main() {
       MaterialApp(
         theme: ThemeData(useMaterial3: false),
         home: ScanReceiptScreen(
-          parserService: _parserWithClassifier(),
+          parserService: parserWithClassifier(),
           firestoreService: mockFirestoreService,
           authService: mockAuthService,
         ),
@@ -259,7 +254,7 @@ void main() {
       MaterialApp(
         theme: ThemeData(useMaterial3: false),
         home: ScanReceiptScreen(
-          parserService: _parserWithClassifier(),
+          parserService: parserWithClassifier(),
           firestoreService: mockFirestoreService,
           authService: mockAuthService,
         ),

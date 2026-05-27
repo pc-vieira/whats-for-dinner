@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/app_localizations.dart';
+import '../utils/localized_content.dart';
 
 class CookingStartedScreen extends StatelessWidget {
   const CookingStartedScreen({
@@ -191,7 +192,10 @@ class CookingStartedScreen extends StatelessWidget {
                                     Map<String, dynamic> item,
                                   ) {
                                     final String name =
-                                        item['name']?.toString() ?? '';
+                                        LocalizedContent.rawName(
+                                          context,
+                                          item['name']?.toString() ?? '',
+                                        );
                                     final dynamic qty =
                                         item['deductedQty'] ?? '';
                                     final String unit =
@@ -305,7 +309,10 @@ class CookingStartedScreen extends StatelessWidget {
     Map<String, dynamic> result,
     bool isLast,
   ) {
-    final String name = result['name']?.toString() ?? '';
+    final String name = LocalizedContent.rawName(
+      context,
+      result['name']?.toString() ?? '',
+    );
     final dynamic qty = result['deductedQty'];
     final String unit = result['unit']?.toString() ?? '';
     final bool nowEmpty = result['nowEmpty'] == true;
@@ -388,7 +395,7 @@ class CookingStartedScreen extends StatelessWidget {
     Map<String, dynamic> ing,
     bool isLast,
   ) {
-    final String name = ing['name']?.toString() ?? '';
+    final String name = LocalizedContent.ingredientName(context, ing);
     final dynamic qty = ing['quantity'];
     final String unit = ing['unit']?.toString() ?? '';
 

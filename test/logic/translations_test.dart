@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:whats_for_dinner/l10n/translations.dart';
+import 'package:whats_for_dinner/services/recipe_data.dart';
 
 void main() {
   group('Translations Logic Unit Tests', () {
@@ -125,5 +126,24 @@ void main() {
         expect(Translations.tr('fr', 'navHome'), 'Home');
       },
     );
+
+    test('21. translates greeting and common ingredient names', () {
+      expect(Translations.tr('pt', 'helloUser'), 'Ola {name},');
+      expect(
+        Translations.tr('pt', 'whatsForDinnerPrompt'),
+        'O que ha para jantar?',
+      );
+      expect(Translations.tr('pt', 'Onion'), 'Cebola');
+    });
+
+    test('22. sample recipes include localized titles', () {
+      final Map<String, dynamic> recipe = RecipeData.getRecipes().first;
+      final Map<String, dynamic> titleTranslations = Map<String, dynamic>.from(
+        recipe['titleTranslations'] as Map<dynamic, dynamic>,
+      );
+
+      expect(titleTranslations['pt'], 'Pho de Carne');
+      expect(titleTranslations['uk'], isNotEmpty);
+    });
   });
 }

@@ -88,7 +88,7 @@ void main() {
 
     test('getFoodsStream delegates to FirestoreService.foodsStream', () {
       final Stream<QuerySnapshot<Map<String, dynamic>>> testStream =
-          Stream<QuerySnapshot<Map<String, dynamic>>>.empty();
+          const Stream<QuerySnapshot<Map<String, dynamic>>>.empty();
       when(
         () => mockFirestoreService.foodsStream(userId),
       ).thenAnswer((_) => testStream);

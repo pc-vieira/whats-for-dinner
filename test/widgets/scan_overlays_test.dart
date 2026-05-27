@@ -15,11 +15,11 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: SizedBox(
             width: 400,
             height: 400,
-            child: CustomPaint(painter: const ViewfinderPainter()),
+            child: CustomPaint(painter: ViewfinderPainter()),
           ),
         ),
       );
@@ -74,11 +74,11 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: SizedBox(
             width: 400,
             height: 500,
-            child: CustomPaint(painter: const ReceiptViewfinderPainter()),
+            child: CustomPaint(painter: ReceiptViewfinderPainter()),
           ),
         ),
       );
@@ -90,12 +90,12 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: SizedBox(
             width: 600,
             height: 700,
             child: CustomPaint(
-              painter: const ReceiptViewfinderPainter(
+              painter: ReceiptViewfinderPainter(
                 wScale: 0.5,
                 hScale: 0.8,
                 color: Colors.green,

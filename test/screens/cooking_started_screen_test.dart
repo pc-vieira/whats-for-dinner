@@ -22,23 +22,25 @@ void main() {
 
   Widget createWidget({
     String recipeName = 'Test Recipe',
-    List<Map<String, dynamic>> deductionResults = const [],
-    List<Map<String, dynamic>> missingIngredients = const [],
+    List<Map<String, dynamic>> deductionResults =
+        const <Map<String, dynamic>>[],
+    List<Map<String, dynamic>> missingIngredients =
+        const <Map<String, dynamic>>[],
     List<String>? instructions,
   }) {
     return MaterialApp(
-      localizationsDelegates: const [
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
       ],
-      supportedLocales: [const Locale('en')],
+      supportedLocales: const <Locale>[Locale('en')],
       home: CookingStartedScreen(
         recipeName: recipeName,
         deductionResults: deductionResults,
         missingIngredients: missingIngredients,
         instructions: instructions,
       ),
-      navigatorObservers: [mockNavigatorObserver],
+      navigatorObservers: <NavigatorObserver>[mockNavigatorObserver],
     );
   }
 

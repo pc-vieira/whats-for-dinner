@@ -6,6 +6,7 @@ import '../models/food.dart';
 import '../services/firestore_service.dart';
 import '../services/auth_service.dart';
 import '../services/app_localizations.dart';
+import '../utils/localized_content.dart';
 import 'add_food_screen.dart';
 
 class FoodDetailScreen extends StatelessWidget {
@@ -101,7 +102,7 @@ class FoodDetailScreen extends StatelessWidget {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          food.name,
+                          LocalizedContent.rawName(context, food.name),
                           style: const TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
