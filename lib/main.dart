@@ -25,6 +25,7 @@ import 'screens/intelligent_recipe_finder_screen.dart';
 import 'screens/expiration_tracker_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/shopping_list_screen.dart';
+import 'navigation_notifier.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey _authWrapperKey = GlobalKey();
@@ -338,6 +339,7 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
   @override
   void initState() {
     super.initState();
+    NavigationNotifier.selectedTab.addListener(_onTabChanged);
     _pages = <Widget>[
       IntelligentRecipeFinderScreen(
         authService: widget.authService,
@@ -360,6 +362,19 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
         firestoreService: widget.firestoreService,
       ),
     ];
+  }
+
+  @override
+  void dispose() {
+    NavigationNotifier.selectedTab.removeListener(_onTabChanged);
+    super.dispose();
+  }
+
+  void _onTabChanged() {
+    if (!mounted) return;
+    setState(() {
+      _currentIndex = NavigationNotifier.selectedTab.value;
+    });
   }
 
   @override

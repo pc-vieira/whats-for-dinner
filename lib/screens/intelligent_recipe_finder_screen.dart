@@ -10,6 +10,7 @@ import 'recipe_detail_screen.dart';
 import 'notifications_settings_screen.dart';
 import 'expiration_tracker_screen.dart';
 import '../utils/expiration_formatter.dart';
+import '../navigation_notifier.dart';
 import '../utils/localized_content.dart';
 
 class IntelligentRecipeFinderScreen extends StatefulWidget {
@@ -170,14 +171,10 @@ class _IntelligentRecipeFinderScreenState
           title: 'Expiring Items Alert',
           body: bodyText,
           onTap: () {
-            Navigator.push(
+            NavigationNotifier.selectedTab.value = 1;
+            Navigator.popUntil(
               context,
-              MaterialPageRoute<void>(
-                builder: (BuildContext context) => ExpirationTrackerScreen(
-                  firestoreService: _firestoreService,
-                  authService: _authService,
-                ),
-              ),
+              (Route<dynamic> route) => route.isFirst,
             );
           },
         );
