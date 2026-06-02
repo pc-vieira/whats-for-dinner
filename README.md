@@ -10,6 +10,7 @@ It is organised by the following activities:
 
 * [Business modeling](#Business-Modelling) 
   * [Product Vision](#Product-Vision)
+  * [Business Value](#Business-Value)
   * [Features and Assumptions](#Features-and-Assumptions)
 * [Pitch](#Pitch)
 * [Requirements](docs/REQUIREMENTS.md)
@@ -45,6 +46,18 @@ Business modeling in software development involves defining the product's vision
 ### Product Vision
 
 For families and individuals looking to optimize their food management and who are too busy to monitor the food they still have at home, 'What's for dinner?' is a smart inventory and nutrition management mobile application. Unlike manual logging or static shopping lists, our product automates stock control through scanning and AI. In this way, food waste is combated and the daily 'What's for dinner?' decision is simplified based on what the user actually has at home.
+
+### Business Value
+
+Globally, 30% of all food produced is wasted. Families don't know what they have in their pantry, and they don't know what's about to expire.
+
+_"What's for dinner?"_ closes the loop between grocery shopping, cooking, and inventory management:
+
+1. **Scan** — a receipt or barcode instantly populates the digital pantry. No manual data entry.
+2. **Cook** — the recipe finder suggests meals from what you already have, prioritizing items near expiry. Missing ingredients are highlighted and auto-added to the shopping list.
+3. **Shop** — the shopping list contains exactly what you need, with quantities computed from the gap between current stock and your defined thresholds.
+
+This saves users time (no more manual pantry checks), money (buy only what's missing), and reduces food waste (expiry alerts prevent forgotten items from spoiling). Unlike recipe apps or manual inventory managers, everything is combined in one application across three languages (PT, EN, UK).
 
 ### Features and Assumptions
 
