@@ -250,6 +250,12 @@ To better understand our target audience and validate our features, we conducted
 
 ![Graph Survey](graphSurvey.png)
 
+## User Research Interviews
+
+As part of the final release validation, we conducted structured interviews with two external users who tested the completed application. The goal was to evaluate the overall user experience, feature usability, and satisfaction with the finished product.
+
+Full transcripts are available in the [Interviews Document](INTERVIEWS.md).
+
 ## Domain model
 
 <p align="center" justify="center">

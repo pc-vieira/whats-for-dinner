@@ -11,6 +11,7 @@ It is organised by the following activities:
 * [Business modeling](#Business-Modelling) 
   * [Product Vision](#Product-Vision)
   * [Features and Assumptions](#Features-and-Assumptions)
+* [Pitch](#Pitch)
 * [Requirements](docs/REQUIREMENTS.md)
 * [Architecture and Design](docs/ARCHITECTURE.md)
 * [Quality Assurance](docs/QUALITY_ASSURANCE.md)
@@ -20,7 +21,7 @@ It is organised by the following activities:
   * [Sprint 2](docs/PROJECT_MANAGEMENT.md#Sprint-2)
   * [Sprint 3](docs/PROJECT_MANAGEMENT.md#Sprint-3)
   * [Final Release](docs/PROJECT_MANAGEMENT.md#Final-Release)
-  * [User Research (Interviews)](docs/INTERVIEWS.md)
+  * [Pitch Slide](docs/pitch_slide.png)
 
 Contributions are expected to be made exclusively by the initial team, but we may open them to the community, after the course, in all areas and topics: requirements, technologies, development, experimentation, testing, etc.
 
@@ -61,9 +62,23 @@ For families and individuals looking to optimize their food management and who a
 
 ---
 
+## Pitch
+
+> Good afternoon. We are team 1, class 9, and we created "What's for dinner?", an app that fights food waste with smart pantry management.
+>
+> Did you know that worldwide 30% of all food produced is wasted? Families don't know what they have at home, let alone what's about to expire.
+>
+> That's where our app comes in as the solution. Simply photograph a grocery receipt or a barcode to automatically add items to your pantry. Thanks to a robust recipe search engine, "What's for dinner?" suggests recipes from your digital pantry, prioritizing items near their expiration date and adjusting quantities for any number of guests. Missing items are automatically added to the shopping list, making grocery trips easier too! Unlike recipe apps or manual inventory managers, everything is combined in our application, which comes in 3 languages (PT, EN, UK).
+>
+> If you cook at home and want to waste less, save more, and simplify meal planning, join "What's for dinner?" today! Because the answer to "What's for dinner?" should be simple.
+
+![Pitch Slide](docs/pitch_slide.png)
+
+---
+
 ## Requirements
 
-Detailed functional and non-functional requirements, including user stories, mockups, acceptance tests, and the domain model, can be found in the **[Requirements Document](docs/REQUIREMENTS.md)**.
+Detailed functional and non-functional requirements, including user stories, mockups, acceptance tests, domain model, and user research interviews, can be found in the **[Requirements Document](docs/REQUIREMENTS.md)**.
 
 ## Architecture and Design
 
