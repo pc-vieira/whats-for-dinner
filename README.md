@@ -10,7 +10,9 @@ It is organised by the following activities:
 
 * [Business modeling](#Business-Modelling) 
   * [Product Vision](#Product-Vision)
+  * [Business Value](#Business-Value)
   * [Features and Assumptions](#Features-and-Assumptions)
+* [Pitch](#Pitch)
 * [Requirements](docs/REQUIREMENTS.md)
 * [Architecture and Design](docs/ARCHITECTURE.md)
 * [Quality Assurance](docs/QUALITY_ASSURANCE.md)
@@ -20,7 +22,7 @@ It is organised by the following activities:
   * [Sprint 2](docs/PROJECT_MANAGEMENT.md#Sprint-2)
   * [Sprint 3](docs/PROJECT_MANAGEMENT.md#Sprint-3)
   * [Final Release](docs/PROJECT_MANAGEMENT.md#Final-Release)
-  * [User Research (Interviews)](docs/INTERVIEWS.md)
+  * [Pitch Slide](docs/pitch_slide.png)
 
 Contributions are expected to be made exclusively by the initial team, but we may open them to the community, after the course, in all areas and topics: requirements, technologies, development, experimentation, testing, etc.
 
@@ -45,6 +47,18 @@ Business modeling in software development involves defining the product's vision
 
 For families and individuals looking to optimize their food management and who are too busy to monitor the food they still have at home, 'What's for dinner?' is a smart inventory and nutrition management mobile application. Unlike manual logging or static shopping lists, our product automates stock control through scanning and AI. In this way, food waste is combated and the daily 'What's for dinner?' decision is simplified based on what the user actually has at home.
 
+### Business Value
+
+Globally, 30% of all food produced is wasted. Families don't know what they have in their pantry, and they don't know what's about to expire.
+
+_"What's for dinner?"_ closes the loop between grocery shopping, cooking, and inventory management:
+
+1. **Scan** — a receipt or barcode instantly populates the digital pantry. No manual data entry.
+2. **Cook** — the recipe finder suggests meals from what you already have, prioritizing items near expiry. Missing ingredients are highlighted and auto-added to the shopping list.
+3. **Shop** — the shopping list contains exactly what you need, with quantities computed from the gap between current stock and your defined thresholds.
+
+This saves users time (no more manual pantry checks), money (buy only what's missing), and reduces food waste (expiry alerts prevent forgotten items from spoiling). Unlike recipe apps or manual inventory managers, everything is combined in one application across three languages (PT, EN, UK).
+
 ### Features and Assumptions
 
 - **Feature "Smart Inventory Management":** A digital pantry that tracks food items currently in stock, categorized by storage type.
@@ -61,9 +75,23 @@ For families and individuals looking to optimize their food management and who a
 
 ---
 
+## Pitch
+
+> Good afternoon. We are team 1, class 9, and we created "What's for dinner?", an app that fights food waste with smart pantry management.
+>
+> Did you know that worldwide 30% of all food produced is wasted? Families don't know what they have at home, let alone what's about to expire.
+>
+> That's where our app comes in as the solution. Simply photograph a grocery receipt or a barcode to automatically add items to your pantry. Thanks to a robust recipe search engine, "What's for dinner?" suggests recipes from your digital pantry, prioritizing items near their expiration date and adjusting quantities for any number of guests. Missing items are automatically added to the shopping list, making grocery trips easier too! Unlike recipe apps or manual inventory managers, everything is combined in our application, which comes in 3 languages (PT, EN, UK).
+>
+> If you cook at home and want to waste less, save more, and simplify meal planning, join "What's for dinner?" today! Because the answer to "What's for dinner?" should be simple.
+
+![Pitch Slide](docs/pitch_slide.png)
+
+---
+
 ## Requirements
 
-Detailed functional and non-functional requirements, including user stories, mockups, acceptance tests, and the domain model, can be found in the **[Requirements Document](docs/REQUIREMENTS.md)**.
+Detailed functional and non-functional requirements, including user stories, mockups, acceptance tests, domain model, and user research interviews, can be found in the **[Requirements Document](docs/REQUIREMENTS.md)**.
 
 ## Architecture and Design
 

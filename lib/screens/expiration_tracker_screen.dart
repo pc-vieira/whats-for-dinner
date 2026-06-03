@@ -6,7 +6,7 @@ import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
 import '../services/app_localizations.dart';
 import '../utils/localized_content.dart';
-import 'intelligent_recipe_finder_screen.dart';
+import '../navigation_notifier.dart';
 
 class ExpirationTrackerScreen extends StatefulWidget {
   const ExpirationTrackerScreen({
@@ -286,12 +286,10 @@ class _ExpirationTrackerScreenState extends State<ExpirationTrackerScreen> {
                 ),
               ),
               onPressed: () {
-                Navigator.pushReplacement(
+                NavigationNotifier.selectedTab.value = 0;
+                Navigator.popUntil(
                   context,
-                  MaterialPageRoute<void>(
-                    builder: (BuildContext _) =>
-                        const IntelligentRecipeFinderScreen(),
-                  ),
+                  (Route<dynamic> route) => route.isFirst,
                 );
               },
               icon: const Icon(Icons.restaurant, size: 18),

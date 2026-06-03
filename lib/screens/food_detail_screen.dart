@@ -82,37 +82,39 @@ class FoodDetailScreen extends StatelessWidget {
           title: Text(context.tr('customAmount')),
           content: Form(
             key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                TextFormField(
-                  key: const ValueKey<String>('custom_amount_input'),
-                  controller: amountController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  TextFormField(
+                    key: const ValueKey<String>('custom_amount_input'),
+                    controller: amountController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: context.tr('quantity'),
+                      suffixText: context.tr(food.unit ?? 'units'),
+                    ),
+                    validator: (String? value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter an amount';
+                      }
+                      final double? val = double.tryParse(value);
+                      if (val == null || val <= 0) {
+                        return 'Please enter a valid positive number';
+                      }
+                      return null;
+                    },
                   ),
-                  decoration: InputDecoration(
-                    labelText: context.tr('quantity'),
-                    suffixText: context.tr(food.unit ?? 'units'),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const ValueKey<String>('custom_amount_description'),
+                    controller: descController,
+                    decoration: const InputDecoration(labelText: 'Description'),
                   ),
-                  validator: (String? value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter an amount';
-                    }
-                    final double? val = double.tryParse(value);
-                    if (val == null || val <= 0) {
-                      return 'Please enter a valid positive number';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  key: const ValueKey<String>('custom_amount_description'),
-                  controller: descController,
-                  decoration: const InputDecoration(labelText: 'Description'),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           actions: <Widget>[
@@ -208,37 +210,39 @@ class FoodDetailScreen extends StatelessWidget {
           title: Text(context.tr('restock')),
           content: Form(
             key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                TextFormField(
-                  key: const ValueKey<String>('custom_restock_input'),
-                  controller: amountController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  TextFormField(
+                    key: const ValueKey<String>('custom_restock_input'),
+                    controller: amountController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: context.tr('quantity'),
+                      suffixText: context.tr(food.unit ?? 'units'),
+                    ),
+                    validator: (String? value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter an amount';
+                      }
+                      final double? val = double.tryParse(value);
+                      if (val == null || val <= 0) {
+                        return 'Please enter a valid positive number';
+                      }
+                      return null;
+                    },
                   ),
-                  decoration: InputDecoration(
-                    labelText: context.tr('quantity'),
-                    suffixText: context.tr(food.unit ?? 'units'),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const ValueKey<String>('custom_restock_description'),
+                    controller: descController,
+                    decoration: const InputDecoration(labelText: 'Description'),
                   ),
-                  validator: (String? value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter an amount';
-                    }
-                    final double? val = double.tryParse(value);
-                    if (val == null || val <= 0) {
-                      return 'Please enter a valid positive number';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  key: const ValueKey<String>('custom_restock_description'),
-                  controller: descController,
-                  decoration: const InputDecoration(labelText: 'Description'),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           actions: <Widget>[

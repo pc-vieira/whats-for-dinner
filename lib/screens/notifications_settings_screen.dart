@@ -4,7 +4,7 @@ import '../services/app_localizations.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
 import '../services/notification_service.dart';
-import 'expiration_tracker_screen.dart';
+import '../navigation_notifier.dart';
 
 class NotificationsSettingsScreen extends StatefulWidget {
   const NotificationsSettingsScreen({
@@ -69,15 +69,8 @@ class _NotificationsSettingsScreenState
         title: 'Expiring Items Alert',
         body: bodyText,
         onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute<void>(
-              builder: (BuildContext context) => ExpirationTrackerScreen(
-                firestoreService: _firestoreService,
-                authService: _authService,
-              ),
-            ),
-          );
+          NavigationNotifier.selectedTab.value = 1;
+          Navigator.popUntil(context, (Route<dynamic> route) => route.isFirst);
         },
       );
     }

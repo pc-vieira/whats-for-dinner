@@ -133,7 +133,7 @@ class FirestoreService {
           await addToShoppingList(userId, <String, dynamic>{
             'name': data['name'],
             'category': data['category'] ?? 'General',
-            'quantity': data['quantity'],
+            'quantity': threshold - quantity,
             'unit': data['unit'],
             'status': 'Low Stock',
             'addedAt': FieldValue.serverTimestamp(),
@@ -552,11 +552,18 @@ class FirestoreService {
         }
 
         bool addedToShoppingList = false;
-        if (nowEmpty && autoRefill) {
+        final double? minThreshold = (match.data()['minThreshold'] as num?)
+            ?.toDouble();
+        final bool belowThreshold =
+            minThreshold != null && remaining <= minThreshold;
+        if ((nowEmpty || belowThreshold) && autoRefill) {
+          final double shopQty = nowEmpty
+              ? (minThreshold ?? deductQty)
+              : minThreshold! - remaining;
           await addToShoppingList(userId, <String, dynamic>{
             'name': name,
             'category': match.data()['category'] ?? 'General',
-            'quantity': deductQty,
+            'quantity': shopQty,
             'unit': unit,
             'status': 'Auto-Refill',
             'addedAt': FieldValue.serverTimestamp(),
@@ -603,11 +610,18 @@ class FirestoreService {
         }
 
         bool addedToShoppingList = false;
-        if (nowEmpty && autoRefill) {
+        final double? minThreshold = (doc.data()['minThreshold'] as num?)
+            ?.toDouble();
+        final bool belowThreshold =
+            minThreshold != null && remaining <= minThreshold;
+        if ((nowEmpty || belowThreshold) && autoRefill) {
+          final double shopQty = nowEmpty
+              ? (minThreshold ?? deductQty)
+              : minThreshold! - remaining;
           await addToShoppingList(userId, <String, dynamic>{
             'name': name,
             'category': doc.data()['category'] ?? 'General',
-            'quantity': deductQty,
+            'quantity': shopQty,
             'unit': unit,
             'status': 'Auto-Refill',
             'addedAt': FieldValue.serverTimestamp(),
@@ -656,6 +670,14 @@ class FirestoreService {
       userId,
     ).doc(foodId);
 
+    // Values captured inside transaction for consistency
+    double computedNewQty = 0;
+    bool itemDeleted = false;
+    String itemName = '';
+    String itemCategory = 'General';
+    String itemUnit = '';
+    double? itemThreshold;
+
     await _db.runTransaction((Transaction transaction) async {
       final DocumentSnapshot<Map<String, dynamic>> foodSnapshot =
           await transaction.get(foodRef);
@@ -664,23 +686,28 @@ class FirestoreService {
         throw Exception('Food item not found');
       }
 
-      final double currentQty =
-          (foodSnapshot.data()?['quantity'] as num?)?.toDouble() ?? 0.0;
-      final double currentTotalQty =
-          (foodSnapshot.data()?['totalQuantity'] as num?)?.toDouble() ??
-          currentQty;
-      final double newQty = currentQty - amount;
+      final Map<String, dynamic> data = foodSnapshot.data()!;
+      itemName = data['name'] as String? ?? '';
+      itemCategory = data['category'] as String? ?? 'General';
+      itemUnit = data['unit'] as String? ?? '';
+      itemThreshold = (data['minThreshold'] as num?)?.toDouble();
 
-      if (newQty < 0) {
+      final double currentQty = (data['quantity'] as num?)?.toDouble() ?? 0.0;
+      final double currentTotalQty =
+          (data['totalQuantity'] as num?)?.toDouble() ?? currentQty;
+      computedNewQty = currentQty - amount;
+
+      if (computedNewQty < 0) {
         throw Exception('Not enough stock');
       }
 
-      if (newQty == 0) {
+      if (computedNewQty == 0) {
         transaction.delete(foodRef);
+        itemDeleted = true;
       } else {
         // Update food item quantity
         transaction.update(foodRef, <String, dynamic>{
-          'quantity': newQty,
+          'quantity': computedNewQty,
           'totalQuantity': currentTotalQty,
         });
 
@@ -696,6 +723,33 @@ class FirestoreService {
         });
       }
     });
+
+    // Auto-refill check: add to shopping list if quantity dropped below threshold
+    final double qtyForCheck = itemDeleted ? 0 : computedNewQty;
+    if (itemThreshold != null && qtyForCheck <= itemThreshold!) {
+      final DocumentSnapshot<Map<String, dynamic>> userDoc = await _db
+          .collection('users')
+          .doc(userId)
+          .get();
+      final bool autoRefill = userDoc.data()?['autoRefill'] as bool? ?? false;
+      if (autoRefill) {
+        final QuerySnapshot<Map<String, dynamic>> existing =
+            await _userShoppingList(
+              userId,
+            ).where('name', isEqualTo: itemName).limit(1).get();
+
+        if (existing.docs.isEmpty) {
+          await addToShoppingList(userId, <String, dynamic>{
+            'name': itemName,
+            'category': itemCategory,
+            'quantity': itemThreshold! - qtyForCheck,
+            'unit': itemUnit,
+            'status': 'Low Stock',
+            'addedAt': FieldValue.serverTimestamp(),
+          });
+        }
+      }
+    }
   }
 
   Future<void> restock(

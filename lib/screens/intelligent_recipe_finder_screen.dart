@@ -10,6 +10,7 @@ import 'recipe_detail_screen.dart';
 import 'notifications_settings_screen.dart';
 import 'expiration_tracker_screen.dart';
 import '../utils/expiration_formatter.dart';
+import '../navigation_notifier.dart';
 import '../utils/localized_content.dart';
 
 class IntelligentRecipeFinderScreen extends StatefulWidget {
@@ -170,14 +171,10 @@ class _IntelligentRecipeFinderScreenState
           title: 'Expiring Items Alert',
           body: bodyText,
           onTap: () {
-            Navigator.push(
+            NavigationNotifier.selectedTab.value = 1;
+            Navigator.popUntil(
               context,
-              MaterialPageRoute<void>(
-                builder: (BuildContext context) => ExpirationTrackerScreen(
-                  firestoreService: _firestoreService,
-                  authService: _authService,
-                ),
-              ),
+              (Route<dynamic> route) => route.isFirst,
             );
           },
         );
@@ -501,76 +498,42 @@ class _IntelligentRecipeFinderScreenState
                           }),
                           const SizedBox(height: 20),
                           // Banner buttons row
-                          Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: ElevatedButton(
-                                  key: const ValueKey<String>(
-                                    'banner_view_all_button',
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.white,
-                                    foregroundColor: Colors.orange.shade800,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    elevation: 0,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12,
-                                    ),
-                                  ),
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute<void>(
-                                        builder: (BuildContext context) =>
-                                            ExpirationTrackerScreen(
-                                              firestoreService:
-                                                  _firestoreService,
-                                              authService: _authService,
-                                            ),
-                                      ),
-                                    );
-                                  },
-                                  child: Text(
-                                    context.tr('viewAll'),
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              key: const ValueKey<String>(
+                                'banner_view_all_button',
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: Colors.orange.shade800,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: OutlinedButton(
-                                  key: const ValueKey<String>(
-                                    'banner_find_recipes_button',
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                    builder: (BuildContext context) =>
+                                        ExpirationTrackerScreen(
+                                          firestoreService: _firestoreService,
+                                          authService: _authService,
+                                        ),
                                   ),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: Colors.white,
-                                    side: const BorderSide(
-                                      color: Colors.white,
-                                      width: 1.5,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12,
-                                    ),
-                                  ),
-                                  onPressed: () {
-                                    _searchFocusNode.requestFocus();
-                                  },
-                                  child: Text(
-                                    context.tr('findRecipes'),
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
+                                );
+                              },
+                              child: Text(
+                                context.tr('viewAll'),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                            ],
+                            ),
                           ),
                         ],
                       ),
